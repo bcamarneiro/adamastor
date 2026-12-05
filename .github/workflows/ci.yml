@@ -175,9 +175,9 @@ jobs:
       # Start Supabase fresh - db reset runs synchronously and creates clean state
       - name: Start Supabase local
         run: |
-          npx supabase stop --no-backup 2>/dev/null || true
-          npx supabase start
-          npx supabase db reset
+          npx supabase@2.75.0 stop --no-backup 2>/dev/null || true
+          npx supabase@2.75.0 start
+          npx supabase@2.75.0 db reset
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
