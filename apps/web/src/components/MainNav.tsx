@@ -52,6 +52,20 @@ const MainNav: React.FC<MainNavProps> = ({ scrollY }) => {
     };
   }, [mobileMenuOpen]);
 
+  // Handle Escape key to close mobile menu
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   // Filter nav items based on feature flags
   const navItems = useMemo(() => {
     return allNavItems.filter((item) => {

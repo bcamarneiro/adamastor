@@ -244,7 +244,7 @@ jobs:
       - uses: supabase/setup-cli@v2
         if: steps.check-paths.outputs.should_run == 'true'
         with:
-          version: latest
+          version: 2.75.0
 
       # Step 1: Start Supabase with minimal services (required for db lint)
       - name: Start Supabase (DB only)
