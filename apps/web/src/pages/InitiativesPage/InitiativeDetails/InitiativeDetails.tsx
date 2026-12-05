@@ -121,7 +121,7 @@ const InitiativeDetails: React.FC = () => {
 
       {/* What This Means Card */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h2>What This Means for You</h2>
+        <h2>O que isto significa</h2>
         <div className="space-y-4">
           <div className="flex items-start gap-3">
             <div className="mt-1 p-2 bg-blue-100 rounded-full">
@@ -130,7 +130,7 @@ const InitiativeDetails: React.FC = () => {
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                aria-label="Status information icon"
+                aria-label="Ícone de estado"
                 role="img"
               >
                 <path
@@ -142,14 +142,14 @@ const InitiativeDetails: React.FC = () => {
               </svg>
             </div>
             <div>
-              <h3 className="font-medium text-gray-900">Current Status</h3>
+              <h3 className="font-medium text-gray-900">Estado atual</h3>
               <p className="text-gray-600">
-                This initiative is currently in the "{currentPhase}" phase.
+                Esta iniciativa está atualmente na fase «{currentPhase}».
                 {currentPhase.toLowerCase().includes('votação')
-                  ? " This means it's being voted on by parliament."
+                  ? ' Isto significa que está a ser votada pelo Parlamento.'
                   : currentPhase.toLowerCase().includes('promulgação')
-                    ? ' This means it has been approved and is being prepared to become law.'
-                    : " This means it's being reviewed and processed by parliament."}
+                    ? ' Isto significa que foi aprovada e está a ser preparada para se tornar lei.'
+                    : ' Isto significa que está a ser analisada e tratada pelo Parlamento.'}
               </p>
             </div>
           </div>
@@ -161,7 +161,7 @@ const InitiativeDetails: React.FC = () => {
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                aria-label="Time information icon"
+                aria-label="Ícone de duração"
                 role="img"
               >
                 <path
@@ -173,13 +173,13 @@ const InitiativeDetails: React.FC = () => {
               </svg>
             </div>
             <div>
-              <h3 className="font-medium text-gray-900">Time Frame</h3>
+              <h3 className="font-medium text-gray-900">Duração</h3>
               <p className="text-gray-600">
-                This initiative has been in process for {totalDuration} days
+                Esta iniciativa está em processo há {totalDuration} dias
                 {totalDuration > 180
-                  ? ' (which is longer than usual)'
+                  ? ' (mais do que o habitual)'
                   : totalDuration < 30
-                    ? ' (which is relatively quick)'
+                    ? ' (relativamente rápido)'
                     : ''}
                 .
               </p>
@@ -191,7 +191,7 @@ const InitiativeDetails: React.FC = () => {
       {/* Voting Information Card */}
       {votingPhases.length > 0 && (
         <div className="bg-white rounded-lg shadow p-6">
-          <h2>Voting Information</h2>
+          <h2>Informação de votação</h2>
           <div className="space-y-4">
             {votingPhases.map((phase) => (
               <div key={`${phase.Fase}-${phase.DataFase}`} className="bg-neutral-50 p-4 rounded">
@@ -212,22 +212,22 @@ const InitiativeDetails: React.FC = () => {
 
       {/* Current Status Card */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h2>Current Status</h2>
+        <h2>Estado atual</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-neutral-50 p-4 rounded">
-            <p className="text-sm text-neutral-600">Current Phase</p>
+            <p className="text-sm text-neutral-600">Fase atual</p>
             <p className="text-lg font-medium">{currentPhase}</p>
           </div>
           <div className="bg-neutral-50 p-4 rounded">
-            <p className="text-sm text-neutral-600">Time in Process</p>
-            <p className="text-lg font-medium">{totalDuration} days</p>
+            <p className="text-sm text-neutral-600">Tempo em processo</p>
+            <p className="text-lg font-medium">{totalDuration} dias</p>
           </div>
         </div>
       </div>
 
       {/* Timeline */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h2>Progress Timeline</h2>
+        <h2>Cronologia</h2>
         <div className="relative">
           {initiative.IniEventos.map((event, index) => {
             const prevEvent = index > 0 ? initiative.IniEventos[index - 1] : null;
@@ -257,7 +257,7 @@ const InitiativeDetails: React.FC = () => {
                         : formatDate(event.DataFase.toISOString())}
                     </span>
                     {duration > 0 && (
-                      <span className="text-sm text-neutral-500">({duration} days)</span>
+                      <span className="text-sm text-neutral-500">({duration} dias)</span>
                     )}
                   </div>
 
@@ -268,17 +268,17 @@ const InitiativeDetails: React.FC = () => {
                   <div className="mt-2 space-y-1">
                     {event.Responsavel && (
                       <p className="text-sm text-neutral-600">
-                        <span className="font-medium">Responsible:</span> {event.Responsavel}
+                        <span className="font-medium">Responsável:</span> {event.Responsavel}
                       </p>
                     )}
                     {event.Estado && (
                       <p className="text-sm text-neutral-600">
-                        <span className="font-medium">Status:</span> {event.Estado}
+                        <span className="font-medium">Estado:</span> {event.Estado}
                       </p>
                     )}
                     {event.DataPrevista && (
                       <p className="text-sm text-neutral-600">
-                        <span className="font-medium">Expected Date:</span>{' '}
+                        <span className="font-medium">Data prevista:</span>{' '}
                         {formatDate(event.DataPrevista)}
                       </p>
                     )}
@@ -290,10 +290,10 @@ const InitiativeDetails: React.FC = () => {
         </div>
       </div>
 
-      {/* Related Initiatives */}
+      {/* Iniciativas relacionadas */}
       {relatedInitiatives.length > 0 && (
         <div className="bg-white rounded-lg shadow p-6">
-          <h2>Related Initiatives</h2>
+          <h2>Iniciativas relacionadas</h2>
           <div className="space-y-4">
             {relatedInitiatives.map((related) => (
               <Link
@@ -309,7 +309,7 @@ const InitiativeDetails: React.FC = () => {
                 </div>
                 <h3 className="font-medium text-gray-900">{related.IniTitulo}</h3>
                 <p className="text-sm text-neutral-600 mt-1">
-                  Current Phase: {related.latestEvent.Fase}
+                  Fase atual: {related.latestEvent.Fase}
                 </p>
               </Link>
             ))}

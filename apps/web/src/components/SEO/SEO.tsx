@@ -3,8 +3,7 @@ import { Helmet } from 'react-helmet-async';
 // TODO: Update to actual domain when acquired
 const BASE_URL = 'https://debaixodolho.pt';
 const SITE_NAME = "Debaixo d'olho";
-// Note: For best social sharing, convert og-image.svg to og-image.png (1200x630px)
-const DEFAULT_OG_IMAGE = '/og-image.svg';
+const DEFAULT_OG_IMAGE = '/og-image.png';
 
 interface SEOProps {
   title?: string;
@@ -37,7 +36,7 @@ interface SEOProps {
  */
 export function SEO({
   title,
-  description = 'Acompanha a atividade dos deputados portugueses com dados reais do Parlamento. Descobre quem participa mais, quem falta às sessões, e quanto do teu IRS paga salários.',
+  description = 'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.',
   image = DEFAULT_OG_IMAGE,
   url,
   type = 'website',
@@ -92,7 +91,7 @@ export const SEO_CONFIGS = {
   landing: {
     title: undefined, // Uses default with site name
     description:
-      'Acompanha a atividade dos deputados portugueses com dados reais do Parlamento. Descobre quem participa mais, quem falta às sessões, e quanto do teu IRS paga salários.',
+      'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.',
   },
   leaderboard: {
     title: 'Ranking de Atividade',
