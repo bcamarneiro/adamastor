@@ -36,10 +36,22 @@ export function getPhotoUrl(depId: number): string {
   return `https://app.parlamento.pt/webutils/getimage.aspx?id=${depId}&type=deputado`;
 }
 
-export function isActiveDeputy(dep: ParliamentDeputado): boolean {
-  return dep.DepSituacao.some((sit) => {
-    return sit.sioDes.toLowerCase().includes('efetivo');
-  });
+/**
+ * A deputy is active when their *current* situation is an "Efetivo" one.
+ * The current situation is the open one (no end date, or ending today or later)
+ * that started last. Having been "Efetivo" at some point is not enough: deputies
+ * who were sworn in and then suspended (e.g. to join the Government) or resigned
+ * would otherwise count, giving 271 "active" deputies for 230 seats.
+ */
+export function isActiveDeputy(dep: ParliamentDeputado, today: string = todayIso()): boolean {
+  const open = dep.DepSituacao.filter((sit) => !sit.sioDtFim || sit.sioDtFim >= today);
+  if (open.length === 0) return false;
+  const current = open.reduce((a, b) => (b.sioDtInicio > a.sioDtInicio ? b : a));
+  return current.sioDes.toLowerCase().includes('efetivo');
+}
+
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 export function getCurrentParty(dep: ParliamentDeputado): string | null {

@@ -99,25 +99,15 @@ describe('LandingPage', () => {
         renderLandingPage();
         expect(screen.getByText('Iniciativas')).toBeInTheDocument();
       });
-
-      it('should render Calculadora feature', () => {
-        renderLandingPage();
-        expect(screen.getByText('Calculadora')).toBeInTheDocument();
-      });
-
-      it('should render Battle Royale feature', () => {
-        renderLandingPage();
-        expect(screen.getByText('Battle Royale')).toBeInTheDocument();
-      });
     });
 
     describe('Feature Cards Links', () => {
-      it('should render 6 feature card links', () => {
+      it('should render 4 feature card links', () => {
         const { container } = renderLandingPage();
         // Feature cards are links inside the feature section
         const featureLinks = container.querySelectorAll('a[href^="/"]');
-        // Should have at least 6 feature cards plus other links
-        expect(featureLinks.length).toBeGreaterThanOrEqual(6);
+        // Should have at least 4 feature cards plus other links
+        expect(featureLinks.length).toBeGreaterThanOrEqual(4);
       });
 
       it('should link Report Card to /report-card', () => {
@@ -143,18 +133,6 @@ describe('LandingPage', () => {
         renderLandingPage();
         const link = screen.getByRole('link', { name: /Iniciativas/i });
         expect(link).toHaveAttribute('href', '/initiatives');
-      });
-
-      it('should link Calculadora to /desperdicio', () => {
-        renderLandingPage();
-        const link = screen.getByRole('link', { name: /Calculadora/i });
-        expect(link).toHaveAttribute('href', '/desperdicio');
-      });
-
-      it('should link Battle Royale to /batalha', () => {
-        renderLandingPage();
-        const link = screen.getByRole('link', { name: /Battle Royale/i });
-        expect(link).toHaveAttribute('href', '/batalha');
       });
     });
 

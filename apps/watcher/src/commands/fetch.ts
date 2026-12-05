@@ -75,8 +75,14 @@ export async function runFetch(): Promise<string> {
     for (const dataset of DATASETS) {
       const local = `${SNAPSHOT_PATH}/${timestamp}/${dataset.name}.json`;
       const remote = `${timestamp}/${dataset.name}.json`;
-      await uploadFile(local, remote);
-      console.log(`  ✓ ${dataset.name} → B2`);
+      // The archive is optional: a B2 failure (quota, credentials) must not
+      // stop the sync before the database is updated.
+      try {
+        await uploadFile(local, remote);
+        console.log(`  ✓ ${dataset.name} → B2`);
+      } catch (err) {
+        console.warn(`  ⚠ ${dataset.name} → B2 failed, continuing without archive:`, err);
+      }
     }
   } else {
     console.log('  ⊘ B2 not configured, skipping archive step');

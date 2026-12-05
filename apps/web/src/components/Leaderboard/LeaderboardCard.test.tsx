@@ -53,9 +53,9 @@ const mockDeputy: DeputyDetail = {
   mandate_start: '2024-01-01',
   mandate_end: null,
   // Attendance
-  attendance_rate: null,
-  meetings_attended: null,
-  meetings_total: null,
+  attendance_rate: 90,
+  meetings_attended: 72,
+  meetings_total: 80,
   // Biography
   birth_date: null,
   profession: null,
@@ -150,5 +150,13 @@ describe('LeaderboardCard', () => {
     expect(screen.getByText('A')).toBeTruthy();
     // And the score rounded
     expect(screen.getByText('85 pts')).toBeTruthy();
+  });
+
+  it('shows «sem dados» instead of a grade when there are no attendance records', () => {
+    render(
+      <LeaderboardCard deputy={{ ...mockDeputy, meetings_total: 0, grade: 'F' }} position={1} />
+    );
+    expect(screen.getByText('sem dados')).toBeTruthy();
+    expect(screen.queryByText('F')).toBeNull();
   });
 });

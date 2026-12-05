@@ -148,9 +148,9 @@ We're looking for testers to explore the platform and report bugs, UX issues, or
 ## Contributing Code
 
 1. Fork the repo
-2. Create branch from `staging`: `git checkout -b fix/my-fix`
+2. Create branch from `main`: `git checkout -b fix/my-fix`
 3. Make changes, test locally (`bun dev`)
-4. Submit PR to `staging`
+4. Submit PR to `main`
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed setup.
 

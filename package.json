@@ -23,8 +23,7 @@
     "lint:fix": "turbo run lint:fix",
     "format": "turbo run format",
     "typecheck": "turbo run typecheck",
-    "prepare": "husky",
-    "release": "node scripts/release.js"
+    "prepare": "husky"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.7",

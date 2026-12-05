@@ -47,8 +47,6 @@ export function useDataName(id: string | null) {
 |---------|-------------|
 | `reportCard` | Deputy details, district lookup, national averages |
 | `leaderboard` | Top/bottom workers, full rankings |
-| `battle` | Deputy comparison for Battle Royale |
-| `waste` | Underperformance cost calculations |
 | `initiatives` | Legislative proposals and details |
 | `parliament` | General parliament data |
 

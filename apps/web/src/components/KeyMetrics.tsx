@@ -5,7 +5,7 @@ const metrics = [
   {
     value: `${TOTAL_DEPUTIES}`,
     label: 'Deputados',
-    description: 'monitorizados em tempo real',
+    description: 'com dados oficiais do Parlamento',
   },
   {
     value: '1,500+',

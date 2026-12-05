@@ -38,7 +38,7 @@ cd apps/web && npx playwright test
 ## Key Conventions
 
 ### Branching
-- All PRs target `staging` branch (never `main` directly)
+- All PRs target `main` (there is no staging branch)
 - Branch naming: `fix/issue-<n>-<desc>`, `feat/issue-<n>-<desc>`
 
 ### Code Style

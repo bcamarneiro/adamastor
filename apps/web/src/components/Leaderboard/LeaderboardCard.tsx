@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { getPartyBadgeBackground } from '../../lib/colors';
 import type { DeputyDetail } from '../../lib/supabase';
-import { GradeCircle } from '../ReportCard/GradeCircle';
+import { GradeCircle, hasAttendanceData } from '../ReportCard/GradeCircle';
 
 interface LeaderboardCardProps {
   deputy: DeputyDetail;
@@ -77,6 +77,7 @@ export function LeaderboardCard({ deputy, position, isTop = true }: LeaderboardC
         <GradeCircle
           grade={deputy.grade}
           score={deputy.work_score}
+          hasData={hasAttendanceData(deputy)}
           size="sm"
           showMethodologyLink={true}
         />

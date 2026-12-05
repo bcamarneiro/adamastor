@@ -2,13 +2,11 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   BarChart3,
-  Calculator,
   Database,
   Eye,
   FileText,
   Github,
   Radio,
-  Swords,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -52,22 +50,6 @@ const featureCards = [
     link: '/initiatives',
     color: 'accent',
     preview: 'Propostas, votos e debates',
-  },
-  {
-    icon: Calculator,
-    title: 'Calculadora',
-    description: 'Calcula quanto do teu IRS vai para deputados com baixa atividade registada.',
-    link: '/desperdicio',
-    color: 'warning',
-    preview: 'Quanto custa a inactividade?',
-  },
-  {
-    icon: Swords,
-    title: 'Battle Royale',
-    description: 'Compara dois deputados lado a lado.',
-    link: '/batalha',
-    color: 'danger',
-    preview: 'Deputado vs. Deputado',
   },
 ];
 
@@ -166,7 +148,7 @@ const LandingPage = () => {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: '-50px' }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 gap-6"
             >
               {featureCards.map((feature, index) => (
                 <motion.div key={feature.title} variants={fadeInUp} custom={index}>

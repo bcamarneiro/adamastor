@@ -21,7 +21,8 @@ import type {
 } from '../../lib/supabase';
 import { useFeatureFlags } from '../../store/useFeatureFlags';
 import { HELP_TEXTS, HelpTooltip } from '../ui/HelpTooltip';
-import { GradeCircle } from './GradeCircle';
+import { ClassificationPanel } from './ClassificationPanel';
+import { GradeCircle, hasAttendanceData } from './GradeCircle';
 import { MetricBar } from './MetricBar';
 
 function SourceIndicator({
@@ -138,29 +139,36 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
       <div className="p-6 border-b border-neutral-5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-neutral-12 flex items-center gap-1">
-              Classificacao
-              <HelpTooltip content={HELP_TEXTS.grade} />
-            </h2>
+            <h2 className="text-lg font-semibold text-neutral-12">Classificação</h2>
             <div className="flex items-center gap-4 mt-2 text-sm text-neutral-11">
               <span className="flex items-center gap-1" data-testid="national-rank">
                 <span className="font-medium">#{deputy.national_rank}</span> nacional
-                <HelpTooltip content={HELP_TEXTS.nationalRank} />
               </span>
               <span className="flex items-center gap-1">
                 <span className="font-medium">#{deputy.district_rank}</span> no distrito
-                <HelpTooltip content={HELP_TEXTS.districtRank} />
               </span>
             </div>
           </div>
           <div className="flex flex-col items-center">
-            <GradeCircle grade={deputy.grade} score={deputy.work_score} size="lg" />
-            <span className="text-xs text-neutral-9 mt-1 flex items-center gap-1">
-              Pontuacao
-              <HelpTooltip content={HELP_TEXTS.workScore} />
-            </span>
+            <GradeCircle
+              grade={deputy.grade}
+              score={deputy.work_score}
+              hasData={hasAttendanceData(deputy)}
+              size="lg"
+            />
+            <span className="text-xs text-neutral-9 mt-1">Pontuação</span>
           </div>
         </div>
+        <ClassificationPanel
+          grade={deputy.grade}
+          score={deputy.work_score}
+          proposalCount={deputy.proposal_count}
+          interventionCount={deputy.intervention_count}
+          questionCount={deputy.question_count}
+          attendanceRate={deputy.attendance_rate}
+          nationalRank={deputy.national_rank}
+          districtRank={deputy.district_rank}
+        />
       </div>
 
       {/* Metrics Section */}

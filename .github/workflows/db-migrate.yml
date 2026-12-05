@@ -1,0 +1,43 @@
+name: Migrate Database
+
+# Manual only. The production Supabase project also holds tables from another
+# app (nodrama_* migrations), so its migration history has versions that are not
+# in this repo and `supabase db push` refuses to run unattended. Check the drift
+# first:
+#   select version from supabase_migrations.schema_migrations order by version;
+# and apply missing adamastor migrations deliberately.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "migrate" to push migrations to production'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: inputs.confirm == 'migrate'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v2
+        with:
+          version: 2.75.0
+
+      - name: Push migrations to production
+        run: |
+          supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
+          supabase db push --include-all
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}

@@ -21,8 +21,6 @@ const allNavItems: NavItem[] = [
   { path: '/partidos', label: 'Partidos' },
   { path: '/ranking', label: 'Ranking' },
   { path: '/initiatives', label: 'Iniciativas' },
-  { path: '/desperdicio', label: 'Calculadora', featureFlag: 'wasteCalculator' },
-  { path: '/batalha', label: 'Battle Royale' },
   { path: '/about', label: 'Sobre' },
 ];
 
@@ -49,6 +47,20 @@ const MainNav: React.FC<MainNavProps> = ({ scrollY }) => {
     }
     return () => {
       document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
+  // Handle Escape key to close mobile menu
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileMenuOpen]);
 

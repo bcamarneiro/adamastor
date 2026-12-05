@@ -11,7 +11,7 @@ const ONBOARDING_STEPS = [
     icon: null, // Will use logo
     title: "Bem-vindo ao Debaixo d'olho!",
     description:
-      'Transparência parlamentar: acompanha o trabalho dos teus deputados em tempo real.',
+      'Transparência parlamentar: acompanha o trabalho dos teus deputados, com dados oficiais do Parlamento.',
     cta: 'Começar',
   },
   {
@@ -26,8 +26,7 @@ const ONBOARDING_STEPS = [
     id: 'explore',
     icon: BarChart3,
     title: 'Explora Mais',
-    description:
-      'Rankings, comparações entre partidos, batalhas de deputados e calculadora de desperdício.',
+    description: 'Rankings, comparações entre partidos e distritos.',
     cta: 'Explorar',
   },
 ];
