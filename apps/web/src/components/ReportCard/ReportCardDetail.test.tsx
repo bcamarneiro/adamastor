@@ -25,6 +25,16 @@ const renderWithRouter = (ui: any) => {
   return render(<MemoryRouter>{ui}</MemoryRouter>);
 };
 
+vi.mock('../../services/attendance/useAttendanceBreakdown', () => ({
+  useAttendanceBreakdown: () => ({
+    data: [
+      { key: 'present', label: 'Presente', note: 'inclui presença noutro órgão', count: 7 },
+      { key: 'mission', label: 'Em missão parlamentar', count: 2 },
+      { key: 'justified', label: 'Falta justificada', count: 0 },
+    ],
+  }),
+}));
+
 // Default feature flags mock
 const defaultFlags = {
   downloadImage: false,
@@ -1439,6 +1449,42 @@ describe('ReportCardDetail', () => {
         // But Atualizado should not render since last_synced_at is null
         expect(screen.queryByText(/Atualizado:/)).toBeNull();
       });
+    });
+  });
+
+  describe('Official profile link and attendance breakdown', () => {
+    it('shows the official link when biography_id is set', () => {
+      renderWithRouter(
+        <ReportCardDetail
+          deputy={createMockDeputyDetail({ biography_id: 123 })}
+          averages={mockAverages}
+        />
+      );
+      expect(screen.getByTestId('official-profile-link')).toHaveAttribute(
+        'href',
+        'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=123'
+      );
+    });
+
+    it('hides the official link when biography_id is null', () => {
+      renderWithRouter(
+        <ReportCardDetail
+          deputy={createMockDeputyDetail({ biography_id: null })}
+          averages={mockAverages}
+        />
+      );
+      expect(screen.queryByTestId('official-profile-link')).not.toBeInTheDocument();
+    });
+
+    it('shows only non-zero buckets and the note', () => {
+      renderWithRouter(
+        <ReportCardDetail deputy={createMockDeputyDetail()} averages={mockAverages} />
+      );
+      expect(screen.getByText('Em missão parlamentar')).toBeInTheDocument();
+      expect(screen.queryByText('Falta justificada')).not.toBeInTheDocument();
+      expect(
+        screen.getByText('Missão parlamentar e faltas justificadas são ausências autorizadas.')
+      ).toBeInTheDocument();
     });
   });
 });

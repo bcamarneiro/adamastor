@@ -94,6 +94,7 @@ export interface DeputyDetail {
   profession: string | null;
   education: string | null;
   bio_narrative: string | null;
+  biography_id?: number | null;
   biography_source_url: string | null;
   biography_scraped_at: string | null;
   // Source tracking
