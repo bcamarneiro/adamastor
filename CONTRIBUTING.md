@@ -65,7 +65,7 @@ main (production, deployed by Vercel on every push)
 ```
 
 - **Branch from `main`** - there is one branch
-- PRs merge to `main`; Vercel deploys it and new migrations run automatically
+- PRs merge to `main` and Vercel deploys it; migrations are applied by hand (see RELEASING.md)
 - The data sync runs daily at 07:00 UTC from `main`
 
 ### 1. Create a branch
