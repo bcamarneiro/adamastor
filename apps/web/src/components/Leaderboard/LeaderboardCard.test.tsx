@@ -106,42 +106,17 @@ describe('LeaderboardCard', () => {
     expect(link.getAttribute('href')).toBe('/deputado/123');
   });
 
-  describe('position badges for top workers', () => {
-    it('should show gold medal for position 1', () => {
-      render(<LeaderboardCard deputy={mockDeputy} position={1} isTop={true} />);
-      expect(screen.getByText('🥇')).toBeTruthy();
-    });
-
-    it('should show silver medal for position 2', () => {
-      render(<LeaderboardCard deputy={mockDeputy} position={2} isTop={true} />);
-      expect(screen.getByText('🥈')).toBeTruthy();
-    });
-
-    it('should show bronze medal for position 3', () => {
-      render(<LeaderboardCard deputy={mockDeputy} position={3} isTop={true} />);
-      expect(screen.getByText('🥉')).toBeTruthy();
-    });
+  it('should show the plain rank number', () => {
+    render(<LeaderboardCard deputy={mockDeputy} position={2} isTop={true} />);
+    expect(screen.getByText('2')).toBeTruthy();
   });
 
-  describe('position badge for bottom workers', () => {
-    it('should show sleepy emoji for bottom workers', () => {
-      render(<LeaderboardCard deputy={mockDeputy} position={1} isTop={false} />);
-      expect(screen.getByText('💤')).toBeTruthy();
-    });
-  });
-
-  it('should apply success border for top workers', () => {
-    const { container } = render(<LeaderboardCard deputy={mockDeputy} position={1} isTop={true} />);
-    const link = container.querySelector('a');
-    expect(link?.className).toContain('border-success-6');
-  });
-
-  it('should apply danger border for bottom workers', () => {
+  it('should not use medals or emoji badges', () => {
     const { container } = render(
       <LeaderboardCard deputy={mockDeputy} position={1} isTop={false} />
     );
-    const link = container.querySelector('a');
-    expect(link?.className).toContain('border-danger-6');
+    expect(container.textContent).not.toMatch(/🥇|🥈|🥉|💤/);
+    expect(container.querySelector('a')?.className).not.toContain('danger');
   });
 
   it('should render GradeCircle with correct values', () => {

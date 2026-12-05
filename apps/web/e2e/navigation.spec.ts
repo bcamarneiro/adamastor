@@ -4,11 +4,8 @@ test.describe('Navigation', () => {
   test('should navigate to leaderboard page', async ({ page }) => {
     await page.goto('/');
 
-    // Click on leaderboard link (labeled "Ranking" in MainNav)
-    await page
-      .getByRole('link', { name: /ranking/i })
-      .first()
-      .click();
+    // Click on leaderboard link (labeled "Lista" in MainNav)
+    await page.locator('a[href="/ranking"]').first().click();
 
     // Should be on leaderboard page
     await expect(page).toHaveURL(/\/ranking/);

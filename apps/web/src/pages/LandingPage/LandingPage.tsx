@@ -17,23 +17,24 @@ import Hero from '../../components/Hero';
 import KeyMetrics from '../../components/KeyMetrics';
 import MainNav from '../../components/MainNav';
 import { getOrganizationSchema, SEO, SEO_CONFIGS } from '../../components/SEO';
+import { CircleFinder } from './CircleFinder';
 
 const featureCards = [
   {
     icon: BarChart3,
     title: 'Report Card',
-    description: 'Descobre a nota do teu deputado com base na sua atividade parlamentar.',
+    description: 'Consulta a atividade parlamentar dos deputados eleitos pelo teu círculo.',
     link: '/report-card',
     color: 'accent',
-    preview: 'Notas de A a F para cada deputado',
+    preview: 'Presenças, perguntas e iniciativas de cada deputado',
   },
   {
     icon: Trophy,
     title: 'Ranking',
-    description: 'Compara a atividade parlamentar de todos os deputados.',
+    description: 'Compara a atividade parlamentar dos deputados, com dados oficiais do Parlamento.',
     link: '/ranking',
     color: 'success',
-    preview: 'Quem trabalha mais? Quem trabalha menos?',
+    preview: 'Dados oficiais, atualizados diariamente',
   },
   {
     icon: Users,
@@ -104,6 +105,8 @@ const LandingPage = () => {
       <MainNav scrollY={scrollY} />
 
       <main className="flex flex-col overflow-x-hidden">
+        <CircleFinder />
+
         {/* Hero */}
         <Hero />
 

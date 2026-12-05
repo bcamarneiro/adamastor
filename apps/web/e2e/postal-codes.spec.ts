@@ -16,12 +16,7 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.fill('3700');
 
-    const submitButton = page.locator('button[type="submit"]').first();
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-    } else {
-      await postalInput.press('Enter');
-    }
+    await postalInput.press('Enter');
 
     await page.waitForLoadState('networkidle');
 
@@ -52,12 +47,7 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.fill('3720');
 
-    const submitButton = page.locator('button[type="submit"]').first();
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-    } else {
-      await postalInput.press('Enter');
-    }
+    await postalInput.press('Enter');
 
     await page.waitForLoadState('networkidle');
 
@@ -80,12 +70,7 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.fill('6300');
 
-    const submitButton = page.locator('button[type="submit"]').first();
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-    } else {
-      await postalInput.press('Enter');
-    }
+    await postalInput.press('Enter');
 
     await page.waitForLoadState('networkidle');
 
@@ -109,12 +94,7 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.fill('2800');
 
-    const submitButton = page.locator('button[type="submit"]').first();
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-    } else {
-      await postalInput.press('Enter');
-    }
+    await postalInput.press('Enter');
 
     await page.waitForLoadState('networkidle');
 

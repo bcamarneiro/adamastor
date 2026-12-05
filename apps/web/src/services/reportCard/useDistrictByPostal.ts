@@ -9,26 +9,35 @@ interface DistrictResult {
 }
 
 /**
- * CP4 codes that span two districts.
- * Key: CP4 prefix, Value: name of the alternative district.
- * The mapped district is the one currently in our database;
- * the alternative is the other one that shares the same CP4.
+ * CP4 codes that span two districts. The database maps each CP4 to only one
+ * of them, and which one can differ between environments, so the choice is
+ * offered whichever of the two the lookup returns.
  */
-const AMBIGUOUS_CP4: Record<string, string> = {
-  '2100': 'Setúbal', // Santarém (Coruche) / Setúbal (Montijo)
-  '2495': 'Santarém', // Leiria (Batalha, Leiria) / Santarém (Ourém)
-  '2890': 'Setúbal', // Santarém (Benavente) / Setúbal (Alcochete)
-  '2965': 'Évora', // Setúbal (Palmela) / Évora (Vendas Novas)
-  '3020': 'Coimbra', // Aveiro (Mealhada) / Coimbra (Coimbra)
-  '3640': 'Viseu', // Guarda (Trancoso) / Viseu (Sernancelhe)
-  '4615': 'Porto', // Braga (Celorico de Basto) / Porto (Amarante, Felgueiras)
-  '4620': 'Porto', // Braga (Vizela) / Porto (Lousada)
-  '4815': 'Porto', // Braga (Guimarães, Vizela) / Porto (Felgueiras)
-  '4905': 'Viana do Castelo', // Braga (Barcelos) / Viana do Castelo
-  '5040': 'Vila Real', // Porto (Baião) / Vila Real (Mesão Frio, Peso da Régua)
-  '6250': 'Guarda', // Castelo Branco (Belmonte) / Guarda (Sabugal)
-  '6320': 'Guarda', // Castelo Branco (Penamacor) / Guarda (Sabugal)
+const AMBIGUOUS_CP4: Record<string, readonly [string, string]> = {
+  '2100': ['Santarém', 'Setúbal'], // Coruche / Montijo
+  '2495': ['Leiria', 'Santarém'], // Batalha, Leiria / Ourém
+  '2890': ['Santarém', 'Setúbal'], // Benavente / Alcochete
+  '2965': ['Setúbal', 'Évora'], // Palmela / Vendas Novas
+  '3020': ['Aveiro', 'Coimbra'], // Mealhada / Coimbra
+  '3640': ['Guarda', 'Viseu'], // Trancoso / Sernancelhe
+  '4615': ['Braga', 'Porto'], // Celorico de Basto / Amarante, Felgueiras
+  '4620': ['Braga', 'Porto'], // Vizela / Lousada
+  '4815': ['Braga', 'Porto'], // Guimarães, Vizela / Felgueiras
+  '4905': ['Braga', 'Viana do Castelo'], // Barcelos / Viana do Castelo
+  '5040': ['Porto', 'Vila Real'], // Baião / Mesão Frio, Peso da Régua
+  '6250': ['Castelo Branco', 'Guarda'], // Belmonte / Sabugal
+  '6320': ['Castelo Branco', 'Guarda'], // Penamacor / Sabugal
 };
+
+/** The other district sharing this CP4, or undefined if the CP4 is not ambiguous. */
+export function alternativeDistrictFor(
+  postalPrefix: string,
+  districtName: string
+): string | undefined {
+  const pair = AMBIGUOUS_CP4[postalPrefix];
+  if (!pair || !pair.includes(districtName)) return undefined;
+  return pair[0] === districtName ? pair[1] : pair[0];
+}
 
 async function findDistrictByPostal(postalCode: string): Promise<DistrictResult> {
   // Extract the first 4 digits from the postal code
@@ -68,8 +77,8 @@ async function findDistrictByPostal(postalCode: string): Promise<DistrictResult>
     return { district: null, error: 'Erro ao carregar dados do distrito', ambiguous: false };
   }
 
-  const ambiguousAlt = AMBIGUOUS_CP4[postalPrefix];
-  const isAmbiguous = !!ambiguousAlt && ambiguousAlt !== (district as District).name;
+  const ambiguousAlt = alternativeDistrictFor(postalPrefix, (district as District).name);
+  const isAmbiguous = !!ambiguousAlt;
 
   return {
     district: district as District,

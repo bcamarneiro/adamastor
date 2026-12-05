@@ -5,6 +5,7 @@ import MainNav from '@/components/MainNav';
 import { ReportCardDetail } from '@/components/ReportCard/ReportCardDetail';
 import { ShareButton } from '@/components/ReportCard/ShareButton';
 import { getDeputySchema, SEO } from '@/components/SEO';
+import { PartyVotesList } from '@/components/Votes/PartyVotesList';
 import { useDeputyDetail } from '@/services/reportCard/useDeputyDetail';
 import { useDeputyExtendedInfo } from '@/services/reportCard/useDeputyExtendedInfo';
 import { useNationalAverages } from '@/services/reportCard/useNationalAverages';
@@ -58,7 +59,7 @@ export function DeputyPage() {
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title={deputy.name}
-        description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}). Nota: ${deputy.grade || 'N/A'}. Vê a assiduidade, propostas e intervenções.`}
+        description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}. Presenças, votações do partido, propostas e intervenções, com dados oficiais do Parlamento.`}
         url={`/deputado/${deputyId}`}
         type="profile"
         structuredData={deputySchema}
@@ -79,6 +80,11 @@ export function DeputyPage() {
         </div>
 
         <ReportCardDetail deputy={deputy} averages={averages || null} extendedInfo={extendedInfo} />
+        {deputy.party_acronym && (
+          <div className="mt-6">
+            <PartyVotesList partyAcronym={deputy.party_acronym} />
+          </div>
+        )}
 
         {/* Cross-links Section */}
         <div className="mt-8 bg-neutral-1 rounded-xl p-6 border border-neutral-5">

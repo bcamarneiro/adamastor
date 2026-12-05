@@ -19,7 +19,8 @@ const allNavItems: NavItem[] = [
   { path: '/report-card', label: 'Deputados' },
   { path: '/parliament', label: 'Parlamento' },
   { path: '/partidos', label: 'Partidos' },
-  { path: '/ranking', label: 'Ranking' },
+  { path: '/votacoes', label: 'Votações' },
+  { path: '/ranking', label: 'Lista' },
   { path: '/initiatives', label: 'Iniciativas' },
   { path: '/about', label: 'Sobre' },
 ];

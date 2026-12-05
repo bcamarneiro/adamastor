@@ -13,7 +13,7 @@ test.describe('Leaderboard Page', () => {
     await page.waitForLoadState('networkidle');
 
     // Should have a section for high activity deputies
-    await expect(page.getByText(/maior atividade parlamentar/i).first()).toBeVisible();
+    await expect(page.getByText(/mais atividade registada/i).first()).toBeVisible();
   });
 
   test('should display low activity section', async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe('Leaderboard Page', () => {
     await page.waitForLoadState('networkidle');
 
     // Should have a section for low activity deputies
-    await expect(page.getByText(/menor atividade parlamentar/i).first()).toBeVisible();
+    await expect(page.getByText(/menos atividade registada/i).first()).toBeVisible();
   });
 
   test('should be able to switch between tabs', async ({ page }) => {

@@ -21,6 +21,7 @@ import type {
 } from '../../lib/supabase';
 import { useFeatureFlags } from '../../store/useFeatureFlags';
 import { HELP_TEXTS, HelpTooltip } from '../ui/HelpTooltip';
+import { AttendanceBreakdown } from './AttendanceBreakdown';
 import { ClassificationPanel } from './ClassificationPanel';
 import { GradeCircle, hasAttendanceData } from './GradeCircle';
 import { MetricBar } from './MetricBar';
@@ -76,6 +77,9 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
   const avgInterventions = averages?.avg_intervention_count || 0;
   const avgQuestions = averages?.avg_question_count || 0;
   const avgAttendance = averages?.avg_attendance_rate || 0;
+  const officialUrl = deputy.biography_id
+    ? `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${deputy.biography_id}`
+    : null;
 
   return (
     <div className="bg-neutral-1 rounded-xl shadow-lg overflow-hidden">
@@ -114,6 +118,18 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
                 <span className="text-accent-3">{deputy.district_name}</span>
               )}
             </div>
+            {officialUrl && (
+              <a
+                href={officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="official-profile-link"
+                className="inline-flex items-center gap-1 mt-3 text-sm underline hover:text-monochrome-white/80"
+              >
+                Ver perfil oficial no parlamento.pt
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
             {/* Biography badges */}
             {(deputy.profession || deputy.education) && (
               <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -175,7 +191,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
       <div className="p-6 space-y-6">
         <h2 className="text-lg font-semibold text-neutral-12 flex items-center">
           Atividade Parlamentar
-          <SourceIndicator sourceType="api" />
+          <SourceIndicator sourceType="api" sourceUrl={officialUrl} />
         </h2>
 
         <div data-testid="proposals-metric">
@@ -214,7 +230,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
                 <h3 className="text-base font-medium text-neutral-12 flex items-center gap-1">
                   Presenca em Plenario
                   <HelpTooltip content={HELP_TEXTS.attendance} />
-                  <SourceIndicator sourceType="scraper" />
+                  <SourceIndicator sourceType="scraper" sourceUrl={officialUrl} />
                 </h3>
               </div>
               <MetricBar
@@ -223,6 +239,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
                 average={avgAttendance}
                 isPercentage={true}
               />
+              <AttendanceBreakdown deputyId={deputy.id} />
             </div>
           )}
       </div>

@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import {
+  formatList,
+  ilikePattern,
+  officialUrl,
+  partyFilterExpr,
+  positionOf,
+  resultLabel,
+} from './votes';
+
+const vote = {
+  parties_favor: ['PSD', 'CDS-PP'],
+  parties_against: ['PS'],
+  parties_abstain: ['IL'],
+};
+
+describe('positionOf', () => {
+  it('classifica cada posição', () => {
+    expect(positionOf(vote, 'PSD')).toBe('favor');
+    expect(positionOf(vote, 'PS')).toBe('contra');
+    expect(positionOf(vote, 'IL')).toBe('abstenção');
+    expect(positionOf(vote, 'BE')).toBe('sem registo');
+  });
+  it('aguenta listas nulas', () => {
+    expect(
+      positionOf({ parties_favor: null, parties_against: null, parties_abstain: null }, 'PS')
+    ).toBe('sem registo');
+  });
+});
+
+describe('helpers', () => {
+  it('resultLabel', () => {
+    expect(resultLabel({ result: 'approved', is_unanimous: false })).toBe('Aprovado');
+    expect(resultLabel({ result: 'rejected', is_unanimous: false })).toBe('Rejeitado');
+    expect(resultLabel({ result: 'approved', is_unanimous: true })).toBe(
+      'Aprovado por unanimidade'
+    );
+  });
+  it('officialUrl', () => {
+    expect(officialUrl('123')).toContain('BID=123');
+  });
+  it('formatList', () => {
+    expect(formatList(['A', 'B'])).toBe('A, B');
+    expect(formatList([])).toBe('—');
+    expect(formatList(null)).toBe('—');
+  });
+  it('ilikePattern limpa caracteres especiais', () => {
+    expect(ilikePattern('  saúde, (SNS)  ')).toBe('%saúde SNS%');
+  });
+  it('partyFilterExpr cobre as três colunas', () => {
+    const e = partyFilterExpr('CDS-PP');
+    expect(e).toContain('parties_favor.cs.{"CDS-PP"}');
+    expect(e).toContain('parties_against.cs.{"CDS-PP"}');
+    expect(e).toContain('parties_abstain.cs.{"CDS-PP"}');
+  });
+});

@@ -85,7 +85,7 @@ export const HELP_TEXTS = {
   topWorkers:
     'Deputados com maior atividade parlamentar, considerando propostas apresentadas, intervencoes em debates e perguntas ao Governo.',
   bottomWorkers:
-    'Deputados com menor atividade parlamentar. A pontuacao baixa pode indicar falta de participacao nos trabalhos da Assembleia.',
+    'Deputados com menos atividade registada. A pontuacao conta propostas apresentadas, intervencoes em debates e perguntas ao Governo; nao inclui comissoes, trabalho no circulo ou cargos.',
   partyRanking:
     'Ranking calculado pela média das pontuações de todos os deputados ativos de cada partido na legislatura atual. A pontuação de cada deputado é baseada em propostas apresentadas, intervenções em debates e perguntas ao Governo. Partidos com mais deputados têm mais dados para a média, mas não são favorecidos na classificação.',
   districtRanking:

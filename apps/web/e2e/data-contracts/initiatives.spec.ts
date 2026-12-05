@@ -120,7 +120,7 @@ test('initiatives page voting results match API', async ({ page }) => {
   await page.waitForTimeout(500); // Wait for expansion animation
 
   // Check if voting information section is visible
-  const votingSection = page.locator('text=Voting Information').first();
+  const votingSection = page.locator('text=Informação de votação').first();
   const isVotingSectionVisible = await votingSection.isVisible().catch(() => false);
 
   if (!isVotingSectionVisible) {

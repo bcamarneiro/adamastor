@@ -75,7 +75,7 @@ const Hero = () => {
                 to="/report-card"
                 className="group inline-flex h-14 items-center justify-center rounded-full bg-white px-8 text-base font-semibold text-neutral-12 hover:bg-neutral-3 transition-all duration-200"
               >
-                Descobre o Teu Deputado
+                Ver os deputados do teu círculo
                 <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link

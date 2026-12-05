@@ -1,0 +1,75 @@
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { supabase } from '../../lib/supabase';
+import { ilikePattern, type PartyVote, partyFilterExpr, type VoteResult } from './votes';
+
+export const VOTES_PAGE_SIZE = 30;
+
+export interface VoteFilters {
+  party?: string | null;
+  result?: VoteResult | null;
+  search?: string;
+}
+
+async function fetchVotesPage(
+  filters: VoteFilters,
+  page: number,
+  pageSize: number
+): Promise<PartyVote[]> {
+  const search = filters.search?.trim();
+  const join = search ? 'initiatives!inner' : 'initiatives';
+  let q = supabase
+    .from('party_votes')
+    .select(
+      `initiative_id, session_number, voted_at, result, is_unanimous, parties_favor, parties_against, parties_abstain, ${join}(external_id, number, type, title)`
+    )
+    .order('voted_at', { ascending: false })
+    .order('initiative_id', { ascending: true })
+    .range(page * pageSize, page * pageSize + pageSize - 1);
+
+  if (filters.party) q = q.or(partyFilterExpr(filters.party));
+  if (filters.result) q = q.eq('result', filters.result);
+  if (search) q = q.ilike('initiatives.title', ilikePattern(search));
+
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as unknown as PartyVote[];
+}
+
+export function useRecentVotes(filters: VoteFilters, pageSize = VOTES_PAGE_SIZE) {
+  return useInfiniteQuery({
+    queryKey: [
+      'party-votes',
+      filters.party ?? null,
+      filters.result ?? null,
+      filters.search ?? '',
+      pageSize,
+    ],
+    queryFn: ({ pageParam }) => fetchVotesPage(filters, pageParam, pageSize),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) => (last.length === pageSize ? all.length : undefined),
+    placeholderData: keepPreviousData,
+    staleTime: 1000 * 60 * 30,
+  });
+}
+
+/** Last N votes where a party appears (for embedding in party/deputy pages). */
+export function usePartyRecentVotes(party: string | null | undefined, limit = 5) {
+  return useQuery({
+    queryKey: ['party-votes-party', party, limit],
+    queryFn: () => fetchVotesPage({ party }, 0, limit),
+    enabled: !!party,
+    staleTime: 1000 * 60 * 30,
+  });
+}
+
+export function useVoteParties() {
+  return useQuery({
+    queryKey: ['vote-parties'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('parties').select('acronym').order('acronym');
+      if (error) throw error;
+      return (data ?? []).map((p) => p.acronym as string);
+    },
+    staleTime: 1000 * 60 * 60,
+  });
+}
