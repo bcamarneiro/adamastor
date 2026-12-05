@@ -99,16 +99,6 @@ export const SEO_CONFIGS = {
     description:
       'Ranking completo dos deputados portugueses da legislatura atual, ordenados por atividade parlamentar registada.',
   },
-  battle: {
-    title: 'Battle Royale',
-    description:
-      'Compara dois deputados portugueses lado a lado. Analisa a atividade parlamentar de quem te representa.',
-  },
-  waste: {
-    title: 'Calculadora de Desperdício',
-    description:
-      'Calcula quanto do teu IRS vai para deputados com baixa assiduidade. Vê o impacto da falta de participação parlamentar.',
-  },
   parties: {
     title: 'Partidos',
     description:

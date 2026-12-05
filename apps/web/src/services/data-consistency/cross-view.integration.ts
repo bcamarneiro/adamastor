@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'bun:test';
  * Test Categories:
  * 1. Leaderboard vs Detail - Same deputy shows same stats
  * 2. Filter Consistency - Filtered results are subsets of unfiltered
- * 3. Waste Calculator - Aggregations match individual records
+ * 3. Grade Aggregations - Aggregations match individual records
  * 4. Ranking Order - Order by score matches order by rank
  *
  * Note: Tests will skip gracefully if no data is available in the database.
@@ -17,7 +17,6 @@ import { beforeAll, describe, expect, it } from 'bun:test';
  */
 import { createClient } from '@supabase/supabase-js';
 import type { DeputyDetail } from '../../lib/supabase';
-import { YEARLY_SALARY } from '../waste/constants';
 
 // Create a test client - uses local Supabase by default
 const supabaseUrl = process.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54321';
@@ -254,11 +253,11 @@ describe('Cross-View Data Consistency', () => {
     });
   });
 
-  describe('Waste Calculator Aggregations', () => {
+  describe('Grade Aggregations', () => {
     it('low performer count should match deputies with grade D or F', async () => {
       if (allActiveDeputies.length === 0) return; // Skip if no data
 
-      // Count from aggregation (like useWasteStats)
+      // Count from aggregation
       const { data: lowPerformers } = await supabase
         .from('deputy_details')
         .select('id')
@@ -280,7 +279,6 @@ describe('Cross-View Data Consistency', () => {
         allActiveDeputies.reduce((sum, d) => sum + (d.work_score || 0), 0) /
         allActiveDeputies.length;
 
-      // The calculation in useWasteStats
       const { data } = await supabase
         .from('deputy_details')
         .select('work_score')
@@ -291,25 +289,6 @@ describe('Cross-View Data Consistency', () => {
       const queryAverage = data.reduce((sum, d) => sum + (d.work_score || 0), 0) / data.length;
 
       expect(queryAverage).toBeCloseTo(manualAverage, 2);
-    });
-
-    it('total salary waste calculation should be consistent', async () => {
-      if (allActiveDeputies.length === 0) return; // Skip if no data
-
-      const { data: lowPerformers } = await supabase
-        .from('deputy_details')
-        .select('id')
-        .eq('is_active', true)
-        .in('grade', ['D', 'F']);
-
-      const expectedWaste = (lowPerformers?.length || 0) * YEARLY_SALARY;
-
-      // This should match useWasteStats.totalSalaryWaste
-      expect(expectedWaste).toBeGreaterThanOrEqual(0);
-
-      // Sanity check: waste should not exceed total budget
-      const totalBudget = allActiveDeputies.length * YEARLY_SALARY;
-      expect(expectedWaste).toBeLessThanOrEqual(totalBudget);
     });
   });
 

@@ -27,7 +27,6 @@ const renderWithRouter = (ui: any) => {
 
 // Default feature flags mock
 const defaultFlags = {
-  wasteCalculator: false,
   downloadImage: false,
   averageDisplay: true,
   questionCount: false,

@@ -105,6 +105,44 @@ describe('isActiveDeputy', () => {
   });
 });
 
+describe('isActiveDeputy uses the current situation', () => {
+  const TODAY = '2026-12-05';
+
+  it('is false when sworn in and later suspended to join the Government', () => {
+    const dep = createDeputy({
+      DepSituacao: [
+        { sioDes: 'Efetivo', sioDtInicio: '2025-06-03', sioDtFim: '2025-06-05' },
+        { sioDes: 'Suspenso(Eleito)', sioDtInicio: '2025-06-06', sioDtFim: null },
+      ],
+    });
+    expect(isActiveDeputy(dep, TODAY)).toBe(false);
+  });
+
+  it('is false when every situation has ended', () => {
+    const dep = createDeputy({
+      DepSituacao: [{ sioDes: 'Efetivo', sioDtInicio: '2025-06-03', sioDtFim: '2026-03-01' }],
+    });
+    expect(isActiveDeputy(dep, TODAY)).toBe(false);
+  });
+
+  it('is true for a substitute currently sitting', () => {
+    const dep = createDeputy({
+      DepSituacao: [
+        { sioDes: 'Suplente', sioDtInicio: '2025-06-03', sioDtFim: '2025-06-05' },
+        { sioDes: 'Efetivo Temporário', sioDtInicio: '2025-06-06', sioDtFim: null },
+      ],
+    });
+    expect(isActiveDeputy(dep, TODAY)).toBe(true);
+  });
+
+  it('treats an end date of today as still open', () => {
+    const dep = createDeputy({
+      DepSituacao: [{ sioDes: 'Efetivo', sioDtInicio: '2025-06-03', sioDtFim: TODAY }],
+    });
+    expect(isActiveDeputy(dep, TODAY)).toBe(true);
+  });
+});
+
 describe('getCurrentParty', () => {
   it('should return current party when no end date', () => {
     const dep = createDeputy({

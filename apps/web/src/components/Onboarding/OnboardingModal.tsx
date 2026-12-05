@@ -26,8 +26,7 @@ const ONBOARDING_STEPS = [
     id: 'explore',
     icon: BarChart3,
     title: 'Explora Mais',
-    description:
-      'Rankings, comparações entre partidos, batalhas de deputados e calculadora de desperdício.',
+    description: 'Rankings, comparações entre partidos e distritos.',
     cta: 'Explorar',
   },
 ];

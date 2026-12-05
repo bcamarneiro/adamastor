@@ -14,32 +14,6 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL(/\/ranking/);
   });
 
-  test('should navigate to battle page', async ({ page }) => {
-    await page.goto('/');
-
-    // Click on battle link (labeled "Battle Royale" in MainNav)
-    await page
-      .getByRole('link', { name: /battle royale/i })
-      .first()
-      .click();
-
-    // Should be on battle page
-    await expect(page).toHaveURL(/\/batalha/);
-  });
-
-  test('should navigate to waste calculator page', async ({ page }) => {
-    await page.goto('/');
-
-    // Click on waste calculator link (labeled "Calculadora" in MainNav)
-    await page
-      .getByRole('link', { name: /calculadora/i })
-      .first()
-      .click();
-
-    // Should be on waste calculator page
-    await expect(page).toHaveURL(/\/desperdicio/);
-  });
-
   // Issue #94: Add links to initiatives page
   // @see https://github.com/bcamarneiro/adamastor/issues/94
   test('should navigate to initiatives page from landing page', async ({ page }) => {
@@ -197,77 +171,6 @@ test.describe('Navigation', () => {
       }
     } else {
       // If there are no deputies, skip this test
-      test.skip();
-    }
-  });
-
-  // Issue #52: Battle Royale side-by-side results with profile links
-  // @see https://github.com/bcamarneiro/adamastor/issues/52
-  test('battle royale should show side-by-side results with profile links', async ({ page }) => {
-    await page.goto('/batalha');
-    await page.waitForLoadState('networkidle');
-
-    // Find deputy selectors (filter for visible inputs to avoid mobile menu search)
-    const textInputs = page.locator('input[type="text"]:visible');
-    const firstSelector = textInputs.first();
-    const secondSelector = textInputs.nth(1);
-
-    // Check if selectors are available
-    if ((await firstSelector.count()) === 0 || (await secondSelector.count()) === 0) {
-      test.skip();
-      return;
-    }
-
-    // Type to search for deputies (try common names)
-    await firstSelector.fill('silva');
-    await page.waitForTimeout(500);
-
-    // Select first deputy from dropdown if available
-    const firstOption = page.locator('[role="option"]').first();
-    if ((await firstOption.count()) > 0) {
-      await firstOption.click();
-    } else {
-      test.skip();
-      return;
-    }
-
-    // Search for second deputy
-    await secondSelector.fill('santos');
-    await page.waitForTimeout(500);
-
-    const secondOption = page.locator('[role="option"]').first();
-    if ((await secondOption.count()) > 0) {
-      await secondOption.click();
-    } else {
-      test.skip();
-      return;
-    }
-
-    // Find and click compare button
-    const compareButton = page.getByRole('button', { name: /comparar/i });
-    if ((await compareButton.count()) > 0) {
-      await compareButton.click();
-      await page.waitForTimeout(1000);
-
-      // Check for side-by-side results
-      const profileLinks = page.getByRole('link', { name: /ver perfil/i });
-      const linkCount = await profileLinks.count();
-
-      // Should have exactly 2 profile links (one for each deputy)
-      expect(linkCount).toBe(2);
-
-      // Verify links point to deputy profiles
-      const firstLink = profileLinks.first();
-      const firstHref = await firstLink.getAttribute('href');
-      expect(firstHref).toMatch(/\/deputado\//);
-
-      const secondLink = profileLinks.nth(1);
-      const secondHref = await secondLink.getAttribute('href');
-      expect(secondHref).toMatch(/\/deputado\//);
-
-      // Verify links are different (comparing different deputies)
-      expect(firstHref).not.toBe(secondHref);
-    } else {
       test.skip();
     }
   });

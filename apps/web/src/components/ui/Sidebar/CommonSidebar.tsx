@@ -11,8 +11,6 @@ const CommonSidebar = () => {
     { path: '/', label: 'Início' },
     { path: '/report-card', label: 'Deputados' },
     { path: '/ranking', label: 'Ranking' },
-    { path: '/desperdicio', label: 'Calculadora' },
-    { path: '/batalha', label: 'Battle Royale' },
     { path: '/about', label: 'Sobre' },
   ];
 

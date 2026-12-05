@@ -22,7 +22,7 @@ import type {
 import { useFeatureFlags } from '../../store/useFeatureFlags';
 import { HELP_TEXTS, HelpTooltip } from '../ui/HelpTooltip';
 import { ClassificationPanel } from './ClassificationPanel';
-import { GradeCircle } from './GradeCircle';
+import { GradeCircle, hasAttendanceData } from './GradeCircle';
 import { MetricBar } from './MetricBar';
 
 function SourceIndicator({
@@ -150,7 +150,12 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
             </div>
           </div>
           <div className="flex flex-col items-center">
-            <GradeCircle grade={deputy.grade} score={deputy.work_score} size="lg" />
+            <GradeCircle
+              grade={deputy.grade}
+              score={deputy.work_score}
+              hasData={hasAttendanceData(deputy)}
+              size="lg"
+            />
             <span className="text-xs text-neutral-9 mt-1">Pontuação</span>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { forwardRef } from 'react';
 import { useFeatureFlags } from '@/store/useFeatureFlags';
 import type { DeputyDetail } from '../../lib/supabase';
-import { GradeCircle } from './GradeCircle';
+import { GradeCircle, hasAttendanceData } from './GradeCircle';
 
 interface ShareableCardProps {
   deputy: DeputyDetail;
@@ -52,7 +52,12 @@ export const ShareableCard = forwardRef<HTMLDivElement, ShareableCardProps>(({ d
 
         {/* Grade */}
         <div className="mb-10">
-          <GradeCircle grade={deputy.grade} score={deputy.work_score} size="lg" />
+          <GradeCircle
+            grade={deputy.grade}
+            score={deputy.work_score}
+            hasData={hasAttendanceData(deputy)}
+            size="lg"
+          />
         </div>
 
         {/* Metrics */}
