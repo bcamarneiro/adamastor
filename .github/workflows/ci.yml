@@ -173,6 +173,14 @@ jobs:
           path: apps/web/dist
 
       # Start Supabase fresh - db reset runs synchronously and creates clean state
+      - name: Free Supabase ports
+        run: |
+          sudo ss -ltnp | grep -E ':5432[0-9]' || true
+          docker ps -a
+          sudo systemctl stop postgresql 2>/dev/null || true
+          docker rm -f $(docker ps -aq) 2>/dev/null || true
+          sudo ss -ltnp | grep -E ':5432[0-9]' || true
+
       - name: Start Supabase local
         run: |
           npx supabase@2.75.0 stop --no-backup 2>/dev/null || true
