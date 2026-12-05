@@ -47,7 +47,9 @@ async function runSync(options: SyncOptions = {}): Promise<number> {
   // Hashes are always computed so sync_state (data freshness) is updated even in force mode.
   {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log(options.force ? 'CHECKING FOR CHANGES (force: transform runs anyway)' : 'CHECKING FOR CHANGES');
+    console.log(
+      options.force ? 'CHECKING FOR CHANGES (force: transform runs anyway)' : 'CHECKING FOR CHANGES'
+    );
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
     const datasetNames = DATASETS.map((d) => d.name);

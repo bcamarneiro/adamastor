@@ -78,7 +78,6 @@ async function fetchWithRetry(url: string, retries = MAX_RETRIES): Promise<strin
   throw lastError || new Error('Fetch failed after retries');
 }
 
-
 /**
  * Fetch list of all plenary meetings from the main page
  */
