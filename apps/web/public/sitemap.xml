@@ -2,159 +2,159 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Landing Page -->
   <url>
-    <loc>https://debaixodolho.pt/</loc>
+    <loc>https://adamastor-prod.vercel.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <!-- Report Card Entry -->
   <url>
-    <loc>https://debaixodolho.pt/report-card</loc>
+    <loc>https://adamastor-prod.vercel.app/report-card</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- Leaderboard / Ranking -->
   <url>
-    <loc>https://debaixodolho.pt/ranking</loc>
+    <loc>https://adamastor-prod.vercel.app/ranking</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- Parties -->
   <url>
-    <loc>https://debaixodolho.pt/partidos</loc>
+    <loc>https://adamastor-prod.vercel.app/partidos</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/partidos/comparar</loc>
+    <loc>https://adamastor-prod.vercel.app/partidos/comparar</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <!-- Votes -->
   <url>
-    <loc>https://debaixodolho.pt/votacoes</loc>
+    <loc>https://adamastor-prod.vercel.app/votacoes</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- About Page -->
   <url>
-    <loc>https://debaixodolho.pt/about</loc>
+    <loc>https://adamastor-prod.vercel.app/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
 
   <!-- Districts - Dynamic pages (main ones listed) -->
   <url>
-    <loc>https://debaixodolho.pt/distrito/lisboa</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/lisboa</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/porto</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/porto</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/braga</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/braga</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/setubal</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/setubal</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/aveiro</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/aveiro</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/leiria</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/leiria</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/faro</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/faro</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/santarem</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/santarem</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/coimbra</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/coimbra</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/viseu</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/viseu</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/madeira</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/madeira</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/acores</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/acores</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/viana-do-castelo</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/viana-do-castelo</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/vila-real</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/vila-real</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/braganca</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/braganca</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/guarda</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/guarda</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/castelo-branco</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/castelo-branco</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/portalegre</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/portalegre</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/evora</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/evora</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/beja</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/beja</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/europa</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/europa</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://debaixodolho.pt/distrito/fora-da-europa</loc>
+    <loc>https://adamastor-prod.vercel.app/distrito/fora-da-europa</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>

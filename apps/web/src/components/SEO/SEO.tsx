@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 
 // TODO: Update to actual domain when acquired
-const BASE_URL = 'https://debaixodolho.pt';
+const BASE_URL = 'https://adamastor-prod.vercel.app';
 const SITE_NAME = "Debaixo d'olho";
 const DEFAULT_OG_IMAGE = '/og-image.png';
 

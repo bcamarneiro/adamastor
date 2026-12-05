@@ -65,6 +65,6 @@
 
   <!-- URL -->
   <text x="600" y="580" font-family="system-ui, -apple-system, sans-serif" font-size="20" fill="#666666" text-anchor="middle">
-    debaixodolho.pt
+    adamastor-prod.vercel.app
   </text>
 </svg>

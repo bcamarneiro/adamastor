@@ -103,7 +103,7 @@ export const ShareableCard = forwardRef<HTMLDivElement, ShareableCardProps>(({ d
           />
           <div className="text-lg text-neutral-11">Escaneia para ver mais</div>
         </div>
-        <div className="text-xl text-neutral-9">debaixodolho.pt</div>
+        <div className="text-xl text-neutral-9">{window.location.host}</div>
       </div>
     </div>
   );

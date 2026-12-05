@@ -40,7 +40,7 @@ export function PartyVotesList({ partyAcronym, limit = 5 }: PartyVotesListProps)
           const pos = positionOf(v, partyAcronym);
           return (
             <li
-              key={`${v.initiative_id}-${v.voted_at}`}
+              key={`${v.initiative_id}-${v.voted_at}-${v.session_number}`}
               className="rounded-lg border border-neutral-6 bg-neutral-1 p-3"
             >
               <div className="flex items-start justify-between gap-2">
