@@ -11,7 +11,7 @@ const ONBOARDING_STEPS = [
     icon: null, // Will use logo
     title: "Bem-vindo ao Debaixo d'olho!",
     description:
-      'Transparência parlamentar: acompanha o trabalho dos teus deputados em tempo real.',
+      'Transparência parlamentar: acompanha o trabalho dos teus deputados, com dados oficiais do Parlamento.',
     cta: 'Começar',
   },
   {
