@@ -33,6 +33,13 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- Votes -->
+  <url>
+    <loc>https://debaixodolho.pt/votacoes</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- About Page -->
   <url>
     <loc>https://debaixodolho.pt/about</loc>

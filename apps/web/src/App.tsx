@@ -52,6 +52,7 @@ const MethodologyPage = lazy(() =>
 const ContributePage = lazy(() =>
   import('./pages/ContributePage').then((m) => ({ default: m.ContributePage }))
 );
+const VotesPage = lazy(() => import('./pages/VotesPage/VotesPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -117,6 +118,8 @@ const App = () => {
             {/* Districts Feature */}
             <Route path="distritos" element={<DistrictsPage />} />
             <Route path="distritos/comparar" element={<DistrictComparisonPage />} />
+
+            <Route path="votacoes" element={<VotesPage />} />
 
             <Route path="privacidade" element={<PrivacidadePage />} />
 
