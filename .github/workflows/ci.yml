@@ -134,7 +134,7 @@ jobs:
 
   # E2E tests run on PRs and direct pushes to main
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright here does not support ubuntu 26.04 (ubuntu-latest)
     needs: build
     if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     steps:
