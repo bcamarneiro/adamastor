@@ -27,8 +27,8 @@ This document provides guidelines for AI agents (Cursor, GitHub Copilot, Claude 
 
 ### Branching Strategy
 
-- **All PRs target `staging`** - Never create PRs directly to `main`
-- **Create feature branches from `staging`** - `git checkout staging && git pull && git checkout -b <type>/issue-<n>-<desc>`
+- **All PRs target `main`** - there is no staging branch
+- **Create feature branches from `main`** - `git checkout main && git pull && git checkout -b <type>/issue-<n>-<desc>`
 - **Branch naming**: `fix/`, `feat/`, `refactor/`, `docs/`, `chore/` + issue number + short description
 
 ---
@@ -478,7 +478,7 @@ test('postal code 3700 should map to Aveiro district', async ({ page }) => {
 - [ ] Fix the bug
 - [ ] Add E2E test to the appropriate spec file referencing the issue
 - [ ] Verify test passes locally: `cd apps/web && npx playwright test <spec-file>`
-- [ ] Create PR targeting `staging` and linking to the issue
+- [ ] Create PR targeting `main` and linking to the issue
 
 ### E2E Data Contract Testing
 

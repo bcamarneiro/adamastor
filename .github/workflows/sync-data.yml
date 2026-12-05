@@ -1,18 +1,11 @@
 name: Sync Data
 
+# One branch, one environment: the daily sync runs the code on main against production.
 on:
   schedule:
-    - cron: "0 6 * * *" # Daily at 6 AM UTC (staging)
-    - cron: "0 7 * * *" # Daily at 7 AM UTC (production)
+    - cron: "0 7 * * *" # Daily at 7 AM UTC
   workflow_dispatch:
     inputs:
-      environment:
-        description: 'Target environment'
-        required: true
-        type: choice
-        options:
-          - staging
-          - production
       force:
         description: 'Force full sync (ignore hash comparison)'
         type: boolean
@@ -23,9 +16,6 @@ on:
         default: false
   workflow_call:
     inputs:
-      environment:
-        required: true
-        type: string
       force:
         required: false
         type: boolean
@@ -39,92 +29,36 @@ permissions:
   contents: read
   issues: write
 
-jobs:
-  # Determine which environment to sync based on trigger
-  determine-environment:
-    runs-on: ubuntu-latest
-    outputs:
-      environment: ${{ steps.env.outputs.environment }}
-    steps:
-      - name: Determine environment
-        id: env
-        run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            # Check which cron triggered this
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" = "06" ]; then
-              echo "environment=staging" >> $GITHUB_OUTPUT
-            else
-              echo "environment=production" >> $GITHUB_OUTPUT
-            fi
-          elif [ -n "${{ inputs.environment }}" ]; then
-            echo "environment=${{ inputs.environment }}" >> $GITHUB_OUTPUT
-          else
-            echo "environment=staging" >> $GITHUB_OUTPUT
-          fi
+concurrency:
+  group: sync-data
+  cancel-in-progress: false
 
+jobs:
   sync:
     runs-on: ubuntu-latest
-    needs: determine-environment
-    environment: ${{ needs.determine-environment.outputs.environment }}
+    environment: production
     steps:
-      # For production: checkout the latest release tag
-      - name: Get latest release tag (production only)
-        if: needs.determine-environment.outputs.environment == 'production'
-        id: latest_release
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const releases = await github.rest.repos.listReleases({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              per_page: 1
-            });
-            if (releases.data.length === 0) {
-              console.log('No releases found. Skipping production sync.');
-              core.setOutput('skip', 'true');
-              return;
-            }
-            const tag = releases.data[0].tag_name;
-            core.setOutput('tag', tag);
-            core.setOutput('skip', 'false');
-            console.log(`Using release: ${tag}`);
-
-      - name: Skip if no release (production)
-        if: needs.determine-environment.outputs.environment == 'production' && steps.latest_release.outputs.skip == 'true'
-        run: |
-          echo "::warning::No releases found. Create a release first before production can sync."
-          exit 0
-
-      # Checkout appropriate ref based on environment
       - name: Checkout code
-        if: needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true'
         uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.determine-environment.outputs.environment == 'production' && steps.latest_release.outputs.tag || 'staging' }}
 
       - name: Setup Bun
-        if: needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Install dependencies
-        if: needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true'
         run: bun install
         working-directory: apps/watcher
 
       - name: Cache snapshots
-        if: needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true'
         uses: actions/cache@v5
         with:
           path: apps/watcher/snapshots
-          key: sync-snapshots-${{ needs.determine-environment.outputs.environment }}-${{ github.run_id }}
+          key: sync-snapshots-production-${{ github.run_id }}
           restore-keys: |
-            sync-snapshots-${{ needs.determine-environment.outputs.environment }}-
+            sync-snapshots-production-
 
       - name: Verify Parliament API availability
-        if: needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true'
         id: api_health
         run: |
           echo "Checking Parliament API availability..."
@@ -177,7 +111,6 @@ jobs:
           exit 1
 
       - name: Sync data
-        if: needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true'
         env:
           B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
           B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
@@ -185,7 +118,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          ENVIRONMENT: ${{ needs.determine-environment.outputs.environment }}
+          ENVIRONMENT: production
         run: |
           echo "Syncing to $ENVIRONMENT"
           FORCE_FLAG="${{ inputs.force }}"
@@ -198,11 +131,10 @@ jobs:
         working-directory: apps/watcher
 
       - name: Sync photos to Supabase Storage
-        if: needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ENVIRONMENT: ${{ needs.determine-environment.outputs.environment }}
+          ENVIRONMENT: production
         run: |
           echo "Syncing photos for $ENVIRONMENT..."
           # Only use --force if explicitly requested, otherwise incremental sync
@@ -215,8 +147,7 @@ jobs:
         working-directory: apps/watcher
 
       # Smoke test for production
-      - name: Smoke test (production only)
-        if: needs.determine-environment.outputs.environment == 'production' && steps.latest_release.outputs.skip != 'true'
+      - name: Smoke test
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -248,18 +179,28 @@ jobs:
           echo "Smoke tests passed"
 
       - name: Notify on failure
-        if: failure() && (needs.determine-environment.outputs.environment != 'production' || steps.latest_release.outputs.skip != 'true')
+        if: failure()
         uses: actions/github-script@v9
         with:
           script: |
-            const env = '${{ needs.determine-environment.outputs.environment }}';
-            const labels = ['bug', 'sync'];
-            if (env === 'production') labels.push('production');
-
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: `Sync failed (${env}) - ${new Date().toISOString().split('T')[0]}`,
-              body: `The ${env} sync workflow failed.\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
-              labels: labels
+            // One open issue per outage: comment on it instead of opening a new one every day.
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const today = new Date().toISOString().split('T')[0];
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'sync', per_page: 1,
             });
+            if (open.length > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: open[0].number,
+                body: `Failed again on ${today}: ${run}`,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title: 'Data sync is failing',
+                body: `The sync failed on ${today}.\n\nRun: ${run}\n\nNew failures are added as comments. Close this issue once the sync is green again.`,
+                labels: ['bug', 'sync', 'production'],
+              });
+            }

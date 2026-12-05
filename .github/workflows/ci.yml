@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
   pull_request:
-    branches: [main, staging]
+    branches: [main]
 
 jobs:
   # Security: Scan for leaked secrets
@@ -132,11 +132,11 @@ jobs:
           path: apps/web/dist
           retention-days: 1
 
-  # E2E tests run on PRs and direct pushes to staging
+  # E2E tests run on PRs and direct pushes to main
   e2e:
     runs-on: ubuntu-latest
     needs: build
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     steps:
       - uses: actions/checkout@v6
 
