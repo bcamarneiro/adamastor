@@ -60,8 +60,8 @@ const InitiativeDetails: React.FC = () => {
     return (
       <div className="w-full h-full flex items-center justify-center">
         <div className="text-red-600 text-center">
-          <h2 className="text-xl font-bold mb-2">Error loading initiative</h2>
-          <p>{error instanceof Error ? error.message : 'An unexpected error occurred'}</p>
+          <h2 className="text-xl font-bold mb-2">Erro ao carregar a iniciativa</h2>
+          <p>{error instanceof Error ? error.message : 'Ocorreu um erro inesperado'}</p>
         </div>
       </div>
     );
@@ -70,7 +70,7 @@ const InitiativeDetails: React.FC = () => {
   if (!initiative) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <p className="text-neutral-8">Initiative not found</p>
+        <p className="text-neutral-8">Iniciativa não encontrada</p>
       </div>
     );
   }

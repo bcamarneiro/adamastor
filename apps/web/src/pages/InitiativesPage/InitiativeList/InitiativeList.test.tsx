@@ -362,7 +362,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.getByText('Error loading initiatives')).toBeTruthy();
+      expect(screen.getByText('Erro ao carregar as iniciativas')).toBeTruthy();
       expect(screen.getByText('Network error')).toBeTruthy();
     });
 
@@ -374,7 +374,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.getByText('An unexpected error occurred')).toBeTruthy();
+      expect(screen.getByText('Ocorreu um erro inesperado')).toBeTruthy();
     });
 
     it('should display error message when isError is true', () => {
@@ -386,7 +386,7 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Should display the error heading
-      expect(screen.getByRole('heading', { name: 'Error loading initiatives' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Erro ao carregar as iniciativas' })).toBeTruthy();
     });
 
     it('should display the correct error message from Error instance', () => {
@@ -410,7 +410,7 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Should show the fallback message
-      expect(screen.getByText('An unexpected error occurred')).toBeTruthy();
+      expect(screen.getByText('Ocorreu um erro inesperado')).toBeTruthy();
     });
 
     it('should display fallback message when error is null', () => {
@@ -422,7 +422,7 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Should show the fallback message
-      expect(screen.getByText('An unexpected error occurred')).toBeTruthy();
+      expect(screen.getByText('Ocorreu um erro inesperado')).toBeTruthy();
     });
 
     it('should display error in a centered container', () => {
@@ -582,7 +582,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.queryByText('Error loading initiatives')).toBeNull();
+      expect(screen.queryByText('Erro ao carregar as iniciativas')).toBeNull();
     });
 
     it('should display the table when data is loaded successfully', () => {
