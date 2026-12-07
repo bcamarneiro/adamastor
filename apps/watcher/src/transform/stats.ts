@@ -171,8 +171,8 @@ export async function recalculateAllStats(): Promise<void> {
   const { error } = await supabase.rpc('recalculate_all_stats');
 
   if (error) {
-    console.error('  ❌ Error recalculating stats:', error.message);
-    return;
+    // Lançar, não engolir: de 30/12/2025 a 06/12/2026 a função falhou todos os dias sem ninguém saber.
+    throw new Error(`recalculate_all_stats failed: ${error.message}`);
   }
 
   console.log('✅ Recalculated all work scores and rankings\n');

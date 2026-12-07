@@ -13,6 +13,10 @@ on:
         description: 'Type "migrate" to push migrations to production'
         required: true
         type: string
+      file:
+        description: 'Optional: apply only this migration (e.g. supabase/migrations/2026..._x.sql) and record it in the history'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -32,9 +36,27 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v2
         with:
-          version: 2.75.0
+          version: 2.117.0
+
+      - name: Apply one migration to production
+        if: inputs.file != ''
+        run: |
+          set -euo pipefail
+          case "$FILE" in supabase/migrations/*.sql) ;; *) echo "not a migration file"; exit 1 ;; esac
+          test -f "$FILE"
+          supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
+          supabase db query --linked -f "$FILE"
+          base=$(basename "$FILE" .sql)
+          version=${base%%_*}
+          name=${base#*_}
+          supabase db query --linked "insert into supabase_migrations.schema_migrations (version, name) values ('$version', '$name') on conflict (version) do nothing"
+        env:
+          FILE: ${{ inputs.file }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
 
       - name: Push migrations to production
+        if: inputs.file == ''
         run: |
           supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
           supabase db push --include-all
