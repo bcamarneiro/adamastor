@@ -407,7 +407,7 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
 
-        expect(screen.getByText('Intervencoes em debates')).toBeTruthy();
+        expect(screen.getByText('Intervenções em debates')).toBeTruthy();
       });
 
       it('should render interventions count', () => {

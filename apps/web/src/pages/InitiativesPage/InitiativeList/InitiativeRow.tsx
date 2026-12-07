@@ -270,7 +270,7 @@ const InitiativeRow = memo(function InitiativeRow({
               {/* Related Initiatives */}
               {relatedInitiatives.length > 0 && (
                 <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-3">Related Initiatives</h4>
+                  <h4 className="font-medium text-sm text-neutral-11 mb-3">Iniciativas relacionadas</h4>
                   <div className="grid gap-3">
                     {relatedInitiatives.map((relatedInitiative) => (
                       <Link
