@@ -204,7 +204,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
 
         <div>
           <div className="flex items-center gap-1 mb-2">
-            <span className="text-sm font-medium text-neutral-11">Intervencoes em debates</span>
+            <span className="text-sm font-medium text-neutral-11">Intervenções em debates</span>
             <HelpTooltip content={HELP_TEXTS.interventions} />
           </div>
           <MetricBar label="" value={deputy.intervention_count} average={avgInterventions} />

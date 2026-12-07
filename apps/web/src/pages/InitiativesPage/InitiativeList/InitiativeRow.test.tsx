@@ -534,7 +534,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Related Initiatives')).toBeTruthy();
+      expect(screen.getByText('Iniciativas relacionadas')).toBeTruthy();
       expect(screen.getByText('#100/XVI/1')).toBeTruthy();
       expect(screen.getByText('#101/XVI/1')).toBeTruthy();
       expect(screen.getByText('Related Initiative 1')).toBeTruthy();
@@ -551,7 +551,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.queryByText('Related Initiatives')).toBeNull();
+      expect(screen.queryByText('Iniciativas relacionadas')).toBeNull();
     });
 
     it('should link related initiatives to their detail pages', () => {
