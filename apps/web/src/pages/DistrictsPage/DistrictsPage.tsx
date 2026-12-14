@@ -104,7 +104,7 @@ export function DistrictsPage() {
         {districts && (
           <div className="space-y-3">
             <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-1">
-              Ranking por Pontuacao Media
+              Ranking por Pontuação Média
               <HelpTooltip content={HELP_TEXTS.districtRanking} />
             </h2>
             {districts.map((district, index) => (
