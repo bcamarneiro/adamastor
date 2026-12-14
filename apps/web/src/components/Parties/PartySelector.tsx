@@ -60,7 +60,7 @@ export function PartySelector({ label, selected, onSelect, excludeId }: PartySel
           </div>
         </div>
         <div className="mt-2 text-sm">
-          <span className="text-neutral-10">Pontuacao media: </span>
+          <span className="text-neutral-10">Pontuação média: </span>
           <span className="font-semibold text-neutral-12">
             {selected.avg_work_score?.toFixed(1) ?? 'N/A'}
           </span>
