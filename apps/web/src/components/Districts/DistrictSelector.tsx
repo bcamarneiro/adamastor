@@ -41,7 +41,7 @@ export function DistrictSelector({ label, selected, onSelect, excludeId }: Distr
           <button
             onClick={handleClear}
             className="p-1 hover:bg-neutral-3 rounded-full transition-colors"
-            aria-label="Limpar selecao"
+            aria-label="Limpar seleção"
           >
             <X className="w-4 h-4 text-neutral-9" />
           </button>
@@ -56,7 +56,7 @@ export function DistrictSelector({ label, selected, onSelect, excludeId }: Distr
           </div>
         </div>
         <div className="mt-2 text-sm">
-          <span className="text-neutral-10">Pontuacao media: </span>
+          <span className="text-neutral-10">Pontuação média: </span>
           <span className="font-semibold text-neutral-12">
             {selected.avg_work_score?.toFixed(1) ?? 'N/A'}
           </span>

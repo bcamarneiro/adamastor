@@ -38,7 +38,7 @@ export function DeputyPage() {
       <div className="min-h-screen bg-neutral-2 flex flex-col">
         <MainNav scrollY={0} />
         <main className="flex-1 flex flex-col items-center justify-center p-4">
-          <h1 className="text-2xl font-bold text-neutral-12 mb-4">Deputado nao encontrado</h1>
+          <h1 className="text-2xl font-bold text-neutral-12 mb-4">Deputado não encontrado</h1>
           <button onClick={() => navigate(-1)} className="text-accent-9 hover:underline">
             Voltar ao inicio
           </button>

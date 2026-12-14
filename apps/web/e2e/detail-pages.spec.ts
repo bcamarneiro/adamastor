@@ -61,7 +61,7 @@ test.describe('Direct-URL detail routes (ADA-211)', () => {
       await expect(page.getByText(deputyName, { exact: false }).first()).toBeVisible();
 
       // The "not found" fallback must NOT be visible.
-      await expect(page.getByText(/Deputado nao encontrado/i)).toHaveCount(0);
+      await expect(page.getByText(/Deputado n[aã]o encontrado/i)).toHaveCount(0);
     });
   });
 
@@ -90,7 +90,7 @@ test.describe('Direct-URL detail routes (ADA-211)', () => {
       await expect(page.getByText(districtName, { exact: false }).first()).toBeVisible();
 
       // The "not found" fallback must NOT be visible.
-      await expect(page.getByText(/Distrito nao encontrado/i)).toHaveCount(0);
+      await expect(page.getByText(/Distrito n[aã]o encontrado/i)).toHaveCount(0);
     });
   });
 

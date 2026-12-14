@@ -237,7 +237,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Timeline Progress')).toBeTruthy();
+      expect(screen.getByText('Progresso no tempo')).toBeTruthy();
       // "Entrada" and "Discussão" appear multiple times (in badge and in timeline), so use getAllByText
       expect(screen.getAllByText('Entrada').length).toBeGreaterThan(0);
       expect(screen.getAllByText('Discussão').length).toBeGreaterThan(0);
@@ -254,7 +254,7 @@ describe('InitiativeRow', () => {
       );
 
       // The initiative spans from Jan 15 to Mar 20, which is ~65 days
-      expect(screen.getByText(/\d+ days in process/)).toBeTruthy();
+      expect(screen.getByText(/\d+ dias em processo/)).toBeTruthy();
     });
 
     it('should display initiative type correctly', () => {
@@ -369,7 +369,7 @@ describe('InitiativeRow', () => {
       );
 
       // FaVoteYea icon should have title "Has voting phases" - rendered as SVG title element
-      const votingIcon = screen.queryByTitle('Has voting phases');
+      const votingIcon = screen.queryByTitle('Tem fases de votação');
       expect(votingIcon).toBeTruthy();
     });
 
@@ -402,8 +402,8 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Voting Information')).toBeTruthy();
-      expect(screen.getByText('Voting Phases')).toBeTruthy();
+      expect(screen.getByText('Informação de votação')).toBeTruthy();
+      expect(screen.getByText('Fases de votação')).toBeTruthy();
       expect(screen.getAllByText('Votação na generalidade').length).toBeGreaterThan(0);
     });
 
@@ -417,7 +417,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.queryByText('Voting Information')).toBeNull();
+      expect(screen.queryByText('Informação de votação')).toBeNull();
     });
   });
 
@@ -452,7 +452,7 @@ describe('InitiativeRow', () => {
       );
 
       // FaClock icon should have title "Long running initiative" - rendered as SVG title element
-      const clockIcon = screen.queryByTitle('Long running initiative');
+      const clockIcon = screen.queryByTitle('Iniciativa de longa duração');
       expect(clockIcon).toBeTruthy();
     });
 
@@ -485,7 +485,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText(/longer than usual/)).toBeTruthy();
+      expect(screen.getByText(/mais tempo do que o habitual/)).toBeTruthy();
     });
 
     it('should show "relatively quick" for initiatives under 30 days', () => {
@@ -517,7 +517,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText(/relatively quick/)).toBeTruthy();
+      expect(screen.getByText(/relativamente rápida/)).toBeTruthy();
     });
   });
 
@@ -828,7 +828,7 @@ describe('InitiativeRow', () => {
       );
 
       // Should render without errors - dates should be formatted
-      expect(screen.getByText('Timeline Progress')).toBeTruthy();
+      expect(screen.getByText('Progresso no tempo')).toBeTruthy();
     });
   });
 });

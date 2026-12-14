@@ -115,9 +115,11 @@ const InitiativeRow = memo(function InitiativeRow({
             <span className="inline-flex px-2 py-1 rounded-full text-sm bg-neutral-2">
               {initiative.latestEvent.Fase?.trim()}
             </span>
-            {hasVotingPhases && <FaVoteYea className="text-neutral-11" title="Has voting phases" />}
+            {hasVotingPhases && (
+              <FaVoteYea className="text-neutral-11" title="Tem fases de votação" />
+            )}
             {duration > 180 && (
-              <FaClock className="text-neutral-11" title="Long running initiative" />
+              <FaClock className="text-neutral-11" title="Iniciativa de longa duração" />
             )}
           </div>
         </div>
@@ -156,16 +158,16 @@ const InitiativeRow = memo(function InitiativeRow({
 
               {/* Timeline Progress */}
               <div>
-                <h4 className="font-medium text-sm text-neutral-11 mb-3">Timeline Progress</h4>
+                <h4 className="font-medium text-sm text-neutral-11 mb-3">Progresso no tempo</h4>
                 <div className="bg-neutral-2 p-4 rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <FaClock className="text-neutral-11" />
                     <span className="text-sm">
-                      {duration} days in process
+                      {duration} dias em processo
                       {duration > 180
-                        ? ' (longer than usual)'
+                        ? ' (mais tempo do que o habitual)'
                         : duration < 30
-                          ? ' (relatively quick)'
+                          ? ' (relativamente rápida)'
                           : ''}
                     </span>
                   </div>
@@ -208,11 +210,13 @@ const InitiativeRow = memo(function InitiativeRow({
               {/* Voting Information */}
               {hasVotingPhases && (
                 <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-3">Voting Information</h4>
+                  <h4 className="font-medium text-sm text-neutral-11 mb-3">
+                    Informação de votação
+                  </h4>
                   <div className="bg-neutral-2 p-4 rounded-lg">
                     <div className="flex items-center gap-2 mb-3">
                       <FaVoteYea className="text-neutral-11" />
-                      <span className="text-sm font-medium">Voting Phases</span>
+                      <span className="text-sm font-medium">Fases de votação</span>
                     </div>
                     <div className="space-y-3">
                       {initiative.IniEventos.filter((event) =>
