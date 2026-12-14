@@ -495,8 +495,8 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} averages={averages} />);
 
-        // MetricBar shows average as rounded integer: "da media (13)" for avg 12.5
-        expect(screen.getByText(/da media \(13\)/i)).toBeTruthy();
+        // MetricBar shows average as rounded integer: "da média (13)" for avg 12.5
+        expect(screen.getByText(/da média \(13\)/i)).toBeTruthy();
       });
     });
   });
