@@ -156,16 +156,16 @@ const InitiativeRow = memo(function InitiativeRow({
 
               {/* Timeline Progress */}
               <div>
-                <h4 className="font-medium text-sm text-neutral-11 mb-3">Timeline Progress</h4>
+                <h4 className="font-medium text-sm text-neutral-11 mb-3">Progresso no tempo</h4>
                 <div className="bg-neutral-2 p-4 rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <FaClock className="text-neutral-11" />
                     <span className="text-sm">
-                      {duration} days in process
+                      {duration} dias em processo
                       {duration > 180
-                        ? ' (longer than usual)'
+                        ? ' (mais tempo do que o habitual)'
                         : duration < 30
-                          ? ' (relatively quick)'
+                          ? ' (relativamente rápida)'
                           : ''}
                     </span>
                   </div>
