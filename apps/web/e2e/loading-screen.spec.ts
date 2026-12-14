@@ -45,7 +45,7 @@ test.describe('Loading Screen', () => {
 
       // Verify accessible attributes
       await expect(loadingScreen).toHaveAttribute('aria-live', 'polite');
-      await expect(loadingScreen).toHaveAttribute('aria-label', 'Loading content');
+      await expect(loadingScreen).toHaveAttribute('aria-label', 'A carregar conteúdo');
 
       // Verify loading text is present
       await expect(page.getByText('A carregar...')).toBeVisible();

@@ -188,8 +188,8 @@ test.describe
         // Should now be expanded
         await expect(firstRow).toHaveAttribute('aria-expanded', 'true');
 
-        // Should show expanded content (e.g., Timeline Progress section)
-        await expect(page.getByText('Timeline Progress')).toBeVisible();
+        // Should show expanded content (e.g., Progresso no tempo section)
+        await expect(page.getByText('Progresso no tempo')).toBeVisible();
       });
 
       test('should collapse when clicking expanded row', async ({ page }) => {
@@ -207,7 +207,7 @@ test.describe
         await expect(firstRow).toHaveAttribute('aria-expanded', 'false');
 
         // Expanded content should be hidden
-        await expect(page.getByText('Timeline Progress')).not.toBeVisible();
+        await expect(page.getByText('Progresso no tempo')).not.toBeVisible();
       });
     });
 

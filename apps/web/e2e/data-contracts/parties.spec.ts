@@ -106,7 +106,7 @@ test('parties page aggregated metrics match API', async ({ page }) => {
 
   // Validate total interventions if present
   if (firstParty.total_interventions !== undefined && firstParty.total_interventions !== null) {
-    await expect(firstCard.getByText(/\d+ intervencoes/)).toContainText(
+    await expect(firstCard.getByText(/\d+ intervenções/)).toContainText(
       String(firstParty.total_interventions)
     );
   }
