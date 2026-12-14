@@ -369,7 +369,7 @@ describe('InitiativeRow', () => {
       );
 
       // FaVoteYea icon should have title "Has voting phases" - rendered as SVG title element
-      const votingIcon = screen.queryByTitle('Has voting phases');
+      const votingIcon = screen.queryByTitle('Tem fases de votação');
       expect(votingIcon).toBeTruthy();
     });
 
@@ -402,8 +402,8 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Voting Information')).toBeTruthy();
-      expect(screen.getByText('Voting Phases')).toBeTruthy();
+      expect(screen.getByText('Informação de votação')).toBeTruthy();
+      expect(screen.getByText('Fases de votação')).toBeTruthy();
       expect(screen.getAllByText('Votação na generalidade').length).toBeGreaterThan(0);
     });
 
@@ -417,7 +417,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.queryByText('Voting Information')).toBeNull();
+      expect(screen.queryByText('Informação de votação')).toBeNull();
     });
   });
 
@@ -452,7 +452,7 @@ describe('InitiativeRow', () => {
       );
 
       // FaClock icon should have title "Long running initiative" - rendered as SVG title element
-      const clockIcon = screen.queryByTitle('Long running initiative');
+      const clockIcon = screen.queryByTitle('Iniciativa de longa duração');
       expect(clockIcon).toBeTruthy();
     });
 
