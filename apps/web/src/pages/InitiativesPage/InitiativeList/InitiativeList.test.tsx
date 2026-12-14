@@ -348,8 +348,8 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Search input and phase filter should still be visible
-      expect(screen.getByPlaceholderText('Search initiatives...')).toBeTruthy();
-      expect(screen.getByLabelText('Filter by phase')).toBeTruthy();
+      expect(screen.getByPlaceholderText('Pesquisar iniciativas...')).toBeTruthy();
+      expect(screen.getByLabelText('Filtrar por fase')).toBeTruthy();
     });
   });
 
@@ -499,8 +499,8 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Search and filter should not render in error state
-      expect(screen.queryByPlaceholderText('Search initiatives...')).toBeNull();
-      expect(screen.queryByLabelText('Filter by phase')).toBeNull();
+      expect(screen.queryByPlaceholderText('Pesquisar iniciativas...')).toBeNull();
+      expect(screen.queryByLabelText('Filtrar por fase')).toBeNull();
     });
 
     it('should display error with text-center alignment', () => {
@@ -545,7 +545,7 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Type in search that won't match anything
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       fireEvent.change(searchInput, { target: { value: 'nonexistent query' } });
 
       // Wait for debounce
@@ -610,8 +610,8 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       expect(screen.getByRole('heading', { name: 'Lista de Iniciativas' })).toBeTruthy();
-      expect(screen.getByPlaceholderText('Search initiatives...')).toBeTruthy();
-      expect(screen.getByLabelText('Filter by phase')).toBeTruthy();
+      expect(screen.getByPlaceholderText('Pesquisar iniciativas...')).toBeTruthy();
+      expect(screen.getByLabelText('Filtrar por fase')).toBeTruthy();
     });
   });
 
@@ -734,7 +734,7 @@ describe('InitiativeList', () => {
       });
 
       // Type in search
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       fireEvent.change(searchInput, { target: { value: 'Unique Search' } });
 
       // Wait for debounce (300ms) and filtering to complete
@@ -762,7 +762,7 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Select phase filter
-      const phaseSelect = screen.getByLabelText('Filter by phase');
+      const phaseSelect = screen.getByLabelText('Filtrar por fase');
       fireEvent.change(phaseSelect, { target: { value: 'Discussão' } });
 
       // Wait for filter to apply
@@ -791,8 +791,8 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Apply both filters
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
-      const phaseSelect = screen.getByLabelText('Filter by phase');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
+      const phaseSelect = screen.getByLabelText('Filtrar por fase');
 
       fireEvent.change(searchInput, { target: { value: 'Special' } });
       fireEvent.change(phaseSelect, { target: { value: 'Discussão' } });
@@ -821,7 +821,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
 
       // Type rapidly - filter shouldn't apply immediately
       fireEvent.change(searchInput, { target: { value: 'T' } });
@@ -851,9 +851,9 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       expect(searchInput).toBeTruthy();
-      expect(searchInput.getAttribute('aria-label')).toBe('Search initiatives');
+      expect(searchInput.getAttribute('aria-label')).toBe('Pesquisar iniciativas');
     });
 
     it('should update input value when user types', () => {
@@ -865,7 +865,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...') as HTMLInputElement;
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...') as HTMLInputElement;
 
       fireEvent.change(searchInput, { target: { value: 'fiscal' } });
 
@@ -889,7 +889,7 @@ describe('InitiativeList', () => {
         expect(screen.getByText('Proteção ambiental costeira')).toBeTruthy();
       });
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       fireEvent.change(searchInput, { target: { value: 'fiscal' } });
 
       // Wait for debounce (300ms) and filtering to take effect
@@ -913,7 +913,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       fireEvent.change(searchInput, { target: { value: 'TRABALHO' } });
 
       await waitFor(
@@ -936,7 +936,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
 
       // First filter to a single initiative
       fireEvent.change(searchInput, { target: { value: 'fiscal' } });
@@ -971,7 +971,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       fireEvent.change(searchInput, { target: { value: 'prot' } });
 
       await waitFor(
@@ -1000,7 +1000,7 @@ describe('InitiativeList', () => {
         expect(screen.getByText('Reforma fiscal para empresas')).toBeTruthy();
       });
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       fireEvent.change(searchInput, { target: { value: 'f' } });
 
       // Should still see all items since debounce hasn't triggered
@@ -1113,7 +1113,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Search initiatives...');
+      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...');
       fireEvent.change(searchInput, { target: { value: 'Test' } });
       fireEvent.keyDown(searchInput, { key: 'Enter' });
 
@@ -1135,7 +1135,7 @@ describe('InitiativeList', () => {
 
       // Wait for component to render
       const searchInput = await waitFor(() => {
-        return screen.getByPlaceholderText('Search initiatives...') as HTMLInputElement;
+        return screen.getByPlaceholderText('Pesquisar iniciativas...') as HTMLInputElement;
       });
 
       fireEvent.change(searchInput, { target: { value: 'Test' } });
@@ -1261,8 +1261,8 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.getByPlaceholderText('Search initiatives...')).toBeTruthy();
-      expect(screen.getByLabelText('Filter by phase')).toBeTruthy();
+      expect(screen.getByPlaceholderText('Pesquisar iniciativas...')).toBeTruthy();
+      expect(screen.getByLabelText('Filtrar por fase')).toBeTruthy();
     });
 
     it('should have proper role attributes on table', () => {

@@ -206,7 +206,7 @@ const InitiativeList = () => {
           <div className="relative flex-grow">
             <input
               type="text"
-              placeholder="Search initiatives..."
+              placeholder="Pesquisar iniciativas..."
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
               onKeyDown={(e) => {
@@ -215,7 +215,7 @@ const InitiativeList = () => {
                 }
               }}
               className="w-full px-4 py-2 rounded-lg border border-neutral-6 bg-neutral-2 focus:ring-2 focus:ring-accent-9 focus:border-transparent transition-all"
-              aria-label="Search initiatives"
+              aria-label="Pesquisar iniciativas"
             />
             <FaSearch
               className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-11"
@@ -226,9 +226,9 @@ const InitiativeList = () => {
             value={selectedPhase}
             onChange={(e) => setSelectedPhase(e.target.value)}
             className="px-4 py-2 rounded-lg border border-neutral-6 bg-neutral-2 focus:ring-2 focus:ring-accent-9 focus:border-transparent transition-all"
-            aria-label="Filter by phase"
+            aria-label="Filtrar por fase"
           >
-            <option value="">All Phases</option>
+            <option value="">Todas as fases</option>
             {phases.map((phase) => (
               <option key={phase} value={phase}>
                 {phase}
