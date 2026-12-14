@@ -865,7 +865,9 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const searchInput = screen.getByPlaceholderText('Pesquisar iniciativas...') as HTMLInputElement;
+      const searchInput = screen.getByPlaceholderText(
+        'Pesquisar iniciativas...'
+      ) as HTMLInputElement;
 
       fireEvent.change(searchInput, { target: { value: 'fiscal' } });
 

@@ -249,7 +249,11 @@ const InitiativeList = () => {
           </div>
         ) : (
           // biome-ignore lint/a11y/useSemanticElements: ARIA table roles on divs enable accessible virtualized grid layouts
-          <div role="table" aria-label="Lista de iniciativas" className="flex flex-col min-h-0 h-full">
+          <div
+            role="table"
+            aria-label="Lista de iniciativas"
+            className="flex flex-col min-h-0 h-full"
+          >
             {/* Sticky Header */}
             {/* biome-ignore lint/a11y/useSemanticElements: ARIA roles required for accessible virtualized table */}
             <div role="rowgroup" className="flex-none bg-neutral-2 border-b border-neutral-3">

@@ -8,6 +8,8 @@ const district = { name: 'Lisboa' } as District;
 describe('DistrictDeputyList', () => {
   it('should show the empty state in Portuguese with accents', () => {
     render(<DistrictDeputyList district={district} deputies={[]} isLoading={false} />);
-    expect(screen.getByText('Não foram encontrados deputados ativos para este distrito.')).toBeTruthy();
+    expect(
+      screen.getByText('Não foram encontrados deputados ativos para este distrito.')
+    ).toBeTruthy();
   });
 });
