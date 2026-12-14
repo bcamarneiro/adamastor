@@ -1249,6 +1249,20 @@ describe('InitiativeList', () => {
   });
 
   describe('accessibility', () => {
+    it('should name the initiatives table in Portuguese', () => {
+      setMockState({
+        initiatives: createMockInitiatives(3),
+        metadata: createMockInitiativesMetadata(),
+        isLoading: false,
+        isError: false,
+        error: null,
+      });
+
+      render(<InitiativeList />);
+
+      expect(screen.getByRole('table', { name: 'Lista de iniciativas' })).toBeTruthy();
+    });
+
     it('should have proper ARIA labels for all interactive elements', () => {
       const initiatives = createMockInitiatives(3);
       setMockState({
