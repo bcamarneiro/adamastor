@@ -63,7 +63,7 @@ export function HelpTooltip({
 // Pre-defined help texts for common metrics
 export const HELP_TEXTS = {
   workScore:
-    'Pontuacao calculada com base em propostas (50%), intervencoes (35%) e perguntas (15%). Quanto maior, melhor o desempenho.',
+    'Pontuação calculada com base em propostas (50%), intervenções (35%) e perguntas (15%). Quanto maior, melhor o desempenho.',
   grade:
     'Nota atribuida com base na pontuacao: A (≥120), B (≥90), C (≥60), D (≥30), F (<30). A media nacional e 100.',
   nationalRank: 'Posicao do deputado entre todos os deputados ativos da legislatura atual.',
