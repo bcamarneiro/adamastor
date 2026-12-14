@@ -288,7 +288,7 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // The Spinner component has an aria-label="Loading"
-      const spinner = screen.getByLabelText('Loading');
+      const spinner = screen.getByLabelText('A carregar');
       expect(spinner).toBeTruthy();
     });
 
@@ -461,7 +461,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.queryByLabelText('Loading')).toBeNull();
+      expect(screen.queryByLabelText('A carregar')).toBeNull();
     });
 
     it('should NOT display the table when in error state', () => {
@@ -570,7 +570,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.queryByLabelText('Loading')).toBeNull();
+      expect(screen.queryByLabelText('A carregar')).toBeNull();
     });
 
     it('should NOT display error message when isError is false', () => {
