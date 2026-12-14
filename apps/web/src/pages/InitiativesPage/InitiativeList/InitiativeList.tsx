@@ -243,7 +243,7 @@ const InitiativeList = () => {
           <div
             className="flex justify-center items-center h-full min-h-64 transition-opacity duration-200"
             role="status"
-            aria-label="Loading initiatives"
+            aria-label="A carregar iniciativas"
           >
             <Spinner size="lg" />
           </div>

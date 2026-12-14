@@ -279,7 +279,7 @@ describe('InitiativeList', () => {
 
       const loadingStatus = screen.getByRole('status');
       expect(loadingStatus).toBeTruthy();
-      expect(loadingStatus.getAttribute('aria-label')).toBe('Loading initiatives');
+      expect(loadingStatus.getAttribute('aria-label')).toBe('A carregar iniciativas');
     });
 
     it('should display loading spinner when isLoading is true', () => {
