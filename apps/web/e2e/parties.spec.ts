@@ -127,8 +127,8 @@ test.describe('Parties Page', () => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
 
-    // Find the "Ranking por Pontuacao Media" heading
-    const rankingHeading = page.getByRole('heading', { name: /ranking por pontuacao/i });
+    // Find the "Ranking por Pontuação Média" heading
+    const rankingHeading = page.getByRole('heading', { name: /ranking por pontuação/i });
     if ((await rankingHeading.count()) === 0) {
       test.skip();
       return;
