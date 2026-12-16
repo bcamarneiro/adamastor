@@ -44,7 +44,7 @@ export function PartySelector({ label, selected, onSelect, excludeId }: PartySel
           <button
             onClick={handleClear}
             className="p-1 hover:bg-neutral-3 rounded-full transition-colors"
-            aria-label="Limpar selecao"
+            aria-label="Limpar seleção"
           >
             <X className="w-4 h-4 text-neutral-9" />
           </button>
