@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js';
+import { aggregatePartyVoteCounts } from './stats-helpers.js';
 
 interface DeputyStatsUpdate {
   deputy_id: string;
@@ -95,31 +96,7 @@ export async function updatePartyVoteStats(partyMap: Map<string, string>): Promi
   }
 
   // Count votes per party
-  const partyCounts = new Map<
-    string,
-    { favor: number; against: number; abstain: number; total: number }
-  >();
-
-  for (const vote of votes || []) {
-    for (const party of vote.parties_favor || []) {
-      const current = partyCounts.get(party) || { favor: 0, against: 0, abstain: 0, total: 0 };
-      current.favor++;
-      current.total++;
-      partyCounts.set(party, current);
-    }
-    for (const party of vote.parties_against || []) {
-      const current = partyCounts.get(party) || { favor: 0, against: 0, abstain: 0, total: 0 };
-      current.against++;
-      current.total++;
-      partyCounts.set(party, current);
-    }
-    for (const party of vote.parties_abstain || []) {
-      const current = partyCounts.get(party) || { favor: 0, against: 0, abstain: 0, total: 0 };
-      current.abstain++;
-      current.total++;
-      partyCounts.set(party, current);
-    }
-  }
+  const partyCounts = aggregatePartyVoteCounts(votes || []);
 
   console.log('  Party vote counts:');
   for (const [party, counts] of partyCounts) {
@@ -194,8 +171,8 @@ export async function recalculateAllStats(): Promise<void> {
   const { error } = await supabase.rpc('recalculate_all_stats');
 
   if (error) {
-    console.error('  ❌ Error recalculating stats:', error.message);
-    return;
+    // Lançar, não engolir: de 30/12/2025 a 06/12/2026 a função falhou todos os dias sem ninguém saber.
+    throw new Error(`recalculate_all_stats failed: ${error.message}`);
   }
 
   console.log('✅ Recalculated all work scores and rankings\n');

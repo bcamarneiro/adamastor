@@ -15,12 +15,7 @@ test.describe('Postal Code Disambiguation', () => {
 
     await postalInput.fill('4620');
 
-    const submitButton = page.locator('button[type="submit"]').first();
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-    } else {
-      await postalInput.press('Enter');
-    }
+    await postalInput.press('Enter');
 
     await page.waitForLoadState('networkidle');
 
@@ -55,12 +50,7 @@ test.describe('Postal Code Disambiguation', () => {
 
     await postalInput.fill('4620');
 
-    const submitButton = page.locator('button[type="submit"]').first();
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-    } else {
-      await postalInput.press('Enter');
-    }
+    await postalInput.press('Enter');
 
     await page.waitForLoadState('networkidle');
 

@@ -6,6 +6,15 @@ interface GradeCircleProps {
   score: number;
   size?: 'sm' | 'md' | 'lg';
   showMethodologyLink?: boolean;
+  /** False when there are no attendance records: shows «sem dados» instead of a grade. */
+  hasData?: boolean;
+}
+
+const noDataColors = { bg: 'bg-neutral-3', text: 'text-neutral-10', border: 'border-neutral-6' };
+
+/** A deputy with no attendance records gets «sem dados», never an F. */
+export function hasAttendanceData(deputy: { meetings_total: number | null }): boolean {
+  return (deputy.meetings_total ?? 0) > 0;
 }
 
 // Using design system tokens: success (green), warning (yellow/orange), danger (red)
@@ -28,8 +37,9 @@ export function GradeCircle({
   score,
   size = 'md',
   showMethodologyLink = false,
+  hasData = true,
 }: GradeCircleProps) {
-  const colors = gradeColors[grade] || gradeColors.F;
+  const colors = hasData ? gradeColors[grade] || gradeColors.F : noDataColors;
   const sizeClasses = sizes[size];
   const navigate = useNavigate();
 
@@ -44,10 +54,14 @@ export function GradeCircle({
       <div
         className={`${sizeClasses.circle} ${colors.bg} ${colors.border} border-4 rounded-full flex items-center justify-center`}
       >
-        <span className={`${sizeClasses.grade} ${colors.text} font-bold`}>{grade}</span>
+        <span className={`${sizeClasses.grade} ${colors.text} font-bold`}>
+          {hasData ? grade : '—'}
+        </span>
       </div>
       <div className="flex items-center gap-1 mt-1">
-        <span className={`${sizeClasses.score} text-neutral-11`}>{score.toFixed(0)} pts</span>
+        <span className={`${sizeClasses.score} text-neutral-11`}>
+          {hasData ? `${score.toFixed(0)} pts` : 'sem dados'}
+        </span>
         {showMethodologyLink && (
           <button
             type="button"

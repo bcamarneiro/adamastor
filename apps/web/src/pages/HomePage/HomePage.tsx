@@ -1,11 +1,12 @@
-import { AlertTriangle, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Footer from '@/components/Footer';
 import MainNav from '@/components/MainNav';
+import { AmbiguousPostalChoice } from '@/components/ReportCard/AmbiguousPostalChoice';
 import { PostalCodeInput } from '@/components/ReportCard/PostalCodeInput';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
-import { supabase } from '@/lib/supabase';
+import { saveDistrict } from '@/services/circle/savedDistrict';
 import { useDistrictByPostal } from '@/services/reportCard/useDistrictByPostal';
 
 export function HomePage() {
@@ -18,6 +19,7 @@ export function HomePage() {
   // Use replace so back button returns to the page before HomePage
   useEffect(() => {
     if (data?.district && !data.ambiguous) {
+      saveDistrict({ slug: data.district.slug, name: data.district.name });
       navigate(`/distrito/${data.district.slug}`, { replace: true });
       setPostalCode(null); // Reset so back navigation doesn't re-trigger
     }
@@ -28,6 +30,12 @@ export function HomePage() {
   };
 
   const handleDistrictChoice = (slug: string) => {
+    if (data?.district && data.alternativeDistrict) {
+      saveDistrict({
+        slug,
+        name: slug === data.district.slug ? data.district.name : data.alternativeDistrict,
+      });
+    }
     setPostalCode(null);
     navigate(`/distrito/${slug}`, { replace: true });
   };
@@ -43,8 +51,8 @@ export function HomePage() {
             O Teu Deputado em Números
           </h1>
           <p className="text-xl text-neutral-11 mb-8">
-            Descobre quem te representa na Assembleia da República e avalia o trabalho do teu
-            deputado.
+            Descobre quem te representa na Assembleia da República e vê o trabalho dos deputados
+            eleitos pelo teu círculo.
           </p>
 
           <div className="bg-neutral-1 p-8 rounded-xl shadow-lg">
@@ -88,7 +96,7 @@ export function HomePage() {
               <div className="text-4xl mb-2">1</div>
               <h3 className="font-semibold text-neutral-12 mb-2">Código Postal</h3>
               <p className="text-sm text-neutral-11">
-                Introduz o teu código postal para encontrar o teu distrito
+                Introduz o teu código postal para encontrar o teu círculo
               </p>
             </div>
             <div className="p-6">
@@ -120,67 +128,6 @@ export function HomePage() {
       </main>
 
       <Footer />
-    </div>
-  );
-}
-
-/**
- * When a CP4 code spans two districts, let the user choose.
- */
-function AmbiguousPostalChoice({
-  postalCode,
-  districtA,
-  alternativeDistrictName,
-  onChoice,
-}: {
-  postalCode: string;
-  districtA: { name: string; slug: string };
-  alternativeDistrictName: string;
-  onChoice: (slug: string) => void;
-}) {
-  const [altSlug, setAltSlug] = useState<string | null>(null);
-
-  // Fetch the slug for the alternative district
-  useEffect(() => {
-    supabase
-      .from('districts')
-      .select('slug')
-      .eq('name', alternativeDistrictName)
-      .single()
-      .then(({ data }) => {
-        if (data?.slug) setAltSlug(data.slug);
-      });
-  }, [alternativeDistrictName]);
-
-  return (
-    <div className="mt-6 bg-warning-2 border border-warning-6 rounded-xl p-6 text-left">
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-warning-9 mt-0.5 flex-shrink-0" />
-        <div className="flex-1">
-          <h3 className="font-semibold text-warning-11 mb-2">
-            O código postal {postalCode} abrange dois distritos
-          </h3>
-          <p className="text-sm text-neutral-11 mb-4">
-            Este código postal inclui localidades de distritos diferentes. Escolhe o teu distrito:
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={() => onChoice(districtA.slug)}
-              className="flex-1 px-4 py-3 bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 transition-colors font-medium"
-            >
-              {districtA.name}
-            </button>
-            {altSlug && (
-              <button
-                onClick={() => onChoice(altSlug)}
-                className="flex-1 px-4 py-3 bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 transition-colors font-medium"
-              >
-                {alternativeDistrictName}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

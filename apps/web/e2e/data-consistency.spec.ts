@@ -581,11 +581,7 @@ test.describe('Data Consistency - Navigation', () => {
     await page.waitForLoadState('networkidle');
 
     // Test main nav links
-    const navLinks = [
-      { text: /ranking/i, urlPattern: /\/ranking/ },
-      { text: /desperd|waste/i, urlPattern: /\/desperdicio|\/waste/ },
-      { text: /batalha|battle/i, urlPattern: /\/batalha|\/battle/ },
-    ];
+    const navLinks = [{ text: /ranking/i, urlPattern: /\/ranking/ }];
 
     for (const link of navLinks) {
       const navLink = page.locator('nav a, header a').filter({ hasText: link.text }).first();

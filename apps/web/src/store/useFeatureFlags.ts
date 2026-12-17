@@ -6,8 +6,6 @@ import { persist } from 'zustand/middleware';
  * These can be toggled off to hide incomplete features from production.
  */
 export interface FeatureFlags {
-  /** Issue #49 - Waste calculator needs better explanations */
-  wasteCalculator: boolean;
   /** Issue #37 - Download image functionality */
   downloadImage: boolean;
   /** Issue #39 - Average display shows 0 incorrectly */
@@ -24,7 +22,6 @@ interface FeatureFlagsStore {
 
 // Default flags - set to false to hide broken features
 const DEFAULT_FLAGS: FeatureFlags = {
-  wasteCalculator: false, // Hide until explanations are improved
   downloadImage: false, // Hide until download is fixed
   averageDisplay: false, // Hide until average calculation is correct
   questionCount: false, // Hide until question count data is populated

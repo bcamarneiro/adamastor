@@ -1,36 +1,24 @@
 import { Link } from 'react-router-dom';
 import { getPartyBadgeBackground } from '../../lib/colors';
 import type { DeputyDetail } from '../../lib/supabase';
-import { GradeCircle } from '../ReportCard/GradeCircle';
+import { GradeCircle, hasAttendanceData } from '../ReportCard/GradeCircle';
 
 interface LeaderboardCardProps {
   deputy: DeputyDetail;
   position: number;
-  isTop?: boolean; // true for top workers, false for bottom workers
+  isTop?: boolean;
 }
 
-const positionBadges: Record<number, string> = {
-  1: '🥇',
-  2: '🥈',
-  3: '🥉',
-};
-
-export function LeaderboardCard({ deputy, position, isTop = true }: LeaderboardCardProps) {
-  const badge = isTop ? positionBadges[position] : '💤';
-
+export function LeaderboardCard({ deputy, position }: LeaderboardCardProps) {
   return (
     <Link
       to={`/deputado/${deputy.id}`}
       data-testid="leaderboard-link"
-      className={`group flex items-center gap-4 p-4 rounded-2xl shadow-sm border transition-all hover:shadow-lg ${
-        isTop
-          ? 'bg-neutral-1 border-success-6 hover:border-accent-7'
-          : 'bg-neutral-1 border-danger-6 hover:border-accent-7'
-      }`}
+      className="group flex items-center gap-4 p-4 rounded-2xl shadow-sm border bg-neutral-1 border-neutral-6 transition-all hover:shadow-lg hover:border-accent-7"
     >
       {/* Position Badge */}
-      <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center text-2xl">
-        {badge}
+      <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center text-lg font-semibold text-neutral-11">
+        {position}
       </div>
 
       {/* Photo */}
@@ -77,6 +65,7 @@ export function LeaderboardCard({ deputy, position, isTop = true }: LeaderboardC
         <GradeCircle
           grade={deputy.grade}
           score={deputy.work_score}
+          hasData={hasAttendanceData(deputy)}
           size="sm"
           showMethodologyLink={true}
         />

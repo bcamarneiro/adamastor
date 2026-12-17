@@ -38,7 +38,7 @@ export function DistrictDeputyList({ district, deputies, isLoading }: DistrictDe
       <div className="text-center py-8">
         <h2 className="text-xl font-semibold text-neutral-12">Deputados de {district.name}</h2>
         <p className="text-neutral-9 mt-2">
-          Nao foram encontrados deputados ativos para este distrito.
+          Não foram encontrados deputados ativos para este distrito.
         </p>
       </div>
     );

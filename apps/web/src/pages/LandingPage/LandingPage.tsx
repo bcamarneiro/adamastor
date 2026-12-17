@@ -2,13 +2,11 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   BarChart3,
-  Calculator,
   Database,
   Eye,
   FileText,
   Github,
   Radio,
-  Swords,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -19,23 +17,24 @@ import Hero from '../../components/Hero';
 import KeyMetrics from '../../components/KeyMetrics';
 import MainNav from '../../components/MainNav';
 import { getOrganizationSchema, SEO, SEO_CONFIGS } from '../../components/SEO';
+import { CircleFinder } from './CircleFinder';
 
 const featureCards = [
   {
     icon: BarChart3,
     title: 'Report Card',
-    description: 'Descobre a nota do teu deputado com base na sua atividade parlamentar.',
+    description: 'Consulta a atividade parlamentar dos deputados eleitos pelo teu círculo.',
     link: '/report-card',
     color: 'accent',
-    preview: 'Notas de A a F para cada deputado',
+    preview: 'Presenças, perguntas e iniciativas de cada deputado',
   },
   {
     icon: Trophy,
     title: 'Ranking',
-    description: 'Compara a atividade parlamentar de todos os deputados.',
+    description: 'Compara a atividade parlamentar dos deputados, com dados oficiais do Parlamento.',
     link: '/ranking',
     color: 'success',
-    preview: 'Quem trabalha mais? Quem trabalha menos?',
+    preview: 'Dados oficiais, atualizados diariamente',
   },
   {
     icon: Users,
@@ -52,22 +51,6 @@ const featureCards = [
     link: '/initiatives',
     color: 'accent',
     preview: 'Propostas, votos e debates',
-  },
-  {
-    icon: Calculator,
-    title: 'Calculadora',
-    description: 'Calcula quanto do teu IRS vai para deputados com baixa atividade registada.',
-    link: '/desperdicio',
-    color: 'warning',
-    preview: 'Quanto custa a inactividade?',
-  },
-  {
-    icon: Swords,
-    title: 'Battle Royale',
-    description: 'Compara dois deputados lado a lado.',
-    link: '/batalha',
-    color: 'danger',
-    preview: 'Deputado vs. Deputado',
   },
 ];
 
@@ -122,6 +105,8 @@ const LandingPage = () => {
       <MainNav scrollY={scrollY} />
 
       <main className="flex flex-col overflow-x-hidden">
+        <CircleFinder />
+
         {/* Hero */}
         <Hero />
 
@@ -166,7 +151,7 @@ const LandingPage = () => {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: '-50px' }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 gap-6"
             >
               {featureCards.map((feature, index) => (
                 <motion.div key={feature.title} variants={fadeInUp} custom={index}>

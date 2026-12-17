@@ -67,7 +67,7 @@ describe('LoadingScreen', () => {
   it('should have aria-label for screen readers', () => {
     render(<LoadingScreen />);
 
-    const loadingContainer = screen.getByLabelText('Loading content');
+    const loadingContainer = screen.getByLabelText('A carregar conteúdo');
     expect(loadingContainer).toBeTruthy();
   });
 
@@ -81,7 +81,7 @@ describe('LoadingScreen', () => {
   it('should have accessible loading text for screen readers', () => {
     render(<LoadingScreen />);
 
-    const loadingText = screen.getByText('Loading...');
+    const loadingText = screen.getByText('A carregar...', { selector: '.sr-only' });
     expect(loadingText).toBeTruthy();
     expect(loadingText.className).toContain('sr-only');
   });
@@ -89,7 +89,7 @@ describe('LoadingScreen', () => {
   it('should display Portuguese loading text', () => {
     render(<LoadingScreen />);
 
-    const loadingText = screen.getByText('A carregar...');
+    const loadingText = screen.getAllByText('A carregar...')[0];
     expect(loadingText).toBeTruthy();
   });
 
