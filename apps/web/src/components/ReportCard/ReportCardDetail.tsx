@@ -275,7 +275,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
             <div className="p-6 border-t border-neutral-5">
               <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
                 <ArrowLeftRight className="w-5 h-5 text-warning-9" />
-                Historico Partidario
+                Histórico Partidário
               </h2>
               <div className="space-y-3">
                 {extendedInfo.partyHistory.map((party) => (
@@ -300,7 +300,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
             <div className="p-6 border-t border-neutral-5 bg-neutral-2">
               <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
                 <Clock className="w-5 h-5 text-neutral-9" />
-                Historico de Situacao
+                Histórico de Situação
               </h2>
               <div className="space-y-2">
                 {extendedInfo.statusHistory.map((status) => {
