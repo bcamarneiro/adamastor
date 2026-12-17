@@ -47,7 +47,7 @@ Fixes #
 
 ## Checklist
 
-- [ ] Branched from `staging` (not `main`)
+- [ ] Branched from `main`
 - [ ] `bun lint` passes
 - [ ] `bun typecheck` passes
 - [ ] `bun test` passes

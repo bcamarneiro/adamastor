@@ -29,7 +29,7 @@ const LoadingScreen = () => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm"
           role="status"
           aria-live="polite"
-          aria-label="Loading content"
+          aria-label="A carregar conteúdo"
         >
           <div className="flex flex-col items-center gap-4">
             {/* Pulsing eye animation */}
@@ -48,7 +48,7 @@ const LoadingScreen = () => {
             </motion.div>
 
             {/* Screen reader text */}
-            <span className="sr-only">Loading...</span>
+            <span className="sr-only">A carregar...</span>
 
             {/* Visual loading text (subtle) */}
             <motion.span

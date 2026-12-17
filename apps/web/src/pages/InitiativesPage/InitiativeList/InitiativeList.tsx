@@ -163,8 +163,8 @@ const InitiativeList = () => {
     return (
       <div className="w-full h-full flex items-center justify-center">
         <div className="text-red-600 text-center">
-          <h2 className="text-xl font-bold mb-2">Error loading initiatives</h2>
-          <p>{error instanceof Error ? error.message : 'An unexpected error occurred'}</p>
+          <h2 className="text-xl font-bold mb-2">Erro ao carregar as iniciativas</h2>
+          <p>{error instanceof Error ? error.message : 'Ocorreu um erro inesperado'}</p>
         </div>
       </div>
     );
@@ -173,7 +173,7 @@ const InitiativeList = () => {
   return (
     <div className="w-full h-full flex flex-col p-5 overflow-hidden">
       <div className="flex-none">
-        <h1 className="text-2xl font-bold mb-4">Initiatives List</h1>
+        <h1 className="text-2xl font-bold mb-4">Lista de Iniciativas</h1>
 
         <Accordion.Root type="single" collapsible className="mb-6">
           <Accordion.Item value="details" className="border rounded-lg overflow-hidden">
@@ -206,7 +206,7 @@ const InitiativeList = () => {
           <div className="relative flex-grow">
             <input
               type="text"
-              placeholder="Search initiatives..."
+              placeholder="Pesquisar iniciativas..."
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
               onKeyDown={(e) => {
@@ -215,7 +215,7 @@ const InitiativeList = () => {
                 }
               }}
               className="w-full px-4 py-2 rounded-lg border border-neutral-6 bg-neutral-2 focus:ring-2 focus:ring-accent-9 focus:border-transparent transition-all"
-              aria-label="Search initiatives"
+              aria-label="Pesquisar iniciativas"
             />
             <FaSearch
               className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-11"
@@ -226,9 +226,9 @@ const InitiativeList = () => {
             value={selectedPhase}
             onChange={(e) => setSelectedPhase(e.target.value)}
             className="px-4 py-2 rounded-lg border border-neutral-6 bg-neutral-2 focus:ring-2 focus:ring-accent-9 focus:border-transparent transition-all"
-            aria-label="Filter by phase"
+            aria-label="Filtrar por fase"
           >
-            <option value="">All Phases</option>
+            <option value="">Todas as fases</option>
             {phases.map((phase) => (
               <option key={phase} value={phase}>
                 {phase}
@@ -243,13 +243,17 @@ const InitiativeList = () => {
           <div
             className="flex justify-center items-center h-full min-h-64 transition-opacity duration-200"
             role="status"
-            aria-label="Loading initiatives"
+            aria-label="A carregar iniciativas"
           >
             <Spinner size="lg" />
           </div>
         ) : (
           // biome-ignore lint/a11y/useSemanticElements: ARIA table roles on divs enable accessible virtualized grid layouts
-          <div role="table" aria-label="Initiatives list" className="flex flex-col min-h-0 h-full">
+          <div
+            role="table"
+            aria-label="Lista de iniciativas"
+            className="flex flex-col min-h-0 h-full"
+          >
             {/* Sticky Header */}
             {/* biome-ignore lint/a11y/useSemanticElements: ARIA roles required for accessible virtualized table */}
             <div role="rowgroup" className="flex-none bg-neutral-2 border-b border-neutral-3">

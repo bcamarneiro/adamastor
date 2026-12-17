@@ -1,0 +1,1 @@
+export { PartyVotesList } from './PartyVotesList';

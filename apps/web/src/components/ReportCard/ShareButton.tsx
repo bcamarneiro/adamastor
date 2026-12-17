@@ -36,7 +36,7 @@ export function ShareButton({ deputy }: ShareButtonProps) {
   };
 
   const handleShare = async () => {
-    const text = `O deputado ${deputy.short_name} tem nota ${deputy.grade} no Report Card!`;
+    const text = `Vê o trabalho de ${deputy.short_name} no Parlamento, com dados oficiais:`;
     const url = window.location.href;
 
     // Try Web Share API first (for mobile)

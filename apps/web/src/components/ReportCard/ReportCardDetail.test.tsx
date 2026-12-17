@@ -25,9 +25,18 @@ const renderWithRouter = (ui: any) => {
   return render(<MemoryRouter>{ui}</MemoryRouter>);
 };
 
+vi.mock('../../services/attendance/useAttendanceBreakdown', () => ({
+  useAttendanceBreakdown: () => ({
+    data: [
+      { key: 'present', label: 'Presente', note: 'inclui presença noutro órgão', count: 7 },
+      { key: 'mission', label: 'Em missão parlamentar', count: 2 },
+      { key: 'justified', label: 'Falta justificada', count: 0 },
+    ],
+  }),
+}));
+
 // Default feature flags mock
 const defaultFlags = {
-  wasteCalculator: false,
   downloadImage: false,
   averageDisplay: true,
   questionCount: false,
@@ -272,7 +281,7 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
 
-        expect(screen.getByRole('heading', { name: /Classificacao/i })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: /Classificação/i })).toBeTruthy();
       });
 
       it('should render GradeCircle with deputy grade', () => {
@@ -293,12 +302,12 @@ describe('ReportCardDetail', () => {
         expect(screen.getByText('85 pts')).toBeTruthy();
       });
 
-      it('should render GradeCircle with "Pontuacao" label', () => {
+      it('should render GradeCircle with "Pontuação" label', () => {
         const deputy = createMockDeputyDetail();
 
         renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
 
-        expect(screen.getByText('Pontuacao')).toBeTruthy();
+        expect(screen.getByText('Pontuação')).toBeTruthy();
       });
     });
 
@@ -398,7 +407,7 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
 
-        expect(screen.getByText('Intervencoes em debates')).toBeTruthy();
+        expect(screen.getByText('Intervenções em debates')).toBeTruthy();
       });
 
       it('should render interventions count', () => {
@@ -486,8 +495,8 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} averages={averages} />);
 
-        // MetricBar shows average as rounded integer: "da media (13)" for avg 12.5
-        expect(screen.getByText(/da media \(13\)/i)).toBeTruthy();
+        // MetricBar shows average as rounded integer: "da média (13)" for avg 12.5
+        expect(screen.getByText(/da média \(13\)/i)).toBeTruthy();
       });
     });
   });
@@ -637,8 +646,8 @@ describe('ReportCardDetail', () => {
 
         // None of the extended info sections should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
 
       it('should NOT render extended info sections when extendedInfo is null', () => {
@@ -654,8 +663,8 @@ describe('ReportCardDetail', () => {
 
         // None of the extended info sections should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
     });
 
@@ -796,7 +805,7 @@ describe('ReportCardDetail', () => {
         );
 
         // Party history should NOT show when there's only 1 entry
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
       });
 
       it('should render party history section when partyHistory has more than 1 entry', () => {
@@ -811,7 +820,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.getByText('Historico Partidario')).toBeTruthy();
+        expect(screen.getByText('Histórico Partidário')).toBeTruthy();
       });
 
       it('should NOT render party history section when partyHistory is empty', () => {
@@ -828,7 +837,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
       });
 
       it('should display party acronyms for each party history entry', () => {
@@ -918,7 +927,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.getByText('Historico de Situacao')).toBeTruthy();
+        expect(screen.getByText('Histórico de Situação')).toBeTruthy();
       });
 
       it('should NOT render status history section when statusHistory is empty', () => {
@@ -935,7 +944,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
 
       it('should display status name for each status history entry', () => {
@@ -1103,8 +1112,8 @@ describe('ReportCardDetail', () => {
 
         // All sections should be rendered
         expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
-        expect(screen.getByText('Historico Partidario')).toBeTruthy();
-        expect(screen.getByText('Historico de Situacao')).toBeTruthy();
+        expect(screen.getByText('Histórico Partidário')).toBeTruthy();
+        expect(screen.getByText('Histórico de Situação')).toBeTruthy();
 
         // And their content (party acronyms may appear multiple times in different sections)
         expect(screen.getByText('Presidente da Comissão')).toBeTruthy();
@@ -1134,8 +1143,8 @@ describe('ReportCardDetail', () => {
 
         // Only party history should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
-        expect(screen.getByText('Historico Partidario')).toBeTruthy();
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.getByText('Histórico Partidário')).toBeTruthy();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
 
       it('should skip party history when only 1 entry exists but render other sections', () => {
@@ -1156,8 +1165,8 @@ describe('ReportCardDetail', () => {
 
         // Roles and status history should render, but not party history
         expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
-        expect(screen.getByText('Historico de Situacao')).toBeTruthy();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
+        expect(screen.getByText('Histórico de Situação')).toBeTruthy();
       });
     });
   });
@@ -1440,6 +1449,42 @@ describe('ReportCardDetail', () => {
         // But Atualizado should not render since last_synced_at is null
         expect(screen.queryByText(/Atualizado:/)).toBeNull();
       });
+    });
+  });
+
+  describe('Official profile link and attendance breakdown', () => {
+    it('shows the official link when biography_id is set', () => {
+      renderWithRouter(
+        <ReportCardDetail
+          deputy={createMockDeputyDetail({ biography_id: 123 })}
+          averages={mockAverages}
+        />
+      );
+      expect(screen.getByTestId('official-profile-link')).toHaveAttribute(
+        'href',
+        'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=123'
+      );
+    });
+
+    it('hides the official link when biography_id is null', () => {
+      renderWithRouter(
+        <ReportCardDetail
+          deputy={createMockDeputyDetail({ biography_id: null })}
+          averages={mockAverages}
+        />
+      );
+      expect(screen.queryByTestId('official-profile-link')).not.toBeInTheDocument();
+    });
+
+    it('shows only non-zero buckets and the note', () => {
+      renderWithRouter(
+        <ReportCardDetail deputy={createMockDeputyDetail()} averages={mockAverages} />
+      );
+      expect(screen.getByText('Em missão parlamentar')).toBeInTheDocument();
+      expect(screen.queryByText('Falta justificada')).not.toBeInTheDocument();
+      expect(
+        screen.getByText('Missão parlamentar e faltas justificadas são ausências autorizadas.')
+      ).toBeInTheDocument();
     });
   });
 });
