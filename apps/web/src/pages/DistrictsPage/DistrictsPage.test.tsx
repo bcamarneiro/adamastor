@@ -38,4 +38,15 @@ describe('DistrictsPage', () => {
     expect(screen.getByRole('heading', { name: /Ranking por Pontuação Média/ })).toBeTruthy();
     expect(screen.queryByText(/Pontuacao Media/)).toBeNull();
   });
+
+  it('mostra «Média Global» com acento no cartão de estatísticas', () => {
+    render(
+      <MemoryRouter>
+        <DistrictsPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Média Global')).toBeTruthy();
+    expect(screen.queryByText('Media Global')).toBeNull();
+  });
 });

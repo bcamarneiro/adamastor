@@ -21,4 +21,10 @@ describe('PartySelector', () => {
     expect(screen.getByText('Pontuação média:')).toBeTruthy();
     expect(screen.getByText('88.5')).toBeTruthy();
   });
+
+  it('should label the clear button in Portuguese with accents', () => {
+    render(<PartySelector label="Partido" selected={partido} onSelect={() => {}} />);
+    expect(screen.getByLabelText('Limpar seleção')).toBeTruthy();
+    expect(screen.queryByLabelText('Limpar selecao')).toBeNull();
+  });
 });

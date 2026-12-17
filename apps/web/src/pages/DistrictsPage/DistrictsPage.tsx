@@ -84,7 +84,7 @@ export function DistrictsPage() {
           </div>
           <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center col-span-2 md:col-span-1">
             <div className="text-2xl font-bold text-neutral-12">{avgScore.toFixed(1)}</div>
-            <div className="text-sm text-neutral-11">Media Global</div>
+            <div className="text-sm text-neutral-11">Média Global</div>
           </div>
         </div>
 

@@ -646,8 +646,8 @@ describe('ReportCardDetail', () => {
 
         // None of the extended info sections should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
 
       it('should NOT render extended info sections when extendedInfo is null', () => {
@@ -663,8 +663,8 @@ describe('ReportCardDetail', () => {
 
         // None of the extended info sections should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
     });
 
@@ -805,7 +805,7 @@ describe('ReportCardDetail', () => {
         );
 
         // Party history should NOT show when there's only 1 entry
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
       });
 
       it('should render party history section when partyHistory has more than 1 entry', () => {
@@ -820,7 +820,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.getByText('Historico Partidario')).toBeTruthy();
+        expect(screen.getByText('Histórico Partidário')).toBeTruthy();
       });
 
       it('should NOT render party history section when partyHistory is empty', () => {
@@ -837,7 +837,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
       });
 
       it('should display party acronyms for each party history entry', () => {
@@ -927,7 +927,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.getByText('Historico de Situacao')).toBeTruthy();
+        expect(screen.getByText('Histórico de Situação')).toBeTruthy();
       });
 
       it('should NOT render status history section when statusHistory is empty', () => {
@@ -944,7 +944,7 @@ describe('ReportCardDetail', () => {
           />
         );
 
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
 
       it('should display status name for each status history entry', () => {
@@ -1112,8 +1112,8 @@ describe('ReportCardDetail', () => {
 
         // All sections should be rendered
         expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
-        expect(screen.getByText('Historico Partidario')).toBeTruthy();
-        expect(screen.getByText('Historico de Situacao')).toBeTruthy();
+        expect(screen.getByText('Histórico Partidário')).toBeTruthy();
+        expect(screen.getByText('Histórico de Situação')).toBeTruthy();
 
         // And their content (party acronyms may appear multiple times in different sections)
         expect(screen.getByText('Presidente da Comissão')).toBeTruthy();
@@ -1143,8 +1143,8 @@ describe('ReportCardDetail', () => {
 
         // Only party history should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
-        expect(screen.getByText('Historico Partidario')).toBeTruthy();
-        expect(screen.queryByText('Historico de Situacao')).toBeNull();
+        expect(screen.getByText('Histórico Partidário')).toBeTruthy();
+        expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
 
       it('should skip party history when only 1 entry exists but render other sections', () => {
@@ -1165,8 +1165,8 @@ describe('ReportCardDetail', () => {
 
         // Roles and status history should render, but not party history
         expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
-        expect(screen.queryByText('Historico Partidario')).toBeNull();
-        expect(screen.getByText('Historico de Situacao')).toBeTruthy();
+        expect(screen.queryByText('Histórico Partidário')).toBeNull();
+        expect(screen.getByText('Histórico de Situação')).toBeTruthy();
       });
     });
   });
