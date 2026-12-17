@@ -169,5 +169,5 @@ test('parties page summary stats match API', async ({ page }) => {
   const avgScoreText = await avgScoreCard.locator('.text-2xl.font-bold').textContent();
   const avgScoreValue = Number.parseFloat(avgScoreText || '0');
   expect(Math.abs(avgScoreValue - expectedAvgScore)).toBeLessThan(0.2);
-  await expect(avgScoreCard.locator('.text-sm.text-neutral-11')).toContainText('Media Global');
+  await expect(avgScoreCard.locator('.text-sm.text-neutral-11')).toContainText('Média Global');
 });
