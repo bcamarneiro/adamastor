@@ -163,9 +163,26 @@ describe('InitiativeRow', () => {
         />
       );
 
-      const detailsLink = screen.getByText('Details');
+      const detailsLink = screen.getByText('Detalhes');
       expect(detailsLink).toBeTruthy();
       expect(detailsLink.getAttribute('href')).toBe('/initiatives/init-123/details');
+    });
+
+    it('mostra o link «Detalhes» em português, com rótulo acessível', () => {
+      render(
+        <InitiativeRow
+          initiative={createMockInitiative()}
+          isExpanded={false}
+          onToggle={() => {}}
+          relatedInitiatives={[]}
+        />
+      );
+
+      const detailsLink = screen.getByText('Detalhes');
+      expect(detailsLink.getAttribute('aria-label')).toBe(
+        'Detalhes da iniciativa Test Initiative Title'
+      );
+      expect(screen.queryByText('Details')).toBeNull();
     });
 
     it('should have proper accessibility roles', () => {
@@ -690,7 +707,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      const detailsLink = screen.getByText('Details');
+      const detailsLink = screen.getByText('Detalhes');
       fireEvent.click(detailsLink);
 
       // The click should be stopped from propagating to the row

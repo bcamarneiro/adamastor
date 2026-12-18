@@ -132,10 +132,10 @@ const InitiativeRow = memo(function InitiativeRow({
           <Link
             to={`/initiatives/${initiative.IniId}/details`}
             className="inline-block px-3 py-1 text-sm text-blue-600 hover:text-blue-700 hover:underline rounded transition-colors"
-            aria-label={`View details for initiative ${initiative.IniTitulo}`}
+            aria-label={`Detalhes da iniciativa ${initiative.IniTitulo}`}
             onClick={(e) => e.stopPropagation()}
           >
-            Details
+            Detalhes
           </Link>
         </div>
       </div>
