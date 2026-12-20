@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { getPartyBadgeBackground } from '../../lib/colors';
 import type { DeputyDetail } from '../../lib/supabase';
 import { useFullRankings } from '../../services/leaderboard/useFullRankings';
-import { GradeCircle } from '../ReportCard/GradeCircle';
+import { GradeCircle, hasAttendanceData } from '../ReportCard/GradeCircle';
 import { HELP_TEXTS, HelpTooltip } from '../ui/HelpTooltip';
 
 interface FullRankingsProps {
@@ -138,7 +138,12 @@ export function FullRankings({ partyId, districtId, grade }: FullRankingsProps) 
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex justify-end">
-                    <GradeCircle grade={deputy.grade} score={deputy.work_score} size="sm" />
+                    <GradeCircle
+                      grade={deputy.grade}
+                      score={deputy.work_score}
+                      hasData={hasAttendanceData(deputy)}
+                      size="sm"
+                    />
                   </div>
                 </td>
               </tr>

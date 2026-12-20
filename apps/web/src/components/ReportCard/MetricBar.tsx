@@ -33,10 +33,10 @@ export function MetricBar({ label, value, average, isPercentage = false }: Metri
           }`}
         >
           {isEqual
-            ? 'Na media'
+            ? 'Na média'
             : `${Math.abs(diff).toFixed(0)}% ${isAboveAverage ? 'acima' : 'abaixo'}`}
         </span>
-        <span className="text-sm text-neutral-9">da media ({formatValue(average)})</span>
+        <span className="text-sm text-neutral-9">da média ({formatValue(average)})</span>
       </div>
     </div>
   );

@@ -59,20 +59,20 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed explanation.
 ### Branching Strategy
 
 ```text
-staging (default) ──► main (production)
+main (production, deployed by Vercel on every push)
     │
     └── feature/your-feature (your PR)
 ```
 
-- **Always branch from `staging`** - it's the default branch
-- PRs merge to `staging` first
-- Maintainers deploy `staging` → `main` for releases
+- **Branch from `main`** - there is one branch
+- PRs merge to `main` and Vercel deploys it; migrations are applied by hand (see RELEASING.md)
+- The data sync runs daily at 07:00 UTC from `main`
 
 ### 1. Create a branch
 
 ```bash
-git checkout staging
-git pull origin staging
+git checkout main
+git pull origin main
 git checkout -b feature/your-feature
 # or
 git checkout -b fix/issue-description

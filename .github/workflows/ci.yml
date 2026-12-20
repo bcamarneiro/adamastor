@@ -2,28 +2,28 @@ name: CI
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
   pull_request:
-    branches: [main, staging]
+    branches: [main]
 
 jobs:
   # Security: Scan for leaked secrets
   gitleaks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # Fetch full history for comprehensive scan
 
       - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   lint-and-typecheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -33,7 +33,7 @@ jobs:
       # root-level bun.lock for all workspaces. Each workspace install downloads
       # from the same global cache, so sharing the key is safe and more efficient.
       - name: Cache bun dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
@@ -51,14 +51,14 @@ jobs:
   test-watcher:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Cache bun dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
@@ -75,14 +75,14 @@ jobs:
   test-web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Cache bun dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
@@ -100,14 +100,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint-and-typecheck, test-watcher, test-web]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Cache bun dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
@@ -132,20 +132,20 @@ jobs:
           path: apps/web/dist
           retention-days: 1
 
-  # E2E tests run on PRs and direct pushes to staging
+  # E2E tests run on PRs and direct pushes to main
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright here does not support ubuntu 26.04 (ubuntu-latest)
     needs: build
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Cache bun dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
@@ -156,7 +156,7 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
@@ -173,11 +173,19 @@ jobs:
           path: apps/web/dist
 
       # Start Supabase fresh - db reset runs synchronously and creates clean state
+      - name: Free Supabase ports
+        run: |
+          sudo ss -ltnp | grep -E ':5432[0-9]' || true
+          docker ps -a
+          sudo systemctl stop postgresql 2>/dev/null || true
+          docker rm -f $(docker ps -aq) 2>/dev/null || true
+          sudo ss -ltnp | grep -E ':5432[0-9]' || true
+
       - name: Start Supabase local
         run: |
-          npx supabase stop --no-backup 2>/dev/null || true
-          npx supabase start
-          npx supabase db reset
+          npx supabase@2.75.0 stop --no-backup 2>/dev/null || true
+          npx supabase@2.75.0 start
+          npx supabase@2.75.0 db reset
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
@@ -208,7 +216,7 @@ jobs:
   db-migrations:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # Fetch full history for reliable diffs
 
@@ -241,10 +249,10 @@ jobs:
             echo "No supabase file changes - skipping db-migrations"
           fi
 
-      - uses: supabase/setup-cli@v2
+      - uses: supabase/setup-cli@v3
         if: steps.check-paths.outputs.should_run == 'true'
         with:
-          version: latest
+          version: 2.75.0
 
       # Step 1: Start Supabase with minimal services (required for db lint)
       - name: Start Supabase (DB only)

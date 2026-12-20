@@ -63,33 +63,33 @@ export function HelpTooltip({
 // Pre-defined help texts for common metrics
 export const HELP_TEXTS = {
   workScore:
-    'Pontuacao calculada com base em propostas (50%), intervencoes (35%) e perguntas (15%). Quanto maior, melhor o desempenho.',
+    'Pontuação calculada com base em propostas (50%), intervenções (35%) e perguntas (15%). Quanto maior, melhor o desempenho.',
   grade:
-    'Nota atribuida com base na pontuacao: A (≥120), B (≥90), C (≥60), D (≥30), F (<30). A media nacional e 100.',
-  nationalRank: 'Posicao do deputado entre todos os deputados ativos da legislatura atual.',
-  districtRank: 'Posicao do deputado entre os deputados eleitos pelo mesmo circulo eleitoral.',
+    'Nota atribuída com base na pontuação: A (≥120), B (≥90), C (≥60), D (≥30), F (<30). A média nacional é 100.',
+  nationalRank: 'Posição do deputado entre todos os deputados ativos da legislatura atual.',
+  districtRank: 'Posição do deputado entre os deputados eleitos pelo mesmo círculo eleitoral.',
   attendance:
-    'Percentagem de sessoes plenarias em que o deputado esteve presente, com base nos registos oficiais.',
+    'Percentagem de sessões plenárias em que o deputado esteve presente, com base nos registos oficiais.',
   attendanceRate:
-    'Percentagem de sessoes plenarias em que o deputado esteve presente, com base nos registos oficiais.',
+    'Percentagem de sessões plenárias em que o deputado esteve presente, com base nos registos oficiais.',
   proposals:
-    'Numero de iniciativas legislativas (projetos de lei, resolucao, etc.) em que o deputado e autor ou coautor.',
+    'Número de iniciativas legislativas (projetos de lei, resolução, etc.) em que o deputado é autor ou coautor.',
   interventions:
-    'Numero de vezes que o deputado interveio em plenario, incluindo debates, declaracoes e perguntas.',
-  questions: 'Numero de perguntas formais submetidas ao Governo ou a outras entidades.',
+    'Número de vezes que o deputado interveio em plenário, incluindo debates, declarações e perguntas.',
+  questions: 'Número de perguntas formais submetidas ao Governo ou a outras entidades.',
   partyVotes:
-    'Como o deputado votou em relacao a posicao maioritaria do seu partido. Votos a favor, contra ou abstencao.',
+    'Como o deputado votou em relação à posição maioritária do seu partido. Votos a favor, contra ou abstenção.',
   partyVoting:
-    'Resumo de como o partido votou em todas as iniciativas parlamentares. Mostra a percentagem de votos a favor, contra e abstencoes.',
-  avgScore: 'Media das pontuacoes de todos os deputados ativos do partido.',
+    'Resumo de como o partido votou em todas as iniciativas parlamentares. Mostra a percentagem de votos a favor, contra e abstenções.',
+  avgScore: 'Média das pontuações de todos os deputados ativos do partido.',
   topWorkers:
-    'Deputados com maior atividade parlamentar, considerando propostas apresentadas, intervencoes em debates e perguntas ao Governo.',
+    'Deputados com maior atividade parlamentar, considerando propostas apresentadas, intervenções em debates e perguntas ao Governo.',
   bottomWorkers:
-    'Deputados com menor atividade parlamentar. A pontuacao baixa pode indicar falta de participacao nos trabalhos da Assembleia.',
+    'Deputados com menos atividade registada. A pontuação conta propostas apresentadas, intervenções em debates e perguntas ao Governo; não inclui comissões, trabalho no círculo ou cargos.',
   partyRanking:
     'Ranking calculado pela média das pontuações de todos os deputados ativos de cada partido na legislatura atual. A pontuação de cada deputado é baseada em propostas apresentadas, intervenções em debates e perguntas ao Governo. Partidos com mais deputados têm mais dados para a média, mas não são favorecidos na classificação.',
   districtRanking:
-    'Ranking calculado com base na media de pontuacao de todos os deputados ativos eleitos por cada circulo eleitoral.',
+    'Ranking calculado com base na média de pontuação de todos os deputados ativos eleitos por cada círculo eleitoral.',
   fullRanking:
     'Lista completa de todos os deputados ordenados por pontuação de atividade parlamentar. Podes filtrar por partido, distrito ou nota.',
   tiebreaker:

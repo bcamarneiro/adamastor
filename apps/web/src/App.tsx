@@ -4,8 +4,9 @@ const PrivacidadePage = lazy(() => import('./pages/PrivacidadePage/PrivacidadePa
 
 import { useAppSettingsStore } from '@store/useAppSettingsStore';
 import { cn } from '@utils/cn';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 
+import { DataFreshnessBanner } from './components/DataFreshnessBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import FourOFour from './components/FourOFour/FourOFour';
 import LoadingScreen from './components/LoadingScreen/LoadingScreen';
@@ -32,12 +33,6 @@ const LeaderboardPage = lazy(() =>
 const FullRankingsPage = lazy(() =>
   import('./pages/LeaderboardPage').then((m) => ({ default: m.FullRankingsPage }))
 );
-const WasteCalculatorPage = lazy(() =>
-  import('./pages/WasteCalculatorPage').then((m) => ({ default: m.WasteCalculatorPage }))
-);
-const BattlePage = lazy(() =>
-  import('./pages/BattlePage').then((m) => ({ default: m.BattlePage }))
-);
 const PartiesPage = lazy(() =>
   import('./pages/PartiesPage').then((m) => ({ default: m.PartiesPage }))
 );
@@ -57,6 +52,7 @@ const MethodologyPage = lazy(() =>
 const ContributePage = lazy(() =>
   import('./pages/ContributePage').then((m) => ({ default: m.ContributePage }))
 );
+const VotesPage = lazy(() => import('./pages/VotesPage/VotesPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -82,6 +78,7 @@ const App = () => {
       >
         <OnboardingModal />
         <LoadingScreen />
+        <DataFreshnessBanner />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -109,11 +106,9 @@ const App = () => {
             <Route path="ranking" element={<LeaderboardPage />} />
             <Route path="ranking/completo" element={<FullRankingsPage />} />
 
-            {/* Waste Calculator Feature */}
-            <Route path="desperdicio" element={<WasteCalculatorPage />} />
-
-            {/* Battle Royale Feature */}
-            <Route path="batalha" element={<BattlePage />} />
+            {/* Removed features: old URLs redirect home */}
+            <Route path="desperdicio" element={<Navigate to="/" replace />} />
+            <Route path="batalha" element={<Navigate to="/" replace />} />
 
             {/* Parties Feature */}
             <Route path="partidos" element={<PartiesPage />} />
@@ -123,6 +118,8 @@ const App = () => {
             {/* Districts Feature */}
             <Route path="distritos" element={<DistrictsPage />} />
             <Route path="distritos/comparar" element={<DistrictComparisonPage />} />
+
+            <Route path="votacoes" element={<VotesPage />} />
 
             <Route path="privacidade" element={<PrivacidadePage />} />
 
