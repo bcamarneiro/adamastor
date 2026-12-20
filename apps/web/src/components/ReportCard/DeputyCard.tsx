@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { getPartyBadgeBackground } from '../../lib/colors';
 import type { DeputyDetail } from '../../lib/supabase';
-import { GradeCircle } from './GradeCircle';
+import { GradeCircle, hasAttendanceData } from './GradeCircle';
 
 interface DeputyCardProps {
   deputy: DeputyDetail;
@@ -59,7 +59,12 @@ export const DeputyCard = memo(function DeputyCard({ deputy }: DeputyCardProps) 
 
       {/* Grade */}
       <div className="flex-shrink-0">
-        <GradeCircle grade={deputy.grade} score={deputy.work_score} size="sm" />
+        <GradeCircle
+          grade={deputy.grade}
+          score={deputy.work_score}
+          hasData={hasAttendanceData(deputy)}
+          size="sm"
+        />
       </div>
     </Link>
   );

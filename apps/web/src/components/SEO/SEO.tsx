@@ -1,10 +1,9 @@
 import { Helmet } from 'react-helmet-async';
 
 // TODO: Update to actual domain when acquired
-const BASE_URL = 'https://debaixodolho.pt';
+const BASE_URL = 'https://adamastor-prod.vercel.app';
 const SITE_NAME = "Debaixo d'olho";
-// Note: For best social sharing, convert og-image.svg to og-image.png (1200x630px)
-const DEFAULT_OG_IMAGE = '/og-image.svg';
+const DEFAULT_OG_IMAGE = '/og-image.png';
 
 interface SEOProps {
   title?: string;
@@ -37,7 +36,7 @@ interface SEOProps {
  */
 export function SEO({
   title,
-  description = 'Acompanha a atividade dos deputados portugueses com dados reais do Parlamento. Descobre quem participa mais, quem falta às sessões, e quanto do teu IRS paga salários.',
+  description = 'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.',
   image = DEFAULT_OG_IMAGE,
   url,
   type = 'website',
@@ -92,22 +91,12 @@ export const SEO_CONFIGS = {
   landing: {
     title: undefined, // Uses default with site name
     description:
-      'Acompanha a atividade dos deputados portugueses com dados reais do Parlamento. Descobre quem participa mais, quem falta às sessões, e quanto do teu IRS paga salários.',
+      'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.',
   },
   leaderboard: {
     title: 'Ranking de Atividade',
     description:
       'Ranking completo dos deputados portugueses da legislatura atual, ordenados por atividade parlamentar registada.',
-  },
-  battle: {
-    title: 'Battle Royale',
-    description:
-      'Compara dois deputados portugueses lado a lado. Analisa a atividade parlamentar de quem te representa.',
-  },
-  waste: {
-    title: 'Calculadora de Desperdício',
-    description:
-      'Calcula quanto do teu IRS vai para deputados com baixa assiduidade. Vê o impacto da falta de participação parlamentar.',
   },
   parties: {
     title: 'Partidos',
@@ -143,6 +132,20 @@ export const SEO_CONFIGS = {
     title: 'Política de Privacidade',
     description:
       "Como o Debaixo d'olho protege a tua privacidade. Explicação sobre que dados recolhemos, como os utilizamos, e os teus direitos.",
+  },
+  parliament: {
+    title: 'Parlamento',
+    description:
+      'Acompanha a atividade do Parlamento português. Vê sessões, votações e o trabalho dos deputados.',
+  },
+  initiatives: {
+    title: 'Iniciativas',
+    description:
+      'Consulta as iniciativas legislativas apresentadas no Parlamento português. Acompanha propostas, projetos de lei e o estado de cada iniciativa.',
+  },
+  notFound: {
+    title: 'Página não encontrada',
+    description: 'A página que procuras não existe ou foi movida.',
   },
 } as const;
 

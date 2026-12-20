@@ -85,7 +85,7 @@ export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) 
           </span>
           <span className="flex items-center gap-1">
             <MessageSquare className="w-3 h-3" />
-            {party.total_interventions ?? 0} intervencoes
+            {party.total_interventions ?? 0} intervenções
           </span>
           <span className="flex items-center gap-1">
             <HelpCircle className="w-3 h-3" />

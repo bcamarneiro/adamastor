@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { AlertTriangle, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { HELP_TEXTS, HelpTooltip } from '@/components/ui/HelpTooltip';
 import { useBottomWorkers } from '../../services/leaderboard/useBottomWorkers';
@@ -47,9 +46,8 @@ export function Leaderboard() {
         viewport={{ once: true, margin: '-100px' }}
       >
         <motion.div variants={fadeInUp} custom={0} className="flex items-center gap-3 mb-4">
-          <Trophy className="w-6 h-6 text-success-9" />
           <h2 className="text-xl font-bold text-neutral-12 flex items-center gap-1">
-            Maior Atividade Parlamentar
+            Mais atividade registada
             <HelpTooltip content={HELP_TEXTS.topWorkers} />
           </h2>
         </motion.div>
@@ -72,9 +70,8 @@ export function Leaderboard() {
         viewport={{ once: true, margin: '-100px' }}
       >
         <motion.div variants={fadeInUp} custom={0} className="flex items-center gap-3 mb-4">
-          <AlertTriangle className="w-6 h-6 text-danger-9" />
           <h2 className="text-xl font-bold text-neutral-12 flex items-center gap-1">
-            Menor Atividade Parlamentar
+            Menos atividade registada
             <HelpTooltip content={HELP_TEXTS.bottomWorkers} />
           </h2>
         </motion.div>
@@ -88,6 +85,9 @@ export function Leaderboard() {
             </motion.div>
           ))}
         </div>
+        <p className="text-sm text-neutral-11 mt-3">
+          Atividade registada não mede todo o trabalho de um deputado (comissões, círculo, cargos).
+        </p>
       </motion.section>
 
       {/* Link to Full Rankings */}
@@ -103,7 +103,7 @@ export function Leaderboard() {
           to="/ranking/completo"
           className="inline-flex items-center gap-2 bg-accent-9 hover:bg-accent-10 text-white font-semibold rounded-full h-12 px-8 transition-colors"
         >
-          Ver Ranking Completo
+          Ver lista completa
         </Link>
       </motion.div>
     </div>

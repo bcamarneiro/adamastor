@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { memoryStorage } from '../../test/memoryStorage';
 
 // Mock framer-motion to avoid animation issues in tests
 vi.mock('framer-motion', () => ({
@@ -43,17 +45,48 @@ vi.mock('../../components/SEO', () => ({
 
 import LandingPage from './LandingPage';
 
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+
 const renderLandingPage = () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter>
-      <LandingPage />
-    </MemoryRouter>
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 };
 
 describe('LandingPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal('localStorage', memoryStorage());
+  });
+
+  describe('Circle finder', () => {
+    it('shows postal code lookup and districts link when nothing is saved', () => {
+      renderLandingPage();
+      expect(screen.getByText('Quem te representa no Parlamento?')).toBeInTheDocument();
+      expect(screen.getByLabelText('O teu codigo postal')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'escolhe o distrito' })).toHaveAttribute(
+        'href',
+        '/distritos'
+      );
+    });
+
+    it('shows the saved circle with link and allows changing it', () => {
+      localStorage.setItem('dolho:distrito', JSON.stringify({ slug: 'porto', name: 'Porto' }));
+      renderLandingPage();
+      expect(screen.getByText('Porto')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Ver os deputados eleitos/ })).toHaveAttribute(
+        'href',
+        '/distrito/porto'
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'mudar' }));
+      expect(screen.getByLabelText('O teu codigo postal')).toBeInTheDocument();
+      expect(localStorage.getItem('dolho:distrito')).toBeNull();
+    });
   });
 
   describe('Core Components', () => {
@@ -99,25 +132,15 @@ describe('LandingPage', () => {
         renderLandingPage();
         expect(screen.getByText('Iniciativas')).toBeInTheDocument();
       });
-
-      it('should render Calculadora feature', () => {
-        renderLandingPage();
-        expect(screen.getByText('Calculadora')).toBeInTheDocument();
-      });
-
-      it('should render Battle Royale feature', () => {
-        renderLandingPage();
-        expect(screen.getByText('Battle Royale')).toBeInTheDocument();
-      });
     });
 
     describe('Feature Cards Links', () => {
-      it('should render 6 feature card links', () => {
+      it('should render 4 feature card links', () => {
         const { container } = renderLandingPage();
         // Feature cards are links inside the feature section
         const featureLinks = container.querySelectorAll('a[href^="/"]');
-        // Should have at least 6 feature cards plus other links
-        expect(featureLinks.length).toBeGreaterThanOrEqual(6);
+        // Should have at least 4 feature cards plus other links
+        expect(featureLinks.length).toBeGreaterThanOrEqual(4);
       });
 
       it('should link Report Card to /report-card', () => {
@@ -141,20 +164,8 @@ describe('LandingPage', () => {
 
       it('should link Iniciativas to /initiatives', () => {
         renderLandingPage();
-        const link = screen.getByRole('link', { name: /Iniciativas/i });
+        const link = screen.getByRole('link', { name: /^Iniciativas/i });
         expect(link).toHaveAttribute('href', '/initiatives');
-      });
-
-      it('should link Calculadora to /desperdicio', () => {
-        renderLandingPage();
-        const link = screen.getByRole('link', { name: /Calculadora/i });
-        expect(link).toHaveAttribute('href', '/desperdicio');
-      });
-
-      it('should link Battle Royale to /batalha', () => {
-        renderLandingPage();
-        const link = screen.getByRole('link', { name: /Battle Royale/i });
-        expect(link).toHaveAttribute('href', '/batalha');
       });
     });
 

@@ -42,7 +42,6 @@ const Footer = () => {
                 { to: '/ranking', label: 'Ranking' },
                 { to: '/parliament', label: 'Parlamento' },
                 { to: '/initiatives', label: 'Iniciativas' },
-                { to: '/desperdicio', label: 'Calculadora' },
               ].map((item) => (
                 <li key={item.to}>
                   <Link

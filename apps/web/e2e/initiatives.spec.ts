@@ -21,7 +21,7 @@ test.describe
         expect(initialCount).toBeGreaterThan(0);
 
         // Type in search box
-        const searchInput = page.getByPlaceholder('Search initiatives...');
+        const searchInput = page.getByPlaceholder('Pesquisar iniciativas...');
         await searchInput.fill('fiscal');
 
         // Wait for debounce (300ms) and filtering to apply
@@ -45,9 +45,9 @@ test.describe
         const initialCount = await allRows.count();
 
         // Get first available phase from dropdown
-        const phaseSelect = page.getByLabel('Filter by phase');
+        const phaseSelect = page.getByLabel('Filtrar por fase');
         const options = await phaseSelect.locator('option').allTextContents();
-        const firstPhase = options.find((opt) => opt !== 'All Phases');
+        const firstPhase = options.find((opt) => opt !== 'Todas as fases');
 
         // Skip test if no phases available
         if (!firstPhase) {
@@ -87,9 +87,9 @@ test.describe
         const initialCount = await allRows.count();
 
         // Get first available phase from dropdown
-        const phaseSelect = page.getByLabel('Filter by phase');
+        const phaseSelect = page.getByLabel('Filtrar por fase');
         const options = await phaseSelect.locator('option').allTextContents();
-        const firstPhase = options.find((opt) => opt !== 'All Phases');
+        const firstPhase = options.find((opt) => opt !== 'Todas as fases');
 
         // Skip test if no phases available
         if (!firstPhase) {
@@ -98,7 +98,7 @@ test.describe
         }
 
         // Apply search filter
-        const searchInput = page.getByPlaceholder('Search initiatives...');
+        const searchInput = page.getByPlaceholder('Pesquisar iniciativas...');
         await searchInput.fill('lei');
 
         // Apply phase filter
@@ -125,7 +125,7 @@ test.describe
         const initialCount = await allRows.count();
 
         // Apply filter
-        const searchInput = page.getByPlaceholder('Search initiatives...');
+        const searchInput = page.getByPlaceholder('Pesquisar iniciativas...');
         await searchInput.fill('fiscal');
         await page.waitForTimeout(500);
 
@@ -150,7 +150,7 @@ test.describe
         await expect(firstInitiative).toBeVisible({ timeout: 10000 });
 
         // Search with uppercase
-        const searchInput = page.getByPlaceholder('Search initiatives...');
+        const searchInput = page.getByPlaceholder('Pesquisar iniciativas...');
         await searchInput.fill('TRABALHO');
         await page.waitForTimeout(500);
 
@@ -188,8 +188,8 @@ test.describe
         // Should now be expanded
         await expect(firstRow).toHaveAttribute('aria-expanded', 'true');
 
-        // Should show expanded content (e.g., Timeline Progress section)
-        await expect(page.getByText('Timeline Progress')).toBeVisible();
+        // Should show expanded content (e.g., Progresso no tempo section)
+        await expect(page.getByText('Progresso no tempo')).toBeVisible();
       });
 
       test('should collapse when clicking expanded row', async ({ page }) => {
@@ -207,7 +207,7 @@ test.describe
         await expect(firstRow).toHaveAttribute('aria-expanded', 'false');
 
         // Expanded content should be hidden
-        await expect(page.getByText('Timeline Progress')).not.toBeVisible();
+        await expect(page.getByText('Progresso no tempo')).not.toBeVisible();
       });
     });
 
@@ -217,7 +217,7 @@ test.describe
 
         await expect(page.getByRole('heading', { name: 'Initiatives List' })).toBeVisible();
 
-        const searchInput = page.getByPlaceholder('Search initiatives...');
+        const searchInput = page.getByPlaceholder('Pesquisar iniciativas...');
         await searchInput.fill('test');
 
         // Verify text is there

@@ -21,7 +21,9 @@ import type {
 } from '../../lib/supabase';
 import { useFeatureFlags } from '../../store/useFeatureFlags';
 import { HELP_TEXTS, HelpTooltip } from '../ui/HelpTooltip';
-import { GradeCircle } from './GradeCircle';
+import { AttendanceBreakdown } from './AttendanceBreakdown';
+import { ClassificationPanel } from './ClassificationPanel';
+import { GradeCircle, hasAttendanceData } from './GradeCircle';
 import { MetricBar } from './MetricBar';
 
 function SourceIndicator({
@@ -75,6 +77,9 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
   const avgInterventions = averages?.avg_intervention_count || 0;
   const avgQuestions = averages?.avg_question_count || 0;
   const avgAttendance = averages?.avg_attendance_rate || 0;
+  const officialUrl = deputy.biography_id
+    ? `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${deputy.biography_id}`
+    : null;
 
   return (
     <div className="bg-neutral-1 rounded-xl shadow-lg overflow-hidden">
@@ -113,6 +118,18 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
                 <span className="text-accent-3">{deputy.district_name}</span>
               )}
             </div>
+            {officialUrl && (
+              <a
+                href={officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="official-profile-link"
+                className="inline-flex items-center gap-1 mt-3 text-sm underline hover:text-monochrome-white/80"
+              >
+                Ver perfil oficial no parlamento.pt
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
             {/* Biography badges */}
             {(deputy.profession || deputy.education) && (
               <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -138,36 +155,43 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
       <div className="p-6 border-b border-neutral-5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-neutral-12 flex items-center gap-1">
-              Classificacao
-              <HelpTooltip content={HELP_TEXTS.grade} />
-            </h2>
+            <h2 className="text-lg font-semibold text-neutral-12">Classificação</h2>
             <div className="flex items-center gap-4 mt-2 text-sm text-neutral-11">
               <span className="flex items-center gap-1" data-testid="national-rank">
                 <span className="font-medium">#{deputy.national_rank}</span> nacional
-                <HelpTooltip content={HELP_TEXTS.nationalRank} />
               </span>
               <span className="flex items-center gap-1">
                 <span className="font-medium">#{deputy.district_rank}</span> no distrito
-                <HelpTooltip content={HELP_TEXTS.districtRank} />
               </span>
             </div>
           </div>
           <div className="flex flex-col items-center">
-            <GradeCircle grade={deputy.grade} score={deputy.work_score} size="lg" />
-            <span className="text-xs text-neutral-9 mt-1 flex items-center gap-1">
-              Pontuacao
-              <HelpTooltip content={HELP_TEXTS.workScore} />
-            </span>
+            <GradeCircle
+              grade={deputy.grade}
+              score={deputy.work_score}
+              hasData={hasAttendanceData(deputy)}
+              size="lg"
+            />
+            <span className="text-xs text-neutral-9 mt-1">Pontuação</span>
           </div>
         </div>
+        <ClassificationPanel
+          grade={deputy.grade}
+          score={deputy.work_score}
+          proposalCount={deputy.proposal_count}
+          interventionCount={deputy.intervention_count}
+          questionCount={deputy.question_count}
+          attendanceRate={deputy.attendance_rate}
+          nationalRank={deputy.national_rank}
+          districtRank={deputy.district_rank}
+        />
       </div>
 
       {/* Metrics Section */}
       <div className="p-6 space-y-6">
         <h2 className="text-lg font-semibold text-neutral-12 flex items-center">
           Atividade Parlamentar
-          <SourceIndicator sourceType="api" />
+          <SourceIndicator sourceType="api" sourceUrl={officialUrl} />
         </h2>
 
         <div data-testid="proposals-metric">
@@ -180,7 +204,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
 
         <div>
           <div className="flex items-center gap-1 mb-2">
-            <span className="text-sm font-medium text-neutral-11">Intervencoes em debates</span>
+            <span className="text-sm font-medium text-neutral-11">Intervenções em debates</span>
             <HelpTooltip content={HELP_TEXTS.interventions} />
           </div>
           <MetricBar label="" value={deputy.intervention_count} average={avgInterventions} />
@@ -206,7 +230,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
                 <h3 className="text-base font-medium text-neutral-12 flex items-center gap-1">
                   Presenca em Plenario
                   <HelpTooltip content={HELP_TEXTS.attendance} />
-                  <SourceIndicator sourceType="scraper" />
+                  <SourceIndicator sourceType="scraper" sourceUrl={officialUrl} />
                 </h3>
               </div>
               <MetricBar
@@ -215,6 +239,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
                 average={avgAttendance}
                 isPercentage={true}
               />
+              <AttendanceBreakdown deputyId={deputy.id} />
             </div>
           )}
       </div>
@@ -250,7 +275,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
             <div className="p-6 border-t border-neutral-5">
               <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
                 <ArrowLeftRight className="w-5 h-5 text-warning-9" />
-                Historico Partidario
+                Histórico Partidário
               </h2>
               <div className="space-y-3">
                 {extendedInfo.partyHistory.map((party) => (
@@ -275,7 +300,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
             <div className="p-6 border-t border-neutral-5 bg-neutral-2">
               <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
                 <Clock className="w-5 h-5 text-neutral-9" />
-                Historico de Situacao
+                Histórico de Situação
               </h2>
               <div className="space-y-2">
                 {extendedInfo.statusHistory.map((status) => {

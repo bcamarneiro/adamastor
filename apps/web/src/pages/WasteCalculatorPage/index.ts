@@ -1,1 +1,0 @@
-export { WasteCalculatorPage } from './WasteCalculatorPage';

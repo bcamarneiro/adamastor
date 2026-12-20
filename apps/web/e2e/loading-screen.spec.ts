@@ -45,7 +45,7 @@ test.describe('Loading Screen', () => {
 
       // Verify accessible attributes
       await expect(loadingScreen).toHaveAttribute('aria-live', 'polite');
-      await expect(loadingScreen).toHaveAttribute('aria-label', 'Loading content');
+      await expect(loadingScreen).toHaveAttribute('aria-label', 'A carregar conteúdo');
 
       // Verify loading text is present
       await expect(page.getByText('A carregar...')).toBeVisible();
@@ -91,7 +91,7 @@ test.describe('Loading Screen', () => {
     await expect(loadingScreen).not.toBeVisible();
 
     // Verify actual content is visible (high activity section)
-    await expect(page.getByText(/maior atividade parlamentar/i).first()).toBeVisible();
+    await expect(page.getByText(/mais atividade registada/i).first()).toBeVisible();
   });
 
   test('should display loading screen when navigating between pages', async ({ page }) => {

@@ -84,7 +84,7 @@ export function DistrictsPage() {
           </div>
           <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center col-span-2 md:col-span-1">
             <div className="text-2xl font-bold text-neutral-12">{avgScore.toFixed(1)}</div>
-            <div className="text-sm text-neutral-11">Media Global</div>
+            <div className="text-sm text-neutral-11">Média Global</div>
           </div>
         </div>
 
@@ -104,7 +104,7 @@ export function DistrictsPage() {
         {districts && (
           <div className="space-y-3">
             <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-1">
-              Ranking por Pontuacao Media
+              Ranking por Pontuação Média
               <HelpTooltip content={HELP_TEXTS.districtRanking} />
             </h2>
             {districts.map((district, index) => (
