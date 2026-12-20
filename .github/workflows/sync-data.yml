@@ -51,7 +51,7 @@ jobs:
         working-directory: apps/watcher
 
       - name: Cache snapshots
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: apps/watcher/snapshots
           key: sync-snapshots-production-${{ github.run_id }}
