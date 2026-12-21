@@ -151,7 +151,7 @@ const InitiativeRow = memo(function InitiativeRow({
               {/* Description Section */}
               {initiative.description && (
                 <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Description</h4>
+                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Descrição</h4>
                   <p className="text-neutral-12">{initiative.description}</p>
                 </div>
               )}
@@ -246,13 +246,13 @@ const InitiativeRow = memo(function InitiativeRow({
               {/* Basic Information Grid */}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Type</h4>
+                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Tipo</h4>
                   <p className="text-neutral-12">
                     {initiative.IniTipo === 'P' ? 'Proposta de Lei' : initiative.IniTipo}
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Latest Update</h4>
+                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Última atualização</h4>
                   <p className="text-neutral-12">
                     {formatDate(
                       typeof initiative.latestEvent.DataFase === 'string'
@@ -263,9 +263,7 @@ const InitiativeRow = memo(function InitiativeRow({
                 </div>
                 {initiative.latestEvent.Responsavel && (
                   <div>
-                    <h4 className="font-medium text-sm text-neutral-11 mb-1">
-                      Current Responsible
-                    </h4>
+                    <h4 className="font-medium text-sm text-neutral-11 mb-1">Responsável atual</h4>
                     <p className="text-neutral-12">{initiative.latestEvent.Responsavel}</p>
                   </div>
                 )}
@@ -305,7 +303,7 @@ const InitiativeRow = memo(function InitiativeRow({
               {/* Latest Observations */}
               {initiative.latestEvent.Observacoes && (
                 <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Latest Observations</h4>
+                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Últimas observações</h4>
                   <p className="text-neutral-12">{initiative.latestEvent.Observacoes}</p>
                 </div>
               )}

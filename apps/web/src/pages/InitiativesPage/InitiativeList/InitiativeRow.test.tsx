@@ -227,7 +227,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Description')).toBeTruthy();
+      expect(screen.getByText('Descrição')).toBeTruthy();
       expect(screen.getByText('Test initiative description text.')).toBeTruthy();
     });
 
@@ -241,7 +241,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.queryByText('Description')).toBeNull();
+      expect(screen.queryByText('Descrição')).toBeNull();
     });
 
     it('should render Timeline Progress section when expanded', () => {
@@ -284,7 +284,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Type')).toBeTruthy();
+      expect(screen.getByText('Tipo')).toBeTruthy();
       expect(screen.getByText('Proposta de Lei')).toBeTruthy();
     });
 
@@ -298,7 +298,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Latest Update')).toBeTruthy();
+      expect(screen.getByText('Última atualização')).toBeTruthy();
     });
 
     it('should render Current Responsible when available', () => {
@@ -311,7 +311,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Current Responsible')).toBeTruthy();
+      expect(screen.getByText('Responsável atual')).toBeTruthy();
       expect(screen.getByText('Comissão de Economia')).toBeTruthy();
     });
 
@@ -328,7 +328,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.queryByText('Current Responsible')).toBeNull();
+      expect(screen.queryByText('Responsável atual')).toBeNull();
     });
 
     it('should render Latest Observations when available', () => {
@@ -341,7 +341,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.getByText('Latest Observations')).toBeTruthy();
+      expect(screen.getByText('Últimas observações')).toBeTruthy();
       expect(screen.getByText('Latest observation')).toBeTruthy();
     });
 
@@ -358,7 +358,7 @@ describe('InitiativeRow', () => {
         />
       );
 
-      expect(screen.queryByText('Latest Observations')).toBeNull();
+      expect(screen.queryByText('Últimas observações')).toBeNull();
     });
   });
 
