@@ -39,7 +39,7 @@ export function PostalCodeInput({ onSubmit, isLoading, error }: PostalCodeInputP
     <form onSubmit={handleSubmit} className="w-full max-w-sm mx-auto">
       <div className="flex flex-col gap-2">
         <label htmlFor="postal-code" className="text-sm font-medium text-neutral-11">
-          O teu codigo postal
+          O teu código postal
         </label>
         <div className="flex gap-2">
           <input
