@@ -316,9 +316,9 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Table headers should NOT be visible when loading
-      expect(screen.queryByText('Phase')).toBeNull();
-      expect(screen.queryByText('Title')).toBeNull();
-      expect(screen.queryByText('Actions')).toBeNull();
+      expect(screen.queryByText('Fase')).toBeNull();
+      expect(screen.queryByText('Título')).toBeNull();
+      expect(screen.queryByText('Ações')).toBeNull();
     });
 
     it('should display spinner in a centered container', () => {
@@ -473,9 +473,9 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Table headers should NOT be visible when in error state
-      expect(screen.queryByText('Phase')).toBeNull();
-      expect(screen.queryByText('Title')).toBeNull();
-      expect(screen.queryByText('Actions')).toBeNull();
+      expect(screen.queryByText('Fase')).toBeNull();
+      expect(screen.queryByText('Título')).toBeNull();
+      expect(screen.queryByText('Ações')).toBeNull();
     });
 
     it('should NOT display page header when in error state', () => {
@@ -529,7 +529,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.getByText('No initiatives available.')).toBeTruthy();
+      expect(screen.getByText('Não há iniciativas disponíveis.')).toBeTruthy();
     });
 
     it('should render filtered empty state when filter yields no results', async () => {
@@ -551,12 +551,12 @@ describe('InitiativeList', () => {
       // Wait for debounce
       await waitFor(
         () => {
-          expect(screen.getByText('No initiatives found matching your criteria.')).toBeTruthy();
+          expect(screen.getByText('Não há iniciativas com esses critérios.')).toBeTruthy();
         },
         { timeout: 500 }
       );
 
-      expect(screen.getByText('Try adjusting your search or filter settings.')).toBeTruthy();
+      expect(screen.getByText('Tenta ajustar a pesquisa ou o filtro.')).toBeTruthy();
     });
   });
 
@@ -595,9 +595,9 @@ describe('InitiativeList', () => {
       render(<InitiativeList />);
 
       // Table headers should be visible
-      expect(screen.getByText('Phase')).toBeTruthy();
-      expect(screen.getByText('Title')).toBeTruthy();
-      expect(screen.getByText('Actions')).toBeTruthy();
+      expect(screen.getByText('Fase')).toBeTruthy();
+      expect(screen.getByText('Título')).toBeTruthy();
+      expect(screen.getByText('Ações')).toBeTruthy();
     });
 
     it('should display page header and filter controls when data is loaded', () => {
@@ -631,9 +631,9 @@ describe('InitiativeList', () => {
       // Check table role and headers
       expect(screen.getByRole('table')).toBeTruthy();
       expect(screen.getByText('#')).toBeTruthy();
-      expect(screen.getByText('Phase')).toBeTruthy();
-      expect(screen.getByText('Title')).toBeTruthy();
-      expect(screen.getByText('Actions')).toBeTruthy();
+      expect(screen.getByText('Fase')).toBeTruthy();
+      expect(screen.getByText('Título')).toBeTruthy();
+      expect(screen.getByText('Ações')).toBeTruthy();
     });
 
     it('should render virtualized rows for large datasets', () => {
@@ -1186,7 +1186,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const titleHeader = screen.getByText('Title');
+      const titleHeader = screen.getByText('Título');
       fireEvent.click(titleHeader);
 
       // After click, should have sorted (implementation depends on component)
@@ -1205,7 +1205,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      const titleHeader = screen.getByText('Title');
+      const titleHeader = screen.getByText('Título');
 
       fireEvent.click(titleHeader);
       fireEvent.click(titleHeader);
