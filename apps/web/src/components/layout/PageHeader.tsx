@@ -55,7 +55,7 @@ export function PageHeader({
             <motion.nav
               variants={fadeInUp}
               custom={0}
-              aria-label="Breadcrumb"
+              aria-label="Navegação estrutural"
               className="flex items-center gap-2 text-sm"
             >
               {breadcrumbs.map((crumb, index) => (

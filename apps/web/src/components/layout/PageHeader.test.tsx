@@ -46,6 +46,15 @@ describe('PageHeader', () => {
     expect(screen.getByText('Current')).toBeInTheDocument();
   });
 
+  it('nomeia a navegação das migalhas em português', () => {
+    renderPageHeader({
+      title: 'Title',
+      breadcrumbs: [{ label: 'Início', href: '/' }, { label: 'Distritos' }],
+    });
+    expect(screen.getByRole('navigation', { name: 'Navegação estrutural' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+  });
+
   it('should render actions when provided', () => {
     renderPageHeader({
       title: 'Title',
