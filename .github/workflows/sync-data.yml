@@ -70,7 +70,7 @@ jobs:
 
           for attempt in $(seq 1 $MAX_RETRIES); do
             echo "Attempt $attempt/$MAX_RETRIES: Testing Parliament API..."
-            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$API_URL" || echo "000")
+            HTTP_CODE=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 30 "$API_URL" || echo "000")
 
             if [ "$HTTP_CODE" = "200" ]; then
               echo "✅ Parliament API is available (HTTP $HTTP_CODE)"
