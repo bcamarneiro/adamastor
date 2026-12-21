@@ -68,7 +68,7 @@ describe('LandingPage', () => {
     it('shows postal code lookup and districts link when nothing is saved', () => {
       renderLandingPage();
       expect(screen.getByText('Quem te representa no Parlamento?')).toBeInTheDocument();
-      expect(screen.getByLabelText('O teu codigo postal')).toBeInTheDocument();
+      expect(screen.getByLabelText('O teu código postal')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'escolhe o distrito' })).toHaveAttribute(
         'href',
         '/distritos'
@@ -84,7 +84,7 @@ describe('LandingPage', () => {
         '/distrito/porto'
       );
       fireEvent.click(screen.getByRole('button', { name: 'mudar' }));
-      expect(screen.getByLabelText('O teu codigo postal')).toBeInTheDocument();
+      expect(screen.getByLabelText('O teu código postal')).toBeInTheDocument();
       expect(localStorage.getItem('dolho:distrito')).toBeNull();
     });
   });
