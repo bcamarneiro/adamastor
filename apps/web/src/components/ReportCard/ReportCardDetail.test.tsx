@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
@@ -1486,5 +1486,24 @@ describe('ReportCardDetail', () => {
         screen.getByText('Missão parlamentar e faltas justificadas são ausências autorizadas.')
       ).toBeInTheDocument();
     });
+  });
+});
+
+describe('ReportCardDetail — presença no painel do cálculo', () => {
+  it('mostra a presença em percentagem, sem a multiplicar por cem', () => {
+    resetFlags();
+    const deputy = createMockDeputyDetail({
+      attendance_rate: 92,
+      meetings_attended: 74,
+      meetings_total: 80,
+    });
+
+    renderWithRouter(<ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Ver como é calculada/ }));
+
+    expect(screen.getByText(/Presença em plenário:/)).toBeTruthy();
+    expect(screen.getByText('92%')).toBeTruthy();
+    expect(screen.queryByText('9200%')).toBeNull();
   });
 });
