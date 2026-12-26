@@ -77,7 +77,7 @@ export function ClassificationPanel({
                   <span className="w-1.5 h-1.5 rounded-full bg-neutral-9 flex-shrink-0" />
                   Presença em plenário:{' '}
                   <span className="font-medium text-neutral-12">
-                    {(attendanceRate * 100).toFixed(0)}%
+                    {`${attendanceRate.toFixed(0)}%`}
                   </span>
                   <span className="text-xs text-neutral-9">(não incluída na pontuação)</span>
                 </li>
