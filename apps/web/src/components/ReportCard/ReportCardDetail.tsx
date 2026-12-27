@@ -228,13 +228,13 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
               <div className="flex items-center gap-2 mb-4">
                 <Users className="w-5 h-5 text-accent-9" />
                 <h3 className="text-base font-medium text-neutral-12 flex items-center gap-1">
-                  Presenca em Plenario
+                  Presença em Plenário
                   <HelpTooltip content={HELP_TEXTS.attendance} />
                   <SourceIndicator sourceType="scraper" sourceUrl={officialUrl} />
                 </h3>
               </div>
               <MetricBar
-                label={`Presente em ${deputy.meetings_attended ?? 0} de ${deputy.meetings_total} sessoes`}
+                label={`Presente em ${deputy.meetings_attended ?? 0} de ${deputy.meetings_total} sessões`}
                 value={deputy.attendance_rate}
                 average={avgAttendance}
                 isPercentage={true}
@@ -355,7 +355,7 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
             </span>
             <span className="flex items-center gap-1">
               <Globe className="w-3 h-3" />
-              Scraper: Presenca, biografia
+              Scraper: Presença, biografia
             </span>
           </div>
           {deputy.last_synced_at && (
