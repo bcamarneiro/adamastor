@@ -102,7 +102,7 @@ export function PartyComparison() {
 
           {/* Comparison Bars */}
           <div className="bg-neutral-1 rounded-xl p-6 border border-neutral-5">
-            <h3 className="font-semibold text-neutral-12 mb-4 text-center">Comparacao Detalhada</h3>
+            <h3 className="font-semibold text-neutral-12 mb-4 text-center">Comparação Detalhada</h3>
             <ComparisonBars
               metrics={comparison.metrics}
               nameA={comparison.partyA.acronym}
@@ -117,10 +117,10 @@ export function PartyComparison() {
           <div className="bg-neutral-2 rounded-xl p-4 text-center">
             <div className="text-sm text-neutral-11 mb-1">Resultado final</div>
             <div className="text-lg font-bold text-neutral-12">
-              {comparison.partyA.acronym}: {comparison.winsA} vitoria
+              {comparison.partyA.acronym}: {comparison.winsA} vitória
               {comparison.winsA !== 1 ? 's' : ''}
               <span className="text-neutral-9 mx-2">|</span>
-              {comparison.partyB.acronym}: {comparison.winsB} vitoria
+              {comparison.partyB.acronym}: {comparison.winsB} vitória
               {comparison.winsB !== 1 ? 's' : ''}
               {comparison.ties > 0 && (
                 <>
@@ -137,7 +137,7 @@ export function PartyComparison() {
             className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-neutral-3 text-neutral-11 rounded-xl hover:bg-neutral-4 transition-colors font-medium"
           >
             <RotateCcw className="w-5 h-5" />
-            Nova Comparacao
+            Nova Comparação
           </button>
         </div>
       )}
