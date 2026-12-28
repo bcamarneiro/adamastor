@@ -41,7 +41,7 @@ describe('PartyPage — pontuação e assiduidade em português', () => {
     vi.mocked(useDeputiesByParty).mockReturnValue({
       data: [],
       isLoading: false,
-    } as ReturnType<typeof useDeputiesByParty>);
+    } as unknown as ReturnType<typeof useDeputiesByParty>);
   });
 
   it('diz «sem pontuação» e «sem dados» quando o partido não tem nota', () => {
