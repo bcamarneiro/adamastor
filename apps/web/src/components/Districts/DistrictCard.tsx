@@ -9,7 +9,7 @@ interface DistrictCardProps {
 }
 
 function getGradeFromScore(score: number | null): string {
-  if (score === null) return 'N/A';
+  if (score === null) return 'sem nota';
   if (score >= 85) return 'A';
   if (score >= 70) return 'B';
   if (score >= 55) return 'C';
@@ -101,9 +101,11 @@ export function DistrictCard({ district, rank, onClick, isSelected }: DistrictCa
         {/* Score */}
         <div className="text-right flex-shrink-0">
           <div className="text-2xl font-bold text-neutral-12" data-testid="avg-grade">
-            {district.avg_work_score?.toFixed(1) ?? 'N/A'}
+            {district.avg_work_score?.toFixed(1) ?? 'sem pontuação'}
           </div>
-          <div className="text-xs text-neutral-10">pontos</div>
+          {district.avg_work_score !== null && (
+            <div className="text-xs text-neutral-10">pontos</div>
+          )}
         </div>
       </div>
     </div>

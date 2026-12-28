@@ -5,7 +5,7 @@ import { PostalCodeInput } from './PostalCodeInput';
 describe('PostalCodeInput', () => {
   it('should render the input with label', () => {
     render(<PostalCodeInput onSubmit={() => {}} />);
-    expect(screen.getByLabelText('O teu codigo postal')).toBeTruthy();
+    expect(screen.getByLabelText('O teu código postal')).toBeTruthy();
   });
 
   it('should render the placeholder', () => {
@@ -21,7 +21,7 @@ describe('PostalCodeInput', () => {
   describe('input formatting', () => {
     it('should format input with hyphen after 4 digits', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
 
       fireEvent.change(input, { target: { value: '1000001' } });
       expect(input.value).toBe('1000-001');
@@ -29,7 +29,7 @@ describe('PostalCodeInput', () => {
 
     it('should only allow digits', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
 
       fireEvent.change(input, { target: { value: 'abc123def456' } });
       expect(input.value).toBe('1234-56');
@@ -37,7 +37,7 @@ describe('PostalCodeInput', () => {
 
     it('should not add hyphen for less than 4 digits', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
 
       fireEvent.change(input, { target: { value: '100' } });
       expect(input.value).toBe('100');
@@ -45,7 +45,7 @@ describe('PostalCodeInput', () => {
 
     it('should limit to 7 digits (format XXXX-XXX)', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
 
       fireEvent.change(input, { target: { value: '12345678901' } });
       expect(input.value).toBe('1234-567');
@@ -55,7 +55,7 @@ describe('PostalCodeInput', () => {
   describe('submit button state', () => {
     it('should disable submit button when input has less than 4 digits', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
       const button = screen.getByRole('button', { name: 'Ver' });
 
       fireEvent.change(input, { target: { value: '100' } });
@@ -64,7 +64,7 @@ describe('PostalCodeInput', () => {
 
     it('should enable submit button when input has 4 or more digits', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
       const button = screen.getByRole('button', { name: 'Ver' });
 
       fireEvent.change(input, { target: { value: '1000' } });
@@ -77,7 +77,7 @@ describe('PostalCodeInput', () => {
       const handleSubmit = vi.fn(() => {});
       render(<PostalCodeInput onSubmit={handleSubmit} />);
 
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
       const form = input.closest('form') as HTMLFormElement;
 
       fireEvent.change(input, { target: { value: '1000001' } });
@@ -91,7 +91,7 @@ describe('PostalCodeInput', () => {
       const handleSubmit = vi.fn(() => {});
       render(<PostalCodeInput onSubmit={handleSubmit} />);
 
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
       const form = input.closest('form') as HTMLFormElement;
 
       fireEvent.change(input, { target: { value: '100' } });
@@ -104,7 +104,7 @@ describe('PostalCodeInput', () => {
   describe('loading state', () => {
     it('should disable input when loading', () => {
       render(<PostalCodeInput onSubmit={() => {}} isLoading={true} />);
-      const input = screen.getByLabelText('O teu codigo postal') as HTMLInputElement;
+      const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
       expect(input.hasAttribute('disabled')).toBe(true);
     });
 

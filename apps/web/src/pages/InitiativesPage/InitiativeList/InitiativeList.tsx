@@ -262,8 +262,8 @@ const InitiativeList = () => {
               <div role="row" className={gridColsClass}>
                 {/* biome-ignore lint/a11y/useSemanticElements: columnheader role for grid-based table */}
                 {/* biome-ignore lint/a11y/useFocusableInteractive: header of a read-only role="table"; nothing to activate */}
-                <div role="columnheader" className="p-3" aria-label="Expand/collapse">
-                  <span className="sr-only">Expand</span>
+                <div role="columnheader" className="p-3" aria-label="Expandir/recolher">
+                  <span className="sr-only">Expandir</span>
                 </div>
                 {/* biome-ignore lint/a11y/useSemanticElements: columnheader role for grid-based table */}
                 {/* biome-ignore lint/a11y/useFocusableInteractive: header of a read-only role="table"; nothing to activate */}
@@ -273,17 +273,17 @@ const InitiativeList = () => {
                 {/* biome-ignore lint/a11y/useSemanticElements: columnheader role for grid-based table */}
                 {/* biome-ignore lint/a11y/useFocusableInteractive: header of a read-only role="table"; nothing to activate */}
                 <div role="columnheader" className="p-3 font-semibold text-neutral-12">
-                  Phase
+                  Fase
                 </div>
                 {/* biome-ignore lint/a11y/useSemanticElements: columnheader role for grid-based table */}
                 {/* biome-ignore lint/a11y/useFocusableInteractive: header of a read-only role="table"; nothing to activate */}
                 <div role="columnheader" className="p-3 font-semibold text-neutral-12">
-                  Title
+                  Título
                 </div>
                 {/* biome-ignore lint/a11y/useSemanticElements: columnheader role for grid-based table */}
                 {/* biome-ignore lint/a11y/useFocusableInteractive: header of a read-only role="table"; nothing to activate */}
                 <div role="columnheader" className="p-3 font-semibold text-neutral-12">
-                  Actions
+                  Ações
                 </div>
               </div>
             </div>
@@ -303,12 +303,12 @@ const InitiativeList = () => {
                     <FaSearch className="w-8 h-8 opacity-50" aria-hidden="true" />
                     <p className="text-center">
                       {debouncedFilterText || selectedPhase
-                        ? 'No initiatives found matching your criteria.'
-                        : 'No initiatives available.'}
+                        ? 'Não há iniciativas com esses critérios.'
+                        : 'Não há iniciativas disponíveis.'}
                     </p>
                     {(debouncedFilterText || selectedPhase) && (
                       <p className="text-sm text-neutral-9">
-                        Try adjusting your search or filter settings.
+                        Tenta ajustar a pesquisa ou o filtro.
                       </p>
                     )}
                   </div>

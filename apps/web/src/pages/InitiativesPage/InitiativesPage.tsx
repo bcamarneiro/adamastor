@@ -7,7 +7,7 @@ const InitiativesPage: React.FC = () => {
   return (
     <>
       <SEO {...SEO_CONFIGS.initiatives} url="/initiatives" />
-      <PageLayout title="Initiatives" path="/initiatives">
+      <PageLayout title="Iniciativas" path="/initiatives">
         <Outlet />
       </PageLayout>
     </>

@@ -168,7 +168,7 @@ describe('ParliamentList', () => {
 
       render(<ParliamentList />);
 
-      const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+      const breadcrumb = screen.getByRole('navigation', { name: 'Navegação estrutural' });
       expect(breadcrumb).toBeTruthy();
       expect(screen.getByRole('link', { name: 'Início' })).toBeTruthy();
     });

@@ -16,8 +16,9 @@ export function DataFreshnessBanner() {
       className="fixed bottom-0 left-0 right-0 z-50 bg-warning-3 text-warning-12 border-t border-warning-6 px-4 py-2 text-sm text-center font-sans"
     >
       <strong>Dados desactualizados.</strong> A última actualização a partir do Parlamento foi a{' '}
-      {formatPortugueseDate(freshness.lastSyncedAt)} ({freshness.ageDays} dias). Os números podem
-      não reflectir a actividade recente.
+      {formatPortugueseDate(freshness.lastSyncedAt)} ({freshness.ageDays}{' '}
+      {freshness.ageDays === 1 ? 'dia' : 'dias'}). Os números podem não reflectir a actividade
+      recente.
     </div>
   );
 }
