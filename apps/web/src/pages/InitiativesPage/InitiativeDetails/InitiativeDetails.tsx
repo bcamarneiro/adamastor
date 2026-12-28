@@ -2,6 +2,7 @@ import type React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Spinner } from '@/components/Spinner';
 import { type Initiative, useInitiatives } from '@/services/initiatives/useInitiatives';
+import { officialUrl } from '@/services/votes/votes';
 import { formatDate } from '@/utils/dateUtils';
 
 /**
@@ -117,6 +118,14 @@ const InitiativeDetails: React.FC = () => {
         </div>
         <h1>{initiative.IniTitulo}</h1>
         {initiative.description && <p className="text-gray-700 mb-3">{initiative.description}</p>}
+        <a
+          href={officialUrl(initiative.IniId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-sm text-accent-11 underline"
+        >
+          Ver no parlamento.pt
+        </a>
       </div>
 
       {/* What This Means Card */}

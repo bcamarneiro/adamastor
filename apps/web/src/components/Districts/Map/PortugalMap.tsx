@@ -74,7 +74,7 @@ export function PortugalMap({ districts, className }: PortugalMapProps) {
         {/* Legend */}
         <g transform="translate(170, 10)">
           <text x="0" y="0" className="text-[8px] fill-neutral-11" fontWeight="600">
-            Pontuacao
+            Pontuação
           </text>
           <rect x="0" y="5" width="12" height="8" fill="var(--map-score-a)" rx="1" />
           <text x="16" y="12" className="text-[6px] fill-neutral-10">
@@ -100,7 +100,7 @@ export function PortugalMap({ districts, className }: PortugalMapProps) {
 
         {/* Islands labels */}
         <text x="30" y="75" textAnchor="middle" className="text-[7px] fill-neutral-11">
-          Acores
+          Açores
         </text>
         <text x="30" y="125" textAnchor="middle" className="text-[7px] fill-neutral-11">
           Madeira
@@ -144,7 +144,9 @@ export function PortugalMap({ districts, className }: PortugalMapProps) {
           <div className="font-semibold">{hoveredDistrict.name}</div>
           <div className="text-neutral-4 text-xs">
             {hoveredDistrict.active_deputies} deputados •{' '}
-            {hoveredDistrict.avg_work_score?.toFixed(1) ?? 'N/A'} pts
+            {typeof hoveredDistrict.avg_work_score === 'number'
+              ? `${hoveredDistrict.avg_work_score.toFixed(1)} pts`
+              : 'sem pontuação'}
           </div>
         </div>
       )}

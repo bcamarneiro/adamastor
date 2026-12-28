@@ -21,6 +21,30 @@ vi.mock('@/services/initiatives/useInitiatives', () => ({
   useInitiatives: () => mockHookState,
 }));
 
+// Como o useInitiatives o devolve depois de interpretado: eventos com DataFase em Date.
+const iniciativaCompleta = {
+  IniId: '123',
+  IniNr: '42',
+  IniTitulo: 'Altera o Código do Trabalho',
+  description: '',
+  IniTipo: 'P',
+  latestEvent: {
+    CodigoFase: '20',
+    Fase: 'Apreciação na generalidade',
+    DataFase: new Date('2026-02-10'),
+    EvtId: '2',
+  },
+  IniEventos: [
+    { CodigoFase: '10', Fase: 'Entrada', DataFase: new Date('2026-01-10'), EvtId: '1' },
+    {
+      CodigoFase: '20',
+      Fase: 'Apreciação na generalidade',
+      DataFase: new Date('2026-02-10'),
+      EvtId: '2',
+    },
+  ],
+};
+
 function renderDetails() {
   return render(
     <MemoryRouter initialEntries={['/iniciativas/123']}>
@@ -59,5 +83,22 @@ describe('InitiativeDetails', () => {
     };
     renderDetails();
     expect(screen.getByText('Ocorreu um erro inesperado')).toBeTruthy();
+  });
+
+  it('liga à ficha oficial da iniciativa no parlamento.pt', () => {
+    mockHookState = {
+      initiatives: [iniciativaCompleta],
+      isLoading: false,
+      isError: false,
+      error: null,
+    };
+    renderDetails();
+
+    const link = screen.getByRole('link', { name: 'Ver no parlamento.pt' });
+    expect(link.getAttribute('href')).toBe(
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=123'
+    );
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
 });

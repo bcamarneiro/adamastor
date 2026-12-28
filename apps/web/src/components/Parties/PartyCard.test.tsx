@@ -36,4 +36,18 @@ describe('PartyCard — texto em português', () => {
 
     expect(screen.queryByText(/intervencoes/)).toBeNull();
   });
+
+  it('diz «sem nota» e «sem pontuação» quando o partido não tem pontuação', () => {
+    const semNota = { ...party, avg_work_score: null } as unknown as PartyStats;
+    render(
+      <MemoryRouter>
+        <PartyCard party={semNota} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('sem nota')).toBeTruthy();
+    expect(screen.getByText('sem pontuação')).toBeTruthy();
+    expect(screen.queryByText('N/A')).toBeNull();
+    expect(screen.queryByText('pontos')).toBeNull();
+  });
 });

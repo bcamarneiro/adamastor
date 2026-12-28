@@ -10,7 +10,7 @@ interface PartyCardProps {
 }
 
 function getGradeFromScore(score: number | null): string {
-  if (score === null) return 'N/A';
+  if (score === null) return 'sem nota';
   if (score >= 85) return 'A';
   if (score >= 70) return 'B';
   if (score >= 55) return 'C';
@@ -36,7 +36,8 @@ function getGradeColor(grade: string): string {
 }
 
 export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) {
-  const grade = getGradeFromScore(party.avg_work_score);
+  const score = party.avg_work_score ?? null;
+  const grade = getGradeFromScore(score);
   const gradeColor = getGradeColor(grade);
 
   const partySlug = party.acronym.toLowerCase();
@@ -97,9 +98,9 @@ export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) 
       {/* Score */}
       <div className="text-right shrink-0">
         <div className="text-2xl font-bold text-neutral-12">
-          {party.avg_work_score?.toFixed(1) ?? 'N/A'}
+          {score?.toFixed(1) ?? 'sem pontuação'}
         </div>
-        <div className="text-xs text-neutral-10">pontos</div>
+        {score !== null && <div className="text-xs text-neutral-10">pontos</div>}
       </div>
     </div>
   );
