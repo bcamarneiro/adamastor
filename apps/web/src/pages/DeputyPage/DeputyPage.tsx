@@ -40,7 +40,7 @@ export function DeputyPage() {
         <main className="flex-1 flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold text-neutral-12 mb-4">Deputado não encontrado</h1>
           <button onClick={() => navigate(-1)} className="text-accent-9 hover:underline">
-            Voltar ao inicio
+            Voltar ao início
           </button>
         </main>
         <Footer />
@@ -59,7 +59,7 @@ export function DeputyPage() {
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title={deputy.name}
-        description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}. Presenças, votações do partido, propostas e intervenções, com dados oficiais do Parlamento.`}
+        description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}). Presenças, votações do partido, propostas e intervenções, com dados oficiais do Parlamento.`}
         url={`/deputado/${deputyId}`}
         type="profile"
         structuredData={deputySchema}

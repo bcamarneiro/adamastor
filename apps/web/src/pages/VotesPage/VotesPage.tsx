@@ -64,7 +64,12 @@ export function VotesPage() {
             className="w-full rounded-lg border border-neutral-6 bg-neutral-1 px-3 py-2 text-sm"
           />
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por partido">
-            <button type="button" className={chip(party === null)} onClick={() => setParty(null)}>
+            <button
+              type="button"
+              aria-pressed={party === null}
+              className={chip(party === null)}
+              onClick={() => setParty(null)}
+            >
               Todos
             </button>
             {parties?.map((p) => (
@@ -80,11 +85,17 @@ export function VotesPage() {
             ))}
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por resultado">
-            <button type="button" className={chip(result === null)} onClick={() => setResult(null)}>
+            <button
+              type="button"
+              aria-pressed={result === null}
+              className={chip(result === null)}
+              onClick={() => setResult(null)}
+            >
               Qualquer resultado
             </button>
             <button
               type="button"
+              aria-pressed={result === 'approved'}
               className={chip(result === 'approved')}
               onClick={() => setResult('approved')}
             >
@@ -92,6 +103,7 @@ export function VotesPage() {
             </button>
             <button
               type="button"
+              aria-pressed={result === 'rejected'}
               className={chip(result === 'rejected')}
               onClick={() => setResult('rejected')}
             >
