@@ -243,7 +243,7 @@ export async function clickCompareButton(page: Page, config: SelectorConfig): Pr
  * @param page - Playwright page object
  */
 export async function clickResetButton(page: Page): Promise<void> {
-  const resetButton = page.getByRole('button', { name: /nova comparacao/i });
+  const resetButton = page.getByRole('button', { name: /nova comparação/i });
   await resetButton.click();
 }
 
@@ -257,8 +257,8 @@ export async function checkComparisonResults(page: Page) {
   return {
     hasWinnerSection: await page.locator('text=/venceu|Empate/i').first().isVisible(),
     hasComparisonHeading: await page
-      .getByRole('heading', { name: /comparacao detalhada/i })
+      .getByRole('heading', { name: /comparação detalhada/i })
       .isVisible(),
-    hasResetButton: await page.getByRole('button', { name: /nova comparacao/i }).isVisible(),
+    hasResetButton: await page.getByRole('button', { name: /nova comparação/i }).isVisible(),
   };
 }

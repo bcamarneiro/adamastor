@@ -7,10 +7,10 @@ import { DistrictSelector } from './DistrictSelector';
 
 /**
  * Custom value formatter for district comparison.
- * Formats 'Media' values with 1 decimal place and adds '%' suffix for 'Assiduidade'.
+ * Formats 'Média' values with 1 decimal place and adds '%' suffix for 'Assiduidade'.
  */
 function formatDistrictValue(value: number, label: string): string {
-  const decimals = label.includes('Media') ? 1 : 0;
+  const decimals = label.includes('Média') ? 1 : 0;
   const suffix = label.includes('Assiduidade') ? '%' : '';
   return `${value.toFixed(decimals)}${suffix}`;
 }
@@ -112,7 +112,7 @@ export function DistrictComparison() {
 
           {/* Comparison Bars */}
           <div className="bg-neutral-1 rounded-xl p-6 border border-neutral-5">
-            <h3 className="font-semibold text-neutral-12 mb-4 text-center">Comparacao Detalhada</h3>
+            <h3 className="font-semibold text-neutral-12 mb-4 text-center">Comparação Detalhada</h3>
             <ComparisonBars
               metrics={comparison.metrics}
               nameA={comparison.districtA.name}
@@ -125,10 +125,10 @@ export function DistrictComparison() {
           <div className="bg-neutral-2 rounded-xl p-4 text-center">
             <div className="text-sm text-neutral-11 mb-1">Resultado final</div>
             <div className="text-lg font-bold text-neutral-12">
-              {comparison.districtA.name}: {comparison.winsA} vitoria
+              {comparison.districtA.name}: {comparison.winsA} vitória
               {comparison.winsA !== 1 ? 's' : ''}
               <span className="text-neutral-9 mx-2">|</span>
-              {comparison.districtB.name}: {comparison.winsB} vitoria
+              {comparison.districtB.name}: {comparison.winsB} vitória
               {comparison.winsB !== 1 ? 's' : ''}
               {comparison.ties > 0 && (
                 <>
@@ -145,7 +145,7 @@ export function DistrictComparison() {
             className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-neutral-3 text-neutral-11 rounded-xl hover:bg-neutral-4 transition-colors font-medium"
           >
             <RotateCcw className="w-5 h-5" />
-            Nova Comparacao
+            Nova Comparação
           </button>
         </div>
       )}

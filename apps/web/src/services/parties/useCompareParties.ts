@@ -28,7 +28,7 @@ export interface PartyComparisonResult {
  */
 const partyMetricsConfig: MetricConfig<PartyStats>[] = [
   {
-    label: 'Pontuacao Media',
+    label: 'Pontuação Média',
     getValue: (p) => p.avg_work_score,
     higherIsBetter: true,
   },
@@ -38,7 +38,7 @@ const partyMetricsConfig: MetricConfig<PartyStats>[] = [
     higherIsBetter: true,
   },
   {
-    label: 'Total de Intervencoes',
+    label: 'Total de Intervenções',
     getValue: (p) => p.total_interventions,
     higherIsBetter: true,
   },

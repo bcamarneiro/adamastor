@@ -517,7 +517,7 @@ describe('ReportCardDetail', () => {
         );
 
         // Section heading should be rendered
-        expect(screen.getByText('Presenca em Plenario')).toBeTruthy();
+        expect(screen.getByText('Presença em Plenário')).toBeTruthy();
       });
 
       it('should NOT render attendance section when meetings_total is 0', () => {
@@ -528,7 +528,7 @@ describe('ReportCardDetail', () => {
         );
 
         // Section heading should NOT be rendered
-        expect(screen.queryByText('Presenca em Plenario')).toBeNull();
+        expect(screen.queryByText('Presença em Plenário')).toBeNull();
       });
 
       it('should NOT render attendance section when meetings_total is null', () => {
@@ -539,7 +539,7 @@ describe('ReportCardDetail', () => {
         );
 
         // Section heading should NOT be rendered
-        expect(screen.queryByText('Presenca em Plenario')).toBeNull();
+        expect(screen.queryByText('Presença em Plenário')).toBeNull();
       });
 
       it('should NOT render attendance section when attendance_rate is null', () => {
@@ -554,7 +554,7 @@ describe('ReportCardDetail', () => {
         );
 
         // Section heading should NOT be rendered
-        expect(screen.queryByText('Presenca em Plenario')).toBeNull();
+        expect(screen.queryByText('Presença em Plenário')).toBeNull();
       });
     });
 
@@ -570,7 +570,7 @@ describe('ReportCardDetail', () => {
           <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
         );
 
-        expect(screen.getByText('Presente em 74 de 80 sessoes')).toBeTruthy();
+        expect(screen.getByText('Presente em 74 de 80 sessões')).toBeTruthy();
       });
 
       it('should handle zero meetings_attended gracefully', () => {
@@ -585,7 +585,7 @@ describe('ReportCardDetail', () => {
         );
 
         // Should use 0 as fallback for null meetings_attended
-        expect(screen.getByText('Presente em 0 de 80 sessoes')).toBeTruthy();
+        expect(screen.getByText('Presente em 0 de 80 sessões')).toBeTruthy();
       });
 
       it('should render with percentage mode for MetricBar', () => {
@@ -1334,7 +1334,7 @@ describe('ReportCardDetail', () => {
         // Footer should contain API source description
         expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
         // Footer should contain Scraper source description
-        expect(screen.getByText('Scraper: Presenca, biografia')).toBeTruthy();
+        expect(screen.getByText('Scraper: Presença, biografia')).toBeTruthy();
       });
 
       it('should render footer even for minimal deputy', () => {
@@ -1345,7 +1345,7 @@ describe('ReportCardDetail', () => {
         );
 
         expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
-        expect(screen.getByText('Scraper: Presenca, biografia')).toBeTruthy();
+        expect(screen.getByText('Scraper: Presença, biografia')).toBeTruthy();
       });
     });
 
@@ -1444,7 +1444,7 @@ describe('ReportCardDetail', () => {
 
         // Footer sources should still render
         expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
-        expect(screen.getByText('Scraper: Presenca, biografia')).toBeTruthy();
+        expect(screen.getByText('Scraper: Presença, biografia')).toBeTruthy();
 
         // But Atualizado should not render since last_synced_at is null
         expect(screen.queryByText(/Atualizado:/)).toBeNull();

@@ -72,7 +72,11 @@ export function PartyPage() {
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title={`${party.acronym} - ${party.name}`}
-        description={`Estatísticas e desempenho do ${party.acronym} na Assembleia da República. ${party.deputy_count} deputados, ${party.avg_work_score?.toFixed(1) ?? 'N/A'} pontos de média.`}
+        description={`Estatísticas e desempenho do ${party.acronym} na Assembleia da República. ${party.deputy_count} deputados, ${
+          party.avg_work_score != null
+            ? `${party.avg_work_score.toFixed(1)} pontos de média`
+            : 'sem pontuação'
+        }.`}
         url={`/partidos/${partySlug}`}
       />
       <MainNav scrollY={0} />
@@ -120,7 +124,7 @@ export function PartyPage() {
           </div>
           <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
             <div className="text-2xl font-bold text-neutral-12">
-              {party.avg_work_score?.toFixed(1) ?? 'N/A'}
+              {party.avg_work_score != null ? party.avg_work_score.toFixed(1) : 'sem pontuação'}
             </div>
             <div className="text-sm text-neutral-11">Pontuação Média</div>
           </div>
@@ -155,7 +159,7 @@ export function PartyPage() {
               <CheckCircle className="w-5 h-5 text-accent-9" />
               <div>
                 <div className="text-2xl font-bold text-neutral-12">
-                  {avgAttendance != null ? `${avgAttendance.toFixed(1)}%` : 'N/A'}
+                  {avgAttendance != null ? `${avgAttendance.toFixed(1)}%` : 'sem dados'}
                 </div>
                 <div className="text-sm text-neutral-11">Presença Média em Plenário</div>
               </div>

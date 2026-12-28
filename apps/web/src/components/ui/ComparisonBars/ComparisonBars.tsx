@@ -15,10 +15,10 @@ function isCssColor(color: string): boolean {
 }
 
 /**
- * Default value formatter - formats numbers with 1 decimal place for "Media" labels.
+ * Default value formatter - formats numbers with 1 decimal place for "Média" labels.
  */
 function defaultFormatValue(value: number, label: string): string {
-  const decimals = label.includes('Media') ? 1 : 0;
+  const decimals = label.includes('Média') ? 1 : 0;
   return value.toFixed(decimals);
 }
 

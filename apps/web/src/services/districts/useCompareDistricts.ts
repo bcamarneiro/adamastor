@@ -34,12 +34,12 @@ export interface DistrictComparisonResult {
  */
 const districtMetricsConfig: MetricConfig<DistrictStats>[] = [
   {
-    label: 'Pontuacao Media',
+    label: 'Pontuação Média',
     getValue: (d) => d.avg_work_score,
     higherIsBetter: true,
   },
   {
-    label: 'Assiduidade Media',
+    label: 'Assiduidade Média',
     getValue: (d) => d.avg_attendance_rate,
     higherIsBetter: true,
   },

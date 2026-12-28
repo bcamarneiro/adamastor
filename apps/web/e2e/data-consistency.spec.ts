@@ -296,7 +296,7 @@ test.describe('Data Consistency - Deputy Profile Math Validation', () => {
     await deputyLink.click();
     await page.waitForLoadState('networkidle');
 
-    // Find attendance text (format: "Presente em X de Y sessoes")
+    // Find attendance text (format: "Presente em X de Y sessões")
     // Use timeout to avoid waiting indefinitely if deputy has no attendance data
     const attendanceLocator = page.getByText(/Presente em \d+ de \d+ sess/i);
     const attendanceCount = await attendanceLocator.count();
@@ -315,7 +315,7 @@ test.describe('Data Consistency - Deputy Profile Math Validation', () => {
       return;
     }
 
-    // Extract numbers: "Presente em X de Y sessoes"
+    // Extract numbers: "Presente em X de Y sessões"
     const attendanceMatch = attendanceText.match(/Presente em (\d+) de (\d+)/);
     if (!attendanceMatch) {
       test.skip();
