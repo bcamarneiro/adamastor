@@ -86,4 +86,13 @@ describe('VotesPage — filtros dizem qual está escolhido', () => {
     );
     mockVotes.current = [];
   });
+
+  it('liga à página «E tu, como votavas?»', () => {
+    renderPage();
+
+    expect(screen.getByRole('link', { name: 'E tu, como votavas?' })).toHaveAttribute(
+      'href',
+      '/como-votavas'
+    );
+  });
 });

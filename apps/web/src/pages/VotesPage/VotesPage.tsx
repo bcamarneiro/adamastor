@@ -91,6 +91,11 @@ export function VotesPage() {
           <PageHeader
             title="Votações"
             description="Como votou cada partido nas propostas do Parlamento. Os votos são registados por grupo parlamentar; o voto individual de cada deputado só é público em votações nominais."
+            actions={
+              <Link to="/como-votavas" className="btn">
+                E tu, como votavas?
+              </Link>
+            }
           />
         }
       >

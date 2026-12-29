@@ -63,8 +63,9 @@ O site não usa cookies de publicidade nem de rastreamento. Guarda no teu navega
 - **O aspeto do site** (claro, escuro ou como no aparelho)
 - **As datas da tua última visita e da atual**, para te mostrar o que chegou desde então
 - **Os temas que segues**, se escolheres algum
+- **As tuas respostas em «E tu, como votavas?»**, se responderes a alguma proposta — podes apagá-las a qualquer momento com o botão «Apagar as minhas respostas» na própria página
 
-Não há conta nem perfil, e a lista de temas não é enviada a ninguém: a contagem é feita no teu navegador. Para saber o que é novo, o site pergunta à base de dados o que chegou depois da data da tua última visita, e esse pedido não leva nome, conta nem número que te identifique. Quando pesquisas ou abres um tema, essas palavras vão no pedido à base de dados e ficam no endereço da página, para o poderes guardar ou partilhar. Se abrires ou recarregares um endereço desses, o servidor do site recebe-o por inteiro.
+Não há conta nem perfil, e nem a lista de temas nem as tuas respostas em «E tu, como votavas?» são enviadas a ninguém: ficam apenas neste navegador, e a contagem de temas é feita localmente. Para saber o que é novo, o site pergunta à base de dados o que chegou depois da data da tua última visita, e esse pedido não leva nome, conta nem número que te identifique. Quando pesquisas ou abres um tema, essas palavras vão no pedido à base de dados e ficam no endereço da página, para o poderes guardar ou partilhar. Se abrires ou recarregares um endereço desses, o servidor do site recebe-o por inteiro.
 
 Podes apagar estes dados nas definições do teu navegador, e o site continua a funcionar.
 
