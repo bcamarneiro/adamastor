@@ -157,7 +157,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
           <Section
             id="fontes"
             title="Conjuntos de dados"
-            note="Listados por ordem de recolha: primeiro os quatro ficheiros dos Dados Abertos do Parlamento, depois as páginas oficiais recolhidas em parlamento.pt. Se um ficheiro não for verificado há mais de 48 horas (ou uma recolha de páginas há mais de 7 dias), o aviso aparece por extenso junto ao registo."
+            note="Listados por ordem de recolha: primeiro os quatro ficheiros dos Dados Abertos do Parlamento, depois as páginas oficiais recolhidas em parlamento.pt. Se um ficheiro não for verificado há mais de 48 horas (ou as biografias há mais de 10 dias), o aviso aparece por extenso junto ao registo."
           >
             {isLoading && <LoadingState count={6} />}
             {error && (
@@ -285,25 +285,6 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
                     />
                   </article>
                 ))}
-
-                <article className="py-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                    <h3 className="font-bold text-lg">
-                      Unanimidade ainda não marcada nos registos de votação
-                    </h3>
-                    <p className="type-narrow font-semibold text-lg">lacuna conhecida</p>
-                  </div>
-                  <p className="mt-1 text-neutral-10 text-sm">
-                    <strong className="font-semibold text-neutral-12">Âmbito:</strong> Votações por
-                    grupo parlamentar guardadas na base de dados
-                  </p>
-                  <p className="mt-1 max-w-[75ch] text-sm">
-                    O campo de unanimidade não está ainda preenchido corretamente na base de dados,
-                    pelo que votações unânimes publicadas sem detalhe por grupo ainda aparecem na
-                    contagem acima. Por essa razão, a coluna de unanimidade foi retirada dos
-                    ficheiros CSV de votações até o problema estar corrigido.
-                  </p>
-                </article>
               </div>
             )}
           </Section>

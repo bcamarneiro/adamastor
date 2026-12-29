@@ -4,8 +4,8 @@ import { formatMoment } from '@/lib/formatMoment';
 /** Open-data files unchecked for more than 48 hours are flagged plainly on /dados. */
 export const DATASET_STALE_AFTER_HOURS = 48;
 
-/** Scraped sources without a newly saved record for more than 7 days are flagged plainly on /dados. */
-export const SCRAPED_STALE_AFTER_DAYS = 7;
+/** Biographies refresh on a 7-day TTL via the daily job; flag only past 10 days to avoid false alarms. */
+export const BIOGRAPHY_STALE_AFTER_DAYS = 10;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -101,15 +101,15 @@ export function isDatasetStale(
   return now.getTime() - time > DATASET_STALE_AFTER_HOURS * HOUR_MS;
 }
 
-/** True when a scraped source's latest saved record is older than 7 days relative to `now`. */
-export function isScrapedStale(
+/** True when the latest saved biography record is older than 10 days relative to `now`. */
+export function isBiographyStale(
   isoDate: string | null | undefined,
   now: Date = new Date()
 ): boolean {
   if (!isoDate) return false;
   const time = new Date(isoDate).getTime();
   if (!Number.isFinite(time)) return false;
-  return now.getTime() - time > SCRAPED_STALE_AFTER_DAYS * DAY_MS;
+  return now.getTime() - time > BIOGRAPHY_STALE_AFTER_DAYS * DAY_MS;
 }
 
 /**
@@ -293,10 +293,10 @@ export function buildDatasetStatuses(
       lastCheckedAt: summary?.latest_attendance_at ?? null,
       lastChangedAt: null,
       fileSizeBytes: null,
-      isStale: isScrapedStale(summary?.latest_attendance_at, now),
-      staleHeading: 'Sem novos registos guardados há mais de 7 dias.',
+      isStale: false,
+      staleHeading: '',
       recordsHeld: formatAttendanceRecords(summary),
-      note: 'Recolhido das páginas públicas de presenças em parlamento.pt.',
+      note: 'Recolhido das páginas públicas de presenças em parlamento.pt. Esta data só muda quando há reuniões plenárias.',
     },
     {
       id: 'biografias',
@@ -309,10 +309,10 @@ export function buildDatasetStatuses(
       lastCheckedAt: summary?.latest_biography_at ?? null,
       lastChangedAt: null,
       fileSizeBytes: null,
-      isStale: isScrapedStale(summary?.latest_biography_at, now),
-      staleHeading: 'Sem novos registos guardados há mais de 7 dias.',
+      isStale: isBiographyStale(summary?.latest_biography_at, now),
+      staleHeading: 'Sem novos registos guardados há mais de 10 dias.',
       recordsHeld: formatBiographiesRecords(summary),
-      note: 'Recolhido das páginas biográficas em parlamento.pt com renovação periódica.',
+      note: 'Recolhido das páginas biográficas em parlamento.pt com renovação periódica a cada 7 dias.',
     },
   ];
 }

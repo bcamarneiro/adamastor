@@ -78,8 +78,8 @@ describe('DataStatusPage', () => {
         deputy_roles_total: 42,
         deputy_party_history_total: 250,
         deputy_status_history_total: 410,
-        latest_attendance_at: new Date().toISOString(),
-        latest_biography_at: new Date(Date.now() - 10 * 24 * 3600 * 1000).toISOString(),
+        latest_attendance_at: new Date(Date.now() - 25 * 24 * 3600 * 1000).toISOString(),
+        latest_biography_at: new Date(Date.now() - 12 * 24 * 3600 * 1000).toISOString(),
         deputies_without_photo: 2,
         deputies_without_biography: 15,
         deputies_without_attendance: 4,
@@ -89,13 +89,16 @@ describe('DataStatusPage', () => {
     };
   });
 
-  it('shows datasets, >48h and >7d stale notices, counted gaps, unanimity known gap, downloads, licence, and corrections', () => {
+  it('shows datasets, >48h and >10d stale notices (none on attendance), counted gaps, downloads, licence, and corrections', () => {
     const { container } = renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Estado dos dados' })).toBeInTheDocument();
     expect(screen.getByText(/Sem verificação há mais de 48 horas\./)).toBeInTheDocument();
     expect(
-      screen.getByText(/Sem novos registos guardados há mais de 7 dias\./)
+      screen.getByText(/Sem novos registos guardados há mais de 10 dias\./)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Esta data só muda quando há reuniões plenárias\./)
     ).toBeInTheDocument();
     expect(screen.getAllByText('Último registo guardado')).toHaveLength(2);
     // Only the 4 open-data file cards show "Última alteração do ficheiro"
@@ -107,8 +110,8 @@ describe('DataStatusPage', () => {
       '4 de 2540'
     );
     expect(
-      screen.getByText('Unanimidade ainda não marcada nos registos de votação')
-    ).toBeInTheDocument();
+      screen.queryByText('Unanimidade ainda não marcada nos registos de votação')
+    ).not.toBeInTheDocument();
     expect(screen.getByText(/Licença MIT/)).toBeInTheDocument();
     expect(
       screen.getByText(/Vinte reuniões plenárias da XVII Legislatura gravadas como XVI/)
