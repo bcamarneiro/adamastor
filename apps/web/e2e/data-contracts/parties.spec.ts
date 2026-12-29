@@ -1,5 +1,10 @@
 import { expect, test } from '../fixtures';
 
+/** The same words the party card prints. */
+function deputyCountText(count: number): string {
+  return count === 1 ? '1 deputado' : `${count} deputados`;
+}
+
 test('parties page renders API data correctly', async ({ page }) => {
   // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
   let apiParties: any[] = [];
@@ -46,7 +51,9 @@ test('parties page renders API data correctly', async ({ page }) => {
 
     // Validate deputy count if present
     if (party.deputy_count !== undefined) {
-      await expect(card.getByText(/\d+ deputados/)).toContainText(String(party.deputy_count));
+      await expect(card.getByTestId('deputy-count')).toHaveText(
+        deputyCountText(party.deputy_count)
+      );
     }
 
     // Validate party color indicator if present
@@ -99,7 +106,7 @@ test('parties page aggregated metrics match API', async ({ page }) => {
     has: page.locator('span.font-bold.text-lg', { hasText: new RegExp(`^${party.acronym}$`) }),
   });
 
-  await expect(card.getByTestId('deputy-count')).toContainText(`${party.deputy_count} deputados`);
+  await expect(card.getByTestId('deputy-count')).toHaveText(deputyCountText(party.deputy_count));
 
   // Initiatives (total)
   await expect(card.getByTestId('total-initiatives')).toContainText(

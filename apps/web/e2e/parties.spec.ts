@@ -95,7 +95,9 @@ test.describe('Parties Page', () => {
 
     // Verify the card contains party information
     await expect(firstPartyCard).toContainText(/[A-Z]{2,}/); // Party acronym
-    await expect(firstPartyCard.getByTestId('deputy-count')).toContainText(/\d+ deputados/);
+    await expect(firstPartyCard.getByTestId('deputy-count')).toHaveText(
+      /^\s*(1 deputado|\d+ deputados)\s*$/
+    );
     await expect(firstPartyCard.getByTestId('total-initiatives')).toContainText(/\d+ iniciativas?/);
     await expect(firstPartyCard).not.toContainText(/pontos|\bpt[s]\b/); // No score
 

@@ -124,7 +124,7 @@ test.describe('Direct-URL detail routes (ADA-211)', () => {
 
       // Core stat labels are present (structural, not value-dependent).
       await expect(page.getByText('Deputados', { exact: true }).first()).toBeVisible();
-      await expect(page.getByText('Pontuação Média', { exact: true }).first()).toBeVisible();
+      await expect(page.getByText('Presenças em plenário (média)', { exact: true })).toBeVisible();
 
       // The "not found" fallback must NOT be visible.
       await expect(page.getByText(/Partido n[ãa]o encontrado/i)).toHaveCount(0);
