@@ -1,0 +1,310 @@
+/**
+ * Pure domain helpers for the parliamentary agenda.
+ * All date/time display and grouping runs in Europe/Lisbon time.
+ */
+
+export type AgendaEventType = 'plenary' | 'committee' | 'other';
+
+export interface AgendaEvent {
+  external_id: number;
+  event_date: string; // YYYY-MM-DD (Europe/Lisbon local date)
+  end_date: string | null;
+  start_time: string | null; // HH:MM:SS
+  end_time: string | null; // HH:MM:SS
+  all_day: boolean;
+  post_plenary: boolean;
+  title: string;
+  subtitle: string | null;
+  event_type: AgendaEventType;
+  section: string | null;
+  committee: string | null;
+  location: string | null;
+  meeting_number: string | null;
+  official_url: string | null;
+  summary: string | null;
+  initiative_external_ids: string[];
+  legislature: string | null;
+  order_value: number;
+}
+
+export interface AgendaInitiativeRef {
+  external_id: string;
+  type: string | null;
+  number: string | null;
+  title: string;
+}
+
+export interface AgendaSyncStatus {
+  lastSyncedAt: Date | null;
+  lastChangedAt: Date | null;
+  unchangedDays: number | null;
+  isStale: boolean;
+}
+
+export interface AgendaDayGroup {
+  date: string;
+  events: AgendaEvent[];
+}
+
+export const AGENDA_OFFICIAL_URL = 'https://agenda.parlamento.pt/';
+export const AGENDA_OPEN_DATA_URL =
+  'https://www.parlamento.pt/Cidadania/Paginas/DABoletimInformativo.aspx';
+export const AGENDA_TIMEZONE = 'Europe/Lisbon';
+export const AGENDA_STALE_AFTER_DAYS = 7;
+
+export const AGENDA_EVENT_COLUMNS =
+  'external_id, event_date, end_date, start_time, end_time, all_day, post_plenary, title, subtitle, event_type, section, committee, location, meeting_number, official_url, summary, initiative_external_ids, legislature, order_value';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Today's calendar date (YYYY-MM-DD) in Europe/Lisbon. */
+export function todayInLisbon(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: AGENDA_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const year = parts.find((p) => p.type === 'year')?.value ?? '2026';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const day = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return `${year}-${month}-${day}`;
+}
+
+/** Add `days` calendar days to an ISO date string (YYYY-MM-DD). */
+export function addDaysIso(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return `${String(dt.getUTCFullYear()).padStart(4, '0')}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function isoDateToNoonUtc(isoDate: string): Date {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+}
+
+function capitalizeFirst(value: string): string {
+  return value ? value[0].toLocaleUpperCase('pt-PT') + value.slice(1) : value;
+}
+
+/**
+ * Day heading in European Portuguese, anchored in Europe/Lisbon.
+ * E.g. "Hoje · terça-feira, 29 de dezembro de 2026" or "Quarta-feira, 6 de janeiro de 2027".
+ */
+export function formatLisbonDayHeading(isoDate: string, todayIso: string): string {
+  const formatted = new Intl.DateTimeFormat('pt-PT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: AGENDA_TIMEZONE,
+  }).format(isoDateToNoonUtc(isoDate));
+
+  if (isoDate === todayIso) return `Hoje · ${formatted}`;
+  if (isoDate === addDaysIso(todayIso, 1)) return `Amanhã · ${formatted}`;
+  if (isoDate === addDaysIso(todayIso, -1)) return `Ontem · ${formatted}`;
+  return capitalizeFirst(formatted);
+}
+
+/** Short date in European Portuguese, e.g. "6 de janeiro de 2027". */
+export function formatLisbonDate(isoDate: string): string {
+  return new Intl.DateTimeFormat('pt-PT', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: AGENDA_TIMEZONE,
+  }).format(isoDateToNoonUtc(isoDate));
+}
+
+/** Compact day/month label for ranges, e.g. "6 jan". */
+export function formatLisbonCompactDate(isoDate: string): string {
+  return new Intl.DateTimeFormat('pt-PT', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: AGENDA_TIMEZONE,
+  })
+    .format(isoDateToNoonUtc(isoDate))
+    .replace(/\.$/, '');
+}
+
+function hhmm(time: string | null | undefined): string | null {
+  if (!time) return null;
+  const match = /^(\d{2}):(\d{2})/.exec(time);
+  return match ? `${match[1]}:${match[2]}` : null;
+}
+
+/**
+ * Format event time explicitly in Europe/Lisbon time.
+ * Parliament sets 23:59:00 when no fixed end time is scheduled.
+ */
+export function formatEventTimeLisbon(
+  event: Pick<AgendaEvent, 'start_time' | 'end_time' | 'all_day' | 'post_plenary'>
+): string {
+  if (event.all_day) {
+    return 'Todo o dia (hora de Lisboa)';
+  }
+
+  const start = hhmm(event.start_time);
+  if (!start) {
+    return event.post_plenary ? 'Após o plenário (hora de Lisboa)' : 'Sem hora marcada';
+  }
+
+  const end = hhmm(event.end_time);
+  const hasRealEnd = end !== null && end !== '23:59' && end > start;
+  const range = hasRealEnd ? `${start}–${end}` : start;
+  const suffix = event.post_plenary ? ' · após o plenário' : '';
+
+  return `${range} (hora de Lisboa)${suffix}`;
+}
+
+/** Singular category label shown next to an event. */
+export function eventTypeBadge(type: AgendaEventType): string {
+  if (type === 'plenary') return 'Plenário';
+  if (type === 'committee') return 'Comissão';
+  return 'Outro';
+}
+
+/** Official source link for an event, falling back to agenda.parlamento.pt. */
+export function officialAgendaUrl(event: Pick<AgendaEvent, 'official_url'>): string {
+  return event.official_url || AGENDA_OFFICIAL_URL;
+}
+
+/** Direct official page on parlamento.pt for an initiative BID. */
+export function officialInitiativeUrl(externalId: string): string {
+  return `https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=${encodeURIComponent(externalId)}`;
+}
+
+/**
+ * Ordering within a single day:
+ * plenary sessions first, then all other events by start time (unscheduled times last),
+ * then source order_value and external_id.
+ */
+export function compareAgendaEventsWithinDay(a: AgendaEvent, b: AgendaEvent): number {
+  const aPlenary = a.event_type === 'plenary' ? 0 : 1;
+  const bPlenary = b.event_type === 'plenary' ? 0 : 1;
+  if (aPlenary !== bPlenary) return aPlenary - bPlenary;
+
+  const aTime = a.start_time ?? '99:99:99';
+  const bTime = b.start_time ?? '99:99:99';
+  if (aTime !== bTime) return aTime.localeCompare(bTime);
+
+  if (a.order_value !== b.order_value) return a.order_value - b.order_value;
+  return a.external_id - b.external_id;
+}
+
+/** Group events by day (`event_date`) and order within each day plenary-first then by time. */
+export function groupAgendaByDay(
+  events: AgendaEvent[],
+  direction: 'asc' | 'desc' = 'asc'
+): AgendaDayGroup[] {
+  const map = new Map<string, AgendaEvent[]>();
+
+  for (const event of events) {
+    const bucket = map.get(event.event_date);
+    if (bucket) bucket.push(event);
+    else map.set(event.event_date, [event]);
+  }
+
+  const dates = [...map.keys()].sort((a, b) =>
+    direction === 'asc' ? a.localeCompare(b) : b.localeCompare(a)
+  );
+
+  return dates.map((date) => ({
+    date,
+    events: (map.get(date) ?? []).slice().sort(compareAgendaEventsWithinDay),
+  }));
+}
+
+/**
+ * Pick the 7-day window of filtered events for "Guardar semana no calendário (.ics)".
+ * In upcoming mode, uses [today, today+6]; if no event falls in that window (e.g. recess),
+ * falls back to the 7-day window starting on the first scheduled event.
+ * In past mode, uses the 7-day window ending on the most recent matching past event.
+ */
+export function selectWeekEvents(
+  events: AgendaEvent[],
+  todayIso: string,
+  mode: 'upcoming' | 'past' = 'upcoming'
+): { startDate: string; endDate: string; events: AgendaEvent[] } {
+  if (events.length === 0) {
+    return { startDate: todayIso, endDate: addDaysIso(todayIso, 6), events: [] };
+  }
+
+  if (mode === 'past') {
+    const latest = events.reduce(
+      (max, ev) => (ev.event_date > max ? ev.event_date : max),
+      events[0].event_date
+    );
+    const startDate = addDaysIso(latest, -6);
+    const inWindow = events.filter((ev) => ev.event_date >= startDate && ev.event_date <= latest);
+    return { startDate, endDate: latest, events: inWindow };
+  }
+
+  const defaultEnd = addDaysIso(todayIso, 6);
+  const currentWeek = events.filter(
+    (ev) => ev.event_date >= todayIso && ev.event_date <= defaultEnd
+  );
+  if (currentWeek.length > 0) {
+    return { startDate: todayIso, endDate: defaultEnd, events: currentWeek };
+  }
+
+  const earliest = events.reduce(
+    (min, ev) => (ev.event_date < min ? ev.event_date : min),
+    events[0].event_date
+  );
+  const endDate = addDaysIso(earliest, 6);
+  const firstScheduledWeek = events.filter(
+    (ev) => ev.event_date >= earliest && ev.event_date <= endDate
+  );
+  return { startDate: earliest, endDate, events: firstScheduledWeek };
+}
+
+/**
+ * Evaluate freshness of the `agenda` dataset from `sync_state`.
+ * The agenda is flagged stale when the source file has been unchanged for more than 7 days.
+ */
+export function getAgendaFreshness(
+  row: { last_synced_at?: string | null; last_changed_at?: string | null } | null | undefined,
+  now: Date = new Date()
+): AgendaSyncStatus {
+  if (!row) {
+    return { lastSyncedAt: null, lastChangedAt: null, unchangedDays: null, isStale: false };
+  }
+
+  const syncedMs = row.last_synced_at ? Date.parse(row.last_synced_at) : Number.NaN;
+  const changedMs = row.last_changed_at ? Date.parse(row.last_changed_at) : Number.NaN;
+
+  const lastSyncedAt = Number.isFinite(syncedMs) ? new Date(syncedMs) : null;
+  const lastChangedAt = Number.isFinite(changedMs) ? new Date(changedMs) : null;
+
+  const unchangedDays = lastChangedAt
+    ? Math.max(0, Math.floor((now.getTime() - lastChangedAt.getTime()) / DAY_MS))
+    : null;
+
+  return {
+    lastSyncedAt,
+    lastChangedAt,
+    unchangedDays,
+    isStale: unchangedDays !== null && unchangedDays > AGENDA_STALE_AFTER_DAYS,
+  };
+}
+
+/** Quote a value for PostgREST `.or(...)` filter expressions so commas and quotes are safe. */
+export function quotePostgrestValue(value: string): string {
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+/** Detect PostgREST / Postgres errors caused by a table or view not yet existing in the schema. */
+export function isMissingTableError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { code?: string; message?: string; status?: number; details?: string };
+  if (err.code === '42P01' || err.code === 'PGRST205') return true;
+  if (err.status === 404) return true;
+  const msg = `${err.message ?? ''} ${err.details ?? ''}`.toLowerCase();
+  return (
+    msg.includes('does not exist') ||
+    msg.includes('could not find the table') ||
+    msg.includes('schema cache')
+  );
+}
