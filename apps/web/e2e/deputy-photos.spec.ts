@@ -5,8 +5,8 @@ test.describe('Deputy Photos', () => {
   // @see https://github.com/bcamarneiro/adamastor/issues/36
   // @see https://github.com/bcamarneiro/adamastor/issues/156
   test('deputy photos should use correct Parliament API URL format', async ({ page }) => {
-    await page.goto('/ranking');
-    await page.waitForLoadState('networkidle');
+    await page.goto('/lista');
+    await expect(page.getByTestId('deputy-list-count')).toBeVisible();
 
     // Find deputy images
     const deputyImages = page.locator('img[alt*="Deputado"], img[alt*="Deputada"]');
@@ -33,9 +33,9 @@ test.describe('Deputy Photos', () => {
   // @see https://github.com/bcamarneiro/adamastor/issues/36
   // @see https://github.com/bcamarneiro/adamastor/issues/156
   test('deputy profile page should display photo correctly', async ({ page }) => {
-    // First, get a deputy slug from the ranking page
-    await page.goto('/ranking');
-    await page.waitForLoadState('networkidle');
+    // First, get a deputy slug from the list page
+    await page.goto('/lista');
+    await expect(page.getByTestId('deputy-list-count')).toBeVisible();
 
     // Find first deputy card link
     const deputyLinks = page.locator('a[href^="/deputados/"]');

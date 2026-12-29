@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { PartiesPage } from './PartiesPage';
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
@@ -21,16 +22,20 @@ function renderPage() {
 }
 
 describe('PartiesPage — textos em português', () => {
-  it('mostra o cabeçalho do ranking com acentos', () => {
+  it('diz por que ordem aparecem os partidos', () => {
     renderPage();
 
-    expect(screen.getByRole('heading', { name: /Ranking por Pontuação Média/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Partidos', level: 2 })).toBeTruthy();
+    expect(screen.getByTestId('list-order').textContent).toBe(
+      'Por número de deputados; em caso de igualdade, por ordem alfabética.'
+    );
+    expect(screen.queryByText(/numero de deputados/)).toBeNull();
   });
 
-  it('não mostra a forma sem acento', () => {
-    renderPage();
+  it('não mostra médias de pontos nem a palavra ranking', () => {
+    const { container } = renderPage();
 
-    expect(screen.queryByText(/Pontuacao Media/)).toBeNull();
-    expect(screen.queryByText(/Media Global/)).toBeNull();
+    expectNoScoreLanguage(container.textContent);
+    expect(screen.queryByText(/Média Global/)).toBeNull();
   });
 });

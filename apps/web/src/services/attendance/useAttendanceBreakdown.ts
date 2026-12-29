@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { CURRENT_LEGISLATURE } from 'shared';
 import { supabase } from '../../lib/supabase';
 import { type AttendanceBucket, buildAttendanceBreakdown } from './breakdown';
 
@@ -8,8 +9,10 @@ async function fetchAttendanceBreakdown(deputyId: string): Promise<AttendanceBuc
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await supabase
       .from('plenary_attendance')
-      .select('status_raw')
+      .select('status_raw, plenary_meetings!inner(legislature)')
       .eq('deputy_id', deputyId)
+      // The same meetings deputy_attendance_summary counts, so the parts add up to the total.
+      .eq('plenary_meetings.legislature', CURRENT_LEGISLATURE)
       .range(from, from + pageSize - 1);
     if (error) throw new Error('Erro ao carregar presenças');
     rows.push(...(data ?? []));

@@ -60,10 +60,8 @@ export function PartySelector({ label, selected, onSelect, excludeId }: PartySel
           </div>
         </div>
         <div className="mt-2 text-sm">
-          <span className="text-neutral-10">Pontuação média: </span>
-          <span className="font-semibold text-neutral-12">
-            {selected.avg_work_score?.toFixed(1) ?? 'sem pontuação'}
-          </span>
+          <span className="text-neutral-10">Deputados: </span>
+          <span className="font-semibold text-neutral-12">{selected.deputy_count}</span>
         </div>
       </div>
     );
@@ -110,7 +108,7 @@ export function PartySelector({ label, selected, onSelect, excludeId }: PartySel
                   <div className="text-xs text-neutral-11 truncate">{party.name}</div>
                 </div>
                 <div className="text-sm font-medium text-neutral-10">
-                  {party.avg_work_score?.toFixed(1) ?? 'sem pontuação'}
+                  {party.deputy_count} deputados
                 </div>
               </button>
             ))

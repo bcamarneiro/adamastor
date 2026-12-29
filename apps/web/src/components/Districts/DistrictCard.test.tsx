@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { DistrictStats } from '@/lib/supabase';
+import { expectNoGradeLetter, expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { DistrictCard } from './DistrictCard';
 
 const lisboa: DistrictStats = {
@@ -8,35 +9,42 @@ const lisboa: DistrictStats = {
   name: 'Lisboa',
   seat_count: 48,
   active_deputies: 48,
-  avg_work_score: 88.46,
-  avg_attendance_rate: 0.9,
+  avg_attendance_rate: 90.4,
+  total_proposals: 312,
 };
 
 const evora: DistrictStats = {
   id: 'evora',
   name: 'Évora',
-  seat_count: 6,
-  active_deputies: 6,
-  avg_work_score: null,
+  seat_count: 3,
+  active_deputies: 3,
   avg_attendance_rate: null,
+  total_proposals: 1,
 };
 
 describe('DistrictCard', () => {
-  it('mostra a nota e a pontuação de um distrito com dados', () => {
+  it('mostra deputados, iniciativas e presenças médias de um distrito com dados', () => {
     render(<DistrictCard district={lisboa} />);
 
     expect(screen.getByText('Lisboa')).toBeTruthy();
-    expect(screen.getByText('A')).toBeTruthy();
-    expect(screen.getByTestId('avg-grade').textContent).toBe('88.5');
-    expect(screen.getByText('pontos')).toBeTruthy();
+    expect(screen.getByTestId('deputy-count').textContent).toBe('48 deputados ativos');
+    expect(screen.getByTestId('total-initiatives').textContent).toBe('312 iniciativas');
+    expect(screen.getByTestId('avg-attendance').textContent).toBe('Presenças (média): 90 %');
   });
 
-  it('diz «sem nota» e «sem pontuação» quando o distrito não tem dados', () => {
-    render(<DistrictCard district={evora} />);
+  it('não mostra nota, pontos nem posição', () => {
+    const { container } = render(<DistrictCard district={lisboa} />);
 
-    expect(screen.getByText('sem nota')).toBeTruthy();
-    expect(screen.getByTestId('avg-grade').textContent).toBe('sem pontuação');
-    expect(screen.queryByText('N/A')).toBeNull();
-    expect(screen.queryByText('pontos')).toBeNull();
+    expectNoScoreLanguage(container.textContent);
+    expectNoGradeLetter(container);
+    expect(screen.queryByTestId('avg-grade')).toBeNull();
+  });
+
+  it('omite as presenças quando o distrito não tem média, em vez de mostrar zero', () => {
+    const { container } = render(<DistrictCard district={evora} />);
+
+    expect(screen.queryByTestId('avg-attendance')).toBeNull();
+    expect(screen.getByTestId('total-initiatives').textContent).toBe('1 iniciativa');
+    expect(container.textContent).not.toMatch(/0 %|N\/A/);
   });
 });

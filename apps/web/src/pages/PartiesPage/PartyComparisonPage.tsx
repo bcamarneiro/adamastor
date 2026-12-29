@@ -10,7 +10,7 @@ export function PartyComparisonPage() {
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title="Comparar Partidos"
-        description="Compara dois partidos politicos portugueses e descobre qual tem melhor desempenho parlamentar."
+        description="Põe dois partidos lado a lado: deputados, iniciativas, intervenções e presenças em plenário."
         url="/partidos/comparar"
       />
       <MainNav scrollY={0} />
@@ -27,7 +27,7 @@ export function PartyComparisonPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-neutral-12 mb-2">Comparar Partidos</h1>
           <p className="text-neutral-11">
-            Seleciona dois partidos para comparar o seu desempenho parlamentar
+            Seleciona dois partidos para ver os seus indicadores lado a lado
           </p>
         </div>
 
