@@ -48,7 +48,7 @@ Note any problems with:
 
 ### Steps
 
-1. Pick 5 random deputies from the rankings page
+1. Pick 5 random deputies from the deputy list (`/lista`)
 2. For each deputy, open their profile page
 3. Open the official Parliament page for comparison:
    - Go to https://www.parlamento.pt/DeputadoGP/Paginas/Deputados_ef.aspx
@@ -86,7 +86,7 @@ Screenshots: [attach if applicable]
 
 ### Steps
 
-1. Go to the Rankings page
+1. Go to the deputy list (`/lista`)
 2. Test district filter:
    - Select a district (e.g., "Lisboa", "Porto")
    - Verify only deputies from that district appear
@@ -119,7 +119,7 @@ Screenshots: [attach if applicable]
 1. Open the staging URL on a mobile device (or use browser DevTools mobile mode)
 2. Test the following pages:
    - Homepage
-   - Rankings page
+   - Deputy list
    - Deputy profile page
    - Search functionality
 3. Check:
@@ -149,7 +149,7 @@ Issues Found:
 
 ### Steps
 
-1. Go to the Rankings page
+1. Go to the deputy list (`/lista`)
 2. Scroll through the list of deputies
 3. Note any deputies showing:
    - Placeholder image (question mark or generic silhouette)

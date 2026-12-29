@@ -33,7 +33,7 @@ export const DeputyCard = memo(function DeputyCard({ deputy }: DeputyCardProps) 
             {deputy.district_name && <span>{deputy.district_name}</span>}
           </div>
         </div>
-        <span className="leader" />
+        <span className="leader max-sm:hidden" />
       </div>
       <DeputyIndicators deputy={deputy} className="shrink-0" />
     </Link>
