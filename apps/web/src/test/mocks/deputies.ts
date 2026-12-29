@@ -3,7 +3,6 @@ import type {
   DeputyPartyHistory,
   DeputyRole,
   DeputyStatusHistory,
-  NationalAverages,
 } from '../../lib/supabase';
 
 /**
@@ -36,20 +35,12 @@ export function createMockDeputyDetail(overrides: Partial<DeputyDetail> = {}): D
 
     // Activity metrics
     proposal_count: 15,
-    intervention_count: 42,
-    question_count: 8,
 
     // Voting data
     party_votes_favor: 120,
     party_votes_against: 15,
     party_votes_abstain: 10,
     party_total_votes: 145,
-
-    // Scoring
-    work_score: 78.5,
-    grade: 'B',
-    national_rank: 45,
-    district_rank: 12,
 
     // Attendance
     attendance_rate: 92.5,
@@ -71,27 +62,6 @@ export function createMockDeputyDetail(overrides: Partial<DeputyDetail> = {}): D
     deputy_source_type: 'api',
     deputy_source_name: 'Parlamento API',
 
-    ...overrides,
-  };
-}
-
-/**
- * Factory function to create mock NationalAverages objects.
- * Used for comparison metrics in the ReportCardDetail component.
- */
-export function createMockNationalAverages(
-  overrides: Partial<NationalAverages> = {}
-): NationalAverages {
-  return {
-    legislature: 17,
-    avg_attendance_rate: 85.0,
-    avg_proposal_count: 12.5,
-    avg_intervention_count: 35.2,
-    avg_question_count: 6.8,
-    avg_work_score: 65.0,
-    total_deputies: 248,
-    total_active_deputies: 230,
-    absence_rate: 15.0,
     ...overrides,
   };
 }
@@ -226,18 +196,12 @@ export function createDeputyWithZeroMeetings(): DeputyDetail {
 }
 
 /**
- * Top-performing deputy with high scores
+ * Deputy with high attendance and many initiatives
  */
-export function createTopPerformingDeputy(): DeputyDetail {
+export function createDeputyWithHighCounts(): DeputyDetail {
   return createMockDeputyDetail({
-    id: 'deputy-top',
-    grade: 'A',
-    work_score: 95.5,
-    national_rank: 1,
-    district_rank: 1,
+    id: 'deputy-high',
     proposal_count: 45,
-    intervention_count: 120,
-    question_count: 25,
     attendance_rate: 98.5,
     meetings_attended: 79,
     meetings_total: 80,
@@ -245,18 +209,12 @@ export function createTopPerformingDeputy(): DeputyDetail {
 }
 
 /**
- * Low-performing deputy with low scores
+ * Deputy with low attendance and no initiatives
  */
-export function createLowPerformingDeputy(): DeputyDetail {
+export function createDeputyWithLowCounts(): DeputyDetail {
   return createMockDeputyDetail({
     id: 'deputy-low',
-    grade: 'F',
-    work_score: 15.2,
-    national_rank: 230,
-    district_rank: 48,
     proposal_count: 0,
-    intervention_count: 2,
-    question_count: 0,
     attendance_rate: 45.0,
     meetings_attended: 36,
     meetings_total: 80,

@@ -2,9 +2,9 @@ import { expect, test } from './fixtures';
 
 test.describe('Loading Screen', () => {
   test('should display loading screen during page data fetch', async ({ page }) => {
-    // Navigate to ranking page which has data fetches
+    // Navigate to list page which has data fetches
     // Use waitUntil: 'commit' to catch loading state before data loads
-    await page.goto('/ranking', { waitUntil: 'commit' });
+    await page.goto('/lista', { waitUntil: 'commit' });
 
     // LoadingScreen should appear during data fetch
     // It has role="status" and displays "A carregar..." text
@@ -35,7 +35,7 @@ test.describe('Loading Screen', () => {
       await route.abort();
     });
 
-    await page.goto('/ranking', { waitUntil: 'commit' });
+    await page.goto('/lista', { waitUntil: 'commit' });
 
     // Wait for loading screen to appear (after 200ms delay)
     const loadingScreen = page.locator('[role="status"]');
@@ -67,7 +67,7 @@ test.describe('Loading Screen', () => {
       });
     });
 
-    await page.goto('/ranking', { waitUntil: 'commit' });
+    await page.goto('/lista', { waitUntil: 'commit' });
 
     // Loading screen should NOT be visible due to 200ms delay preventing flicker
     const loadingScreen = page.locator('[role="status"]');
@@ -81,7 +81,7 @@ test.describe('Loading Screen', () => {
 
   test('should hide loading screen after data loads', async ({ page }) => {
     // Navigate to a page with data fetches
-    await page.goto('/ranking');
+    await page.goto('/lista');
 
     // Wait for network to be idle (all fetches complete)
     await page.waitForLoadState('networkidle');
@@ -90,8 +90,8 @@ test.describe('Loading Screen', () => {
     const loadingScreen = page.locator('[role="status"]');
     await expect(loadingScreen).not.toBeVisible();
 
-    // Verify actual content is visible (high activity section)
-    await expect(page.getByText(/mais atividade registada/i).first()).toBeVisible();
+    // Verify actual content is visible (the deputy list)
+    await expect(page.getByTestId('deputy-list')).toBeVisible();
   });
 
   test('should display loading screen when navigating between pages', async ({ page }) => {
@@ -116,7 +116,7 @@ test.describe('Loading Screen', () => {
     });
 
     // Test in light mode (default)
-    await page.goto('/ranking', { waitUntil: 'commit' });
+    await page.goto('/lista', { waitUntil: 'commit' });
 
     const loadingScreen = page.locator('[role="status"]');
 
@@ -138,7 +138,7 @@ test.describe('Loading Screen', () => {
       await route.abort();
     });
 
-    await page.goto('/ranking', { waitUntil: 'commit' });
+    await page.goto('/lista', { waitUntil: 'commit' });
 
     const loadingScreen = page.locator('[role="status"]');
 

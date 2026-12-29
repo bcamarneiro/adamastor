@@ -1,9 +1,10 @@
-import type { DeputyDetail, District } from '../../lib/supabase';
+import type { DeputyListItem } from '../../lib/deputyIndicators';
+import type { District } from '../../lib/supabase';
 import { DeputyCard } from './DeputyCard';
 
 interface DistrictDeputyListProps {
   district: District;
-  deputies: DeputyDetail[];
+  deputies: DeputyListItem[];
   isLoading: boolean;
 }
 
@@ -26,7 +27,7 @@ export function DistrictDeputyList({ district, deputies, isLoading }: DistrictDe
               <div className="h-4 bg-neutral-4 rounded w-1/3" />
               <div className="h-3 bg-neutral-4 rounded w-1/4" />
             </div>
-            <div className="w-12 h-12 rounded-full bg-neutral-4" />
+            <div className="w-24 h-9 rounded bg-neutral-4" />
           </div>
         ))}
       </div>
@@ -50,7 +51,7 @@ export function DistrictDeputyList({ district, deputies, isLoading }: DistrictDe
         <h2 className="text-xl font-semibold text-neutral-12">Deputados de {district.name}</h2>
         <p className="text-neutral-9">
           {deputies.length} deputado{deputies.length !== 1 ? 's' : ''} ativo
-          {deputies.length !== 1 ? 's' : ''}
+          {deputies.length !== 1 ? 's' : ''} • Por ordem alfabética
         </p>
       </div>
       <div className="space-y-3">

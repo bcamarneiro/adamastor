@@ -10,7 +10,7 @@ const CommonSidebar = () => {
   const navigationItems = [
     { path: '/', label: 'Início' },
     { path: '/report-card', label: 'Deputados' },
-    { path: '/ranking', label: 'Ranking' },
+    { path: '/lista', label: 'Lista' },
     { path: '/about', label: 'Sobre' },
   ];
 

@@ -1,89 +1,58 @@
 import { useMemo } from 'react';
-import { type ComparisonMetric, type MetricConfig, useComparison } from '@/hooks/useComparison';
+import type { ComparisonMetric } from '@/types/comparison';
 import type { PartyStats } from '../../lib/supabase';
 
-// Re-export for backward compatibility
 export type { ComparisonMetric };
 
-/** @deprecated Use ComparisonMetric from @/hooks/useComparison instead */
-export type PartyComparisonMetric = ComparisonMetric;
-
-/**
- * Result of comparing two parties across multiple metrics.
- * Preserves backwards compatibility with partyA/partyB naming.
- */
 export interface PartyComparisonResult {
   partyA: PartyStats;
   partyB: PartyStats;
   metrics: ComparisonMetric[];
-  winsA: number;
-  winsB: number;
-  ties: number;
-  winner: 'A' | 'B' | 'tie';
+}
+
+function proposalsPerDeputy(party: PartyStats): number | null {
+  if (party.deputy_count <= 0) return null;
+  return (party.total_proposals ?? 0) / party.deputy_count;
+}
+
+export function partyComparisonMetrics(partyA: PartyStats, partyB: PartyStats): ComparisonMetric[] {
+  return [
+    { label: 'Deputados', valueA: partyA.deputy_count, valueB: partyB.deputy_count },
+    {
+      label: 'Iniciativas (total)',
+      valueA: partyA.total_proposals ?? 0,
+      valueB: partyB.total_proposals ?? 0,
+    },
+    {
+      label: 'Iniciativas por deputado',
+      valueA: proposalsPerDeputy(partyA),
+      valueB: proposalsPerDeputy(partyB),
+      decimals: 1,
+    },
+    {
+      label: 'Intervenções em plenário (total)',
+      valueA: partyA.total_interventions ?? 0,
+      valueB: partyB.total_interventions ?? 0,
+    },
+    {
+      label: 'Presenças (média)',
+      valueA: partyA.avg_attendance_rate ?? null,
+      valueB: partyB.avg_attendance_rate ?? null,
+      decimals: 1,
+      suffix: ' %',
+    },
+  ];
 }
 
 /**
- * Metric configurations for party comparison.
- * Defined outside hook to maintain stable references.
- */
-const partyMetricsConfig: MetricConfig<PartyStats>[] = [
-  {
-    label: 'Pontuação Média',
-    getValue: (p) => p.avg_work_score,
-    higherIsBetter: true,
-  },
-  {
-    label: 'Total de Propostas',
-    getValue: (p) => p.total_proposals,
-    higherIsBetter: true,
-  },
-  {
-    label: 'Total de Intervenções',
-    getValue: (p) => p.total_interventions,
-    higherIsBetter: true,
-  },
-  {
-    label: 'Total de Perguntas',
-    getValue: (p) => p.total_questions,
-    higherIsBetter: true,
-  },
-  {
-    label: 'Propostas por Deputado',
-    getValue: (p) => (p.deputy_count > 0 ? (p.total_proposals ?? 0) / p.deputy_count : 0),
-    higherIsBetter: true,
-  },
-];
-
-/**
- * Hook for comparing two political parties across multiple metrics.
- *
- * Compares parties on: avg_work_score, total_proposals, total_interventions,
- * total_questions, and proposals per deputy.
- *
- * @param partyA - First party to compare
- * @param partyB - Second party to compare
- * @returns PartyComparisonResult with metrics, win counts, and overall winner; or null if either party is null
+ * Puts the indicators of two parties side by side. It declares no winner.
  */
 export function useCompareParties(
   partyA: PartyStats | null,
   partyB: PartyStats | null
 ): PartyComparisonResult | null {
-  const genericResult = useComparison(partyA, partyB, {
-    metrics: partyMetricsConfig,
-  });
-
-  // Transform generic result to party-specific format for backwards compatibility
   return useMemo(() => {
-    if (!genericResult) return null;
-
-    return {
-      partyA: genericResult.entityA,
-      partyB: genericResult.entityB,
-      metrics: genericResult.metrics,
-      winsA: genericResult.winsA,
-      winsB: genericResult.winsB,
-      ties: genericResult.ties,
-      winner: genericResult.winner,
-    };
-  }, [genericResult]);
+    if (!partyA || !partyB) return null;
+    return { partyA, partyB, metrics: partyComparisonMetrics(partyA, partyB) };
+  }, [partyA, partyB]);
 }

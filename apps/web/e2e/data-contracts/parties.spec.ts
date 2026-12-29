@@ -27,15 +27,16 @@ test('parties page renders API data correctly', async ({ page }) => {
   expect(typeof firstParty.acronym).toBe('string');
   expect(typeof firstParty.name).toBe('string');
 
-  // Find the party list section (after "Ranking por Pontuacao Media" heading)
-  const partyListSection = page.locator('.space-y-3');
+  // The page orders parties by number of deputies, then alphabetically
+  const expectedOrder = [...apiParties].sort(
+    (a, b) => b.deputy_count - a.deputy_count || a.acronym.localeCompare(b.acronym, 'pt')
+  );
+  const cards = page.locator('a[data-testid="party-card"]');
 
   // Validate rendered matches API (first 5 parties)
-  for (let i = 0; i < Math.min(5, apiParties.length); i++) {
-    const party = apiParties[i];
-
-    // Find the party card within the party list section
-    const card = partyListSection.locator('.bg-neutral-1.rounded-xl.p-4.border').nth(i);
+  for (let i = 0; i < Math.min(5, expectedOrder.length); i++) {
+    const party = expectedOrder[i];
+    const card = cards.nth(i);
 
     // Validate party acronym (shown as bold text with party name)
     await expect(card.locator('span.font-bold.text-lg')).toContainText(party.acronym);
@@ -64,6 +65,14 @@ test('parties page renders API data correctly', async ({ page }) => {
 test('parties page aggregated metrics match API', async ({ page }) => {
   // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
   let apiParties: any[] = [];
+  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
+  let apiDeputies: any[] = [];
+
+  await page.route('**/rest/v1/deputy_details*', async (route) => {
+    const response = await route.fetch();
+    apiDeputies = await response.json();
+    await route.fulfill({ response });
+  });
 
   // Intercept parties API with aggregated metrics
   await page.route('**/rest/v1/party_stats*', async (route) => {
@@ -81,42 +90,33 @@ test('parties page aggregated metrics match API', async ({ page }) => {
     return;
   }
 
-  // Validate first party's aggregated metrics
-  const firstParty = apiParties[0];
-  const partyListSection = page.locator('.space-y-3');
-  const firstCard = partyListSection.locator('.bg-neutral-1.rounded-xl.p-4.border').first();
+  // The view no longer needs to be asked for a score
+  expect(apiParties[0]).not.toHaveProperty('avg_work_score');
 
-  // Validate work score if present (shown on the right side of the card)
-  if (firstParty.avg_work_score !== undefined && firstParty.avg_work_score !== null) {
-    const scoreElement = firstCard
-      .locator('.text-right')
-      .locator('.text-2xl.font-bold.text-neutral-12');
-    const scoreText = await scoreElement.textContent();
-    const scoreValue = Number.parseFloat(scoreText || '0');
-    const expectedScore = Math.round(firstParty.avg_work_score * 10) / 10;
-    expect(Math.abs(scoreValue - expectedScore)).toBeLessThan(0.2);
+  // Validate one party's aggregated indicators
+  const party = apiParties[0];
+  const card = page.locator('a[data-testid="party-card"]', {
+    has: page.locator('span.font-bold.text-lg', { hasText: new RegExp(`^${party.acronym}$`) }),
+  });
+
+  await expect(card.getByTestId('deputy-count')).toContainText(`${party.deputy_count} deputados`);
+
+  // Initiatives (total)
+  await expect(card.getByTestId('total-initiatives')).toContainText(
+    String(party.total_proposals ?? 0)
+  );
+
+  // Average attendance is computed by the site, without the deputies who have no records
+  const withRecords = apiDeputies.filter((d) => d.party_id === party.id && d.meetings_total > 0);
+  if (withRecords.length > 0) {
+    const average = withRecords.reduce((sum, d) => sum + d.attendance_rate, 0) / withRecords.length;
+    await expect(card.getByTestId('avg-attendance')).toContainText(`${average.toFixed(0)} %`);
+  } else {
+    await expect(card.getByTestId('avg-attendance')).toHaveCount(0);
   }
 
-  // Validate total proposals if present
-  if (firstParty.total_proposals !== undefined && firstParty.total_proposals !== null) {
-    await expect(firstCard.getByText(/\d+ propostas/)).toContainText(
-      String(firstParty.total_proposals)
-    );
-  }
-
-  // Validate total interventions if present
-  if (firstParty.total_interventions !== undefined && firstParty.total_interventions !== null) {
-    await expect(firstCard.getByText(/\d+ intervenções/)).toContainText(
-      String(firstParty.total_interventions)
-    );
-  }
-
-  // Validate total questions if present
-  if (firstParty.total_questions !== undefined && firstParty.total_questions !== null) {
-    await expect(firstCard.getByText(/\d+ perguntas/)).toContainText(
-      String(firstParty.total_questions)
-    );
-  }
+  // No score, speeches or questions on the card
+  await expect(card).not.toContainText(/pontos|\bpt[s]\b|intervenções|perguntas/i);
 });
 
 test('parties page summary stats match API', async ({ page }) => {
@@ -142,13 +142,9 @@ test('parties page summary stats match API', async ({ page }) => {
   // Calculate expected totals from API
   const expectedPartyCount = apiParties.length;
   const expectedTotalDeputies = apiParties.reduce((sum, p) => sum + (p.deputy_count || 0), 0);
-  const expectedAvgScore =
-    apiParties.length > 0
-      ? apiParties.reduce((sum, p) => sum + (p.avg_work_score || 0), 0) / apiParties.length
-      : 0;
 
   // Validate summary stats section
-  const summaryStats = page.locator('.grid.grid-cols-2.md\\:grid-cols-3');
+  const summaryStats = page.locator('.grid.grid-cols-2.gap-4').first();
 
   // Validate party count
   const partyCountCard = summaryStats.locator('.bg-neutral-1.rounded-xl').nth(0);
@@ -164,10 +160,7 @@ test('parties page summary stats match API', async ({ page }) => {
   );
   await expect(deputiesCard.locator('.text-sm.text-neutral-11')).toContainText('Deputados');
 
-  // Validate average score
-  const avgScoreCard = summaryStats.locator('.bg-neutral-1.rounded-xl').nth(2);
-  const avgScoreText = await avgScoreCard.locator('.text-2xl.font-bold').textContent();
-  const avgScoreValue = Number.parseFloat(avgScoreText || '0');
-  expect(Math.abs(avgScoreValue - expectedAvgScore)).toBeLessThan(0.2);
-  await expect(avgScoreCard.locator('.text-sm.text-neutral-11')).toContainText('Média Global');
+  // There is no «Média Global» tile any more
+  await expect(summaryStats.locator('.bg-neutral-1.rounded-xl')).toHaveCount(2);
+  await expect(page.getByText('Média Global')).toHaveCount(0);
 });

@@ -27,11 +27,8 @@ const ParliamentPage = lazy(() => import('./pages/ParliamentPage/ParliamentPage'
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
 const DistrictPage = lazy(() => import('./pages/DistrictPage/DistrictPage'));
 const DeputyPage = lazy(() => import('./pages/DeputyPage/DeputyPage'));
-const LeaderboardPage = lazy(() =>
-  import('./pages/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage }))
-);
-const FullRankingsPage = lazy(() =>
-  import('./pages/LeaderboardPage').then((m) => ({ default: m.FullRankingsPage }))
+const DeputyListPage = lazy(() =>
+  import('./pages/DeputyListPage').then((m) => ({ default: m.DeputyListPage }))
 );
 const PartiesPage = lazy(() =>
   import('./pages/PartiesPage').then((m) => ({ default: m.PartiesPage }))
@@ -102,9 +99,10 @@ const App = () => {
             <Route path="distrito/:districtSlug" element={<DistrictPage />} />
             <Route path="deputado/:deputyId" element={<DeputyPage />} />
 
-            {/* Leaderboard Feature */}
-            <Route path="ranking" element={<LeaderboardPage />} />
-            <Route path="ranking/completo" element={<FullRankingsPage />} />
+            {/* Every active deputy, alphabetical. The old ranking URLs land here. */}
+            <Route path="lista" element={<DeputyListPage />} />
+            <Route path="ranking" element={<Navigate to="/lista" replace />} />
+            <Route path="ranking/completo" element={<Navigate to="/lista" replace />} />
 
             {/* Removed features: old URLs redirect home */}
             <Route path="desperdicio" element={<Navigate to="/" replace />} />

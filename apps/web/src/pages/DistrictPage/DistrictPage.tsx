@@ -62,7 +62,7 @@ export function DistrictPage() {
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title={`Deputados de ${district.name}`}
-        description={`Lista de deputados eleitos pelo círculo eleitoral de ${district.name}. Vê o desempenho de cada deputado e descobre quem te representa.`}
+        description={`Lista de deputados eleitos pelo círculo eleitoral de ${district.name}. Vê as presenças e as iniciativas de cada deputado e descobre quem te representa.`}
         url={`/distrito/${districtSlug}`}
       />
       <MainNav scrollY={0} />
@@ -101,11 +101,11 @@ export function DistrictPage() {
               <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
             </Link>
             <Link
-              to="/ranking"
+              to="/lista"
               className="flex items-center justify-between p-3 bg-neutral-2 hover:bg-neutral-3 rounded-lg transition-colors group"
             >
               <span className="text-neutral-12">
-                <strong>Ranking Nacional</strong>
+                <strong>Lista de todos os deputados</strong>
               </span>
               <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
             </Link>

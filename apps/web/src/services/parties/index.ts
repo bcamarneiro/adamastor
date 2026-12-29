@@ -1,7 +1,7 @@
 export {
   type ComparisonMetric,
-  type PartyComparisonMetric,
   type PartyComparisonResult,
+  partyComparisonMetrics,
   useCompareParties,
 } from './useCompareParties';
-export { usePartyById, usePartyStats } from './usePartyStats';
+export { buildPartyStats, sortParties, usePartyStats } from './usePartyStats';

@@ -21,7 +21,7 @@ test.describe('Deployment Smoke Tests', () => {
   });
 
   test('main routes are accessible', async ({ page }) => {
-    const routes = ['/', '/ranking', '/parliament', '/initiatives', '/partidos'];
+    const routes = ['/', '/lista', '/parliament', '/initiatives', '/partidos'];
 
     for (const route of routes) {
       const response = await page.goto(route);
@@ -67,7 +67,7 @@ test.describe('Deployment Smoke Tests', () => {
 
   // TODO: Re-enable once footer is added to the app
   test.skip('footer is present on all main pages', async ({ page }) => {
-    const routes = ['/', '/ranking', '/parliament'];
+    const routes = ['/', '/lista', '/parliament'];
 
     for (const route of routes) {
       await page.goto(route);
@@ -104,8 +104,8 @@ test.describe('Deployment Smoke Tests', () => {
     expect(failedRequests).toEqual([]);
   });
 
-  test('deputy ranking page loads data', async ({ page }) => {
-    await page.goto('/ranking');
+  test('deputy list page loads data', async ({ page }) => {
+    await page.goto('/lista');
     await page.waitForLoadState('networkidle');
 
     // Should have at least some deputy cards or list items
@@ -121,7 +121,7 @@ test.describe('Deployment Smoke Tests', () => {
   test('page titles are set correctly', async ({ page }) => {
     const pageChecks = [
       { route: '/', titlePattern: /Adamastor|Debaixo/i },
-      { route: '/ranking', titlePattern: /ranking|deputad/i },
+      { route: '/lista', titlePattern: /lista de deputados/i },
       { route: '/parliament', titlePattern: /parlamento|deputad/i },
     ];
 

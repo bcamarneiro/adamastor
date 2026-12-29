@@ -59,10 +59,10 @@ The hard part is trusting a source you don't control.
 
 The project measures recorded activity. It takes no political position and endorses no party.
 
-- **Speeches are estimated.** Parliament only publishes debate totals per party, so each member gets an equal share of their party's total.
+- **Speeches are only shown per party.** Parliament only publishes debate totals per party; an equal share per member would be an estimate, so the site does not show one.
 - **Votes are per party.** Individual votes are only public in roll-call votes.
 - **Committee and constituency work is not counted.**
-- **The A–F grade is under review.** It combines the figures above, limits included. Read the individual figures first.
+- **There is no overall grade and no ranking, on purpose.** Until December 2026 the site showed an A–F grade and a ranking. They were removed because the average behind them included people who were not sitting members and because speeches were estimates. Each figure is now shown on its own, with its source.
 
 The full method is on the [methodology page](https://adamastor-prod.vercel.app/metodologia) (in Portuguese).
 

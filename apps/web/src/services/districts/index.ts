@@ -1,6 +1,6 @@
 export {
-  type DistrictComparisonMetric,
   type DistrictComparisonResult,
+  districtComparisonMetrics,
   useCompareDistricts,
 } from './useCompareDistricts';
-export { useDistrictById, useDistrictStats } from './useDistrictStats';
+export { buildDistrictStats, useDistrictStats } from './useDistrictStats';

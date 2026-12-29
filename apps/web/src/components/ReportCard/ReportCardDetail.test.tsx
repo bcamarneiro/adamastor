@@ -1,22 +1,23 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  createDeputyWithHighCounts,
+  createDeputyWithLowCounts,
   createDeputyWithNoAttendance,
+  createDeputyWithNoVotes,
   createDeputyWithZeroMeetings,
   createExtendedInfoWithMultipleRoles,
   createExtendedInfoWithPartyChanges,
   createExtendedInfoWithStatusChanges,
-  createLowPerformingDeputy,
   createMinimalDeputy,
   createMockDeputyDetail,
   createMockDeputyPartyHistory,
   createMockDeputyRole,
   createMockDeputyStatusHistory,
   createMockExtendedInfo,
-  createMockNationalAverages,
-  createTopPerformingDeputy,
 } from '../../test/mocks/deputies';
+import { expectNoGradeLetter, expectNoScoreLanguage } from '../../test/scoreLanguage';
 import { ReportCardDetail } from './ReportCardDetail';
 
 // Helper function to render with router
@@ -35,36 +36,7 @@ vi.mock('../../services/attendance/useAttendanceBreakdown', () => ({
   }),
 }));
 
-// Default feature flags mock
-const defaultFlags = {
-  downloadImage: false,
-  averageDisplay: true,
-  questionCount: false,
-};
-
-// Track current flags for dynamic mocking
-let currentFlags = { ...defaultFlags };
-
-// Mock the feature flags store
-vi.mock('../../store/useFeatureFlags', () => ({
-  useFeatureFlags: () => ({
-    flags: currentFlags,
-  }),
-}));
-
-// Helper to reset flags before each test
-function resetFlags() {
-  currentFlags = { ...defaultFlags };
-}
-
-// Helper to set flags for specific tests
-function setFlags(flags: Partial<typeof defaultFlags>) {
-  currentFlags = { ...defaultFlags, ...flags };
-}
-
 describe('ReportCardDetail', () => {
-  const mockAverages = createMockNationalAverages();
-
   describe('Header Section', () => {
     describe('Photo rendering', () => {
       it('should render deputy photo when photo_url is available', () => {
@@ -73,7 +45,7 @@ describe('ReportCardDetail', () => {
           short_name: 'João Silva',
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         const img = screen.getByRole('img');
         expect(img).toBeTruthy();
@@ -86,7 +58,7 @@ describe('ReportCardDetail', () => {
           photo_url: null,
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Placeholder shows a "?" character
         expect(screen.getByText('?')).toBeTruthy();
@@ -99,7 +71,7 @@ describe('ReportCardDetail', () => {
           photo_url: '',
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Empty string is falsy, so should show placeholder
         expect(screen.getByText('?')).toBeTruthy();
@@ -112,7 +84,7 @@ describe('ReportCardDetail', () => {
           short_name: 'Maria Santos',
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         const heading = screen.getByRole('heading', { name: 'Maria Santos' });
         expect(heading).toBeTruthy();
@@ -125,7 +97,7 @@ describe('ReportCardDetail', () => {
           short_name: 'Maria Santos',
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText('Maria José Alves Santos')).toBeTruthy();
       });
@@ -137,7 +109,7 @@ describe('ReportCardDetail', () => {
           party_acronym: 'PS',
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText('PS')).toBeTruthy();
       });
@@ -147,7 +119,7 @@ describe('ReportCardDetail', () => {
           party_acronym: null,
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // The party acronym should not appear in the header badge area
         // Note: party_acronym might still appear in other sections (Party Voting), so we check the header specifically
@@ -162,7 +134,7 @@ describe('ReportCardDetail', () => {
           district_name: 'Lisboa',
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText('Lisboa')).toBeTruthy();
       });
@@ -172,7 +144,7 @@ describe('ReportCardDetail', () => {
           district_name: null,
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Ensure no district text is rendered in header
         expect(screen.queryByText('Lisboa')).toBeNull();
@@ -186,7 +158,7 @@ describe('ReportCardDetail', () => {
             profession: 'Advogado',
           });
 
-          renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+          renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
           expect(screen.getByText('Advogado')).toBeTruthy();
         });
@@ -196,7 +168,7 @@ describe('ReportCardDetail', () => {
             profession: null,
           });
 
-          renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+          renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
           expect(screen.queryByText('Advogado')).toBeNull();
         });
@@ -208,7 +180,7 @@ describe('ReportCardDetail', () => {
             education: 'Licenciatura em Direito',
           });
 
-          renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+          renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
           expect(screen.getByText('Licenciatura em Direito')).toBeTruthy();
         });
@@ -218,7 +190,7 @@ describe('ReportCardDetail', () => {
             education: null,
           });
 
-          renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+          renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
           expect(screen.queryByText('Licenciatura em Direito')).toBeNull();
         });
@@ -230,7 +202,7 @@ describe('ReportCardDetail', () => {
           education: 'Mestrado em Medicina',
         });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText('Médico')).toBeTruthy();
         expect(screen.getByText('Mestrado em Medicina')).toBeTruthy();
@@ -242,9 +214,7 @@ describe('ReportCardDetail', () => {
           education: null,
         });
 
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={mockAverages} />
-        );
+        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // The biography badges wrapper should not exist
         const header = container.querySelector('.bg-linear-to-r');
@@ -260,7 +230,7 @@ describe('ReportCardDetail', () => {
       it('should render correctly with minimal data', () => {
         const deputy = createMinimalDeputy();
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Should show placeholder for photo
         expect(screen.getByText('?')).toBeTruthy();
@@ -272,377 +242,128 @@ describe('ReportCardDetail', () => {
     });
   });
 
-  describe('Grade Section', () => {
-    beforeAll(() => resetFlags());
-
-    describe('GradeCircle rendering', () => {
-      it('should render the grade section heading', () => {
-        const deputy = createMockDeputyDetail();
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByRole('heading', { name: /Classificação/i })).toBeTruthy();
+  describe('Indicadores separados', () => {
+    it('mostra presenças, iniciativas e votações do partido em blocos separados', () => {
+      const deputy = createMockDeputyDetail({
+        attendance_rate: 92.5,
+        meetings_attended: 74,
+        meetings_total: 80,
+        proposal_count: 15,
       });
 
-      it('should render GradeCircle with deputy grade', () => {
-        const deputy = createMockDeputyDetail({ grade: 'A' });
+      renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
+      const attendance = screen.getByTestId('attendance-metric');
+      expect(within(attendance).getByText('Presenças em plenário')).toBeTruthy();
+      expect(within(attendance).getByText('93 %')).toBeTruthy();
+      expect(within(attendance).getByText('Presente em 74 de 80 reuniões plenárias')).toBeTruthy();
 
-        // GradeCircle renders the grade letter
-        expect(screen.getByText('A')).toBeTruthy();
-      });
+      const proposals = screen.getByTestId('proposals-metric');
+      expect(within(proposals).getByText('Iniciativas')).toBeTruthy();
+      expect(within(proposals).getByText('15')).toBeTruthy();
 
-      it('should render GradeCircle with deputy work score', () => {
-        const deputy = createMockDeputyDetail({ work_score: 85.3 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // GradeCircle renders the score with "pts" suffix (rounded)
-        expect(screen.getByText('85 pts')).toBeTruthy();
-      });
-
-      it('should render GradeCircle with "Pontuação" label', () => {
-        const deputy = createMockDeputyDetail();
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByText('Pontuação')).toBeTruthy();
-      });
+      const votes = screen.getByTestId('party-votes-metric');
+      expect(within(votes).getByText('Votações do partido (PS)')).toBeTruthy();
+      expect(within(votes).getByText('145')).toBeTruthy();
+      expect(within(votes).getByText('A favor: 120 · Contra: 15 · Abstenção: 10')).toBeTruthy();
     });
 
-    describe('Rank displays', () => {
-      it('should render national rank', () => {
-        const deputy = createMockDeputyDetail({ national_rank: 45 });
+    it('dá a cada bloco uma linha com a fonte', () => {
+      renderWithRouter(<ReportCardDetail deputy={createMockDeputyDetail()} />);
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByText('#45')).toBeTruthy();
-        expect(screen.getByText('nacional')).toBeTruthy();
-      });
-
-      it('should render district rank', () => {
-        const deputy = createMockDeputyDetail({ district_rank: 12 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByText('#12')).toBeTruthy();
-        expect(screen.getByText('no distrito')).toBeTruthy();
-      });
-
-      it('should render high ranks for top-performing deputies', () => {
-        const deputy = createTopPerformingDeputy();
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // #1 appears twice (national and district rank for top performer)
-        expect(screen.getAllByText('#1').length).toBeGreaterThan(0);
-        expect(screen.getByText('A')).toBeTruthy();
-      });
-
-      it('should render low ranks for low-performing deputies', () => {
-        const deputy = createLowPerformingDeputy();
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByText('#230')).toBeTruthy();
-        expect(screen.getByText('F')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Metrics Section', () => {
-    beforeAll(() => resetFlags());
-
-    describe('Section rendering', () => {
-      it('should render the metrics section heading', () => {
-        const deputy = createMockDeputyDetail();
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByText('Atividade Parlamentar')).toBeTruthy();
-      });
+      for (const testId of ['attendance-metric', 'proposals-metric', 'party-votes-metric']) {
+        expect(screen.getByTestId(testId).textContent).toContain('Fonte: parlamento.pt');
+      }
     });
 
-    describe('Proposals metric', () => {
-      it('should render proposals label', () => {
-        const deputy = createMockDeputyDetail();
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByText('Propostas apresentadas')).toBeTruthy();
-      });
-
-      it('should render proposals count', () => {
-        const deputy = createMockDeputyDetail({ proposal_count: 15 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // MetricBar renders the value as rounded integer
-        expect(screen.getByText('15')).toBeTruthy();
-      });
-
-      it('should show above average indicator when proposals exceed average', () => {
-        const deputy = createMockDeputyDetail({ proposal_count: 25 }); // Avg is 12.5
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // Should show "acima" text (multiple MetricBars may show this)
-        expect(screen.getAllByText(/acima/).length).toBeGreaterThan(0);
-      });
-
-      it('should show below average indicator when proposals are below average', () => {
-        const deputy = createMockDeputyDetail({ proposal_count: 5 }); // Avg is 12.5
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // Should show "abaixo" text (multiple MetricBars may show this)
-        expect(screen.getAllByText(/abaixo/).length).toBeGreaterThan(0);
-      });
+    it('não pinta os números de verde nem de vermelho', () => {
+      for (const deputy of [createDeputyWithHighCounts(), createDeputyWithLowCounts()]) {
+        const { container, unmount } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
+        for (const testId of ['attendance-metric', 'proposals-metric', 'party-votes-metric']) {
+          const block = container.querySelector(`[data-testid="${testId}"]`);
+          expect(block?.innerHTML).not.toMatch(/success|danger|warning|green|red/);
+        }
+        unmount();
+      }
     });
 
-    describe('Interventions metric', () => {
-      it('should render interventions label', () => {
-        const deputy = createMockDeputyDetail();
+    it('não mostra nota, pontos, posição, médias, intervenções nem perguntas', () => {
+      const { container } = renderWithRouter(
+        <ReportCardDetail deputy={createDeputyWithHighCounts()} />
+      );
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        expect(screen.getByText('Intervenções em debates')).toBeTruthy();
-      });
-
-      it('should render interventions count', () => {
-        const deputy = createMockDeputyDetail({ intervention_count: 42 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // MetricBar renders the value as rounded integer
-        expect(screen.getByText('42')).toBeTruthy();
-      });
+      expectNoScoreLanguage(container.textContent);
+      expectNoGradeLetter(container);
+      expect(screen.queryByTestId('grade-circle')).toBeNull();
+      expect(screen.queryByTestId('interventions-metric')).toBeNull();
+      expect(screen.queryByTestId('questions-metric')).toBeNull();
+      expect(container.textContent).not.toMatch(/acima|abaixo|nacional|Intervenções|Perguntas/i);
+      expect(screen.queryByRole('button', { name: /Ver como é calculada/ })).toBeNull();
     });
 
-    describe('Questions metric (feature flag controlled)', () => {
-      it('should NOT render questions section when questionCount flag is false', () => {
-        resetFlags();
-        setFlags({ questionCount: false });
-        const deputy = createMockDeputyDetail({ question_count: 8 });
+    it('diz «sem dados» nas presenças quando não há reuniões registadas, nunca 0 %', () => {
+      renderWithRouter(<ReportCardDetail deputy={createDeputyWithZeroMeetings()} />);
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // Should NOT find the questions label
-        expect(screen.queryByText('Perguntas ao Governo')).toBeNull();
-      });
-
-      it('should render questions section when questionCount flag is true', () => {
-        resetFlags();
-        setFlags({ questionCount: true });
-        const deputy = createMockDeputyDetail({ question_count: 8 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // Should find the questions label
-        expect(screen.getByText('Perguntas ao Governo')).toBeTruthy();
-      });
-
-      it('should render questions count when flag is enabled', () => {
-        resetFlags();
-        setFlags({ questionCount: true });
-        const deputy = createMockDeputyDetail({ question_count: 10 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={mockAverages} />);
-
-        // MetricBar renders the value as rounded integer
-        expect(screen.getByText('10')).toBeTruthy();
-      });
+      const attendance = screen.getByTestId('attendance-metric');
+      expect(within(attendance).getByText('sem dados')).toBeTruthy();
+      expect(attendance.textContent).not.toContain('0 %');
+      expect(attendance.textContent).not.toContain('Presente em');
     });
 
-    describe('Averages comparison', () => {
-      it('should use national averages for metric comparisons', () => {
-        const averages = createMockNationalAverages({
-          avg_proposal_count: 20.0,
-          avg_intervention_count: 50.0,
-        });
-        const deputy = createMockDeputyDetail({
-          proposal_count: 10, // Below avg of 20
-          intervention_count: 25, // Below avg of 50
-        });
+    it('diz «sem dados» quando o total de reuniões é nulo', () => {
+      renderWithRouter(<ReportCardDetail deputy={createDeputyWithNoAttendance()} />);
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={averages} />);
-
-        // Both metrics should show "abaixo" text (below average)
-        const belowTexts = screen.getAllByText(/abaixo/);
-        expect(belowTexts.length).toBeGreaterThanOrEqual(2);
-      });
-
-      it('should handle null averages gracefully', () => {
-        const deputy = createMockDeputyDetail({
-          proposal_count: 15,
-          intervention_count: 42,
-        });
-
-        // Should not throw with null averages
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={null} />);
-
-        // Component should still render
-        expect(screen.getByText('15')).toBeTruthy();
-        expect(screen.getByText('42')).toBeTruthy();
-      });
-
-      it('should display average values in MetricBar', () => {
-        const averages = createMockNationalAverages({
-          avg_proposal_count: 12.5,
-        });
-        const deputy = createMockDeputyDetail({ proposal_count: 15 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={averages} />);
-
-        // MetricBar shows average as rounded integer: "da média (13)" for avg 12.5
-        expect(screen.getByText(/da média \(13\)/i)).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Attendance Section', () => {
-    beforeAll(() => resetFlags());
-
-    describe('Conditional rendering', () => {
-      it('should render attendance section when meetings_total > 0', () => {
-        const deputy = createMockDeputyDetail({
-          attendance_rate: 92.5,
-          meetings_attended: 74,
-          meetings_total: 80,
-        });
-
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
-
-        // Section heading should be rendered
-        expect(screen.getByText('Presença em Plenário')).toBeTruthy();
-      });
-
-      it('should NOT render attendance section when meetings_total is 0', () => {
-        const deputy = createDeputyWithZeroMeetings();
-
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
-
-        // Section heading should NOT be rendered
-        expect(screen.queryByText('Presença em Plenário')).toBeNull();
-      });
-
-      it('should NOT render attendance section when meetings_total is null', () => {
-        const deputy = createDeputyWithNoAttendance();
-
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
-
-        // Section heading should NOT be rendered
-        expect(screen.queryByText('Presença em Plenário')).toBeNull();
-      });
-
-      it('should NOT render attendance section when attendance_rate is null', () => {
-        const deputy = createMockDeputyDetail({
-          attendance_rate: null,
-          meetings_attended: 74,
-          meetings_total: 80,
-        });
-
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
-
-        // Section heading should NOT be rendered
-        expect(screen.queryByText('Presença em Plenário')).toBeNull();
-      });
+      expect(within(screen.getByTestId('attendance-metric')).getByText('sem dados')).toBeTruthy();
     });
 
-    describe('Attendance data display', () => {
-      it('should display meetings attended and total in label', () => {
-        const deputy = createMockDeputyDetail({
-          attendance_rate: 92.5,
-          meetings_attended: 74,
-          meetings_total: 80,
-        });
-
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
-
-        expect(screen.getByText('Presente em 74 de 80 sessões')).toBeTruthy();
+    it('mostra 0 % quando há reuniões registadas e nenhuma presença', () => {
+      const deputy = createMockDeputyDetail({
+        attendance_rate: 0,
+        meetings_attended: null,
+        meetings_total: 80,
       });
 
-      it('should handle zero meetings_attended gracefully', () => {
-        const deputy = createMockDeputyDetail({
-          attendance_rate: 0,
-          meetings_attended: null,
-          meetings_total: 80,
-        });
+      renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+      const attendance = screen.getByTestId('attendance-metric');
+      expect(within(attendance).getByText('0 %')).toBeTruthy();
+      expect(within(attendance).getByText('Presente em 0 de 80 reuniões plenárias')).toBeTruthy();
+    });
 
-        // Should use 0 as fallback for null meetings_attended
-        expect(screen.getByText('Presente em 0 de 80 sessões')).toBeTruthy();
+    it('mostra a presença em percentagem, sem a multiplicar por cem', () => {
+      const deputy = createMockDeputyDetail({
+        attendance_rate: 92,
+        meetings_attended: 74,
+        meetings_total: 80,
       });
 
-      it('should render with percentage mode for MetricBar', () => {
-        const deputy = createMockDeputyDetail({
-          attendance_rate: 92.5,
-          meetings_attended: 74,
-          meetings_total: 80,
-        });
+      renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+      expect(within(screen.getByTestId('attendance-metric')).getByText('92 %')).toBeTruthy();
+      expect(screen.queryByText(/9200/)).toBeNull();
+    });
 
-        // MetricBar in percentage mode displays value with one decimal: "92.5%"
-        expect(screen.getByText('92.5%')).toBeTruthy();
-      });
+    it('mostra zero iniciativas como zero', () => {
+      renderWithRouter(<ReportCardDetail deputy={createDeputyWithLowCounts()} />);
 
-      it('should compare attendance rate with national average', () => {
-        const deputy = createMockDeputyDetail({
-          attendance_rate: 95.0, // Above avg of 85.0
-          meetings_attended: 76,
-          meetings_total: 80,
-        });
-        const averages = createMockNationalAverages({ avg_attendance_rate: 85.0 });
+      expect(within(screen.getByTestId('proposals-metric')).getByText('0')).toBeTruthy();
+    });
 
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={averages} />);
+    it('diz «sem dados» nas votações quando o partido não tem votações registadas', () => {
+      renderWithRouter(<ReportCardDetail deputy={createDeputyWithNoVotes()} />);
 
-        // Should show "acima" text for above-average attendance (multiple MetricBars may show this)
-        expect(screen.getAllByText(/acima/).length).toBeGreaterThan(0);
-      });
-
-      it('should show below average indicator for low attendance', () => {
-        const deputy = createMockDeputyDetail({
-          attendance_rate: 70.0, // Below avg of 85.0
-          meetings_attended: 56,
-          meetings_total: 80,
-        });
-        const averages = createMockNationalAverages({ avg_attendance_rate: 85.0 });
-
-        renderWithRouter(<ReportCardDetail deputy={deputy} averages={averages} />);
-
-        // Should show "abaixo" text for below-average attendance (multiple MetricBars may show this)
-        expect(screen.getAllByText(/abaixo/).length).toBeGreaterThan(0);
-      });
+      const votes = screen.getByTestId('party-votes-metric');
+      expect(within(votes).getByText('sem dados')).toBeTruthy();
+      expect(votes.textContent).not.toContain('A favor:');
     });
   });
 
   describe('Extended Info Section', () => {
-    beforeAll(() => resetFlags());
-
     describe('Conditional rendering', () => {
       it('should NOT render extended info sections when extendedInfo is undefined', () => {
         const deputy = createMockDeputyDetail();
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // None of the extended info sections should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
@@ -653,13 +374,7 @@ describe('ReportCardDetail', () => {
       it('should NOT render extended info sections when extendedInfo is null', () => {
         const deputy = createMockDeputyDetail();
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={null}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={null} />);
 
         // None of the extended info sections should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
@@ -675,13 +390,7 @@ describe('ReportCardDetail', () => {
           roles: [createMockDeputyRole()],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
       });
@@ -692,13 +401,7 @@ describe('ReportCardDetail', () => {
           roles: [],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
       });
@@ -712,13 +415,7 @@ describe('ReportCardDetail', () => {
           ],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.getByText('Vice-Presidente da Comissão de Economia')).toBeTruthy();
         expect(screen.getByText('Membro da Comissão de Orçamento')).toBeTruthy();
@@ -736,13 +433,7 @@ describe('ReportCardDetail', () => {
           ],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Node.js without full-icu formats dates as "03/2024" (may appear multiple times)
         expect(screen.getAllByText(/03\/2024 - presente/i).length).toBeGreaterThan(0);
@@ -760,13 +451,7 @@ describe('ReportCardDetail', () => {
           ],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Node.js without full-icu formats dates as "03/2022 - 03/2024"
         expect(screen.getByText(/03\/2022 - 03\/2024/i)).toBeTruthy();
@@ -776,13 +461,7 @@ describe('ReportCardDetail', () => {
         const deputy = createMockDeputyDetail();
         const extendedInfo = createExtendedInfoWithMultipleRoles();
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.getByText('Vice-Presidente da Comissão de Economia')).toBeTruthy();
         expect(screen.getByText('Membro da Comissão de Orçamento')).toBeTruthy();
@@ -796,13 +475,7 @@ describe('ReportCardDetail', () => {
           partyHistory: [createMockDeputyPartyHistory()],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Party history should NOT show when there's only 1 entry
         expect(screen.queryByText('Histórico Partidário')).toBeNull();
@@ -812,13 +485,7 @@ describe('ReportCardDetail', () => {
         const deputy = createMockDeputyDetail();
         const extendedInfo = createExtendedInfoWithPartyChanges();
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.getByText('Histórico Partidário')).toBeTruthy();
       });
@@ -829,13 +496,7 @@ describe('ReportCardDetail', () => {
           partyHistory: [],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.queryByText('Histórico Partidário')).toBeNull();
       });
@@ -849,13 +510,7 @@ describe('ReportCardDetail', () => {
           ],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.getByText('PSD')).toBeTruthy();
         expect(screen.getByText('IL')).toBeTruthy();
@@ -880,13 +535,7 @@ describe('ReportCardDetail', () => {
           ],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Node.js without full-icu formats dates as "10/2020 - 06/2022"
         expect(screen.getByText(/10\/2020 - 06\/2022/i)).toBeTruthy();
@@ -898,13 +547,7 @@ describe('ReportCardDetail', () => {
         const deputy = createMockDeputyDetail();
         const extendedInfo = createExtendedInfoWithPartyChanges();
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Should show both party acronyms from the helper
         expect(screen.getByText('PSD')).toBeTruthy();
@@ -919,13 +562,7 @@ describe('ReportCardDetail', () => {
           statusHistory: [createMockDeputyStatusHistory()],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.getByText('Histórico de Situação')).toBeTruthy();
       });
@@ -936,13 +573,7 @@ describe('ReportCardDetail', () => {
           statusHistory: [],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
@@ -956,13 +587,7 @@ describe('ReportCardDetail', () => {
           ],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         expect(screen.getByText('Efetivo')).toBeTruthy();
         expect(screen.getByText('Suspenso')).toBeTruthy();
@@ -981,13 +606,7 @@ describe('ReportCardDetail', () => {
           ],
         });
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Node.js without full-icu formats dates as "03/2024" (may appear multiple times)
         expect(screen.getAllByText(/03\/2024 - presente/i).length).toBeGreaterThan(0);
@@ -997,13 +616,7 @@ describe('ReportCardDetail', () => {
         const deputy = createMockDeputyDetail();
         const extendedInfo = createExtendedInfoWithStatusChanges();
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Should render all three status entries
         expect(screen.getAllByText('Efetivo').length).toBe(2);
@@ -1017,11 +630,7 @@ describe('ReportCardDetail', () => {
         });
 
         const { container } = renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
+          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
         );
 
         // The "Efetivo" status should have a green (success) indicator
@@ -1036,11 +645,7 @@ describe('ReportCardDetail', () => {
         });
 
         const { container } = renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
+          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
         );
 
         // The "Suspenso" status should have a yellow (warning) indicator
@@ -1055,11 +660,7 @@ describe('ReportCardDetail', () => {
         });
 
         const { container } = renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
+          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
         );
 
         // Other statuses should have a neutral indicator
@@ -1077,11 +678,7 @@ describe('ReportCardDetail', () => {
         });
 
         const { container } = renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
+          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
         );
 
         // Both should use the correct color indicators despite case differences
@@ -1102,13 +699,7 @@ describe('ReportCardDetail', () => {
           statusHistory: [createMockDeputyStatusHistory({ status: 'Efetivo' })],
         };
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // All sections should be rendered
         expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
@@ -1133,13 +724,7 @@ describe('ReportCardDetail', () => {
           statusHistory: [], // Empty - should not render
         };
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Only party history should be rendered
         expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
@@ -1155,13 +740,7 @@ describe('ReportCardDetail', () => {
           statusHistory: [createMockDeputyStatusHistory({ status: 'Efetivo' })],
         };
 
-        renderWithRouter(
-          <ReportCardDetail
-            deputy={deputy}
-            averages={createMockNationalAverages()}
-            extendedInfo={extendedInfo}
-          />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Roles and status history should render, but not party history
         expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
@@ -1172,17 +751,13 @@ describe('ReportCardDetail', () => {
   });
 
   describe('Biography Section', () => {
-    beforeAll(() => resetFlags());
-
     describe('Conditional rendering', () => {
       it('should render biography section when bio_narrative exists', () => {
         const deputy = createMockDeputyDetail({
           bio_narrative: 'Esta é uma biografia de teste do deputado.',
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText('Biografia')).toBeTruthy();
       });
@@ -1192,9 +767,7 @@ describe('ReportCardDetail', () => {
           bio_narrative: null,
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.queryByText('Biografia')).toBeNull();
       });
@@ -1202,9 +775,7 @@ describe('ReportCardDetail', () => {
       it('should NOT render biography section when bio_narrative is undefined', () => {
         const deputy = createMinimalDeputy();
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.queryByText('Biografia')).toBeNull();
       });
@@ -1214,9 +785,7 @@ describe('ReportCardDetail', () => {
           bio_narrative: '',
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Empty string is falsy, so should not render
         expect(screen.queryByText('Biografia')).toBeNull();
@@ -1231,9 +800,7 @@ describe('ReportCardDetail', () => {
           bio_narrative: bioText,
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText(bioText)).toBeTruthy();
       });
@@ -1245,9 +812,7 @@ describe('ReportCardDetail', () => {
           bio_narrative: longBio,
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText(longBio)).toBeTruthy();
       });
@@ -1260,9 +825,7 @@ describe('ReportCardDetail', () => {
           biography_source_url: 'https://www.parlamento.pt/deputado/bio',
         });
 
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Find the biography section and check for the Globe icon (scraper indicator)
         const biographySection = screen.getByText('Biografia').closest('div');
@@ -1281,9 +844,7 @@ describe('ReportCardDetail', () => {
           biography_source_url: 'https://www.parlamento.pt/deputado/12345/bio',
         });
 
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Check for external link in the biography section
         const externalLink = container.querySelector(
@@ -1300,9 +861,7 @@ describe('ReportCardDetail', () => {
           biography_source_url: null,
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Find the biography section
         const biographyHeading = screen.getByText('Biografia');
@@ -1321,15 +880,11 @@ describe('ReportCardDetail', () => {
   });
 
   describe('Data Sources Footer', () => {
-    beforeAll(() => resetFlags());
-
     describe('Footer rendering', () => {
       it('should always render the data sources footer', () => {
         const deputy = createMockDeputyDetail();
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Footer should contain API source description
         expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
@@ -1340,9 +895,7 @@ describe('ReportCardDetail', () => {
       it('should render footer even for minimal deputy', () => {
         const deputy = createMinimalDeputy();
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
         expect(screen.getByText('Scraper: Presença, biografia')).toBeTruthy();
@@ -1355,9 +908,7 @@ describe('ReportCardDetail', () => {
           last_synced_at: '2024-10-15T08:00:00Z',
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Node.js without full-icu formats dates as "10/2024"
         expect(screen.getByText(/Atualizado:/)).toBeTruthy();
@@ -1369,9 +920,7 @@ describe('ReportCardDetail', () => {
           last_synced_at: null,
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // The "Atualizado:" text should not appear
         expect(screen.queryByText(/Atualizado:/)).toBeNull();
@@ -1382,9 +931,7 @@ describe('ReportCardDetail', () => {
           last_synced_at: '2024-03-01T14:30:00Z',
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Node.js without full-icu formats dates as "03/2024"
         expect(screen.getByText(/03\/2024/i)).toBeTruthy();
@@ -1395,9 +942,7 @@ describe('ReportCardDetail', () => {
           last_synced_at: '2023-12-25T10:00:00Z',
         });
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Node.js without full-icu formats dates as "12/2023"
         expect(screen.getByText(/12\/2023/i)).toBeTruthy();
@@ -1408,9 +953,7 @@ describe('ReportCardDetail', () => {
       it('should have proper footer styling with bg-neutral-2', () => {
         const deputy = createMockDeputyDetail();
 
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Find the footer element
         const footer = container.querySelector('.bg-neutral-2.p-4.border-t.border-neutral-5');
@@ -1420,9 +963,7 @@ describe('ReportCardDetail', () => {
       it('should contain both source icons (Database and Globe)', () => {
         const deputy = createMockDeputyDetail();
 
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Find footer and check for both icon types (both Database and Globe should be present)
         const footer = container.querySelector('.p-4.border-t.border-neutral-5.bg-neutral-2');
@@ -1438,9 +979,7 @@ describe('ReportCardDetail', () => {
       it('should render footer but without Atualizado for minimal deputy', () => {
         const deputy = createMinimalDeputy();
 
-        renderWithRouter(
-          <ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Footer sources should still render
         expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
@@ -1454,12 +993,7 @@ describe('ReportCardDetail', () => {
 
   describe('Official profile link and attendance breakdown', () => {
     it('shows the official link when biography_id is set', () => {
-      renderWithRouter(
-        <ReportCardDetail
-          deputy={createMockDeputyDetail({ biography_id: 123 })}
-          averages={mockAverages}
-        />
-      );
+      renderWithRouter(<ReportCardDetail deputy={createMockDeputyDetail({ biography_id: 123 })} />);
       expect(screen.getByTestId('official-profile-link')).toHaveAttribute(
         'href',
         'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=123'
@@ -1468,42 +1002,18 @@ describe('ReportCardDetail', () => {
 
     it('hides the official link when biography_id is null', () => {
       renderWithRouter(
-        <ReportCardDetail
-          deputy={createMockDeputyDetail({ biography_id: null })}
-          averages={mockAverages}
-        />
+        <ReportCardDetail deputy={createMockDeputyDetail({ biography_id: null })} />
       );
       expect(screen.queryByTestId('official-profile-link')).not.toBeInTheDocument();
     });
 
     it('shows only non-zero buckets and the note', () => {
-      renderWithRouter(
-        <ReportCardDetail deputy={createMockDeputyDetail()} averages={mockAverages} />
-      );
+      renderWithRouter(<ReportCardDetail deputy={createMockDeputyDetail()} />);
       expect(screen.getByText('Em missão parlamentar')).toBeInTheDocument();
       expect(screen.queryByText('Falta justificada')).not.toBeInTheDocument();
       expect(
         screen.getByText('Missão parlamentar e faltas justificadas são ausências autorizadas.')
       ).toBeInTheDocument();
     });
-  });
-});
-
-describe('ReportCardDetail — presença no painel do cálculo', () => {
-  it('mostra a presença em percentagem, sem a multiplicar por cem', () => {
-    resetFlags();
-    const deputy = createMockDeputyDetail({
-      attendance_rate: 92,
-      meetings_attended: 74,
-      meetings_total: 80,
-    });
-
-    renderWithRouter(<ReportCardDetail deputy={deputy} averages={createMockNationalAverages()} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Ver como é calculada/ }));
-
-    expect(screen.getByText(/Presença em plenário:/)).toBeTruthy();
-    expect(screen.getByText('92%')).toBeTruthy();
-    expect(screen.queryByText('9200%')).toBeNull();
   });
 });

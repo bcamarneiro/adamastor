@@ -1,14 +1,21 @@
 import { expect, test } from './fixtures';
 
 test.describe('Navigation', () => {
-  test('should navigate to leaderboard page', async ({ page }) => {
+  test('should navigate to the deputy list page', async ({ page }) => {
     await page.goto('/');
 
-    // Click on leaderboard link (labeled "Lista" in MainNav)
-    await page.locator('a[href="/ranking"]').first().click();
+    // Click on the list link (labeled "Lista" in MainNav)
+    await page.locator('a[href="/lista"]').first().click();
 
-    // Should be on leaderboard page
-    await expect(page).toHaveURL(/\/ranking/);
+    // Should be on the list page
+    await expect(page).toHaveURL(/\/lista$/);
+  });
+
+  test('no link should still point to the old ranking routes', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.locator('a[href^="/ranking"]')).toHaveCount(0);
   });
 
   // Issue #94: Add links to initiatives page
@@ -29,7 +36,7 @@ test.describe('Navigation', () => {
   });
 
   test('should return to home page when clicking logo', async ({ page }) => {
-    await page.goto('/ranking');
+    await page.goto('/lista');
 
     // Click on logo/home link
     await page
@@ -135,14 +142,14 @@ test.describe('Navigation', () => {
     // Test that back buttons use browser history (navigate(-1)) rather than hardcoded paths
     // This verifies the fix for issue #24 where buttons were using Link to="/hardcoded-path"
 
-    // Navigate from home to ranking
+    // Navigate from home to the list
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await page.goto('/ranking');
+    await page.goto('/lista');
     await page.waitForLoadState('networkidle');
 
-    // Check if there are any deputy links on the ranking page
+    // Check if there are any deputy links on the list page
     const deputyLinks = page.locator('a[href^="/deputado/"]');
     const linkCount = await deputyLinks.count();
 
@@ -158,12 +165,12 @@ test.describe('Navigation', () => {
         const buttonCount = await backButtons.count();
 
         if (buttonCount > 0) {
-          // Click back button - should return to ranking, not hardcoded /report-card
+          // Click back button - should return to the list, not hardcoded /report-card
           await backButtons.first().click();
           await page.waitForLoadState('networkidle');
 
-          // Should return to ranking page (where we came from), not to a hardcoded path
-          await expect(page).toHaveURL(/\/ranking/);
+          // Should return to the list (where we came from), not to a hardcoded path
+          await expect(page).toHaveURL(/\/lista/);
         }
       }
     } else {

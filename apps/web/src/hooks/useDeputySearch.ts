@@ -1,20 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import type { DeputyDetail } from '@/lib/supabase';
+import { byShortName, DEPUTY_LIST_COLUMNS, type DeputyListItem } from '@/lib/deputyIndicators';
 import { supabase } from '@/lib/supabase';
 
 const MIN_SEARCH_LENGTH = 2;
 const DEBOUNCE_MS = 300;
 
-async function searchDeputies(query: string): Promise<DeputyDetail[]> {
+async function searchDeputies(query: string): Promise<DeputyListItem[]> {
   if (query.length < MIN_SEARCH_LENGTH) return [];
 
   const { data, error } = await supabase
     .from('deputy_details')
-    .select('*')
+    .select(DEPUTY_LIST_COLUMNS)
     .or(`name.ilike.%${query}%,short_name.ilike.%${query}%`)
     .eq('is_active', true)
-    .order('work_score', { ascending: false })
+    .order('short_name', { ascending: true })
     .limit(10);
 
   if (error) {
@@ -22,7 +22,7 @@ async function searchDeputies(query: string): Promise<DeputyDetail[]> {
     return [];
   }
 
-  return data || [];
+  return ((data as DeputyListItem[] | null) ?? []).sort(byShortName);
 }
 
 export function useDeputySearch() {

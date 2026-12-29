@@ -73,18 +73,9 @@ test.describe('Parties Page', () => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
 
-    // Wait for ranking section to appear
-    const rankingHeading = page.getByRole('heading', { name: /ranking/i });
-    if ((await rankingHeading.count()) === 0) {
-      test.skip();
-      return;
-    }
-
     // Wait for party cards to load - look for links that match party URL pattern
     // Exclude the "Comparar Partidos" button
-    const partyCardLinks = page.locator(
-      'a.bg-neutral-1.rounded-xl[href^="/partidos/"]:not([href*="comparar"])'
-    );
+    const partyCardLinks = page.locator('a[data-testid="party-card"]');
 
     // Wait for at least one party card to appear
     try {
@@ -104,7 +95,9 @@ test.describe('Parties Page', () => {
 
     // Verify the card contains party information
     await expect(firstPartyCard).toContainText(/[A-Z]{2,}/); // Party acronym
-    await expect(firstPartyCard).toContainText(/pontos/); // Score label
+    await expect(firstPartyCard.getByTestId('deputy-count')).toContainText(/\d+ deputados/);
+    await expect(firstPartyCard.getByTestId('total-initiatives')).toContainText(/\d+ iniciativas?/);
+    await expect(firstPartyCard).not.toContainText(/pontos|\bpt[s]\b/); // No score
 
     // Click the link and verify the party details page loads
     await firstPartyCard.click();
@@ -114,62 +107,42 @@ test.describe('Parties Page', () => {
     await expect(page).toHaveURL(/\/partidos\/[a-z]+$/);
 
     // Verify party page has expected content. Use .first() since the page
-    // may render multiple H1s and "Deputados"/"Pontuação Média" labels
+    // may render multiple H1s and "Deputados" labels
     // (header label + per-deputy listing entries).
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await expect(page.getByText(/Deputados/i).first()).toBeVisible();
-    await expect(page.getByText(/Pontuação Média/i).first()).toBeVisible();
+    await expect(page.getByTestId('party-attendance')).toBeVisible();
+    await expect(page.getByText(/Pontuação Média/i)).toHaveCount(0);
   });
 
-  // Issue #47: Party ranking calculation explanation should be visible
-  // @see https://github.com/bcamarneiro/adamastor/issues/47
-  test('party ranking help tooltip should explain calculation', async ({ page }) => {
+  // The page says in which order the parties appear; it ranks nobody.
+  test('parties are ordered by number of deputies, then alphabetically', async ({ page }) => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
 
-    // Find the "Ranking por Pontuação Média" heading
-    const rankingHeading = page.getByRole('heading', { name: /ranking por pontuação/i });
-    if ((await rankingHeading.count()) === 0) {
+    await expect(page.getByTestId('list-order')).toHaveText(
+      'Por número de deputados; em caso de igualdade, por ordem alfabética.'
+    );
+    await expect(page.getByRole('heading', { name: /ranking/i })).toHaveCount(0);
+
+    const cards = page.locator('a[data-testid="party-card"]');
+    if ((await cards.count()) < 2) {
       test.skip();
       return;
     }
 
-    // Find the help icon/button next to the ranking heading
-    // HelpTooltip is typically rendered as a button with an Info icon
-    const helpButton = page.locator('button[class*="help"], button[aria-label*="help"]').first();
-
-    // If help button doesn't exist, look for any button near the ranking heading
-    if ((await helpButton.count()) === 0) {
-      const headingParent = rankingHeading.locator('..');
-      const buttonNearHeading = headingParent.locator('button').first();
-      if ((await buttonNearHeading.count()) === 0) {
-        test.skip();
-        return;
-      }
-
-      // Hover over the button to trigger tooltip
-      await buttonNearHeading.hover();
-    } else {
-      // Hover over help button to show tooltip
-      await helpButton.hover();
-    }
-
-    // Wait a bit for tooltip animation
-    await page.waitForTimeout(300);
-
-    // Verify tooltip content appears with key information about party ranking calculation
-    // The tooltip should contain text about average scores, deputies, and metrics
-    const tooltipContent = page.locator('[role="tooltip"], [class*="tooltip"]').first();
-
-    if ((await tooltipContent.count()) > 0) {
-      const tooltipText = await tooltipContent.textContent();
-
-      // Verify it mentions key concepts from the explanation
-      expect(
-        tooltipText?.includes('média') ||
-          tooltipText?.includes('deputados') ||
-          tooltipText?.includes('pontuação')
-      ).toBeTruthy();
-    }
+    const parties = await cards.evaluateAll((elements) =>
+      elements.map((element) => ({
+        acronym: element.querySelector('span.font-bold')?.textContent ?? '',
+        deputies: Number.parseInt(
+          element.querySelector('[data-testid="deputy-count"]')?.textContent ?? '0',
+          10
+        ),
+      }))
+    );
+    const expected = [...parties].sort(
+      (a, b) => b.deputies - a.deputies || a.acronym.localeCompare(b.acronym, 'pt')
+    );
+    expect(parties).toEqual(expected);
   });
 });

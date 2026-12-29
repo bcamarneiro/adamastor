@@ -12,12 +12,12 @@ This directory contains **two categories of E2E tests** with distinct purposes:
 - Page navigation and routing
 - UI interactions (clicks, tab switches, form submissions)
 - Regression tests for specific bug fixes
-- Business logic (ranking validation, suspended deputies, etc.)
+- Business logic (list order and filters, suspended deputies, etc.)
 - Accessibility and visual correctness
 - Error states and edge cases
 
 **Examples**:
-- `leaderboard.spec.ts` - Tab switching, ranking numbers validation (issue #67, #68)
+- `deputy-list.spec.ts` - `/lista`: alphabetical order, filters, reader-chosen sort, redirects from the old `/ranking` routes
 - `parties.spec.ts` - Party color visibility (issue #25), button interactions (issue #45)
 - `report-card.spec.ts` - Postal code search, deputy card display
 - `navigation.spec.ts` - Page accessibility, links work
@@ -44,7 +44,7 @@ This directory contains **two categories of E2E tests** with distinct purposes:
 - Optional field rendering
 
 **Examples**:
-- `data-contracts/leaderboard.spec.ts` - API deputy data matches rendered cards
+- `data-contracts/deputy-list.spec.ts` - API deputy data matches the rendered list rows
 - `data-contracts/parties.spec.ts` - Party aggregations match API response
 - `data-contracts/districts.spec.ts` - District metrics match API
 - `data-contracts/deputy-profile.spec.ts` - Profile data matches Supabase response
@@ -165,9 +165,9 @@ bun run e2e:debug
 ### Both may be needed:
 Many features benefit from **both types of tests**:
 
-Example: Leaderboard page
-- **Behavioral** (\`leaderboard.spec.ts\`): Tab switching works, suspended deputies hidden, ranking numbers valid
-- **Data contract** (\`data-contracts/leaderboard.spec.ts\`): Deputy names/parties match API, metrics accurate
+Example: Deputy list page
+- **Behavioral** (\`deputy-list.spec.ts\`): filters and sort work, suspended deputies hidden, no grade or position shown
+- **Data contract** (\`data-contracts/deputy-list.spec.ts\`): Deputy names/parties match API, indicators accurate
 
 ---
 

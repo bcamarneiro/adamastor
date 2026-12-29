@@ -1,1 +1,1 @@
-export { ComparisonBars, type ComparisonBarsProps } from './ComparisonBars';
+export { ComparisonBars, type ComparisonBarsProps, formatMetricValue } from './ComparisonBars';

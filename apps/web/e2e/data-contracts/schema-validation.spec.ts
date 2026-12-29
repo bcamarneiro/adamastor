@@ -2,14 +2,14 @@
  * Schema Validation Test
  *
  * This test verifies that our schema validators work correctly
- * with real API data from the leaderboard page.
+ * with real API data from the deputy list page.
  */
 
 import { expect, test } from '../fixtures';
 import { DeputySchema, validateArray } from '../helpers/schemas';
 
 test.describe('Schema Validators', () => {
-  test('should validate deputy data from leaderboard API', async ({ page }) => {
+  test('should validate deputy data from the list API', async ({ page }) => {
     // Intercept API call and capture response
     // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
     let apiDeputies: any[] = [];
@@ -19,9 +19,9 @@ test.describe('Schema Validators', () => {
       await route.fulfill({ response });
     });
 
-    // Navigate to leaderboard page
-    await page.goto('/ranking');
-    await page.waitForLoadState('networkidle');
+    // Navigate to the deputy list page
+    await page.goto('/lista');
+    await expect(page.getByTestId('deputy-list-count')).toBeVisible();
 
     // Skip if no data available
     if (!apiDeputies || apiDeputies.length === 0) {
@@ -42,7 +42,7 @@ test.describe('Schema Validators', () => {
     expect(typeof firstDeputy.is_active, 'Deputy should have is_active boolean').toBe('boolean');
 
     // If stats are present, validate them
-    if (firstDeputy.national_rank !== undefined) {
+    if (firstDeputy.proposal_count !== undefined) {
       DeputySchema.validateWithStats(firstDeputy);
     }
   });

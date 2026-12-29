@@ -10,7 +10,7 @@ export function DistrictComparisonPage() {
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title="Comparar Distritos"
-        description="Compara dois circulos eleitorais portugueses e descobre qual tem melhor desempenho parlamentar."
+        description="Põe dois círculos eleitorais lado a lado: deputados, iniciativas e presenças em plenário."
         url="/distritos/comparar"
       />
       <MainNav scrollY={0} />
@@ -27,7 +27,7 @@ export function DistrictComparisonPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-neutral-12 mb-2">Comparar Distritos</h1>
           <p className="text-neutral-11">
-            Seleciona dois distritos para comparar o desempenho dos seus deputados
+            Seleciona dois distritos para ver os seus indicadores lado a lado
           </p>
         </div>
 

@@ -7,16 +7,20 @@ import { beforeAll, describe, expect, it } from 'bun:test';
  * (local or staging) to catch data inconsistencies.
  *
  * Test Categories:
- * 1. Leaderboard vs Detail - Same deputy shows same stats
- * 2. Filter Consistency - Filtered results are subsets of unfiltered
- * 3. Grade Aggregations - Aggregations match individual records
- * 4. Ranking Order - Order by score matches order by rank
+ * 1. List vs Detail - the same deputy shows the same indicators
+ * 2. Filter Consistency - filtered results are subsets of the full list
+ * 3. Party and District Totals - counts and averages are within bounds
+ * 4. Attendance - a rate only exists where there are attendance records
  *
  * Note: Tests will skip gracefully if no data is available in the database.
  * Run against a seeded database for full coverage.
  */
 import { createClient } from '@supabase/supabase-js';
-import type { DeputyDetail } from '../../lib/supabase';
+import {
+  DEPUTY_LIST_COLUMNS,
+  type DeputyListItem,
+  hasAttendanceData,
+} from '../../lib/deputyIndicators';
 
 // Create a test client - uses local Supabase by default
 const supabaseUrl = process.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54321';
@@ -27,51 +31,29 @@ const supabaseKey =
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Helper: Get grade from score (must match database function)
-function scoreToGrade(score: number | null): string {
-  if (score === null) return 'F';
-  if (score >= 85) return 'A';
-  if (score >= 70) return 'B';
-  if (score >= 55) return 'C';
-  if (score >= 40) return 'D';
-  return 'F';
-}
-
 describe('Cross-View Data Consistency', () => {
   // Cached data to avoid repeated fetches
-  let allActiveDeputies: DeputyDetail[] = [];
-  let topWorkers: DeputyDetail[] = [];
-  let bottomWorkers: DeputyDetail[] = [];
+  let allActiveDeputies: DeputyListItem[] = [];
 
   beforeAll(async () => {
-    // Fetch all active deputies once
+    // The same query the list page runs: every active deputy, once.
     const { data } = await supabase
       .from('deputy_details')
-      .select('*')
+      .select(DEPUTY_LIST_COLUMNS)
       .eq('is_active', true)
-      .order('work_score', { ascending: false });
+      .order('short_name');
 
-    allActiveDeputies = data || [];
+    allActiveDeputies = (data as DeputyListItem[] | null) || [];
 
     if (allActiveDeputies.length === 0) {
       console.warn('⚠️ No deputy data found in database. Tests will be skipped.');
-      console.warn('   Run against a seeded database (staging or production) for full coverage.');
-      return;
+      console.warn('   Run against a seeded database for full coverage.');
     }
-
-    // Top 10
-    topWorkers = allActiveDeputies.slice(0, 10);
-
-    // Bottom 10
-    bottomWorkers = [...allActiveDeputies].sort((a, b) => a.work_score - b.work_score).slice(0, 10);
   });
 
-  describe('Leaderboard vs Detail Page Consistency', () => {
-    it('should have matching data for top 10 workers when fetched individually', async () => {
-      if (topWorkers.length === 0) return; // Skip if no data
-
-      for (const deputy of topWorkers.slice(0, 3)) {
-        // Fetch individual detail (same as useDeputyDetail hook)
+  describe('List vs Detail Page Consistency', () => {
+    it('should show the same indicators in the list and on the deputy page', async () => {
+      for (const deputy of allActiveDeputies.slice(0, 10)) {
         const { data: detail } = await supabase
           .from('deputy_details')
           .select('*')
@@ -79,149 +61,81 @@ describe('Cross-View Data Consistency', () => {
           .single();
 
         expect(detail).toBeTruthy();
-        expect(detail?.work_score).toBe(deputy.work_score);
-        expect(detail?.grade).toBe(deputy.grade);
-        expect(detail?.national_rank).toBe(deputy.national_rank);
+        expect(detail?.short_name).toBe(deputy.short_name);
         expect(detail?.proposal_count).toBe(deputy.proposal_count);
         expect(detail?.attendance_rate).toBe(deputy.attendance_rate);
+        expect(detail?.meetings_total).toBe(deputy.meetings_total);
+        expect(detail?.party_id).toBe(deputy.party_id);
+        expect(detail?.district_id).toBe(deputy.district_id);
       }
     });
 
-    it('should have matching data for bottom 10 workers when fetched individually', async () => {
-      if (bottomWorkers.length === 0) return; // Skip if no data
-
-      for (const deputy of bottomWorkers.slice(0, 3)) {
-        const { data: detail } = await supabase
-          .from('deputy_details')
-          .select('*')
-          .eq('id', deputy.id)
-          .single();
-
-        expect(detail).toBeTruthy();
-        expect(detail?.work_score).toBe(deputy.work_score);
-        expect(detail?.grade).toBe(deputy.grade);
-        expect(detail?.national_rank).toBe(deputy.national_rank);
-      }
-    });
-
-    it('grade displayed should match score-based grade calculation', () => {
-      if (allActiveDeputies.length === 0) return; // Skip if no data
-
-      for (const deputy of allActiveDeputies) {
-        const expectedGrade = scoreToGrade(deputy.work_score);
-        expect(deputy.grade).toBe(expectedGrade);
-      }
-    });
-  });
-
-  describe('Full Rankings vs Top/Bottom Lists', () => {
-    it('top 10 from full rankings should match useTopWorkers result', async () => {
-      if (allActiveDeputies.length < 10) return; // Skip if insufficient data
-
-      // Simulate useTopWorkers query
-      const { data: top10 } = await supabase
-        .from('deputy_details')
-        .select('*')
-        .eq('is_active', true)
-        .order('work_score', { ascending: false })
-        .limit(10);
-
-      expect(top10).toHaveLength(10);
-
-      // Should match first 10 from full rankings
-      if (top10) {
-        for (let i = 0; i < 10; i++) {
-          expect(top10[i].id).toBe(allActiveDeputies[i].id);
-          expect(top10[i].work_score).toBe(allActiveDeputies[i].work_score);
-        }
-      }
-    });
-
-    it('bottom 10 from full rankings should match useBottomWorkers result', async () => {
-      if (allActiveDeputies.length < 10) return; // Skip if insufficient data
-
-      // Simulate useBottomWorkers query
-      const { data: bottom10 } = await supabase
-        .from('deputy_details')
-        .select('*')
-        .eq('is_active', true)
-        .order('work_score', { ascending: true })
-        .limit(10);
-
-      expect(bottom10).toHaveLength(10);
-
-      // Should match bottom 10
-      if (bottom10) {
-        for (let i = 0; i < 10; i++) {
-          expect(bottom10[i].id).toBe(bottomWorkers[i].id);
-          expect(bottom10[i].work_score).toBe(bottomWorkers[i].work_score);
-        }
+    it('list rows should include all required fields', () => {
+      for (const deputy of allActiveDeputies.slice(0, 10)) {
+        expect(deputy.id).toBeTruthy();
+        expect(deputy.short_name).toBeTruthy();
+        expect(typeof deputy.proposal_count).toBe('number');
+        expect(deputy.proposal_count).toBeGreaterThanOrEqual(0);
       }
     });
   });
 
   describe('Filter Consistency', () => {
-    it('filtering by party should return subset of full rankings', async () => {
-      // Get a party with deputies
+    it('filtering by party should return subset of the full list', async () => {
       const samplePartyId = allActiveDeputies.find((d) => d.party_id)?.party_id;
       if (!samplePartyId) {
         console.warn('No party found, skipping filter test');
         return;
       }
 
-      // Filtered query (same as useFullRankings with party filter)
+      // Same query as useDeputiesByParty
       const { data: partyDeputies } = await supabase
         .from('deputy_details')
-        .select('*')
+        .select(DEPUTY_LIST_COLUMNS)
         .eq('is_active', true)
         .eq('party_id', samplePartyId)
-        .order('work_score', { ascending: false });
+        .order('short_name');
 
       expect(partyDeputies).toBeTruthy();
       if (!partyDeputies) return;
 
-      expect(partyDeputies.length).toBeGreaterThan(0);
-      expect(partyDeputies.length).toBeLessThanOrEqual(allActiveDeputies.length);
+      const inFullList = allActiveDeputies.filter((d) => d.party_id === samplePartyId);
+      expect(partyDeputies.length).toBe(inFullList.length);
 
-      // All filtered results should be in the full list
-      for (const deputy of partyDeputies) {
-        const inFullList = allActiveDeputies.some((d) => d.id === deputy.id);
-        expect(inFullList).toBe(true);
+      for (const deputy of partyDeputies as DeputyListItem[]) {
+        expect(allActiveDeputies.some((d) => d.id === deputy.id)).toBe(true);
         expect(deputy.party_id).toBe(samplePartyId);
       }
     });
 
-    it('filtering by district should return subset of full rankings', async () => {
-      // Get a district with deputies
+    it('filtering by district should return subset of the full list', async () => {
       const sampleDistrictId = allActiveDeputies.find((d) => d.district_id)?.district_id;
       if (!sampleDistrictId) {
         console.warn('No district found, skipping filter test');
         return;
       }
 
-      // Filtered query
+      // Same query as useDeputiesByDistrict
       const { data: districtDeputies } = await supabase
         .from('deputy_details')
-        .select('*')
+        .select(DEPUTY_LIST_COLUMNS)
         .eq('is_active', true)
         .eq('district_id', sampleDistrictId)
-        .order('work_score', { ascending: false });
+        .order('short_name');
 
       expect(districtDeputies).toBeTruthy();
       if (!districtDeputies) return;
 
-      expect(districtDeputies.length).toBeGreaterThan(0);
+      const inFullList = allActiveDeputies.filter((d) => d.district_id === sampleDistrictId);
+      expect(districtDeputies.length).toBe(inFullList.length);
 
-      // All filtered results should be in the full list
-      for (const deputy of districtDeputies) {
-        const inFullList = allActiveDeputies.some((d) => d.id === deputy.id);
-        expect(inFullList).toBe(true);
+      for (const deputy of districtDeputies as DeputyListItem[]) {
+        expect(allActiveDeputies.some((d) => d.id === deputy.id)).toBe(true);
         expect(deputy.district_id).toBe(sampleDistrictId);
       }
     });
 
     it('combined party+district filter should be subset of either individual filter', async () => {
-      // Find a deputy that has both party and district
       const sampleDeputy = allActiveDeputies.find((d) => d.party_id && d.district_id);
       if (!sampleDeputy || !sampleDeputy.party_id || !sampleDeputy.district_id) {
         console.warn('No deputy with both party and district found');
@@ -245,217 +159,67 @@ describe('Cross-View Data Consistency', () => {
 
       expect(combined.length).toBeLessThanOrEqual(partyOnly.length);
 
-      // Combined results should be subset of party-only
       for (const dep of combined) {
-        const inPartyList = partyOnly.some((d) => d.id === dep.id);
-        expect(inPartyList).toBe(true);
+        expect(partyOnly.some((d) => d.id === dep.id)).toBe(true);
       }
     });
   });
 
-  describe('Grade Aggregations', () => {
-    it('low performer count should match deputies with grade D or F', async () => {
+  describe('Party and District Totals', () => {
+    // party_stats counts deputies of the current legislature straight from the
+    // tables, so only what the view itself guarantees is asserted here.
+    it('every listed party should have deputies and non-negative totals', async () => {
       if (allActiveDeputies.length === 0) return; // Skip if no data
 
-      // Count from aggregation
-      const { data: lowPerformers } = await supabase
-        .from('deputy_details')
-        .select('id')
-        .eq('is_active', true)
-        .in('grade', ['D', 'F']);
+      const { data: parties } = await supabase
+        .from('party_stats')
+        .select('id, acronym, deputy_count, total_proposals, avg_attendance_rate');
 
-      // Count manually from all deputies
-      const manualCount = allActiveDeputies.filter(
-        (d) => d.grade === 'D' || d.grade === 'F'
-      ).length;
+      expect(parties).toBeTruthy();
+      if (!parties) return;
 
-      expect(lowPerformers?.length).toBe(manualCount);
-    });
-
-    it('average work score should match manual calculation', async () => {
-      if (allActiveDeputies.length === 0) return;
-
-      const manualAverage =
-        allActiveDeputies.reduce((sum, d) => sum + (d.work_score || 0), 0) /
-        allActiveDeputies.length;
-
-      const { data } = await supabase
-        .from('deputy_details')
-        .select('work_score')
-        .eq('is_active', true);
-
-      if (!data || data.length === 0) return;
-
-      const queryAverage = data.reduce((sum, d) => sum + (d.work_score || 0), 0) / data.length;
-
-      expect(queryAverage).toBeCloseTo(manualAverage, 2);
-    });
-  });
-
-  describe('Ranking Order Consistency', () => {
-    it('national_rank order should match work_score order', () => {
-      if (allActiveDeputies.length < 2) return; // Skip if insufficient data
-
-      // Already sorted by work_score descending
-      for (let i = 0; i < allActiveDeputies.length - 1; i++) {
-        const current = allActiveDeputies[i];
-        const next = allActiveDeputies[i + 1];
-
-        // Higher score should have lower (better) rank
-        if (current.work_score > next.work_score) {
-          expect(current.national_rank).toBeLessThan(next.national_rank);
-        } else if (current.work_score === next.work_score) {
-          // Ties can have same rank or adjacent ranks (implementation-dependent)
-          expect(Math.abs(current.national_rank - next.national_rank)).toBeLessThanOrEqual(1);
+      for (const party of parties) {
+        expect(party.deputy_count).toBeGreaterThan(0);
+        expect(party.total_proposals || 0).toBeGreaterThanOrEqual(0);
+        if (party.avg_attendance_rate !== null) {
+          expect(party.avg_attendance_rate).toBeGreaterThanOrEqual(0);
+          expect(party.avg_attendance_rate).toBeLessThanOrEqual(100);
         }
       }
     });
 
-    it('rank 1 should have highest work_score', () => {
+    it('every district should have a non-negative count and a valid average', async () => {
       if (allActiveDeputies.length === 0) return; // Skip if no data
 
-      const rank1 = allActiveDeputies.find((d) => d.national_rank === 1);
-      if (!rank1) return; // Skip if rank 1 not found
+      const { data: districts } = await supabase
+        .from('district_stats')
+        .select('id, name, active_deputies, avg_attendance_rate');
 
-      // No other deputy should have higher score
-      for (const deputy of allActiveDeputies) {
-        if (deputy.id !== rank1.id) {
-          expect(deputy.work_score).toBeLessThanOrEqual(rank1.work_score);
-        }
-      }
-    });
+      expect(districts).toBeTruthy();
+      if (!districts) return;
 
-    it('last rank should have lowest work_score', () => {
-      if (allActiveDeputies.length === 0) return; // Skip if no data
-
-      const maxRank = Math.max(...allActiveDeputies.map((d) => d.national_rank));
-      const lastRank = allActiveDeputies.find((d) => d.national_rank === maxRank);
-      if (!lastRank) return; // Skip if not found
-
-      // No other deputy should have lower score
-      for (const deputy of allActiveDeputies) {
-        if (deputy.id !== lastRank.id) {
-          expect(deputy.work_score).toBeGreaterThanOrEqual(lastRank.work_score);
+      for (const district of districts) {
+        expect(district.active_deputies).toBeGreaterThanOrEqual(0);
+        if (district.avg_attendance_rate !== null) {
+          expect(district.avg_attendance_rate).toBeGreaterThanOrEqual(0);
+          expect(district.avg_attendance_rate).toBeLessThanOrEqual(100);
         }
       }
     });
   });
 
-  describe('District Rankings Consistency', () => {
-    it('district_rank should be unique within each district', () => {
-      if (allActiveDeputies.length === 0) return; // Skip if no data
-
-      // Group deputies by district
-      const byDistrict = new Map<string, DeputyDetail[]>();
-      for (const deputy of allActiveDeputies) {
-        if (deputy.district_id) {
-          const list = byDistrict.get(deputy.district_id) || [];
-          list.push(deputy);
-          byDistrict.set(deputy.district_id, list);
-        }
-      }
-
-      // Check uniqueness within each district
-      for (const [, deputies] of byDistrict) {
-        const ranks = deputies.map((d) => d.district_rank).filter((r) => r != null);
-        const uniqueRanks = new Set(ranks);
-
-        // All ranks should be unique
-        expect(ranks.length).toBe(uniqueRanks.size);
+  describe('Attendance', () => {
+    it('attendance rate should be between 0 and 100 where there are records', () => {
+      for (const deputy of allActiveDeputies.filter(hasAttendanceData)) {
+        expect(typeof deputy.attendance_rate).toBe('number');
+        expect(deputy.attendance_rate).toBeGreaterThanOrEqual(0);
+        expect(deputy.attendance_rate).toBeLessThanOrEqual(100);
       }
     });
 
-    it('district_rank should be sequential starting from 1', () => {
-      if (allActiveDeputies.length === 0) return; // Skip if no data
-
-      // Group deputies by district
-      const byDistrict = new Map<string, DeputyDetail[]>();
-      for (const deputy of allActiveDeputies) {
-        if (deputy.district_id) {
-          const list = byDistrict.get(deputy.district_id) || [];
-          list.push(deputy);
-          byDistrict.set(deputy.district_id, list);
-        }
-      }
-
-      for (const [, deputies] of byDistrict) {
-        const ranks = deputies.map((d) => d.district_rank).filter((r) => r != null) as number[];
-        ranks.sort((a, b) => a - b);
-
-        // Should be 1, 2, 3, ..., N
-        for (let i = 0; i < ranks.length; i++) {
-          expect(ranks[i]).toBe(i + 1);
-        }
-      }
-    });
-
-    it('district_rank 1 should have highest work_score in district', () => {
-      if (allActiveDeputies.length === 0) return; // Skip if no data
-
-      // Group by district
-      const byDistrict = new Map<string, DeputyDetail[]>();
-      for (const deputy of allActiveDeputies) {
-        if (deputy.district_id) {
-          const list = byDistrict.get(deputy.district_id) || [];
-          list.push(deputy);
-          byDistrict.set(deputy.district_id, list);
-        }
-      }
-
-      for (const [, deputies] of byDistrict) {
-        const rank1 = deputies.find((d) => d.district_rank === 1);
-        if (rank1) {
-          for (const deputy of deputies) {
-            if (deputy.id !== rank1.id) {
-              expect(deputy.work_score).toBeLessThanOrEqual(rank1.work_score);
-            }
-          }
-        }
-      }
-    });
-  });
-
-  describe('Deputy Detail Page Data', () => {
-    it('deputies fetched by district should have consistent data', async () => {
-      // Simulate useDeputiesByDistrict
-      const sampleDistrictId = allActiveDeputies.find((d) => d.district_id)?.district_id;
-      if (!sampleDistrictId) return;
-
-      const { data: districtDeputies } = await supabase
-        .from('deputy_details')
-        .select('*')
-        .eq('district_id', sampleDistrictId)
-        .eq('is_active', true)
-        .order('work_score', { ascending: false });
-
-      if (!districtDeputies) return;
-
-      // Each should match when fetched individually
-      for (const deputy of districtDeputies.slice(0, 3)) {
-        const { data: individual } = await supabase
-          .from('deputy_details')
-          .select('*')
-          .eq('id', deputy.id)
-          .single();
-
-        expect(individual?.work_score).toBe(deputy.work_score);
-        expect(individual?.grade).toBe(deputy.grade);
-        expect(individual?.district_rank).toBe(deputy.district_rank);
-      }
-    });
-
-    it('deputy detail should include all required fields', () => {
-      if (allActiveDeputies.length === 0) return; // Skip if no data
-
-      for (const deputy of allActiveDeputies.slice(0, 10)) {
-        // Required fields should be present
-        expect(deputy.id).toBeTruthy();
-        expect(deputy.name).toBeTruthy();
-        expect(deputy.short_name).toBeTruthy();
-        expect(typeof deputy.work_score).toBe('number');
-        expect(deputy.grade).toMatch(/^[ABCDF]$/);
-        expect(typeof deputy.national_rank).toBe('number');
-        expect(deputy.is_active).toBe(true);
+    it('deputies without attendance records should not carry a positive rate', () => {
+      for (const deputy of allActiveDeputies.filter((d) => !hasAttendanceData(d))) {
+        expect(deputy.attendance_rate || 0).toBe(0);
       }
     });
   });
