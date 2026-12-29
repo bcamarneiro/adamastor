@@ -59,7 +59,7 @@ export function GlobalSearch({ className, onClose }: GlobalSearchProps) {
           }
         }}
       >
-        <div className="relative">
+        <div className="relative border-2 border-ink bg-neutral-1 text-neutral-12">
           <CommandInput
             value={searchTerm}
             onValueChange={(value) => {
@@ -78,7 +78,7 @@ export function GlobalSearch({ className, onClose }: GlobalSearchProps) {
 
         {/* Results Dropdown */}
         {showDropdown && (
-          <div className="absolute top-full right-0 left-0 z-50 border-2 border-ink bg-neutral-1 text-neutral-12 md:left-auto md:w-96">
+          <div className="absolute top-full right-0 left-0 z-50 -mt-0.5 border-2 border-ink bg-neutral-1 text-neutral-12 md:left-auto md:w-96">
             <CommandList>
               {!isLoading && results.length === 0 && (
                 <CommandEmpty>Nenhum deputado encontrado</CommandEmpty>

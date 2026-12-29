@@ -45,7 +45,11 @@ export function DistrictsPage() {
                   {districts.length} círculos, {totalDeputies} deputados
                 </span>
               }
-              note={<span data-testid="list-order">Por ordem alfabética.</span>}
+              note={
+                <>
+                  <span data-testid="list-order">Por ordem alfabética.</span> Fonte: parlamento.pt.
+                </>
+              }
             >
               <FigureCaptions />
               <ul className="divide-y divide-neutral-6 md:divide-y-0 md:pt-1">

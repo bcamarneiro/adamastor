@@ -41,9 +41,12 @@ export function PartiesPage() {
               </span>
             }
             note={
-              <span data-testid="list-order">
-                Por número de deputados; em caso de igualdade, por ordem alfabética.
-              </span>
+              <>
+                <span data-testid="list-order">
+                  Por número de deputados; em caso de igualdade, por ordem alfabética.
+                </span>{' '}
+                Fonte: parlamento.pt.
+              </>
             }
           >
             <FigureCaptions />

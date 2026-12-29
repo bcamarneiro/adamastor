@@ -13,7 +13,7 @@ interface DeputyRollProps {
 /** The deputies of one constituency or one party, in alphabetical order. */
 export function DeputyRoll({ title, emptyMessage, deputies, isLoading }: DeputyRollProps) {
   const plural = deputies.length !== 1 ? 's' : '';
-  const count = `${deputies.length} deputado${plural} ativo${plural}, por ordem alfabética.`;
+  const count = `${deputies.length} deputado${plural} ativo${plural}, por ordem alfabética. Fonte: parlamento.pt.`;
 
   return (
     <Section title={title} note={!isLoading && deputies.length > 0 ? count : undefined}>
