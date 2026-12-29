@@ -123,7 +123,6 @@ SELECT
     SELECT COUNT(*)
     FROM party_votes pv
     WHERE COALESCE(pv.is_unanimous, false) = false
-      AND COALESCE(pv.result, '') NOT ILIKE '%unanim%'
       AND COALESCE(array_length(pv.parties_favor, 1), 0) = 0
       AND COALESCE(array_length(pv.parties_against, 1), 0) = 0
       AND COALESCE(array_length(pv.parties_abstain, 1), 0) = 0
