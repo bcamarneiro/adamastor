@@ -1,5 +1,4 @@
 import { expect, type Page, test } from '@playwright/test';
-import { skipWithoutData } from './helpers/data';
 
 const deputies = (page: Page) =>
   page.getByRole('group', { name: 'Deputados', exact: true }).getByRole('option');
@@ -17,7 +16,7 @@ async function search(page: Page, text: string) {
 test.describe('Global search', () => {
   test('clicking a deputy opens their page', async ({ page }) => {
     await search(page, 'silva');
-    await skipWithoutData(deputies(page).first());
+    await expect(deputies(page).first()).toBeVisible({ timeout: 10_000 });
 
     await deputies(page).first().click();
     await expect(page).toHaveURL(/\/deputado\//);
@@ -25,7 +24,7 @@ test.describe('Global search', () => {
 
   test('works from the keyboard alone', async ({ page }) => {
     const input = await search(page, 'silva');
-    await skipWithoutData(deputies(page).first());
+    await expect(deputies(page).first()).toBeVisible({ timeout: 10_000 });
 
     const id = await deputies(page).first().getAttribute('id');
     for (let i = 0; i < 20 && (await input.getAttribute('aria-activedescendant')) !== id; i++) {
@@ -38,7 +37,7 @@ test.describe('Global search', () => {
 
   test('finds names typed without accents', async ({ page }) => {
     await search(page, 'jose');
-    await skipWithoutData(deputies(page).first());
+    await expect(deputies(page).first()).toBeVisible({ timeout: 10_000 });
     await expect(deputies(page).filter({ hasText: 'José' }).first()).toBeVisible();
   });
 

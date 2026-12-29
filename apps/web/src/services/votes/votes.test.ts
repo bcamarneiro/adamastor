@@ -6,6 +6,7 @@ import {
   partyFilterExpr,
   positionOf,
   resultLabel,
+  votePath,
 } from './votes';
 
 const vote = {
@@ -47,6 +48,10 @@ describe('helpers', () => {
   });
   it('officialUrl', () => {
     expect(officialUrl('123')).toContain('BID=123');
+  });
+  it('votePath', () => {
+    expect(votePath('12345')).toBe('/votacoes/12345');
+    expect(votePath('vote/a b')).toBe('/votacoes/vote%2Fa%20b');
   });
   it('formatList', () => {
     expect(formatList(['A', 'B'])).toBe('A, B');

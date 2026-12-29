@@ -22,9 +22,10 @@ DELETE FROM deputy_party_history WHERE deputy_id IN (SELECT id FROM deputies WHE
 DELETE FROM deputy_status_history WHERE deputy_id IN (SELECT id FROM deputies WHERE external_id LIKE 'E2E-%');
 DELETE FROM plenary_attendance WHERE deputy_id IN (SELECT id FROM deputies WHERE external_id LIKE 'E2E-%');
 DELETE FROM deputies WHERE external_id LIKE 'E2E-%';
+DELETE FROM party_votes WHERE external_id LIKE 'E2E-%';
 DELETE FROM initiatives WHERE external_id LIKE 'E2E-%';
 DELETE FROM sessions WHERE external_id LIKE 'E2E-%';
-DELETE FROM plenary_meetings WHERE external_id::TEXT LIKE 'E2E%';
+DELETE FROM plenary_meetings WHERE external_id IN (900001, 900002, 900003);
 
 -- ===================
 -- E2E TEST DEPUTIES
@@ -34,7 +35,7 @@ DELETE FROM plenary_meetings WHERE external_id::TEXT LIKE 'E2E%';
 -- Deputy 1: High performer (Grade A) - Active in Lisboa
 INSERT INTO deputies (
   external_id, name, short_name, party_id, district_id,
-  is_active, legislature, biography_id, mandate_start
+  is_active, legislature, biography_id, photo_url, mandate_start
 )
 SELECT
   'E2E-ALPHA-001',
@@ -45,12 +46,13 @@ SELECT
   true,
   17,
   999001,
+  'https://app.parlamento.pt/webutils/getimage.aspx?id=999001&type=deputado',
   '2024-01-01'::DATE;
 
 -- Deputy 2: Medium performer (Grade C) - Active in Porto
 INSERT INTO deputies (
   external_id, name, short_name, party_id, district_id,
-  is_active, legislature, biography_id, mandate_start
+  is_active, legislature, biography_id, photo_url, mandate_start
 )
 SELECT
   'E2E-BETA-002',
@@ -61,12 +63,13 @@ SELECT
   true,
   17,
   999002,
+  'https://app.parlamento.pt/webutils/getimage.aspx?id=999002&type=deputado',
   '2024-01-01'::DATE;
 
 -- Deputy 3: Low performer (Grade F) - Active in Braga
 INSERT INTO deputies (
   external_id, name, short_name, party_id, district_id,
-  is_active, legislature, biography_id, mandate_start
+  is_active, legislature, biography_id, photo_url, mandate_start
 )
 SELECT
   'E2E-GAMMA-003',
@@ -77,6 +80,7 @@ SELECT
   true,
   17,
   999003,
+  'https://app.parlamento.pt/webutils/getimage.aspx?id=999003&type=deputado',
   '2024-01-01'::DATE;
 
 -- Deputy 4: Inactive deputy (for edge case testing)
@@ -95,6 +99,40 @@ SELECT
   999004,
   '2024-01-01'::DATE,
   '2024-06-15'::DATE;
+
+-- Deputy 5: Active deputy with accented name and common surname (for search & accent tests)
+INSERT INTO deputies (
+  external_id, name, short_name, party_id, district_id,
+  is_active, legislature, biography_id, photo_url, mandate_start
+)
+SELECT
+  'E2E-EPSILON-005',
+  'José Épsilon Silva',
+  'José Épsilon Silva',
+  (SELECT id FROM parties WHERE acronym = 'IL'),
+  (SELECT id FROM districts WHERE slug = 'coimbra'),
+  true,
+  17,
+  999005,
+  'https://app.parlamento.pt/webutils/getimage.aspx?id=999005&type=deputado',
+  '2024-01-01'::DATE;
+
+-- Deputy 6: Second active deputy sharing surname (for alphabetical search ordering tests)
+INSERT INTO deputies (
+  external_id, name, short_name, party_id, district_id,
+  is_active, legislature, biography_id, photo_url, mandate_start
+)
+SELECT
+  'E2E-ZETA-006',
+  'Maria Zeta Silva',
+  'Maria Zeta Silva',
+  (SELECT id FROM parties WHERE acronym = 'L'),
+  (SELECT id FROM districts WHERE slug = 'aveiro'),
+  true,
+  17,
+  999006,
+  'https://app.parlamento.pt/webutils/getimage.aspx?id=999006&type=deputado',
+  '2024-01-01'::DATE;
 
 -- ===================
 -- DEPUTY STATS (Predictable scores for leaderboard tests)
@@ -178,7 +216,7 @@ SELECT
   1     -- district_rank (Braga)
 FROM deputies d WHERE d.external_id = 'E2E-GAMMA-003';
 
--- Diana Delta: Inactive deputy stats
+-- Diana Delta: Inactive deputy stats (inactive deputies must have NULL rankings)
 INSERT INTO deputy_stats (
   deputy_id,
   proposal_count, intervention_count, question_count,
@@ -191,8 +229,40 @@ SELECT
   3, 15, 2,
   40, 15, 5, 60,
   20, 30, 66.7,
-  45.0, 'D', 4, 1
+  45.0, 'D', NULL, NULL
 FROM deputies d WHERE d.external_id = 'E2E-DELTA-004';
+
+-- José Épsilon Silva: Active deputy stats
+INSERT INTO deputy_stats (
+  deputy_id,
+  proposal_count, intervention_count, question_count,
+  party_votes_favor, party_votes_against, party_votes_abstain, party_total_votes,
+  meetings_attended, meetings_total, attendance_rate,
+  work_score, grade, national_rank, district_rank
+)
+SELECT
+  d.id,
+  12, 50, 8,
+  75, 15, 10, 100,
+  40, 50, 80.0,
+  95.0, 'B', 4, 1
+FROM deputies d WHERE d.external_id = 'E2E-EPSILON-005';
+
+-- Maria Zeta Silva: Active deputy stats
+INSERT INTO deputy_stats (
+  deputy_id,
+  proposal_count, intervention_count, question_count,
+  party_votes_favor, party_votes_against, party_votes_abstain, party_total_votes,
+  meetings_attended, meetings_total, attendance_rate,
+  work_score, grade, national_rank, district_rank
+)
+SELECT
+  d.id,
+  6, 20, 4,
+  65, 25, 10, 100,
+  38, 50, 76.0,
+  55.0, 'C', 5, 1
+FROM deputies d WHERE d.external_id = 'E2E-ZETA-006';
 
 -- ===================
 -- INITIATIVES (For proposal/voting tests)
@@ -202,7 +272,8 @@ INSERT INTO initiatives (external_id, title, number, type, type_desc, status, su
 VALUES
   ('E2E-INIT-001', 'E2E Test: Lei de Teste Alpha', 'PL 999/XVII', 'PL', 'Projeto de Lei', 'approved', '2024-03-15', 17),
   ('E2E-INIT-002', 'E2E Test: Lei de Teste Beta', 'PL 998/XVII', 'PL', 'Projeto de Lei', 'pending', '2024-04-01', 17),
-  ('E2E-INIT-003', 'E2E Test: Resolucao Gamma', 'PR 500/XVII', 'PR', 'Projeto de Resolucao', 'rejected', '2024-02-20', 17);
+  ('E2E-INIT-003', 'E2E Test: Resolucao Gamma', 'PR 500/XVII', 'PR', 'Projeto de Resolucao', 'rejected', '2024-02-20', 17),
+  ('E2E-INIT-004', 'E2E Test: Lei de Teste Saúde', 'PL 997/XVII', 'PL', 'Projeto de Lei', 'approved', '2024-04-10', 17);
 
 -- Link initiatives to authors
 INSERT INTO initiative_authors (initiative_id, deputy_id)
@@ -276,6 +347,21 @@ SELECT
   ARRAY['PS', 'PSD', 'CH', 'IL'],
   ARRAY['L', 'PAN'];
 
+INSERT INTO party_votes (
+  external_id, initiative_id, session_number, voted_at, result, is_unanimous,
+  parties_favor, parties_against, parties_abstain
+)
+SELECT
+  'E2E-VOTE-003',
+  (SELECT id FROM initiatives WHERE external_id = 'E2E-INIT-004'),
+  3,
+  '2024-04-10',
+  'approved',
+  false,
+  ARRAY['PS', 'PSD', 'IL', 'L'],
+  ARRAY['CH'],
+  ARRAY['BE', 'PCP'];
+
 -- ===================
 -- DEPUTY ROLES (For leadership tests)
 -- ===================
@@ -307,6 +393,14 @@ FROM deputies d WHERE d.external_id = 'E2E-DELTA-004';
 INSERT INTO deputy_status_history (deputy_id, status, start_date, end_date)
 SELECT d.id, 'Renunciou', '2024-06-15', NULL
 FROM deputies d WHERE d.external_id = 'E2E-DELTA-004';
+
+INSERT INTO deputy_status_history (deputy_id, status, start_date, end_date)
+SELECT d.id, 'Efetivo', '2024-01-01', NULL
+FROM deputies d WHERE d.external_id = 'E2E-EPSILON-005';
+
+INSERT INTO deputy_status_history (deputy_id, status, start_date, end_date)
+SELECT d.id, 'Efetivo', '2024-01-01', NULL
+FROM deputies d WHERE d.external_id = 'E2E-ZETA-006';
 
 -- ===================
 -- PLENARY MEETINGS (For attendance tests)
@@ -374,14 +468,14 @@ WHERE d.external_id = 'E2E-GAMMA-003' AND m.external_id = 900003;
 -- ===================
 -- VALIDATION QUERY
 -- ===================
--- This should return 4 rows if all inserts succeeded
+-- This should return 6 rows if all inserts succeeded
 DO $$
 DECLARE
   e2e_deputy_count INTEGER;
 BEGIN
   SELECT COUNT(*) INTO e2e_deputy_count FROM deputies WHERE external_id LIKE 'E2E-%';
-  IF e2e_deputy_count != 4 THEN
-    RAISE EXCEPTION 'E2E seed validation failed: Expected 4 deputies, found %', e2e_deputy_count;
+  IF e2e_deputy_count != 6 THEN
+    RAISE EXCEPTION 'E2E seed validation failed: Expected 6 deputies, found %', e2e_deputy_count;
   END IF;
   RAISE NOTICE 'E2E seed validation passed: % test deputies created', e2e_deputy_count;
 END $$;

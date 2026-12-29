@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { skipWithoutData } from '../helpers/data';
 
 // Issue #171: Search Functionality Data Contract Tests
 // @see https://github.com/bcamarneiro/debaixo-dolho/issues/171
@@ -35,7 +34,7 @@ test('deputies found are the ones in the API response, alphabetical and never by
 
   const group = page.getByRole('group', { name: 'Deputados', exact: true });
   const options = group.getByRole('option');
-  await skipWithoutData(options.first());
+  await expect(options.first()).toBeVisible({ timeout: 10_000 });
 
   const deputies = (await Promise.all(bodies)).filter(Array.isArray).flat() as Deputy[];
   const expected = deputies.filter((d) => fold(`${d.short_name} ${d.name}`).includes('silva'));

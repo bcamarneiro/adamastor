@@ -17,7 +17,7 @@ const allNavItems: NavItem[] = [
   { path: '/lista', label: 'Deputados', also: ['/deputado'] },
   { path: '/report-card', label: 'O teu círculo', also: ['/distritos', '/distrito'] },
   { path: '/partidos', label: 'Partidos' },
-  { path: '/votacoes', label: 'Votações' },
+  { path: '/votacoes', label: 'Votações', also: ['/como-votavas'] },
   { path: '/initiatives', label: 'Iniciativas' },
   { path: '/about', label: 'Sobre' },
 ];

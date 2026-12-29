@@ -13,27 +13,23 @@ import { expect, test } from '@playwright/test';
 // What the site printed before: a position, points, a grade.
 const SCORE_LANGUAGE = /#\d+|\bpt[s]\b|\bpontos\b|pontua\u00e7|ranking|\bnota\b/i;
 
-/** Opens the list and follows the first deputy; returns false when there is no data. */
-async function openFirstDeputy(page: import('@playwright/test').Page): Promise<string | null> {
+/** Opens the list and follows the first deputy. */
+async function openFirstDeputy(page: import('@playwright/test').Page): Promise<string> {
   await page.goto('/lista');
-  await page.waitForLoadState('networkidle');
 
   const firstRow = page.getByTestId('deputy-list-row').first();
-  if ((await firstRow.count()) === 0) return null;
+  await expect(firstRow).toBeVisible({ timeout: 10_000 });
 
   const name = (await firstRow.getByTestId('deputy-list-name').textContent())?.trim() ?? '';
   await firstRow.locator('a[href*="/deputado/"]').click();
-  await page.waitForLoadState('networkidle');
+  await expect(page).toHaveURL(/\/deputado\//);
+  await expect(page.getByTestId('attendance-metric')).toBeVisible({ timeout: 10_000 });
   return name;
 }
 
 test.describe('Data Consistency - Deputy List', () => {
   test('clicking a deputy in the list should open that deputy', async ({ page }) => {
     const name = await openFirstDeputy(page);
-    if (!name) {
-      test.skip();
-      return;
-    }
 
     await expect(page).toHaveURL(/\/deputado\//);
     await expect(page.getByRole('heading', { level: 1, name }).first()).toBeVisible();
@@ -41,19 +37,16 @@ test.describe('Data Consistency - Deputy List', () => {
 
   test('the list and the deputy page should show the same indicators', async ({ page }) => {
     await page.goto('/lista');
-    await page.waitForLoadState('networkidle');
 
     const firstRow = page.getByTestId('deputy-list-row').first();
-    if ((await firstRow.count()) === 0) {
-      test.skip();
-      return;
-    }
+    await expect(firstRow).toBeVisible({ timeout: 10_000 });
 
     const attendance = (await firstRow.getByTestId('indicator-attendance').innerText()).trim();
     const initiatives = (await firstRow.getByTestId('indicator-initiatives').innerText()).trim();
 
     await firstRow.locator('a[href*="/deputado/"]').click();
-    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL(/\/deputado\//);
+    await expect(page.getByTestId('attendance-metric')).toBeVisible({ timeout: 10_000 });
 
     await expect(page.getByTestId('attendance-metric')).toContainText(attendance);
     await expect(page.getByTestId('proposals-metric')).toContainText(initiatives);
@@ -71,10 +64,7 @@ test.describe('Data Consistency - Deputy List', () => {
 
 test.describe('Data Consistency - Deputy Detail', () => {
   test('deputy page should show no grade, points or position', async ({ page }) => {
-    if (!(await openFirstDeputy(page))) {
-      test.skip();
-      return;
-    }
+    await openFirstDeputy(page);
 
     await expect(page.locator('[data-testid="grade"], [data-testid="grade-circle"]')).toHaveCount(
       0
@@ -88,10 +78,7 @@ test.describe('Data Consistency - Deputy Detail', () => {
   test('deputy page should show attendance, initiatives and party votes as separate blocks', async ({
     page,
   }) => {
-    if (!(await openFirstDeputy(page))) {
-      test.skip();
-      return;
-    }
+    await openFirstDeputy(page);
 
     // Each block is a fact with its own source line.
     for (const testId of ['attendance-metric', 'proposals-metric', 'party-votes-metric']) {
@@ -106,10 +93,7 @@ test.describe('Data Consistency - Deputy Detail', () => {
   });
 
   test('deputy page should not show per-deputy speeches or questions', async ({ page }) => {
-    if (!(await openFirstDeputy(page))) {
-      test.skip();
-      return;
-    }
+    await openFirstDeputy(page);
 
     // Speeches were a party total split by its members; questions had no data.
     const text = await page.getByTestId('attendance-metric').locator('..').innerText();
@@ -119,10 +103,7 @@ test.describe('Data Consistency - Deputy Detail', () => {
 
 test.describe('Data Consistency - Deputy Profile Math Validation', () => {
   test('attendance rate should match meetings ratio', async ({ page }) => {
-    if (!(await openFirstDeputy(page))) {
-      test.skip();
-      return;
-    }
+    await openFirstDeputy(page);
 
     const block = page.getByTestId('attendance-metric');
     const blockText = await block.innerText();
@@ -152,10 +133,7 @@ test.describe('Data Consistency - Deputy Profile Math Validation', () => {
   });
 
   test('initiative count should be a non-negative whole number', async ({ page }) => {
-    if (!(await openFirstDeputy(page))) {
-      test.skip();
-      return;
-    }
+    await openFirstDeputy(page);
 
     const value = await page.getByTestId('proposals-metric').locator('.text-3xl').innerText();
     expect(value.trim()).toMatch(/^\d+$/);
@@ -275,65 +253,26 @@ test.describe('Data Consistency - Navigation', () => {
 });
 
 test.describe('Data Consistency - Error States', () => {
-  // Skip: React Query retries failed queries 3 times by default, making this test flaky
-  // The app correctly shows "Deputado nao encontrado" after retries complete, but timing varies
-  test.skip('invalid deputy ID should show error or 404', async ({ page }) => {
-    // Navigate to a non-existent deputy
+  test('invalid deputy ID should show error or 404', async ({ page }) => {
+    // Navigate to a non-existent deputy; fetchDeputyById uses maybeSingle() so it returns null immediately
     await page.goto('/deputado/00000000-0000-0000-0000-000000000000');
-    await page.waitForLoadState('networkidle');
 
-    // Wait for the query to complete (loading state should disappear)
-    // The app shows "A carregar..." while loading, then "Deputado nao encontrado" on error
-    await page.waitForTimeout(2000);
-
-    // Check for error message - the app shows "Deputado nao encontrado"
-    const errorVisible = await page
-      .getByText(/deputado.*encontrado|erro|not found|nao encontrado/i)
-      .first()
-      .isVisible({ timeout: 5000 })
-      .catch(() => false);
-
-    // Or check if redirected away from the invalid ID
-    const redirected = !page.url().includes('00000000-0000-0000-0000-000000000000');
-
-    // Pass if error shown or redirected - page should handle invalid IDs gracefully
-    expect(errorVisible || redirected).toBeTruthy();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /deputado não encontrado/i })
+    ).toBeVisible({ timeout: 10_000 });
   });
 
   test('invalid postal code should show error message', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
 
-    // Find postal code input
-    const postalInput = page
-      .locator('input[placeholder*="1000"], input[type="text"]')
-      .filter({ hasText: /codigo|postal/i })
-      .first();
-
-    // Alternative: find by nearby label
-    const inputByLabel = page.getByLabel(/codigo postal/i).first();
-
-    const input = (await postalInput.count()) > 0 ? postalInput : inputByLabel;
-
-    if ((await input.count()) === 0) {
-      test.skip();
-      return;
-    }
-
-    // Enter invalid postal code
+    const input = page.getByLabel(/código postal/i);
+    await expect(input).toBeVisible();
     await input.fill('0000');
 
-    // Try to submit
-    const submitButton = page
-      .locator('button[type="submit"], button')
-      .filter({ hasText: /ver|buscar|search/i })
-      .first();
+    await page.getByRole('button', { name: 'Ver' }).click();
 
-    if ((await submitButton.count()) > 0) {
-      await submitButton.click();
-
-      // Should show error or remain on same page
-      await page.waitForTimeout(500);
-    }
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('alert')).toContainText(/não encontrado|inválido/i);
+    await expect(page).toHaveURL(/\/$/);
   });
 });

@@ -1,5 +1,4 @@
 import { expect, type Page, test } from '@playwright/test';
-import { skipWithoutData } from './helpers/data';
 
 /** As if this browser had been here ninety days ago. */
 async function cameBefore(page: Page, topics: string[] = []) {
@@ -28,7 +27,7 @@ test.describe('Since the last visit', () => {
     await cameBefore(page);
     await page.goto('/');
     const all = section(page).getByRole('link', { name: /^Ver (as|a) / });
-    await skipWithoutData(all);
+    await expect(all).toBeVisible({ timeout: 10_000 });
     await expect(section(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
 
     await all.click();
@@ -45,15 +44,19 @@ test.describe('Since the last visit', () => {
     await expect(page.getByRole('button', { name: 'Deixar de seguir «saude»' })).toBeFocused();
 
     await page.goto('/');
+    await expect(section(page).getByRole('link', { name: /^Ver (as|a) / })).toBeVisible({
+      timeout: 10_000,
+    });
     const topic = section(page).getByRole('link', { name: /^saude/ });
-    await skipWithoutData(section(page).getByRole('link', { name: /^Ver (as|a) / }));
+    await expect(topic).toContainText(/\d+ votaç/, { timeout: 10_000 });
+
     const label = await topic.innerText();
     const count = Number(label.match(/(\d+) votaç/)?.[1] ?? 0);
-    test.skip(count === 0 || count >= 30, 'nothing to compare on one page of results');
+    expect(count).toBeGreaterThan(0);
 
     await topic.click();
-    // Both pages find the same votes.
-    await expect(page.locator('main article')).toHaveCount(count);
+    // Both pages find the same votes (first page shows up to 30 results).
+    await expect(page.locator('main article')).toHaveCount(Math.min(count, 30));
   });
 
   test('the topics never leave the browser from the front page', async ({ page }) => {

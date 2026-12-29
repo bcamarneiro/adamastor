@@ -65,8 +65,7 @@ test.describe('Deployment Smoke Tests', () => {
     await expect(nav).toBeVisible();
   });
 
-  // TODO: Re-enable once footer is added to the app
-  test.skip('footer is present on all main pages', async ({ page }) => {
+  test('footer is present on all main pages', async ({ page }) => {
     const routes = ['/', '/lista', '/parliament'];
 
     for (const route of routes) {

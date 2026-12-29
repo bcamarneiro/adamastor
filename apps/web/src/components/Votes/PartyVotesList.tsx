@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { usePartyRecentVotes } from '@/services/votes';
 import {
   formatList,
@@ -5,6 +6,7 @@ import {
   POSITION_LABEL,
   positionOf,
   resultLabel,
+  votePath,
 } from '@/services/votes/votes';
 import { Section } from '../layout/Section';
 
@@ -30,12 +32,16 @@ export function PartyVotesList({ partyAcronym, limit = 5 }: PartyVotesListProps)
       <ul>
         {data?.map((v) => (
           <li
-            key={`${v.initiative_id}-${v.voted_at}-${v.session_number}`}
+            key={v.external_id || `${v.initiative_id}-${v.voted_at}-${v.session_number}`}
             className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
           >
             <p className="font-bold">{POSITION_LABEL[positionOf(v, partyAcronym)]}</p>
             <div className="min-w-0">
-              <p className="break-words">{v.initiatives?.title ?? 'Sem título'}</p>
+              <p className="break-words">
+                <Link to={votePath(v.external_id)} className="link">
+                  {v.initiatives?.title ?? 'Sem título'}
+                </Link>
+              </p>
               <p className="mt-1 text-neutral-10 text-sm">
                 {new Date(v.voted_at).toLocaleDateString('pt-PT')}
                 {v.initiatives?.type ? ` · ${v.initiatives.type}` : ''}

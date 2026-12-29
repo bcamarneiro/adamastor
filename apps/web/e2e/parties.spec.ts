@@ -11,17 +11,17 @@ test.describe('Parties Page', () => {
   // @see https://github.com/bcamarneiro/debaixo-dolho/issues/25
   test('party cards should have visible colors', async ({ page }) => {
     await page.goto('/partidos');
-    await page.waitForLoadState('networkidle');
 
-    const partyCards = page.locator('[class*="party"], [data-party]');
+    const firstCard = page.locator('a[data-testid="party-card"]').first();
+    await expect(firstCard).toBeVisible({ timeout: 10_000 });
 
-    if ((await partyCards.count()) === 0) {
-      test.skip();
-      return;
-    }
+    const swatch = firstCard.getByTestId('party-swatch');
+    await expect(swatch).toBeVisible();
 
-    const firstCard = partyCards.first();
-    await expect(firstCard).toBeVisible();
+    const bgColor = await swatch.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bgColor).toBeTruthy();
+    expect(bgColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(bgColor).not.toBe('transparent');
   });
 
   // Issue #45: "Comparar partidos" button illegible

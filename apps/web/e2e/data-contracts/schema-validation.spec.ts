@@ -10,40 +10,37 @@ import { DeputySchema, validateArray } from '../helpers/schemas';
 
 test.describe('Schema Validators', () => {
   test('should validate deputy data from the list API', async ({ page }) => {
-    // Intercept API call and capture response
+    // Navigate to the deputy list page and capture the deputy_details API call
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/rest/v1/deputy_details') &&
+          res.url().includes('is_active=eq.true') &&
+          res.request().method() === 'GET'
+      ),
+      page.goto('/lista'),
+    ]);
+
+    await expect(page.getByTestId('deputy-list-count')).toBeVisible({ timeout: 10_000 });
+
     // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-    let apiDeputies: any[] = [];
-    await page.route('**/rest/v1/deputies*', async (route) => {
-      const response = await route.fetch();
-      apiDeputies = await response.json();
-      await route.fulfill({ response });
-    });
-
-    // Navigate to the deputy list page
-    await page.goto('/lista');
-    await expect(page.getByTestId('deputy-list-count')).toBeVisible();
-
-    // Skip if no data available
-    if (!apiDeputies || apiDeputies.length === 0) {
-      test.skip();
-      return;
-    }
-
-    // Validate API response schema using our validators
+    const apiDeputies = (await response.json()) as any[];
     expect(apiDeputies.length, 'Should have deputies in response').toBeGreaterThan(0);
 
     // Validate array of deputies (samples first 3)
     validateArray(apiDeputies, DeputySchema, 1);
 
-    // Validate individual deputy fields
+    // Validate individual deputy fields and stats
     const firstDeputy = apiDeputies[0];
     expect(firstDeputy.id, 'Deputy should have id').toBeTruthy();
     expect(firstDeputy.name, 'Deputy should have name').toBeTruthy();
-    expect(typeof firstDeputy.is_active, 'Deputy should have is_active boolean').toBe('boolean');
+    expect(firstDeputy.short_name, 'Deputy should have short_name').toBeTruthy();
+    DeputySchema.validateWithStats(firstDeputy);
 
-    // If stats are present, validate them
-    if (firstDeputy.proposal_count !== undefined) {
-      DeputySchema.validateWithStats(firstDeputy);
-    }
+    // The list must never request scores, grades or rankings
+    expect(firstDeputy).not.toHaveProperty('work_score');
+    expect(firstDeputy).not.toHaveProperty('grade');
+    expect(firstDeputy).not.toHaveProperty('national_rank');
+    expect(firstDeputy).not.toHaveProperty('district_rank');
   });
 });
