@@ -68,7 +68,7 @@ const sampleDetail: PetitionDetailResult = {
         {
           id: '179934',
           date: '2026-03-25',
-          title: 'Audição em comissão com peticionários',
+          title: 'Audição em 2026-03-25 com Associação Exemplo',
           entities: null,
           type: null,
         },
@@ -126,6 +126,10 @@ describe('PetitionDetailPage', () => {
     );
     expect(screen.getByTestId('petition-timeline')).toHaveTextContent('2 dias depois');
     expect(screen.getByTestId('petition-timeline')).toHaveTextContent('Audição em comissão');
+    expect(screen.getByTestId('petition-timeline')).toHaveTextContent(
+      'Audição com Associação Exemplo'
+    );
+    expect(screen.getByTestId('petition-timeline')).not.toHaveTextContent('2026-03-25');
     expect(screen.getByTestId('petition-timeline')).toHaveTextContent('Debate em plenário');
 
     expect(
@@ -136,14 +140,22 @@ describe('PetitionDetailPage', () => {
       name: 'Recomenda ao Governo medidas de proteção animal',
     });
     expect(initiativeLink).toHaveAttribute('href', '/initiatives/377432/details');
-    // Unmatched initiative ID still renders with an official Parliament link.
-    expect(screen.getByText('Iniciativa n.º 999999')).toBeInTheDocument();
+    // Unmatched initiative renders as a plain link without an internal ID heading.
+    expect(screen.queryByText(/999999/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Consultar iniciativa originada no parlamento.pt' })
+    ).toHaveAttribute(
+      'href',
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=999999'
+    );
   });
 
-  it('mostra o peticionário apenas na página da petição e nunca no título ou meta tags', () => {
-    renderDetail();
+  it('mantém o nome do peticionário desligado por omissão na página e nos metadados', () => {
+    const { container } = renderDetail();
 
-    expect(screen.getByTestId('petition-author')).toHaveTextContent('Cidadão Exemplo Privado');
+    expect(screen.queryByTestId('petition-author')).not.toBeInTheDocument();
+    expect(screen.queryByText('Peticionário')).not.toBeInTheDocument();
+    expect(container).not.toHaveTextContent('Cidadão Exemplo Privado');
 
     const lastSeoCall = seoSpy.mock.calls[seoSpy.mock.calls.length - 1]?.[0] as Record<
       string,
