@@ -37,7 +37,7 @@ describe('DistrictCard', () => {
 
     expect(screen.getByText('Lisboa')).toBeTruthy();
     expect(screen.getByTestId('deputy-count').textContent).toBe('48 deputados ativos');
-    expect(screen.getByTestId('total-initiatives').textContent).toBe('312 iniciativas');
+    expect(screen.getByTestId('total-signatures').textContent).toBe('312 assinaturas');
     expect(screen.getByTestId('avg-attendance').textContent).toBe('Presenças (média): 90 %');
   });
 
@@ -53,7 +53,7 @@ describe('DistrictCard', () => {
     const { container } = renderCard(evora);
 
     expect(screen.queryByTestId('avg-attendance')).toBeNull();
-    expect(screen.getByTestId('total-initiatives').textContent).toBe('1 iniciativa');
+    expect(screen.getByTestId('total-signatures').textContent).toBe('1 assinatura');
     expect(container.textContent).not.toMatch(/0 %|N\/A/);
   });
 

@@ -12,7 +12,7 @@ export function PartyCard({ party }: { party: PartyStats }) {
       detail={party.name}
       deputies={party.deputy_count}
       deputiesLabel={party.deputy_count === 1 ? 'deputado' : 'deputados'}
-      initiatives={party.total_proposals ?? 0}
+      signatures={party.total_proposals ?? 0}
       attendance={party.avg_attendance_rate ?? null}
     />
   );

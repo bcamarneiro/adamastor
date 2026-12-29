@@ -107,7 +107,7 @@ test('parties page aggregated metrics match API', async ({ page }) => {
   await expect(card.getByTestId('deputy-count')).toHaveText(deputyCountText(party.deputy_count));
 
   // Initiatives (total)
-  await expect(card.getByTestId('total-initiatives')).toContainText(
+  await expect(card.getByTestId('total-signatures')).toContainText(
     String(party.total_proposals ?? 0)
   );
 

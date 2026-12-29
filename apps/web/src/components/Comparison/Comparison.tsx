@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { ComparisonBars, type ComparisonBarsProps } from '@/components/ui/ComparisonBars';
+import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 
 interface ComparisonProps {
   /** The two pickers. */
@@ -33,7 +34,7 @@ export function Comparison({
         </div>
         <p className="mt-8 max-w-[65ch]" data-testid="comparison-note">
           Os números ficam lado a lado, sem vencedor: cada indicador mede uma coisa diferente.
-          Fonte: parlamento.pt.
+          {SIGNATURES_NOTE} Fonte: parlamento.pt.
         </p>
         <button
           type="button"

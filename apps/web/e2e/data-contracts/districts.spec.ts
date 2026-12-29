@@ -67,12 +67,12 @@ test('districts page aggregated metrics match API', async ({ page }) => {
   const firstDistrict = apiDistricts[0];
   const firstCard = page.locator('[data-testid="district-card"]').first();
 
-  // The card shows deputies and initiatives, never an average score
+  // The card shows deputies and signatures, never an average score
   await expect(firstCard.locator('[data-testid="deputy-count"]')).toContainText(
     String(firstDistrict.active_deputies)
   );
-  await expect(firstCard.locator('[data-testid="total-initiatives"]')).toContainText(
-    /\d+ iniciativas?/
+  await expect(firstCard.locator('[data-testid="total-signatures"]')).toContainText(
+    /\d+ assinaturas?/
   );
   await expect(firstCard.locator('[data-testid="avg-grade"]')).toHaveCount(0);
 });

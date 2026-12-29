@@ -14,7 +14,7 @@ export function DistrictCard({ district }: { district: DistrictStats }) {
       detail={seats ? `${seats} ${seats === 1 ? 'lugar' : 'lugares'}` : undefined}
       deputies={district.active_deputies}
       deputiesLabel={district.active_deputies === 1 ? 'deputado ativo' : 'deputados ativos'}
-      initiatives={district.total_proposals}
+      signatures={district.total_proposals}
       attendance={district.avg_attendance_rate ?? null}
     />
   );

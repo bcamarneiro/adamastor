@@ -77,7 +77,7 @@ test.describe('Parties Page', () => {
     await expect(firstPartyCard.getByTestId('deputy-count')).toHaveText(
       /^\s*(1 deputado|\d+ deputados)\s*$/
     );
-    await expect(firstPartyCard.getByTestId('total-initiatives')).toContainText(/\d+ iniciativas?/);
+    await expect(firstPartyCard.getByTestId('total-signatures')).toContainText(/\d+ assinaturas?/);
     await expect(firstPartyCard).not.toContainText(/pontos|\bpt[s]\b/); // No score
 
     // Click the link and verify the party details page loads

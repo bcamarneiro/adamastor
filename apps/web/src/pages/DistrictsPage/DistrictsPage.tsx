@@ -5,6 +5,7 @@ import { FigureCaptions } from '@/components/data/FigureRow';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 import { useDistrictStats } from '@/services/districts';
 
 export function DistrictsPage() {
@@ -15,7 +16,7 @@ export function DistrictsPage() {
     <>
       <SEO
         title="Distritos"
-        description="Os círculos eleitorais portugueses: quantos deputados tem cada um, as suas iniciativas e as presenças em plenário."
+        description="Os círculos eleitorais portugueses: quantos deputados tem cada um, as assinaturas em iniciativas e as presenças em plenário."
         url="/distritos"
       />
       <Page
@@ -23,7 +24,7 @@ export function DistrictsPage() {
           <PageHeader
             title="Distritos"
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description="Deputados, iniciativas e presenças de cada círculo eleitoral"
+            description="Deputados, assinaturas em iniciativas e presenças de cada círculo eleitoral"
             actions={
               <Link to="/distritos/comparar" className="btn">
                 Comparar Distritos
@@ -47,7 +48,8 @@ export function DistrictsPage() {
               }
               note={
                 <>
-                  <span data-testid="list-order">Por ordem alfabética.</span> Fonte: parlamento.pt.
+                  <span data-testid="list-order">Por ordem alfabética.</span> {SIGNATURES_NOTE}{' '}
+                  Fonte: parlamento.pt.
                 </>
               }
             >

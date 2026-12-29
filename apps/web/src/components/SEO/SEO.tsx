@@ -101,7 +101,7 @@ export const SEO_CONFIGS = {
   parties: {
     title: 'Partidos',
     description:
-      'Os partidos com assento parlamentar: número de deputados, iniciativas e presenças em plenário, com dados oficiais do Parlamento.',
+      'Os partidos com assento parlamentar: número de deputados, assinaturas em iniciativas e presenças em plenário, com dados oficiais do Parlamento.',
   },
   districts: {
     title: 'Círculos Eleitorais',

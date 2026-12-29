@@ -21,7 +21,7 @@ export function districtComparisonMetrics(
       valueB: districtB.active_deputies,
     },
     {
-      label: 'Iniciativas (total)',
+      label: 'Assinaturas em iniciativas',
       valueA: districtA.total_proposals,
       valueB: districtB.total_proposals,
     },

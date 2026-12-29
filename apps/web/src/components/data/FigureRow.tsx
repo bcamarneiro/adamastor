@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { initiativesLabel } from '@/lib/deputyIndicators';
+import { signaturesLabel } from '@/lib/deputyIndicators';
 
 const column = 'md:w-28 md:shrink-0 md:text-right';
 
@@ -12,7 +12,8 @@ interface FigureRowProps {
   deputies: number;
   /** What the deputies are called after the number, such as «deputados ativos». */
   deputiesLabel: string;
-  initiatives: number;
+  /** Initiatives added up deputy by deputy. */
+  signatures: number;
   attendance: number | null;
 }
 
@@ -24,7 +25,7 @@ export function FigureCaptions() {
       className="type-narrow hidden justify-end border-neutral-12 border-b-2 pb-1 text-sm md:flex"
     >
       <span className={column}>Deputados</span>
-      <span className={column}>Iniciativas</span>
+      <span className={column}>Assinaturas</span>
       <span className="md:w-36 md:shrink-0 md:text-right">Presenças (média)</span>
     </div>
   );
@@ -38,7 +39,7 @@ export function FigureRow({
   detail,
   deputies,
   deputiesLabel,
-  initiatives,
+  signatures,
   attendance,
 }: FigureRowProps) {
   return (
@@ -57,9 +58,9 @@ export function FigureRow({
           <span className="font-semibold">{deputies}</span>
           <span className="md:sr-only"> {deputiesLabel}</span>
         </span>
-        <span data-testid="total-initiatives" className={column}>
-          <span className="font-semibold">{initiatives}</span>
-          <span className="md:sr-only"> {initiativesLabel(initiatives)}</span>
+        <span data-testid="total-signatures" className={column}>
+          <span className="font-semibold">{signatures}</span>
+          <span className="md:sr-only"> {signaturesLabel(signatures)}</span>
         </span>
         {attendance === null ? (
           <span className="md:w-36 md:shrink-0 md:text-right">

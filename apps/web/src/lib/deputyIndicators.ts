@@ -53,6 +53,17 @@ export function initiativesLabel(count: number): string {
   return count === 1 ? 'iniciativa' : 'iniciativas';
 }
 
+/**
+ * Party and constituency totals add up the initiatives of each deputy, so one
+ * signed by ten deputies counts ten times. They are signatures, not initiatives.
+ */
+export function signaturesLabel(count: number): string {
+  return count === 1 ? 'assinatura' : 'assinaturas';
+}
+
+export const SIGNATURES_NOTE =
+  'Assinaturas: a soma das iniciativas de cada deputado. Uma iniciativa assinada por dez deputados conta dez vezes.';
+
 /** Alphabetical by the name shown on the cards, with Portuguese accents in their place. */
 export function byShortName(a: { short_name: string }, b: { short_name: string }): number {
   return a.short_name.localeCompare(b.short_name, 'pt');

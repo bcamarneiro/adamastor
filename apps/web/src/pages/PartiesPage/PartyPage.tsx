@@ -5,6 +5,7 @@ import { BackButton, Page, PageHeader, SeeAlso } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { PartyDeputyList } from '@/components/ReportCard/PartyDeputyList';
 import { SEO } from '@/components/SEO';
+import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 import { usePartyStats } from '@/services/parties';
 import { useDeputiesByParty } from '@/services/reportCard';
 
@@ -54,7 +55,7 @@ export function PartyPage() {
     <>
       <SEO
         title={`${party.acronym} - ${party.name}`}
-        description={`O ${party.acronym} na Assembleia da República: ${party.deputy_count} deputados, ${party.total_proposals ?? 0} iniciativas. Dados oficiais do Parlamento.`}
+        description={`O ${party.acronym} na Assembleia da República: ${party.deputy_count} deputados, ${party.total_proposals ?? 0} assinaturas em iniciativas. Dados oficiais do Parlamento.`}
         url={`/partidos/${partySlug}`}
       />
       <Page
@@ -67,9 +68,9 @@ export function PartyPage() {
           />
         }
       >
-        <dl className="mb-12 max-w-xl">
+        <dl className="max-w-xl">
           <Fact label="Deputados" value={String(party.deputy_count)} />
-          <Fact label="Iniciativas" value={String(party.total_proposals ?? 0)} />
+          <Fact label="Assinaturas em iniciativas" value={String(party.total_proposals ?? 0)} />
           <Fact label="Intervenções" value={String(party.total_interventions ?? 0)} />
           <Fact
             label="Presenças em plenário (média)"
@@ -77,6 +78,9 @@ export function PartyPage() {
             testId="party-attendance"
           />
         </dl>
+        <p className="mt-3 mb-12 max-w-[65ch] text-neutral-10 text-sm">
+          {SIGNATURES_NOTE} Fonte: parlamento.pt.
+        </p>
 
         <PartyDeputyList
           partyAcronym={party.acronym}

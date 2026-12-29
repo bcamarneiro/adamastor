@@ -5,6 +5,7 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyCard } from '@/components/Parties';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
+import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 import { usePartyStats } from '@/services/parties';
 
 export function PartiesPage() {
@@ -19,7 +20,7 @@ export function PartiesPage() {
           <PageHeader
             title="Partidos"
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description="Deputados, iniciativas e presenças de cada partido com assento parlamentar"
+            description="Deputados, assinaturas em iniciativas e presenças de cada partido com assento parlamentar"
             actions={
               <Link to="/partidos/comparar" className="btn">
                 Comparar Partidos
@@ -45,7 +46,7 @@ export function PartiesPage() {
                 <span data-testid="list-order">
                   Por número de deputados; em caso de igualdade, por ordem alfabética.
                 </span>{' '}
-                Fonte: parlamento.pt.
+                {SIGNATURES_NOTE} Fonte: parlamento.pt.
               </>
             }
           >
