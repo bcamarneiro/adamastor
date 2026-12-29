@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Approved Diplomas ("Do voto à lei")
 -- =============================================================================
--- Migration: 20261229210000_add_diplomas
+-- Migration: 20261229210100_add_diplomas
 -- Description:
 --   Stores official diplomas approved by the Portuguese Parliament
 --   (DiplomasXVII_json.txt), links them to originating initiatives by external

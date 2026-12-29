@@ -194,8 +194,13 @@ const INITIATIVES = [
     title: 'Projeto de Lei de transparência',
     number: '46',
     type: 'Projeto de Lei',
+    type_desc: 'Projeto de Lei',
     status: 'Lei',
     submitted_at: '2025-07-01',
+    legislature: 17,
+    source_url: null,
+    party_votes: [],
+    initiative_authors: [],
   },
 ];
 
@@ -363,6 +368,15 @@ async function mockDiplomasApi(page: Page, options: MockOptions = {}) {
   });
 
   await page.route('**/rest/v1/initiatives*', async (route) => {
+    const accept = route.request().headers().accept ?? '';
+    if (accept.includes('vnd.pgrst.object')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        json: INITIATIVES[0],
+      });
+      return;
+    }
     await route.fulfill({ status: 200, contentType: 'application/json', json: INITIATIVES });
   });
 
@@ -483,27 +497,6 @@ test.describe('Do voto à lei (/diplomas)', () => {
     page,
   }) => {
     await mockDiplomasApi(page);
-    await page.route('**/iniciativas*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        json: [
-          {
-            IniId: '315165',
-            IniNr: '46',
-            IniTitulo: 'Projeto de Lei de transparência',
-            description: '',
-            IniTipo: 'J',
-            IniDescTipo: 'Projeto de Lei',
-            IniLeg: 'XVII',
-            IniEventos: [
-              { OevId: '1', CodigoFase: '10', Fase: 'Entrada', DataFase: '2025-07-01' },
-              { OevId: '2', CodigoFase: '90', Fase: 'Lei (Publicação DR)', DataFase: '2026-01-28' },
-            ],
-          },
-        ],
-      });
-    });
 
     await page.goto('/initiatives/315165/details');
     await expect(page.getByRole('heading', { name: 'Deu origem a' })).toBeVisible();
