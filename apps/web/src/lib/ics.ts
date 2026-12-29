@@ -1,7 +1,7 @@
 /**
  * Pure RFC 5545 (.ics) calendar generator for parliamentary agenda events.
  * Uses Europe/Lisbon time zone (WET/WEST) and proper text escaping & line folding.
- * Runs entirely in the browser with no external calls or accounts.
+ * Never invents end times, durations, or locations not present in the source data.
  */
 
 export interface IcsEventInput {
@@ -13,15 +13,15 @@ export interface IcsEventInput {
   all_day?: boolean;
   title: string;
   subtitle?: string | null;
+  section?: string | null;
   committee?: string | null;
   location?: string | null;
   official_url?: string | null;
   summary?: string | null;
+  summary_excerpt?: string | null;
 }
 
 const DEFAULT_OFFICIAL_URL = 'https://agenda.parlamento.pt/';
-const DEFAULT_LOCATION = 'Assembleia da República, Lisboa';
-const DEFAULT_DURATION_HOURS = 2;
 
 /** RFC 5545 VTIMEZONE definition for Europe/Lisbon (WET UTC+00:00 / WEST UTC+01:00). */
 const VTIMEZONE_EUROPE_LISBON = [
@@ -68,15 +68,13 @@ export function foldIcsLine(line: string, maxOctets = 75): string {
   const chunks: string[] = [];
   let current = '';
   let currentBytes = 0;
-  let limit = maxOctets;
 
   for (const char of line) {
     const charBytes = encoder.encode(char).length;
-    if (currentBytes + charBytes > limit && current.length > 0) {
+    if (currentBytes + charBytes > maxOctets && current.length > 0) {
       chunks.push(current);
       current = ` ${char}`;
       currentBytes = 1 + charBytes;
-      limit = maxOctets;
     } else {
       current += char;
       currentBytes += charBytes;
@@ -100,11 +98,21 @@ function nextIsoDate(isoDate: string): string {
   return `${String(dt.getUTCFullYear()).padStart(4, '0')}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
+/** Parliament uses 23:59 as an open-ended placeholder time; treat it as no time. */
+function isPlaceholderTime(parts: [number, number, number]): boolean {
+  return parts[0] === 23 && parts[1] === 59;
+}
+
 function normalizeTimeParts(time: string | null | undefined): [number, number, number] | null {
   if (!time) return null;
   const match = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(time.trim());
   if (!match) return null;
-  return [Number(match[1]), Number(match[2]), match[3] ? Number(match[3]) : 0];
+  const parts: [number, number, number] = [
+    Number(match[1]),
+    Number(match[2]),
+    match[3] ? Number(match[3]) : 0,
+  ];
+  return isPlaceholderTime(parts) ? null : parts;
 }
 
 function formatCompactTime(h: number, m: number, s: number): string {
@@ -124,9 +132,13 @@ function formatUtcStamp(date: Date): string {
   );
 }
 
-/** Parliament uses 23:59:00 as an open-ended placeholder end time. */
-function isOpenEndedSentinel(parts: [number, number, number]): boolean {
-  return parts[0] === 23 && parts[1] === 59;
+function isMonthlyOverview(event: IcsEventInput): boolean {
+  const sec = (event.section ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+  return sec === 'resumo da calendarizacao';
 }
 
 function buildVEventLines(event: IcsEventInput, dtstamp: string): string[] {
@@ -135,33 +147,33 @@ function buildVEventLines(event: IcsEventInput, dtstamp: string): string[] {
   const endDate =
     event.end_date && event.end_date >= event.event_date ? event.end_date : event.event_date;
 
-  let dtStartLine: string;
-  let dtEndLine: string;
+  const lines: string[] = [
+    'BEGIN:VEVENT',
+    `UID:agenda-${event.external_id}@debaixo-dolho.pt`,
+    `DTSTAMP:${dtstamp}`,
+  ];
 
   if (!startParts) {
-    // All-day or unscheduled-time event: VALUE=DATE with exclusive DTEND
-    dtStartLine = `DTSTART;VALUE=DATE:${compactDate(event.event_date)}`;
-    dtEndLine = `DTEND;VALUE=DATE:${compactDate(nextIsoDate(endDate))}`;
+    // All-day or unscheduled-time event: VALUE=DATE with exclusive next-day DTEND
+    lines.push(`DTSTART;VALUE=DATE:${compactDate(event.event_date)}`);
+    lines.push(`DTEND;VALUE=DATE:${compactDate(nextIsoDate(endDate))}`);
   } else {
-    dtStartLine = `DTSTART;TZID=Europe/Lisbon:${compactDate(event.event_date)}T${formatCompactTime(...startParts)}`;
+    lines.push(
+      `DTSTART;TZID=Europe/Lisbon:${compactDate(event.event_date)}T${formatCompactTime(...startParts)}`
+    );
 
+    // Emit DTEND ONLY when the source provides a genuine end time after DTSTART.
+    // Per RFC 5545 §3.6.1, DTSTART alone is valid and avoids inventing durations.
     const startSeconds = startParts[0] * 3600 + startParts[1] * 60 + startParts[2];
     const hasExplicitEnd =
       endParts !== null &&
-      !isOpenEndedSentinel(endParts) &&
       (endDate > event.event_date ||
         endParts[0] * 3600 + endParts[1] * 60 + endParts[2] > startSeconds);
 
     if (hasExplicitEnd && endParts) {
-      dtEndLine = `DTEND;TZID=Europe/Lisbon:${compactDate(endDate)}T${formatCompactTime(...endParts)}`;
-    } else {
-      const endTotalMinutes = Math.min(
-        23 * 60 + 59,
-        startParts[0] * 60 + startParts[1] + DEFAULT_DURATION_HOURS * 60
+      lines.push(
+        `DTEND;TZID=Europe/Lisbon:${compactDate(endDate)}T${formatCompactTime(...endParts)}`
       );
-      const endH = Math.floor(endTotalMinutes / 60);
-      const endM = endTotalMinutes % 60;
-      dtEndLine = `DTEND;TZID=Europe/Lisbon:${compactDate(event.event_date)}T${formatCompactTime(endH, endM, startParts[2])}`;
     }
   }
 
@@ -172,31 +184,26 @@ function buildVEventLines(event: IcsEventInput, dtstamp: string): string[] {
   if (event.committee && event.committee !== event.title) {
     descriptionParts.push(`Órgão: ${event.committee}`);
   }
-  if (event.summary) {
-    descriptionParts.push(event.summary);
+  const bodySummary = event.summary ?? event.summary_excerpt ?? null;
+  if (bodySummary) {
+    descriptionParts.push(bodySummary);
   }
   descriptionParts.push(`Fonte oficial: ${url}`);
   descriptionParts.push("Exportado a partir do Debaixo d'olho (hora de Lisboa).");
 
-  const location = event.location
-    ? event.location.toLowerCase().includes('lisboa') ||
-      event.location.toLowerCase().includes('assembleia')
-      ? event.location
-      : `${event.location}, Assembleia da República`
-    : DEFAULT_LOCATION;
+  lines.push(`SUMMARY:${escapeIcsText(summaryTitle)}`);
 
-  return [
-    'BEGIN:VEVENT',
-    `UID:agenda-${event.external_id}@debaixo-dolho.pt`,
-    `DTSTAMP:${dtstamp}`,
-    dtStartLine,
-    dtEndLine,
-    `SUMMARY:${escapeIcsText(summaryTitle)}`,
-    `LOCATION:${escapeIcsText(location)}`,
-    `DESCRIPTION:${escapeIcsText(descriptionParts.join('\n\n'))}`,
-    `URL:${url}`,
-    'END:VEVENT',
-  ];
+  // Emit LOCATION only when the source provides one; never invent a location.
+  const location = event.location?.trim();
+  if (location) {
+    lines.push(`LOCATION:${escapeIcsText(location)}`);
+  }
+
+  lines.push(`DESCRIPTION:${escapeIcsText(descriptionParts.join('\n\n'))}`);
+  lines.push(`URL:${url}`);
+  lines.push('END:VEVENT');
+
+  return lines;
 }
 
 /** Build a complete RFC 5545 `.ics` file for one or more agenda events. */
@@ -205,8 +212,9 @@ export function buildAgendaIcs(
   calendarName = 'Agenda da Assembleia da República',
   now: Date = new Date()
 ): string {
+  const validEvents = events.filter((ev) => !isMonthlyOverview(ev));
   const dtstamp = formatUtcStamp(now);
-  const hasTimedEvent = events.some((ev) => !ev.all_day && normalizeTimeParts(ev.start_time));
+  const hasTimedEvent = validEvents.some((ev) => !ev.all_day && normalizeTimeParts(ev.start_time));
 
   const lines: string[] = [
     'BEGIN:VCALENDAR',
@@ -217,7 +225,7 @@ export function buildAgendaIcs(
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
     'X-WR-TIMEZONE:Europe/Lisbon',
     ...(hasTimedEvent ? VTIMEZONE_EUROPE_LISBON : []),
-    ...events.flatMap((event) => buildVEventLines(event, dtstamp)),
+    ...validEvents.flatMap((event) => buildVEventLines(event, dtstamp)),
     'END:VCALENDAR',
   ];
 
@@ -240,6 +248,5 @@ export function downloadIcs(content: string, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
-  // Revoke after a tick so the browser finishes starting the download
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

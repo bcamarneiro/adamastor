@@ -5,10 +5,11 @@ import {
   formatEventTimeLisbon,
   formatLisbonDayHeading,
   getAgendaFreshness,
+  getExportWeekBounds,
   groupAgendaByDay,
   isMissingTableError,
+  lisbonWeekBounds,
   quotePostgrestValue,
-  selectWeekEvents,
   todayInLisbon,
 } from './agenda';
 
@@ -18,7 +19,7 @@ function makeEvent(overrides: Partial<AgendaEvent>): AgendaEvent {
     event_date: '2027-01-06',
     end_date: '2027-01-06',
     start_time: '15:00:00',
-    end_time: '23:59:00',
+    end_time: null,
     all_day: false,
     post_plenary: false,
     title: 'Evento',
@@ -29,7 +30,8 @@ function makeEvent(overrides: Partial<AgendaEvent>): AgendaEvent {
     location: null,
     meeting_number: null,
     official_url: null,
-    summary: null,
+    summary_excerpt: null,
+    has_more_summary: false,
     initiative_external_ids: [],
     legislature: 'XVII',
     order_value: 0,
@@ -39,10 +41,26 @@ function makeEvent(overrides: Partial<AgendaEvent>): AgendaEvent {
 
 describe('agenda helpers', () => {
   it('computes todayInLisbon using Europe/Lisbon time zone', () => {
-    // 23:30 UTC on July 1 is 00:30 WEST (July 2) in Lisbon
     expect(todayInLisbon(new Date('2026-07-01T23:30:00Z'))).toBe('2026-07-02');
-    // 23:30 UTC on December 29 is 23:30 WET (still Dec 29) in Lisbon
     expect(todayInLisbon(new Date('2026-12-29T23:30:00Z'))).toBe('2026-12-29');
+  });
+
+  it('computes Monday–Sunday Lisbon week bounds across year boundaries', () => {
+    // 2026-12-29 is Tuesday -> Monday 2026-12-28 to Sunday 2027-01-03
+    expect(lisbonWeekBounds('2026-12-29')).toEqual({
+      monday: '2026-12-28',
+      sunday: '2027-01-03',
+    });
+    // Monday itself
+    expect(lisbonWeekBounds('2027-01-04')).toEqual({
+      monday: '2027-01-04',
+      sunday: '2027-01-10',
+    });
+    // Sunday itself
+    expect(lisbonWeekBounds('2027-01-03')).toEqual({
+      monday: '2026-12-28',
+      sunday: '2027-01-03',
+    });
   });
 
   it('groups events by day and sorts plenary first within each day, then by time', () => {
@@ -90,11 +108,10 @@ describe('agenda helpers', () => {
 
     const descending = groupAgendaByDay(events, 'desc');
     expect(descending.map((g) => g.date)).toEqual(['2027-01-06', '2027-01-05']);
-    // Within a past day, plenary still comes first then by time
     expect(descending[0].events.map((e) => e.external_id)).toEqual([11, 12, 10, 13]);
   });
 
-  it('formats times in Lisbon time and hides the 23:59 sentinel end time', () => {
+  it('formats times in Lisbon time and treats both 23:59 start and 23:59 end as no time', () => {
     expect(
       formatEventTimeLisbon({
         start_time: '15:00:00',
@@ -103,6 +120,15 @@ describe('agenda helpers', () => {
         post_plenary: false,
       })
     ).toBe('15:00 (hora de Lisboa)');
+
+    expect(
+      formatEventTimeLisbon({
+        start_time: '23:59:00',
+        end_time: '23:59:00',
+        all_day: false,
+        post_plenary: false,
+      })
+    ).toBe('Sem hora marcada');
 
     expect(
       formatEventTimeLisbon({
@@ -139,20 +165,24 @@ describe('agenda helpers', () => {
     expect(addDaysIso('2026-12-29', 6)).toBe('2027-01-04');
   });
 
-  it('selects the filtered week window and falls back to the next scheduled week during recess', () => {
-    const events = [
-      makeEvent({ external_id: 1, event_date: '2027-01-06' }),
-      makeEvent({ external_id: 2, event_date: '2027-01-08' }),
-      makeEvent({ external_id: 3, event_date: '2027-01-15' }),
-    ];
+  it('chooses the Monday–Sunday week to export for upcoming and recess periods', () => {
+    // When there is an event in the current Mon–Sun week (2026-12-28..2027-01-03)
+    expect(
+      getExportWeekBounds([makeEvent({ event_date: '2026-12-29' })], '2026-12-29', 'upcoming')
+    ).toEqual({ monday: '2026-12-28', sunday: '2027-01-03' });
 
-    const fromRecess = selectWeekEvents(events, '2026-12-29', 'upcoming');
-    expect(fromRecess.startDate).toBe('2027-01-06');
-    expect(fromRecess.endDate).toBe('2027-01-12');
-    expect(fromRecess.events.map((e) => e.external_id)).toEqual([1, 2]);
+    // During recess (no events in current week), uses Mon–Sun of first scheduled event (2027-01-06 -> Jan 4..10)
+    expect(
+      getExportWeekBounds([makeEvent({ event_date: '2027-01-06' })], '2026-12-29', 'upcoming')
+    ).toEqual({ monday: '2027-01-04', sunday: '2027-01-10' });
+
+    // Past mode uses Mon–Sun of most recent past event
+    expect(
+      getExportWeekBounds([makeEvent({ event_date: '2026-12-17' })], '2026-12-29', 'past')
+    ).toEqual({ monday: '2026-12-14', sunday: '2026-12-20' });
   });
 
-  it('flags agenda stale only when last_changed_at is older than 7 days', () => {
+  it('tracks both 7-day file staleness and 3-day sync staleness', () => {
     const now = new Date('2026-12-29T12:00:00Z');
 
     const fresh = getAgendaFreshness(
@@ -161,17 +191,22 @@ describe('agenda helpers', () => {
     );
     expect(fresh.unchangedDays).toBe(7);
     expect(fresh.isStale).toBe(false);
+    expect(fresh.syncAgeDays).toBe(0);
+    expect(fresh.isSyncStale).toBe(false);
 
-    const stale = getAgendaFreshness(
-      { last_synced_at: '2026-12-29T07:00:00Z', last_changed_at: '2026-12-21T11:00:00Z' },
+    const staleBoth = getAgendaFreshness(
+      { last_synced_at: '2026-12-25T07:00:00Z', last_changed_at: '2026-12-21T11:00:00Z' },
       now
     );
-    expect(stale.unchangedDays).toBe(8);
-    expect(stale.isStale).toBe(true);
+    expect(staleBoth.unchangedDays).toBe(8);
+    expect(staleBoth.isStale).toBe(true);
+    expect(staleBoth.syncAgeDays).toBe(4);
+    expect(staleBoth.isSyncStale).toBe(true);
 
     const missing = getAgendaFreshness(null, now);
     expect(missing.lastSyncedAt).toBeNull();
     expect(missing.isStale).toBe(false);
+    expect(missing.isSyncStale).toBe(false);
   });
 
   it('detects missing table errors and quotes PostgREST patterns safely', () => {
