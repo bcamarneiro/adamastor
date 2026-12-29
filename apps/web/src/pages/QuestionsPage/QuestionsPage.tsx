@@ -1,5 +1,5 @@
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { CURRENT_LEGISLATURE_LABEL, PARLAMENTO_QUESTIONS_SOURCE_URL } from 'shared';
 import { DataSourceBadge } from '@/components/DataSource';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
@@ -9,20 +9,18 @@ import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { cn } from '@/lib/utils';
 import {
-  filterGovernmentQuestions,
+  formatAuthorsSummary,
   formatDays,
   formatIsoDatePt,
   formatLongDatePt,
   formatQuestionReference,
-  type GovernmentQuestionItem,
+  type GovernmentQuestionListItem,
   STATUS_LABEL,
   STATUS_OPTIONS,
-  useGovernmentQuestions,
+  useGovernmentQuestionsList,
+  useGovernmentQuestionsSummary,
 } from '@/services/questions';
 import { MinistrySummaryTable } from './MinistrySummaryTable';
-
-const LIST_PAGE_SIZE = 30;
-const VISIBLE_AUTHORS_DEFAULT = 5;
 
 function Choice({
   active,
@@ -59,7 +57,7 @@ function SummaryStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function questionTimingLine(item: GovernmentQuestionItem): string {
+function questionTimingLine(item: GovernmentQuestionListItem): string {
   const { classification } = item;
   if (classification.status === 'answered') {
     const duration =
@@ -82,35 +80,6 @@ function questionTimingLine(item: GovernmentQuestionItem): string {
   return `A aguardar${waiting}${deadline}${item.isExtended ? ' (prorrogado)' : ''}`;
 }
 
-function AuthorsLine({ item }: { item: GovernmentQuestionItem }) {
-  if (item.authors.length === 0) {
-    return <p className="mt-1 text-neutral-10 text-sm">Autores: sem dados</p>;
-  }
-
-  const formatAuthor = (a: GovernmentQuestionItem['authors'][number]) =>
-    `${a.author_name} (${a.party_acronym})`;
-
-  if (item.authors.length <= VISIBLE_AUTHORS_DEFAULT) {
-    return (
-      <p className="mt-1 text-neutral-10 text-sm">
-        Autores: {item.authors.map(formatAuthor).join(', ')}
-      </p>
-    );
-  }
-
-  const head = item.authors.slice(0, VISIBLE_AUTHORS_DEFAULT).map(formatAuthor).join(', ');
-  const rest = item.authors.slice(VISIBLE_AUTHORS_DEFAULT);
-
-  return (
-    <details className="mt-1 text-neutral-10 text-sm">
-      <summary className="cursor-pointer py-1">
-        Autores: {head} e mais {rest.length}
-      </summary>
-      <p className="mt-1 pl-3">{rest.map(formatAuthor).join(', ')}</p>
-    </details>
-  );
-}
-
 export function QuestionsPage() {
   const { get, set } = useUrlFilters();
   const { input, setInput, value: search } = useUrlText('q');
@@ -121,13 +90,27 @@ export function QuestionsPage() {
   const group = get('grupo') || null;
   const hasFilters = Boolean(status || entity || group || search);
 
-  const [visibleCount, setVisibleCount] = useState(LIST_PAGE_SIZE);
+  const {
+    data: summaryData,
+    isLoading: summaryLoading,
+    error: summaryError,
+    refetch: refetchSummary,
+  } = useGovernmentQuestionsSummary();
 
-  const { data, isLoading, error, refetch } = useGovernmentQuestions();
-  const isUnavailable = Boolean(data?.isUnavailable);
-  const summary = data?.summary;
+  const {
+    data: listData,
+    isLoading: listLoading,
+    error: listError,
+    refetch: refetchList,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useGovernmentQuestionsList({ status, entity, group, search });
+
+  const summary = summaryData?.summary;
   const totals = summary?.totals;
-  const hasData = Boolean(data && !isUnavailable && totals && totals.sent > 0);
+  const isSummaryUnavailable = Boolean(summaryData?.isUnavailable);
+  const hasData = Boolean(summaryData && !isSummaryUnavailable && totals && totals.sent > 0);
 
   const entityOptions = useMemo(
     () => (summary?.byMinistry ?? []).map((m) => m.entityName),
@@ -135,36 +118,32 @@ export function QuestionsPage() {
   );
   const groupOptions = useMemo(() => (summary?.byGroup ?? []).map((g) => g.group), [summary]);
 
-  const filtered = useMemo(() => {
-    if (!data) return [];
-    return filterGovernmentQuestions(data.items, { status, entity, group, search });
-  }, [data, status, entity, group, search]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset pagination whenever active filters change
-  useEffect(() => {
-    setVisibleCount(LIST_PAGE_SIZE);
-  }, [status, entity, group, search]);
-
-  const visibleItems = filtered.slice(0, visibleCount);
-  const hasMore = visibleItems.length < filtered.length;
+  const items = useMemo(
+    () => (listData?.pages ?? []).flatMap((page) => page.items),
+    [listData?.pages]
+  );
+  const listUnavailable = Boolean(listData?.pages[0]?.isUnavailable) || isSummaryUnavailable;
+  const totalMatching = listData?.pages[0]?.totalCount ?? items.length;
 
   // Move focus to the first newly revealed heading when loading more items.
   const firstNew = useRef<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (firstNew.current === null || visibleItems.length <= firstNew.current) return;
+    if (firstNew.current === null || items.length <= firstNew.current) return;
     listRef.current?.querySelectorAll('h3')[firstNew.current]?.focus();
     firstNew.current = null;
-  }, [visibleItems.length]);
+  }, [items.length]);
 
   const clearFilters = () => {
     setInput('');
     set({ q: null, estado: null, entidade: null, grupo: null });
   };
 
-  const countLabel = filtered.length === 1 ? '1 pergunta' : `${filtered.length} perguntas`;
+  const countLabel = totalMatching === 1 ? '1 pergunta' : `${totalMatching} perguntas`;
 
-  const dataDateLabel = data?.dataDate ? formatLongDatePt(data.dataDate) : 'sem dados';
+  const dataDateLabel = summaryData?.dataDate
+    ? formatLongDatePt(summaryData.dataDate)
+    : 'sem dados';
 
   return (
     <>
@@ -187,12 +166,12 @@ export function QuestionsPage() {
             <h2 id="resumo-geral" className="sr-only">
               Totais gerais
             </h2>
-            {isLoading ? (
+            {summaryLoading ? (
               <LoadingState count={3} />
-            ) : error ? (
+            ) : summaryError ? (
               <ErrorState
                 title="Não foi possível carregar as perguntas ao Governo."
-                onRetry={() => refetch()}
+                onRetry={() => refetchSummary()}
               />
             ) : (
               <>
@@ -230,7 +209,7 @@ export function QuestionsPage() {
           </section>
 
           {/* Summary by ministry */}
-          {!isLoading && !error && (
+          {!summaryLoading && !summaryError && (
             <Section
               title="Resumo por entidade"
               note="Contagem por destinatário (apenas tipo «Pergunta»; retiradas e devolvidas excluídas)."
@@ -252,7 +231,7 @@ export function QuestionsPage() {
           )}
 
           {/* Summary by parliamentary group */}
-          {!isLoading && !error && (
+          {!summaryLoading && !summaryError && (
             <Section
               title="Perguntas por grupo parlamentar"
               note="Por ordem alfabética. Conta o número de perguntas com pelo menos um autor desse grupo parlamentar."
@@ -272,7 +251,7 @@ export function QuestionsPage() {
                       <span className="font-semibold">
                         <PartyMark
                           acronym={row.group}
-                          color={data?.partyColors[row.group] ?? null}
+                          color={summaryData?.partyColors[row.group] ?? null}
                         />
                       </span>
                       <span className="leader" aria-hidden="true" />
@@ -286,8 +265,8 @@ export function QuestionsPage() {
             </Section>
           )}
 
-          {/* Filterable questions list */}
-          {!isLoading && !error && (
+          {/* Filterable questions list (paginated 30 at a time from the database) */}
+          {!summaryLoading && !summaryError && (
             <Section title="Lista de perguntas" id="lista-perguntas">
               <div className="mb-8 space-y-5">
                 <div className="max-w-xl">
@@ -368,11 +347,15 @@ export function QuestionsPage() {
 
               <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2">
                 <p role="status" className="font-semibold">
-                  {!hasData
-                    ? 'sem dados'
-                    : filtered.length === 0
-                      ? 'Nenhuma pergunta encontrada'
-                      : `${hasMore ? `A mostrar ${visibleItems.length} de ` : ''}${countLabel}, da mais recente para a mais antiga`}
+                  {listLoading
+                    ? 'A carregar perguntas…'
+                    : listError
+                      ? 'Não foi possível carregar a lista de perguntas.'
+                      : listUnavailable || !hasData
+                        ? 'sem dados'
+                        : items.length === 0
+                          ? 'Nenhuma pergunta encontrada'
+                          : `${hasNextPage ? `A mostrar ${items.length} de ` : ''}${countLabel}, da mais recente para a mais antiga`}
                 </p>
                 {hasFilters && (
                   <button type="button" onClick={clearFilters} className="link min-h-11">
@@ -381,19 +364,26 @@ export function QuestionsPage() {
                 )}
               </div>
 
-              {!hasData ? (
+              {listLoading ? (
+                <LoadingState count={6} />
+              ) : listError ? (
+                <ErrorState
+                  title="Não foi possível carregar a lista de perguntas."
+                  onRetry={() => refetchList()}
+                />
+              ) : listUnavailable || !hasData ? (
                 <EmptyState
                   title="Sem dados de perguntas ao Governo."
                   description="Os registos de perguntas escritas ao Governo ainda não estão carregados."
                 />
-              ) : filtered.length === 0 ? (
+              ) : items.length === 0 ? (
                 <EmptyState
                   title="Não há perguntas com estes filtros."
                   description="Experimenta outro estado, outra entidade, outro grupo parlamentar ou menos palavras."
                 />
               ) : (
                 <div ref={listRef}>
-                  {visibleItems.map((item) => (
+                  {items.map((item) => (
                     <article key={item.id} className="border-neutral-12 border-t-2 py-5">
                       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                         <h3 tabIndex={-1} className="max-w-[65ch] text-lg leading-snug">
@@ -413,7 +403,7 @@ export function QuestionsPage() {
                         Enviada em {formatIsoDatePt(item.sentAt)} · {questionTimingLine(item)}
                       </p>
 
-                      <AuthorsLine item={item} />
+                      <p className="mt-1 text-neutral-10 text-sm">{formatAuthorsSummary(item)}</p>
 
                       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                         <a
@@ -456,16 +446,18 @@ export function QuestionsPage() {
                 </div>
               )}
 
-              {hasMore && (
+              {hasNextPage && (
                 <button
                   type="button"
                   onClick={() => {
-                    firstNew.current = visibleItems.length;
-                    setVisibleCount((c) => c + LIST_PAGE_SIZE);
+                    if (isFetchingNextPage) return;
+                    firstNew.current = items.length;
+                    fetchNextPage();
                   }}
+                  aria-disabled={isFetchingNextPage}
                   className="btn-outline mt-4 w-full"
                 >
-                  Ver mais perguntas
+                  {isFetchingNextPage ? 'A carregar…' : 'Ver mais perguntas'}
                 </button>
               )}
             </Section>

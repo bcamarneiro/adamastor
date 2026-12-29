@@ -1,78 +1,62 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildQuestionItem,
-  filterGovernmentQuestions,
+  buildQuestionListItem,
+  formatAuthorsSummary,
   formatDays,
   formatIsoDatePt,
   formatLongDatePt,
   formatQuestionReference,
-  type GovernmentQuestionAddresseeRow,
+  type GovernmentQuestionListRow,
   isMissingTableError,
+  normalizeSummaryRpcPayload,
   resolveQuestionsDataDate,
   sortMinistrySummaries,
 } from './questions';
 
-function makeRow(
-  overrides: Partial<GovernmentQuestionAddresseeRow> = {},
-  questionOverrides: Partial<NonNullable<GovernmentQuestionAddresseeRow['question']>> = {}
-): GovernmentQuestionAddresseeRow {
+function makeListRow(
+  overrides: Partial<GovernmentQuestionListRow> = {}
+): GovernmentQuestionListRow {
   return {
     id: 'addr-1',
     question_id: 'q-1',
+    external_id: '187797',
+    number: '50',
+    legislature: 17,
+    legislature_roman: 'XVII',
+    session: 1,
+    subject: 'Tempo de espera nas urgências hospitalares',
+    submitted_at: '2026-09-30',
+    document_url: null,
+    official_url:
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePerguntaRequerimento.aspx?BID=187797',
     addressee_index: 0,
     entity_name: 'Ministra da Saúde',
     sent_at: '2026-10-01',
     is_extended: false,
     extended_at: null,
     extension_days: null,
-    is_resent: false,
-    resent_at: null,
-    is_returned: false,
-    is_withdrawn: false,
     answered_at: '2026-10-25',
     answer_entity: 'Ministra da Saúde',
     answer_url: null,
-    answer_count: 1,
-    question: {
-      id: 'q-1',
-      external_id: '187797',
-      number: '50',
-      legislature: 17,
-      legislature_roman: 'XVII',
-      session: 1,
-      question_type: 'Pergunta',
-      req_type: 'AC',
-      subject: 'Tempo de espera nas urgências hospitalares',
-      submitted_at: '2026-09-30',
-      sent_at: '2026-10-01',
-      document_url: null,
-      official_url:
-        'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePerguntaRequerimento.aspx?BID=187797',
-      authors: [
-        {
-          id: 'aut-1',
-          question_id: 'q-1',
-          deputy_id: 'dep-1',
-          cadastro_id: 5001,
-          author_name: 'Ana Costa',
-          party_acronym: 'PS',
-          author_order: 0,
-        },
-      ],
-      ...questionOverrides,
-    },
+    deadline_date: '2026-10-31',
+    first_author_name: 'Ana Costa',
+    first_author_group: 'PS',
+    author_count: 1,
+    author_groups: ['PS'],
     ...overrides,
   };
 }
 
 describe('isMissingTableError', () => {
-  it('recognizes Postgres and PostgREST missing-table errors', () => {
+  it('recognizes Postgres and PostgREST missing table/view/function errors', () => {
     expect(isMissingTableError({ code: '42P01' })).toBe(true);
+    expect(isMissingTableError({ code: '42883' })).toBe(true);
     expect(isMissingTableError({ code: 'PGRST205' })).toBe(true);
+    expect(isMissingTableError({ code: 'PGRST202' })).toBe(true);
     expect(isMissingTableError({ status: 404 })).toBe(true);
     expect(
       isMissingTableError({
-        message: "Could not find the table 'public.government_questions' in the schema cache",
+        message: 'Could not find the function public.get_government_questions_summary',
       })
     ).toBe(true);
   });
@@ -101,96 +85,107 @@ describe('formatting helpers', () => {
       'Pergunta n.º 50/XVII/1'
     );
   });
+
+  it('formats compact author summaries without listing every co-author', () => {
+    expect(
+      formatAuthorsSummary({
+        firstAuthorName: null,
+        firstAuthorGroup: null,
+        authorCount: 0,
+        authorGroups: [],
+      })
+    ).toBe('Autores: sem dados');
+
+    expect(
+      formatAuthorsSummary({
+        firstAuthorName: 'Ana Costa',
+        firstAuthorGroup: 'PS',
+        authorCount: 1,
+        authorGroups: ['PS'],
+      })
+    ).toBe('Autor: Ana Costa (PS)');
+
+    expect(
+      formatAuthorsSummary({
+        firstAuthorName: 'Ana Costa',
+        firstAuthorGroup: 'IL',
+        authorCount: 9,
+        authorGroups: ['IL'],
+      })
+    ).toBe('Autores: Ana Costa e mais 8 (IL)');
+
+    expect(
+      formatAuthorsSummary({
+        firstAuthorName: 'Ana Costa',
+        firstAuthorGroup: 'PS',
+        authorCount: 3,
+        authorGroups: ['L', 'PS'],
+      })
+    ).toBe('Autores: Ana Costa (PS) e mais 2 · Grupos: L, PS');
+  });
 });
 
-describe('filterGovernmentQuestions', () => {
-  const AS_OF = '2026-12-29';
-  const items = [
-    buildQuestionItem(
-      makeRow({ id: 'a1', sent_at: '2026-10-01', answered_at: '2026-10-25' }),
-      AS_OF
-    ),
-    buildQuestionItem(
-      makeRow(
-        {
-          id: 'a2',
-          question_id: 'q-2',
-          entity_name: 'Ministro das Infraestruturas e Habitação',
-          sent_at: '2026-12-20',
-          answered_at: null,
-        },
-        {
-          id: 'q-2',
-          external_id: '200002',
-          number: '120',
-          subject: 'Obras na linha ferroviária do Norte',
-          authors: [
-            {
-              id: 'aut-2',
-              question_id: 'q-2',
-              deputy_id: 'dep-2',
-              cadastro_id: 5002,
-              author_name: 'João Silva',
-              party_acronym: 'IL',
-              author_order: 0,
-            },
-          ],
-        }
-      ),
-      AS_OF
-    ),
-    buildQuestionItem(
-      makeRow(
-        {
-          id: 'a3',
-          question_id: 'q-3',
-          entity_name: 'Ministra da Saúde',
-          sent_at: '2026-08-01',
-          answered_at: null,
-        },
-        {
-          id: 'q-3',
-          external_id: '200003',
-          number: '80',
-          subject: 'Falta de médicos de família em Évora',
-        }
-      ),
-      AS_OF
-    ),
-    // Withdrawn: must be excluded from filtered results
-    buildQuestionItem(
-      makeRow({ id: 'a4', question_id: 'q-4', is_withdrawn: true }, { id: 'q-4' }),
-      AS_OF
-    ),
-  ].filter((x): x is NonNullable<typeof x> => x !== null);
+describe('buildQuestionListItem & normalizeSummaryRpcPayload', () => {
+  it('classifies list view rows with the shared rules', () => {
+    const answered = buildQuestionListItem(makeListRow(), '2026-12-29');
+    expect(answered.classification.status).toBe('answered');
+    expect(answered.classification.answerDays).toBe(24);
 
-  it('excludes withdrawn items and sorts most recent first', () => {
-    const res = filterGovernmentQuestions(items, {});
-    expect(res.map((r) => r.id)).toEqual(['a2', 'a1', 'a3']);
+    const overdue = buildQuestionListItem(
+      makeListRow({ sent_at: '2026-08-01', answered_at: null, deadline_date: '2026-08-31' }),
+      '2026-12-29'
+    );
+    expect(overdue.classification.status).toBe('overdue');
+    expect(overdue.classification.daysOverdue).toBe(120);
   });
 
-  it('filters by state, entity, group, and accent-insensitive text', () => {
-    expect(filterGovernmentQuestions(items, { status: 'overdue' }).map((r) => r.id)).toEqual([
-      'a3',
-    ]);
-    expect(filterGovernmentQuestions(items, { status: 'awaiting' }).map((r) => r.id)).toEqual([
-      'a2',
-    ]);
-    expect(filterGovernmentQuestions(items, { group: 'IL' }).map((r) => r.id)).toEqual(['a2']);
-    expect(
-      filterGovernmentQuestions(items, { entity: 'Ministra da Saúde' }).map((r) => r.id)
-    ).toEqual(['a1', 'a3']);
-    // Accent-insensitive search ("evora" matches "Évora")
-    expect(filterGovernmentQuestions(items, { search: 'evora' }).map((r) => r.id)).toEqual(['a3']);
-    expect(filterGovernmentQuestions(items, { search: 'joao silva' }).map((r) => r.id)).toEqual([
-      'a2',
-    ]);
-  });
+  it('normalizes summary RPC payloads and sorts ministries and groups in pt-PT order', () => {
+    const { summary, latestRecordDate } = normalizeSummaryRpcPayload({
+      totals: {
+        sent: 10,
+        answered: 6,
+        awaiting: 2,
+        overdue: 2,
+        excludedWithdrawn: 1,
+        excludedReturned: 0,
+        excludedUnsent: 0,
+        medianAnswerDays: 29,
+      },
+      byMinistry: [
+        {
+          entityName: 'Ministro das Infraestruturas',
+          sent: 4,
+          answered: 3,
+          awaiting: 1,
+          overdue: 0,
+          medianAnswerDays: 20,
+        },
+        {
+          entityName: 'Ministra da Saúde',
+          sent: 6,
+          answered: 3,
+          awaiting: 1,
+          overdue: 2,
+          medianAnswerDays: 35,
+        },
+      ],
+      byGroup: [
+        { group: 'PS', questions: 6 },
+        { group: 'IL', questions: 4 },
+      ],
+      unattributedEntityCount: 0,
+      latestRecordDate: '2026-12-28',
+    });
 
-  it('resolves the latest data date from sync_state or records', () => {
-    expect(resolveQuestionsDataDate(items, '2026-12-29T07:00:00Z')).toBe('2026-12-29');
-    expect(resolveQuestionsDataDate(items, null)).toBe('2026-12-20');
-    expect(resolveQuestionsDataDate([], null)).toBeNull();
+    expect(summary.byMinistry.map((m) => m.entityName)).toEqual([
+      'Ministra da Saúde',
+      'Ministro das Infraestruturas',
+    ]);
+    expect(summary.byGroup.map((g) => g.group)).toEqual(['IL', 'PS']);
+    expect(latestRecordDate).toBe('2026-12-28');
+    expect(resolveQuestionsDataDate(latestRecordDate, '2026-12-29T07:00:00Z')).toBe('2026-12-29');
+    expect(resolveQuestionsDataDate(latestRecordDate, null)).toBe('2026-12-28');
+    expect(resolveQuestionsDataDate(null, null)).toBeNull();
   });
 });
 
