@@ -30,6 +30,22 @@ Quando não há registos para um deputado, o site escreve **«sem dados»**. Nun
 
 **O que não mede:** o voto individual do deputado. O voto de cada pessoa só é público nas votações nominais, que são raras.
 
+### Registo de interesses e cargos
+
+**O que é:** a informação pública declarada por cada deputado sobre a sua atividade profissional e outros cargos ou funções (atuais ou anteriores), juntamente com as comissões, grupos de trabalho e subcomissões parlamentares que integra na legislatura atual.
+
+**Enquadramento legal:** o registo de interesses dos deputados está previsto na **Lei n.º 52/2019, de 31 de julho** (regime do exercício de funções por titulares de cargos políticos e altos cargos públicos) e no **Estatuto dos Deputados** (**Lei n.º 7/93, de 1 de março**, na sua redação atual).
+
+**De onde vem:** na XVII Legislatura, o Parlamento não publica um ficheiro autónomo de dados abertos de registo de interesses; a Declaração Única é entregue e consultável na [Entidade para a Transparência](https://entidadetransparencia.pt/). Na página de cada deputado mostramos apenas o que consta do ficheiro oficial de dados abertos do [Registo Biográfico](https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx) da Assembleia da República, tal como foi declarado e com ligação para o registo oficial. Como depende de atualização pelo próprio titular, a informação pode estar desatualizada.
+
+**O que mostramos:** atividade profissional declarada, cargos e funções declarados (com a indicação oficial de atuais ou anteriores) e participação em comissões, grupos de trabalho e subcomissões na legislatura atual (com indicação de membro efetivo ou suplente e eventual cargo no órgão). Quando não existe registo para um deputado, escrevemos **«sem dados»**.
+
+**O que deixamos de fora de propósito:**
+
+- Dados pessoais e familiares que não dizem respeito ao cargo público: data de nascimento, estado civil, nome de cônjuge ou familiares, morada e contactos. Estes campos são descartados na importação e nunca são guardados nem mostrados.
+- Elementos da Declaração Única que não constam dos dados abertos da Assembleia da República (como rendimentos ou património).
+- Qualquer contagem agregada por deputado ou partido, alertas ou juízos de valor. Cabe a quem lê tirar as suas próprias conclusões a partir do registo oficial.
+
 ## O que o site não mostra
 
 - **Intervenções por deputado.** O Parlamento só publica o total de intervenções em debates por partido. Dividir esse total em partes iguais pelos deputados seria uma estimativa, não uma contagem. O total aparece apenas ao nível do partido.
@@ -60,7 +76,7 @@ Todos os dados vêm de fontes públicas oficiais:
 
 | Fonte | Dados |
 |-------|-------|
-| **Dados abertos do Parlamento** | Deputados, partidos, círculos eleitorais, iniciativas, votações |
+| **Dados abertos do Parlamento** | Deputados, partidos, círculos eleitorais, iniciativas, votações, registo biográfico (cargos declarados, atividade profissional e comissões) |
 | **parlamento.pt** | Registos de presenças nas reuniões plenárias, biografias |
 
 Os dados são atualizados **diariamente** por um processo automático que consulta as fontes oficiais e volta a contar as presenças e as iniciativas.
