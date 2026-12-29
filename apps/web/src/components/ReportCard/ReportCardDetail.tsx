@@ -1,18 +1,8 @@
-import {
-  ArrowLeftRight,
-  Award,
-  Briefcase,
-  Clock,
-  Database,
-  ExternalLink,
-  Globe,
-  GraduationCap,
-  Info,
-  User,
-} from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { formatAttendanceRate } from '../../lib/deputyIndicators';
+import { HELP_TEXTS } from '../../lib/helpTexts';
 import type {
   DeputyDetail,
   DeputyPartyHistory,
@@ -20,37 +10,9 @@ import type {
   DeputyStatusHistory,
 } from '../../lib/supabase';
 import { DataSourceBadge } from '../DataSource';
-import { HELP_TEXTS, HelpTooltip } from '../ui/HelpTooltip';
+import { Section } from '../layout/Section';
+import { PartyMark } from '../PartyMark';
 import { AttendanceBreakdown } from './AttendanceBreakdown';
-
-function SourceIndicator({
-  sourceType,
-  sourceUrl,
-}: {
-  sourceType?: 'api' | 'scraper' | null;
-  sourceUrl?: string | null;
-}) {
-  const Icon = sourceType === 'api' ? Database : Globe;
-  return (
-    <span
-      className="inline-flex items-center gap-1 text-xs text-neutral-9 ml-2"
-      title={`Fonte: ${sourceType === 'api' ? 'API Parlamento' : 'Scraper'}`}
-    >
-      <Icon className="w-3 h-3" />
-      {sourceUrl && (
-        <a
-          href={sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-neutral-11"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <ExternalLink className="w-3 h-3" />
-        </a>
-      )}
-    </span>
-  );
-}
 
 interface ReportCardDetailProps {
   deputy: DeputyDetail;
@@ -59,6 +21,12 @@ interface ReportCardDetailProps {
     partyHistory: DeputyPartyHistory[];
     statusHistory: DeputyStatusHistory[];
   } | null;
+  /** Sits above the name, on the yellow cover. */
+  toolbar?: ReactNode;
+  /** Follows the indicators, in the main column. */
+  votes?: ReactNode;
+  /** Closes the side column. */
+  related?: ReactNode;
 }
 
 function formatDate(dateStr: string | null): string {
@@ -79,283 +47,257 @@ function IndicatorBlock({
 }: {
   testId: string;
   title: string;
-  help?: string;
+  help: string;
   value: string;
-  detail?: string;
+  detail: string;
   source: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <section data-testid={testId} className="p-4 bg-neutral-2 rounded-lg border border-neutral-4">
-      <h3 className="flex items-center gap-1 text-sm font-medium text-neutral-11 mb-1">
-        {title}
-        {help && <HelpTooltip content={help} />}
-      </h3>
-      <div className="text-3xl font-bold text-neutral-12">{value}</div>
-      {detail && <p className="text-sm text-neutral-11 mt-1">{detail}</p>}
+    <section
+      data-testid={testId}
+      className="flex flex-col gap-2 border-neutral-5 border-t py-5 first:border-t-0 first:pt-0"
+    >
+      <div className="flex items-baseline gap-3">
+        <h3 className="text-lg">{title}</h3>
+        <span className="leader" aria-hidden="true" />
+        <div className="type-narrow whitespace-nowrap font-bold text-3xl leading-none md:text-4xl">
+          {value}
+        </div>
+      </div>
+      <p>{detail}</p>
       {children}
-      <div className="mt-3">{source}</div>
+      <p className="max-w-[68ch] text-neutral-10 text-sm">{help}</p>
+      {source}
     </section>
   );
 }
 
-export function ReportCardDetail({ deputy, extendedInfo }: ReportCardDetailProps) {
+/** Entries with a period: a post, a party, a status. */
+function Periods({
+  items,
+}: {
+  items: { id: string; label: string; start: string | null; end: string | null }[];
+}) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.id} className="border-neutral-5 border-t py-2 first:border-t-0 first:pt-0">
+          <div className="font-semibold">{item.label}</div>
+          <div className="text-neutral-10 text-sm tabular-nums">
+            {formatDate(item.start)} - {formatDate(item.end)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ReportCardDetail({
+  deputy,
+  extendedInfo,
+  toolbar,
+  votes,
+  related,
+}: ReportCardDetailProps) {
   const attendanceRate = formatAttendanceRate(deputy);
   const officialUrl = deputy.biography_id
     ? `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${deputy.biography_id}`
     : null;
 
   return (
-    <div className="bg-neutral-1 rounded-xl shadow-lg overflow-hidden">
-      {/* Header */}
-      <div className="p-6 bg-linear-to-r from-accent-9 to-accent-11">
-        <div className="flex items-center gap-6">
-          {deputy.photo_url ? (
-            <img
-              data-testid="deputy-photo"
-              src={deputy.photo_url}
-              alt={deputy.short_name}
-              className="w-24 h-24 rounded-full object-cover border-4 border-monochrome-white shadow-lg bg-neutral-4"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/placeholder-avatar.svg';
-              }}
-            />
-          ) : (
-            <div className="w-24 h-24 rounded-full bg-neutral-5 border-4 border-monochrome-white shadow-lg flex items-center justify-center">
-              <span className="text-neutral-9 text-3xl">?</span>
-            </div>
-          )}
-          <div className="flex-1 text-monochrome-white">
-            <h1 className="text-2xl font-bold">{deputy.short_name}</h1>
-            <p className="text-accent-3">{deputy.name}</p>
-            <div className="flex items-center gap-3 mt-2">
-              {deputy.party_acronym && (
-                <Link
-                  to={`/partidos/${deputy.party_acronym.toLowerCase()}`}
-                  data-testid="party-badge"
-                  className="px-3 py-1 rounded-full text-sm font-medium bg-monochrome-white/20 hover:bg-monochrome-white/30 transition-colors"
-                >
-                  {deputy.party_acronym}
-                </Link>
-              )}
-              {deputy.district_name && (
-                <span className="text-accent-3">{deputy.district_name}</span>
-              )}
-            </div>
-            {officialUrl && (
-              <a
-                href={officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="official-profile-link"
-                className="inline-flex items-center gap-1 mt-3 text-sm underline hover:text-monochrome-white/80"
-              >
-                Ver perfil oficial no parlamento.pt
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-            {/* Biography badges */}
-            {(deputy.profession || deputy.education) && (
-              <div className="flex flex-wrap items-center gap-2 mt-3">
-                {deputy.profession && (
-                  <span className="flex items-center gap-1 px-2 py-1 rounded bg-monochrome-white/10 text-sm">
-                    <Briefcase className="w-3 h-3" />
-                    {deputy.profession}
-                  </span>
-                )}
-                {deputy.education && (
-                  <span className="flex items-center gap-1 px-2 py-1 rounded bg-monochrome-white/10 text-sm">
-                    <GraduationCap className="w-3 h-3" />
-                    {deputy.education}
-                  </span>
-                )}
+    <>
+      <header data-testid="deputy-header" className="bg-yellow pt-4 pb-7 text-ink md:pt-6 md:pb-9">
+        <div className="page-width flex flex-col gap-5">
+          {toolbar && <div className="flex items-center justify-between gap-4">{toolbar}</div>}
+
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-8">
+            {deputy.photo_url ? (
+              <img
+                data-testid="deputy-photo"
+                src={deputy.photo_url}
+                alt={deputy.short_name}
+                className="aspect-[4/5] w-28 shrink-0 bg-ink/10 object-cover object-top md:w-40"
+                onError={(e) => {
+                  const img = e.target as HTMLImageElement;
+                  if (!img.src.endsWith('/placeholder-avatar.svg')) {
+                    img.src = '/placeholder-avatar.svg';
+                  }
+                }}
+              />
+            ) : (
+              <div className="flex aspect-[4/5] w-28 shrink-0 items-center justify-center border-2 border-ink md:w-40">
+                <span className="font-bold text-4xl">?</span>
               </div>
             )}
-          </div>
-        </div>
-      </div>
 
-      {/* Indicators: separate facts, each with its source. No grade, no position. */}
-      <div className="p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-neutral-12">Atividade parlamentar</h2>
-
-        <IndicatorBlock
-          testId="attendance-metric"
-          title="Presenças em plenário"
-          help={HELP_TEXTS.attendance}
-          value={attendanceRate ?? 'sem dados'}
-          detail={
-            attendanceRate
-              ? `Presente em ${deputy.meetings_attended ?? 0} de ${deputy.meetings_total} reuniões plenárias`
-              : 'Ainda não há registos de presenças para este deputado.'
-          }
-          source={
-            <DataSourceBadge
-              sourceType="scraper"
-              label="Fonte: parlamento.pt, registo de presenças nas reuniões plenárias"
-              sourceUrl={officialUrl}
-            />
-          }
-        >
-          {attendanceRate && <AttendanceBreakdown deputyId={deputy.id} />}
-        </IndicatorBlock>
-
-        <IndicatorBlock
-          testId="proposals-metric"
-          title="Iniciativas"
-          help={HELP_TEXTS.proposals}
-          value={String(deputy.proposal_count)}
-          detail="Iniciativas legislativas em que é autor ou coautor."
-          source={
-            <DataSourceBadge
-              sourceType="api"
-              label="Fonte: parlamento.pt, dados abertos das iniciativas"
-              sourceUrl={officialUrl}
-            />
-          }
-        />
-
-        <IndicatorBlock
-          testId="party-votes-metric"
-          title={`Votações do partido${deputy.party_acronym ? ` (${deputy.party_acronym})` : ''}`}
-          help={HELP_TEXTS.partyVotes}
-          value={deputy.party_total_votes > 0 ? String(deputy.party_total_votes) : 'sem dados'}
-          detail={
-            deputy.party_total_votes > 0
-              ? `A favor: ${deputy.party_votes_favor} · Contra: ${deputy.party_votes_against} · Abstenção: ${deputy.party_votes_abstain}`
-              : 'Ainda não há votações registadas para este partido.'
-          }
-          source={
-            <DataSourceBadge
-              sourceType="api"
-              label="Fonte: parlamento.pt, votações por grupo parlamentar"
-            />
-          }
-        />
-      </div>
-
-      {/* Extended Info Section */}
-      {extendedInfo && (
-        <>
-          {/* Roles/Positions */}
-          {extendedInfo.roles.length > 0 && (
-            <div className="p-6 border-t border-neutral-5">
-              <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-accent-9" />
-                Cargos e Funcoes
-              </h2>
-              <div className="space-y-3">
-                {extendedInfo.roles.map((role) => (
-                  <div key={role.id} className="flex items-start gap-3 p-3 bg-neutral-2 rounded-lg">
-                    <Award className="w-4 h-4 text-accent-9 mt-0.5 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium text-neutral-12">{role.role_name}</div>
-                      <div className="text-sm text-neutral-11">
-                        {formatDate(role.start_date)} - {formatDate(role.end_date)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Party History */}
-          {extendedInfo.partyHistory.length > 1 && (
-            <div className="p-6 border-t border-neutral-5">
-              <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
-                <ArrowLeftRight className="w-5 h-5 text-warning-9" />
-                Histórico Partidário
-              </h2>
-              <div className="space-y-3">
-                {extendedInfo.partyHistory.map((party) => (
-                  <div
-                    key={party.id}
-                    className="flex items-center gap-3 p-3 bg-neutral-2 rounded-lg"
+            <div className="flex min-w-0 flex-col gap-2">
+              <h1 className="type-wide text-4xl md:text-6xl">{deputy.short_name}</h1>
+              <p>{deputy.name}</p>
+              <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-lg">
+                {deputy.party_acronym && (
+                  <Link
+                    to={`/partidos/${deputy.party_acronym.toLowerCase()}`}
+                    data-testid="party-badge"
+                    className="link font-semibold"
                   >
-                    <span className="px-2 py-1 bg-accent-3 text-accent-11 rounded text-sm font-medium">
-                      {party.party_acronym}
-                    </span>
-                    <div className="text-sm text-neutral-11">
-                      {formatDate(party.start_date)} - {formatDate(party.end_date)}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    <PartyMark acronym={deputy.party_acronym} color={deputy.party_color} />
+                  </Link>
+                )}
+                {deputy.district_name && <span>{deputy.district_name}</span>}
+              </p>
+              {(deputy.profession || deputy.education) && (
+                <p
+                  data-testid="deputy-background"
+                  className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm"
+                >
+                  {deputy.profession && <span>{deputy.profession}</span>}
+                  {deputy.education && <span>{deputy.education}</span>}
+                </p>
+              )}
+              {officialUrl && (
+                <a
+                  href={officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="official-profile-link"
+                  className="link inline-flex min-h-8 items-center gap-1 self-start text-sm"
+                >
+                  Ver perfil oficial no parlamento.pt
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                </a>
+              )}
             </div>
-          )}
-
-          {/* Status History */}
-          {extendedInfo.statusHistory.length > 0 && (
-            <div className="p-6 border-t border-neutral-5 bg-neutral-2">
-              <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-neutral-9" />
-                Histórico de Situação
-              </h2>
-              <div className="space-y-2">
-                {extendedInfo.statusHistory.map((status) => {
-                  const isActive = status.status.toLowerCase().includes('efetivo');
-                  const isSuspended = status.status.toLowerCase().includes('suspen');
-                  return (
-                    <div
-                      key={status.id}
-                      className="flex items-center gap-3 p-3 bg-neutral-1 rounded-lg"
-                    >
-                      <span
-                        className={`w-2 h-2 rounded-full ${
-                          isActive ? 'bg-success-9' : isSuspended ? 'bg-warning-9' : 'bg-neutral-9'
-                        }`}
-                      />
-                      <div className="flex-1">
-                        <span className="font-medium text-neutral-12">{status.status}</span>
-                      </div>
-                      <div className="text-sm text-neutral-11">
-                        {formatDate(status.start_date)} - {formatDate(status.end_date)}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {/* Biography Section */}
-      {deputy.bio_narrative && (
-        <div className="p-6 border-t border-neutral-5">
-          <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-2">
-            <User className="w-5 h-5 text-accent-9" />
-            <span className="flex items-center">
-              Biografia
-              <SourceIndicator sourceType="scraper" sourceUrl={deputy.biography_source_url} />
-            </span>
-          </h2>
-          <p className="text-neutral-11 text-sm leading-relaxed">{deputy.bio_narrative}</p>
-        </div>
-      )}
-
-      {/* Data Sources Footer */}
-      <div className="p-4 border-t border-neutral-5 bg-neutral-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-9">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <Database className="w-3 h-3" />
-              API: Dados base, votos
-            </span>
-            <span className="flex items-center gap-1">
-              <Globe className="w-3 h-3" />
-              Scraper: Presença, biografia
-            </span>
           </div>
-          {deputy.last_synced_at && (
-            <span className="flex items-center gap-1">
-              <Info className="w-3 h-3" />
-              Atualizado: {formatDate(deputy.last_synced_at)}
-            </span>
+        </div>
+      </header>
+
+      <div className="page-width grid gap-x-12 gap-y-10 pt-8 pb-16 md:pt-10 md:pb-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+        {/* Separate facts, each with its source. No grade, no position. */}
+        <div className="flex min-w-0 flex-col gap-10">
+          <Section title="Atividade parlamentar">
+            <div>
+              <IndicatorBlock
+                testId="attendance-metric"
+                title="Presenças em plenário"
+                help={HELP_TEXTS.attendance}
+                value={attendanceRate ?? 'sem dados'}
+                detail={
+                  attendanceRate
+                    ? `Presente em ${deputy.meetings_attended ?? 0} de ${deputy.meetings_total} reuniões plenárias`
+                    : 'Ainda não há registos de presenças para este deputado.'
+                }
+                source={
+                  <DataSourceBadge
+                    label="Fonte: parlamento.pt, registo de presenças nas reuniões plenárias"
+                    sourceUrl={officialUrl}
+                  />
+                }
+              >
+                {attendanceRate && <AttendanceBreakdown deputyId={deputy.id} />}
+              </IndicatorBlock>
+
+              <IndicatorBlock
+                testId="proposals-metric"
+                title="Iniciativas"
+                help={HELP_TEXTS.proposals}
+                value={String(deputy.proposal_count)}
+                detail="Iniciativas legislativas em que é autor ou coautor."
+                source={
+                  <DataSourceBadge
+                    label="Fonte: parlamento.pt, dados abertos das iniciativas"
+                    sourceUrl={officialUrl}
+                  />
+                }
+              />
+
+              <IndicatorBlock
+                testId="party-votes-metric"
+                title={`Votações do partido${deputy.party_acronym ? ` (${deputy.party_acronym})` : ''}`}
+                help={HELP_TEXTS.partyVotes}
+                value={
+                  deputy.party_total_votes > 0 ? String(deputy.party_total_votes) : 'sem dados'
+                }
+                detail={
+                  deputy.party_total_votes > 0
+                    ? `A favor: ${deputy.party_votes_favor} · Contra: ${deputy.party_votes_against} · Abstenção: ${deputy.party_votes_abstain}`
+                    : 'Ainda não há votações registadas para este partido.'
+                }
+                source={
+                  <DataSourceBadge label="Fonte: parlamento.pt, votações por grupo parlamentar" />
+                }
+              />
+            </div>
+          </Section>
+          {votes}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-10">
+          {extendedInfo && extendedInfo.roles.length > 0 && (
+            <Section title="Cargos e Funções">
+              <Periods
+                items={extendedInfo.roles.map((r) => ({
+                  id: r.id,
+                  label: r.role_name,
+                  start: r.start_date,
+                  end: r.end_date,
+                }))}
+              />
+            </Section>
           )}
+
+          {extendedInfo && extendedInfo.partyHistory.length > 1 && (
+            <Section title="Histórico Partidário">
+              <Periods
+                items={extendedInfo.partyHistory.map((p) => ({
+                  id: p.id,
+                  label: p.party_acronym,
+                  start: p.start_date,
+                  end: p.end_date,
+                }))}
+              />
+            </Section>
+          )}
+
+          {extendedInfo && extendedInfo.statusHistory.length > 0 && (
+            <Section title="Histórico de Situação">
+              <Periods
+                items={extendedInfo.statusHistory.map((s) => ({
+                  id: s.id,
+                  label: s.status,
+                  start: s.start_date,
+                  end: s.end_date,
+                }))}
+              />
+            </Section>
+          )}
+
+          {deputy.bio_narrative && (
+            <Section title="Biografia">
+              <p className="max-w-[70ch]">{deputy.bio_narrative}</p>
+              {deputy.biography_source_url && (
+                <div className="mt-3">
+                  <DataSourceBadge
+                    label="Biografia no parlamento.pt"
+                    sourceUrl={deputy.biography_source_url}
+                  />
+                </div>
+              )}
+            </Section>
+          )}
+
+          {related}
+
+          <div
+            data-testid="data-sources"
+            className="border-neutral-5 border-t pt-3 text-neutral-10 text-sm"
+          >
+            <p>Dados base e votações: dados abertos do Parlamento.</p>
+            <p>Presenças e biografia: páginas do parlamento.pt.</p>
+            {deputy.last_synced_at && <p>Atualizado: {formatDate(deputy.last_synced_at)}</p>}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

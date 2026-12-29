@@ -123,7 +123,7 @@ describe('ReportCardDetail', () => {
 
         // The party acronym should not appear in the header badge area
         // Note: party_acronym might still appear in other sections (Party Voting), so we check the header specifically
-        const header = document.querySelector('.bg-linear-to-r');
+        const header = screen.getByTestId('deputy-header');
         expect(header?.textContent).not.toContain('PS');
       });
     });
@@ -214,15 +214,9 @@ describe('ReportCardDetail', () => {
           education: null,
         });
 
-        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
+        renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        // The biography badges wrapper should not exist
-        const header = container.querySelector('.bg-linear-to-r');
-
-        // The only flex-wrap in header should be for party/district, not biography badges
-        // Biography badges have a specific mt-3 class
-        const biographyBadges = header?.querySelector('.mt-3.flex.flex-wrap');
-        expect(biographyBadges).toBeNull();
+        expect(screen.queryByTestId('deputy-background')).toBeNull();
       });
     });
 
@@ -366,7 +360,7 @@ describe('ReportCardDetail', () => {
         renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // None of the extended info sections should be rendered
-        expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
+        expect(screen.queryByText('Cargos e Funções')).toBeNull();
         expect(screen.queryByText('Histórico Partidário')).toBeNull();
         expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
@@ -377,7 +371,7 @@ describe('ReportCardDetail', () => {
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={null} />);
 
         // None of the extended info sections should be rendered
-        expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
+        expect(screen.queryByText('Cargos e Funções')).toBeNull();
         expect(screen.queryByText('Histórico Partidário')).toBeNull();
         expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
@@ -392,7 +386,7 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
-        expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
+        expect(screen.getByText('Cargos e Funções')).toBeTruthy();
       });
 
       it('should NOT render roles section when roles array is empty', () => {
@@ -403,7 +397,7 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
-        expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
+        expect(screen.queryByText('Cargos e Funções')).toBeNull();
       });
 
       it('should display role name for each role', () => {
@@ -623,67 +617,22 @@ describe('ReportCardDetail', () => {
         expect(screen.getByText('Suspenso')).toBeTruthy();
       });
 
-      it('should apply correct color indicator for "Efetivo" status', () => {
-        const deputy = createMockDeputyDetail();
-        const extendedInfo = createMockExtendedInfo({
-          statusHistory: [createMockDeputyStatusHistory({ status: 'Efetivo' })],
-        });
-
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
-        );
-
-        // The "Efetivo" status should have a green (success) indicator
-        const statusIndicator = container.querySelector('.bg-success-9');
-        expect(statusIndicator).toBeTruthy();
-      });
-
-      it('should apply correct color indicator for "Suspenso" status', () => {
-        const deputy = createMockDeputyDetail();
-        const extendedInfo = createMockExtendedInfo({
-          statusHistory: [createMockDeputyStatusHistory({ status: 'Suspenso' })],
-        });
-
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
-        );
-
-        // The "Suspenso" status should have a yellow (warning) indicator
-        const statusIndicator = container.querySelector('.bg-warning-9');
-        expect(statusIndicator).toBeTruthy();
-      });
-
-      it('should apply neutral color indicator for other status types', () => {
-        const deputy = createMockDeputyDetail();
-        const extendedInfo = createMockExtendedInfo({
-          statusHistory: [createMockDeputyStatusHistory({ status: 'Renunciou' })],
-        });
-
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
-        );
-
-        // Other statuses should have a neutral indicator
-        const statusIndicator = container.querySelector('.bg-neutral-9');
-        expect(statusIndicator).toBeTruthy();
-      });
-
-      it('should handle case-insensitive status matching for color indicators', () => {
+      it('mostra cada situação por palavras, sem a colorir', () => {
         const deputy = createMockDeputyDetail();
         const extendedInfo = createMockExtendedInfo({
           statusHistory: [
-            createMockDeputyStatusHistory({ id: 'sh-1', status: 'EFETIVO' }),
-            createMockDeputyStatusHistory({ id: 'sh-2', status: 'suspenso temporariamente' }),
+            createMockDeputyStatusHistory({ id: 'sh-1', status: 'Efetivo' }),
+            createMockDeputyStatusHistory({ id: 'sh-2', status: 'Suspenso' }),
+            createMockDeputyStatusHistory({ id: 'sh-3', status: 'Renunciou' }),
           ],
         });
 
-        const { container } = renderWithRouter(
-          <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
-        );
+        renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
-        // Both should use the correct color indicators despite case differences
-        expect(container.querySelector('.bg-success-9')).toBeTruthy();
-        expect(container.querySelector('.bg-warning-9')).toBeTruthy();
+        const classes = ['Efetivo', 'Suspenso', 'Renunciou'].map(
+          (status) => screen.getByText(status).className
+        );
+        expect(new Set(classes).size).toBe(1);
       });
     });
 
@@ -702,7 +651,7 @@ describe('ReportCardDetail', () => {
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // All sections should be rendered
-        expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
+        expect(screen.getByText('Cargos e Funções')).toBeTruthy();
         expect(screen.getByText('Histórico Partidário')).toBeTruthy();
         expect(screen.getByText('Histórico de Situação')).toBeTruthy();
 
@@ -727,7 +676,7 @@ describe('ReportCardDetail', () => {
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Only party history should be rendered
-        expect(screen.queryByText('Cargos e Funcoes')).toBeNull();
+        expect(screen.queryByText('Cargos e Funções')).toBeNull();
         expect(screen.getByText('Histórico Partidário')).toBeTruthy();
         expect(screen.queryByText('Histórico de Situação')).toBeNull();
       });
@@ -743,7 +692,7 @@ describe('ReportCardDetail', () => {
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
         // Roles and status history should render, but not party history
-        expect(screen.getByText('Cargos e Funcoes')).toBeTruthy();
+        expect(screen.getByText('Cargos e Funções')).toBeTruthy();
         expect(screen.queryByText('Histórico Partidário')).toBeNull();
         expect(screen.getByText('Histórico de Situação')).toBeTruthy();
       });
@@ -865,16 +814,9 @@ describe('ReportCardDetail', () => {
 
         // Find the biography section
         const biographyHeading = screen.getByText('Biografia');
-        const biographyContainer = biographyHeading.closest('div');
+        const biographyContainer = biographyHeading.closest('section');
 
-        // Check that there is no external link in this section
-        // The SourceIndicator should not render the <a> element when sourceUrl is null
-        const sourceIndicatorSpan = biographyContainer?.querySelector('.text-xs.text-neutral-9');
-        if (sourceIndicatorSpan) {
-          // Should not have an anchor inside
-          const anchor = sourceIndicatorSpan.querySelector('a');
-          expect(anchor).toBeNull();
-        }
+        expect(biographyContainer?.querySelector('a')).toBeNull();
       });
     });
   });
@@ -887,9 +829,11 @@ describe('ReportCardDetail', () => {
         renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Footer should contain API source description
-        expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
+        expect(
+          screen.getByText('Dados base e votações: dados abertos do Parlamento.')
+        ).toBeTruthy();
         // Footer should contain Scraper source description
-        expect(screen.getByText('Scraper: Presença, biografia')).toBeTruthy();
+        expect(screen.getByText('Presenças e biografia: páginas do parlamento.pt.')).toBeTruthy();
       });
 
       it('should render footer even for minimal deputy', () => {
@@ -897,8 +841,10 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
-        expect(screen.getByText('Scraper: Presença, biografia')).toBeTruthy();
+        expect(
+          screen.getByText('Dados base e votações: dados abertos do Parlamento.')
+        ).toBeTruthy();
+        expect(screen.getByText('Presenças e biografia: páginas do parlamento.pt.')).toBeTruthy();
       });
     });
 
@@ -949,32 +895,6 @@ describe('ReportCardDetail', () => {
       });
     });
 
-    describe('Footer structure', () => {
-      it('should have proper footer styling with bg-neutral-2', () => {
-        const deputy = createMockDeputyDetail();
-
-        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
-
-        // Find the footer element
-        const footer = container.querySelector('.bg-neutral-2.p-4.border-t.border-neutral-5');
-        expect(footer).toBeTruthy();
-      });
-
-      it('should contain both source icons (Database and Globe)', () => {
-        const deputy = createMockDeputyDetail();
-
-        const { container } = renderWithRouter(<ReportCardDetail deputy={deputy} />);
-
-        // Find footer and check for both icon types (both Database and Globe should be present)
-        const footer = container.querySelector('.p-4.border-t.border-neutral-5.bg-neutral-2');
-        expect(footer).toBeTruthy();
-
-        // Both icons should render as SVG elements with specific classes
-        const svgIcons = footer?.querySelectorAll('svg');
-        expect(svgIcons?.length).toBeGreaterThanOrEqual(2);
-      });
-    });
-
     describe('Integration with minimal deputy', () => {
       it('should render footer but without Atualizado for minimal deputy', () => {
         const deputy = createMinimalDeputy();
@@ -982,8 +902,10 @@ describe('ReportCardDetail', () => {
         renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
         // Footer sources should still render
-        expect(screen.getByText('API: Dados base, votos')).toBeTruthy();
-        expect(screen.getByText('Scraper: Presença, biografia')).toBeTruthy();
+        expect(
+          screen.getByText('Dados base e votações: dados abertos do Parlamento.')
+        ).toBeTruthy();
+        expect(screen.getByText('Presenças e biografia: páginas do parlamento.pt.')).toBeTruthy();
 
         // But Atualizado should not render since last_synced_at is null
         expect(screen.queryByText(/Atualizado:/)).toBeNull();

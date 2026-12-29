@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectNoScoreLanguage } from '@/test/scoreLanguage';
-import { HELP_TEXTS } from './HelpTooltip';
+import { HELP_TEXTS } from './helpTexts';
 
 describe('HELP_TEXTS', () => {
   it('explica cada indicador que o site mostra', () => {

@@ -53,6 +53,6 @@ describe('ShareableCard', () => {
   it('diz para onde levar o QR code da ficha', () => {
     renderCard();
 
-    expect(screen.getByText('Escaneia para ver mais')).toBeTruthy();
+    expect(screen.getByText('Lê o código para ver mais')).toBeTruthy();
   });
 });
