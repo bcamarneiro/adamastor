@@ -1,0 +1,632 @@
+[
+  {
+    "Assunto": "Situações habitacionais afetadas pela tempestade Kristin continuam sem resposta seis meses depois",
+    "Autores": [
+      {
+        "GP": "PS",
+        "idCadastro": "5600",
+        "nome": "Ana Costa"
+      },
+      {
+        "GP": "PS",
+        "idCadastro": "8165",
+        "nome": "João Silva"
+      }
+    ],
+    "DataEnvio": "2026-08-17",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2026-08-17",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Estrutura de Missão Recuperar a Região Centro",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2026-08-15",
+    "Ficheiro": "",
+    "Fundamentacao": null,
+    "Id": "231215",
+    "Legislatura": "XVII",
+    "Nr": "44",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "EI",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Requerimento"
+  },
+  {
+    "Assunto": "Indemnização dos prejuízos causados pelo Lobo na Serra do Gerês",
+    "Autores": [
+      {
+        "GP": "PCP",
+        "idCadastro": "817",
+        "nome": "Maria Pereira"
+      }
+    ],
+    "DataEnvio": "2025-06-26",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2025-06-26",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministra do Ambiente e Energia",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": [
+          {
+            "dataResposta": "2025-07-24",
+            "docRemetida": null,
+            "entidade": "Ministra do Ambiente e Energia",
+            "ficheiro": "",
+            "ficheiroComTipo": null,
+            "publicacao": null
+          }
+        ],
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2025-06-25",
+    "Ficheiro": "",
+    "Fundamentacao": null,
+    "Id": "187797",
+    "Legislatura": "XVII",
+    "Nr": "50",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Recrutamento de trabalhadores na Administração Pública",
+    "Autores": [
+      {
+        "GP": "PS",
+        "idCadastro": "6870",
+        "nome": "Pedro Marques"
+      },
+      {
+        "GP": "PS",
+        "idCadastro": "6706",
+        "nome": "Carla Mendes"
+      },
+      {
+        "GP": "PS",
+        "idCadastro": "7888",
+        "nome": "Rui Oliveira"
+      },
+      {
+        "GP": "PS",
+        "idCadastro": "6187",
+        "nome": "Sofia Alves"
+      }
+    ],
+    "DataEnvio": "2025-09-18",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2025-09-18",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministro de Estado e das Finanças",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": [
+          {
+            "dataResposta": "2025-10-28",
+            "docRemetida": null,
+            "entidade": "Ministro de Estado e das Finanças",
+            "ficheiro": "",
+            "ficheiroComTipo": [
+              {
+                "tipo": "Resposta",
+                "url": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a465454433877596a646d4d7a49784e6930334d7a466b4c5451344e5455744f4467325a4331685a6a597a4e5745774d7a566d4f5759756347526d&fich=0b7f3216-731d-4855-886d-af635a035f9f.pdf&Inline=true"
+              }
+            ],
+            "publicacao": null
+          }
+        ],
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2025-09-18",
+    "Ficheiro": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a4654544339685a6a63345a6a5a684f4330344d4445774c5452695a6a41744f574a6a4f53316c4d4751774d6d4e694e5746684f5459756347526d&fich=af78f6a8-8010-4bf0-9bc9-e0d02cb5aa96.pdf&Inline=true",
+    "Fundamentacao": null,
+    "Id": "188190",
+    "Legislatura": "XVII",
+    "Nr": "420",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Reposição da justiça e equidade no tratamento dado às Regiões Autónomas portuguesas no âmbito do POSEI",
+    "Autores": [
+      {
+        "GP": "PS",
+        "idCadastro": "8986",
+        "nome": "Tiago Ferreira"
+      }
+    ],
+    "DataEnvio": "2025-07-09",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2025-07-09",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministro da Agricultura e Mar",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": [
+          {
+            "dataResposta": "2025-12-03",
+            "docRemetida": null,
+            "entidade": "Ministro da Agricultura e Mar",
+            "ficheiro": "",
+            "ficheiroComTipo": null,
+            "publicacao": null
+          }
+        ],
+        "retirado": "S"
+      }
+    ],
+    "DtEntrada": "2025-07-07",
+    "Ficheiro": "",
+    "Fundamentacao": null,
+    "Id": "187852",
+    "Legislatura": "XVII",
+    "Nr": "103",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Sobre a situação da Liga dos Amigos do Hospital Garcia de Orta",
+    "Autores": [
+      {
+        "GP": "PCP",
+        "idCadastro": "4197",
+        "nome": "Inês Santos"
+      }
+    ],
+    "DataEnvio": "2026-07-07",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2026-07-07",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": "S",
+        "nomeEntidade": "Ministra da Saúde",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2026-07-07",
+    "Ficheiro": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a46545443387a4e44566b4e7a41774d6931684d54457a4c5452694f546374596a6b354e5330315954517859544a6d4f475a6d595749756347526d&fich=345d7002-a113-4b97-b995-5a41a2f8ffab.pdf&Inline=true",
+    "Fundamentacao": null,
+    "Id": "210207",
+    "Legislatura": "XVII",
+    "Nr": "2105",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Levantamento de necessidades em matéria de Registo Civil e suprimento de insuficiências na Região Autónoma dos Açores",
+    "Autores": [
+      {
+        "GP": "PCP",
+        "idCadastro": "4197",
+        "nome": "Inês Santos"
+      }
+    ],
+    "DataEnvio": "2025-07-21",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2025-07-21",
+        "dataProrrogacao": "2025-07-29",
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministra da Justiça",
+        "prazoProrrogacao": "30",
+        "prorrogado": "S",
+        "reenviado": null,
+        "respostas": [
+          {
+            "dataResposta": "2025-09-22",
+            "docRemetida": null,
+            "entidade": "Ministra da Justiça",
+            "ficheiro": "",
+            "ficheiroComTipo": null,
+            "publicacao": null
+          }
+        ],
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2025-07-19",
+    "Ficheiro": "",
+    "Fundamentacao": null,
+    "Id": "187932",
+    "Legislatura": "XVII",
+    "Nr": "179",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Duração dos processos de inventário em que sejam interessados menores e funcionamento do sistema de acesso ao direito",
+    "Autores": [
+      {
+        "GP": "BE",
+        "idCadastro": "7040",
+        "nome": "Miguel Ribeiro"
+      }
+    ],
+    "DataEnvio": "2026-08-31",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2026-08-31",
+        "dataProrrogacao": "2026-09-30",
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministra da Justiça",
+        "prazoProrrogacao": "45",
+        "prorrogado": "S",
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2026-08-28",
+    "Ficheiro": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a4654544338314f5745304f5456694f43316d4e6d4e6c4c545132596d4d74595749354d7930784e6d55774e5455774e6a59354f4463756347526d&fich=59a495b8-f6ce-46bc-ab93-16e055066987.pdf&Inline=true",
+    "Fundamentacao": null,
+    "Id": "231279",
+    "Legislatura": "XVII",
+    "Nr": "2530",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Redução do contingente da Marinha na Região Autónoma da Madeira e implicações na monitorização da Zona Económica Exclusiva.",
+    "Autores": [
+      {
+        "GP": "CH",
+        "idCadastro": "7336",
+        "nome": "Beatriz Gomes"
+      },
+      {
+        "GP": "CH",
+        "idCadastro": "8778",
+        "nome": "Diogo Martins"
+      },
+      {
+        "GP": "CH",
+        "idCadastro": "8736",
+        "nome": "Cláudia Rocha"
+      },
+      {
+        "GP": "CH",
+        "idCadastro": "7373",
+        "nome": "Nuno Carvalho"
+      }
+    ],
+    "DataEnvio": "2025-11-25",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2025-11-25",
+        "dataProrrogacao": "2025-12-23",
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministro da Defesa Nacional",
+        "prazoProrrogacao": null,
+        "prorrogado": "S",
+        "reenviado": null,
+        "respostas": [
+          {
+            "dataResposta": "2026-01-21",
+            "docRemetida": null,
+            "entidade": "Ministro da Defesa Nacional",
+            "ficheiro": "",
+            "ficheiroComTipo": [
+              {
+                "tipo": "Resposta",
+                "url": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a4654544338344e6a68685a6a4d304d79316b4e324a6a4c54526d4d5455744f444a6d4d43307a59546b344e7a68694f4745774f5449756347526d&fich=868af343-d7bc-4f15-82f0-3a9878b8a092.pdf&Inline=true"
+              }
+            ],
+            "publicacao": null
+          }
+        ],
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2025-11-25",
+    "Ficheiro": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a465454433968596d51794f545a684f53316c4d5445324c5451775a546b74596d4e6d4d43316a5a57526c5a444d305a5445345a4459756347526d&fich=abd296a9-e116-40e9-bcf0-ceded34e18d6.pdf&Inline=true",
+    "Fundamentacao": null,
+    "Id": "188640",
+    "Legislatura": "XVII",
+    "Nr": "651",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Envolvimento do Laboratório Nacional de Engenharia Civil (LNEC) na identificação das infraestruturas nacionais de dupla utilização (civis e militares)",
+    "Autores": [
+      {
+        "GP": "IL",
+        "idCadastro": "8246",
+        "nome": "Helena Lopes"
+      },
+      {
+        "GP": "IL",
+        "idCadastro": "7343",
+        "nome": "Ana Costa 2"
+      },
+      {
+        "GP": "IL",
+        "idCadastro": "7339",
+        "nome": "João Silva 2"
+      },
+      {
+        "GP": "IL",
+        "idCadastro": "8343",
+        "nome": "Maria Pereira 2"
+      }
+    ],
+    "DataEnvio": "2026-03-23",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2026-03-23",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministro das Infraestruturas e Habitação",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      },
+      {
+        "dataEnvio": null,
+        "dataProrrogacao": "2026-04-15",
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministro das Infraestruturas e Habitação",
+        "prazoProrrogacao": "30",
+        "prorrogado": "S",
+        "reenviado": null,
+        "respostas": [
+          {
+            "dataResposta": "2026-05-15",
+            "docRemetida": null,
+            "entidade": "Ministro das Infraestruturas e Habitação",
+            "ficheiro": "",
+            "ficheiroComTipo": [
+              {
+                "tipo": "Resposta",
+                "url": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a4654544338345a4467774f5445304d4330355a4749354c54526a4f54497459575531596931684d54417a596d59344e7a6777597a55756347526d&fich=8d809140-9db9-4c92-ae5b-a103bf8780c5.pdf&Inline=true"
+              }
+            ],
+            "publicacao": null
+          }
+        ],
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2026-03-20",
+    "Ficheiro": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a46545443387a5a54557a4e445532597931684e57466a4c5451334d6a6b744f4441304d693035593256694f446c6c4e3251775a4459756347526d&fich=3e53456c-a5ac-4729-8042-9ceb89e7d0d6.pdf&Inline=true",
+    "Fundamentacao": null,
+    "Id": "209282",
+    "Legislatura": "XVII",
+    "Nr": "1237",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Processo de infração da Comissão Europeia contra Portugal por falhas na proteção de golfinhos e outros cetáceos face às capturas acidentais na pesca",
+    "Autores": [
+      {
+        "GP": "PAN",
+        "idCadastro": "6864",
+        "nome": "Pedro Marques 2"
+      },
+      {
+        "GP": "PCP",
+        "idCadastro": "4197",
+        "nome": "Inês Santos"
+      }
+    ],
+    "DataEnvio": "2026-10-20",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2026-10-20",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministro da Agricultura e Mar",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": [
+          {
+            "dataResposta": "2026-11-23",
+            "docRemetida": null,
+            "entidade": "Ministro da Agricultura e Mar",
+            "ficheiro": "",
+            "ficheiroComTipo": [
+              {
+                "tipo": "Resposta",
+                "url": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a4a545443387a4e446c6c4d7a49314f4330354e6a6b304c5451344e5449744f574d784d693078595467314e54566b4f4759784e5751756347526d&fich=349e3258-9694-4852-9c12-1a8555d8f15d.pdf&Inline=true"
+              }
+            ],
+            "publicacao": null
+          }
+        ],
+        "retirado": null
+      },
+      {
+        "dataEnvio": "2026-10-20",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministro das Infraestruturas e Habitação",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      },
+      {
+        "dataEnvio": "2026-10-20",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": null,
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      },
+      {
+        "dataEnvio": "2026-10-20",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": null,
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2026-10-20",
+    "Ficheiro": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a4a545443396a4e574a6a4e7a526a5953316d4d6a4e684c5451774f54597459575a6a5a69316a4e4456684e6a67794e6a4d314e4451756347526d&fich=c5bc74ca-f23a-4096-afcf-c45a68263544.pdf&Inline=true",
+    "Fundamentacao": null,
+    "Id": "231888",
+    "Legislatura": "XVII",
+    "Nr": "255",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "2",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Incumprimentos laborais da Lucena & Lucena com as trabalhadoras da limpeza da Universidade Técnica do Porto",
+    "Autores": [
+      {
+        "GP": "BE",
+        "idCadastro": "7040",
+        "nome": "Miguel Ribeiro"
+      }
+    ],
+    "DataEnvio": "2026-12-16",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2026-12-16",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministra do Trabalho, Solidariedade e Segurança Social",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2026-12-15",
+    "Ficheiro": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c305276593356745a57353062334e515a584a6e6457353059584e535a5846315a584a70625756756447397a4c7a4a54544338784d6d49324d7a42694d79316a4e7a42684c5451304e6d59744f5455784e6930334e6d55354d6a566a596d466b5a5449756347526d&fich=12b630b3-c70a-446f-9516-76e925cbade2.pdf&Inline=true",
+    "Fundamentacao": null,
+    "Id": "232289",
+    "Legislatura": "XVII",
+    "Nr": "634",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "2",
+    "Tipo": "Pergunta"
+  },
+  {
+    "Assunto": "Alteração do Protocolo de cooperação estratégica para expropriação dos terrenos no âmbito da construção das acessibilidades do Novo Hospital Central do Alentejo",
+    "Autores": [
+      {
+        "GP": "PCP",
+        "idCadastro": "4197",
+        "nome": "Inês Santos"
+      }
+    ],
+    "DataEnvio": "2025-07-23",
+    "Destinatarios": [
+      {
+        "dataEnvio": "2025-07-23",
+        "dataProrrogacao": null,
+        "dataReenvio": null,
+        "devolvido": null,
+        "nomeEntidade": "Ministra da Saúde",
+        "prazoProrrogacao": null,
+        "prorrogado": null,
+        "reenviado": null,
+        "respostas": null,
+        "retirado": null
+      }
+    ],
+    "DtEntrada": "2025-07-22",
+    "Ficheiro": "",
+    "Fundamentacao": null,
+    "Id": "187946",
+    "Legislatura": "XVII",
+    "Nr": "193",
+    "Observacoes": null,
+    "Publicacao": null,
+    "ReqTipo": "AC",
+    "RespostasSPerguntas": null,
+    "Sessao": "1",
+    "Tipo": "Pergunta"
+  }
+]

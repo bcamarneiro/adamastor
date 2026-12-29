@@ -11,6 +11,8 @@ import { transformDistricts } from './districts.js';
 import { transformInitiatives, upsertPartyVotes } from './initiatives.js';
 import { detectLegislatureFromData } from './legislature-detection.js';
 import { transformParties } from './parties.js';
+import { transformGovernmentQuestions } from './questions.js';
+import { parseJsonWithBom } from './questions-helpers.js';
 import {
   recalculateAllStats,
   updateDeputyInterventionCounts,
@@ -32,10 +34,13 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log('📂 Loading data files...\n');
   const loadStart = Date.now();
 
-  const [infoBase, iniciativas, atividades] = await Promise.all([
+  const [infoBase, iniciativas, atividades, requerimentos] = await Promise.all([
     readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
+    readFile(`${snapshotPath}/requerimentos.json`, 'utf8')
+      .then((text) => parseJsonWithBom<unknown[]>(text))
+      .catch(() => null),
   ]);
 
   console.log(
@@ -43,6 +48,9 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   );
   console.log(`  iniciativas: ${iniciativas.length} initiatives`);
   console.log(`  atividades: ${atividades.Debates?.length || 0} debates`);
+  console.log(
+    `  requerimentos: ${Array.isArray(requerimentos) ? `${requerimentos.length} records` : 'not present in snapshot'}`
+  );
   console.log(`  ⏱️  Files loaded in ${((Date.now() - loadStart) / 1000).toFixed(1)}s\n`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -181,6 +189,21 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
           `  ✅ Biographies complete (${result.scraped} scraped, ${result.skipped} skipped)`
         );
         return { processed: result.scraped, failed: 0 };
+      },
+      { critical: false }
+    ),
+
+    // Task 5: Government Questions (Perguntas ao Governo)
+    runStep(
+      'Government Questions',
+      async () => {
+        if (!requerimentos) {
+          console.log('  ⊘ Skipping government questions (requerimentos.json absent in snapshot)');
+          return { processed: 0, failed: 0 };
+        }
+        console.log('  ❓ Starting government questions transform...');
+        const result = await transformGovernmentQuestions(requerimentos, deputyMaps.byCadastroId);
+        return { processed: result.questionsUpserted, failed: result.failedBatches };
       },
       { critical: false }
     ),
