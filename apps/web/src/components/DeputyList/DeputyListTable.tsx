@@ -43,7 +43,7 @@ function DeputyRow({ deputy }: { deputy: DeputyListItem }) {
               {deputy.district_name && <span>{deputy.district_name}</span>}
             </span>
           </span>
-          <span className="leader" />
+          <span className="leader max-sm:hidden" />
         </span>
         <span className="sr-only">Presenças: </span>
         <span

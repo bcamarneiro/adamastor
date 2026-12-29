@@ -9,6 +9,18 @@ interface LetterIndexProps<T> {
   renderItem: (item: T) => ReactNode;
 }
 
+/** A guide word. On a phone only the first name fits. */
+function GuideWord({ name }: { name: string }) {
+  const [first, ...rest] = name.split(' ');
+
+  return (
+    <>
+      {first}
+      {rest.length > 0 && <span className="max-sm:hidden"> {rest.join(' ')}</span>}
+    </>
+  );
+}
+
 const anchor = (letter: string) => `letra-${letter}`;
 
 /**
@@ -63,7 +75,13 @@ export function LetterIndex<T>({ groups, nameOf, captions, renderItem }: LetterI
                   <h2 className="flex min-w-0 items-baseline gap-3">
                     <span className="type-wide text-4xl leading-none">{letter}</span>
                     <span className="type-narrow truncate font-semibold text-sm">
-                      {first === last ? first : `${first} – ${last}`}
+                      <GuideWord name={first} />
+                      {first !== last && (
+                        <>
+                          {' – '}
+                          <GuideWord name={last} />
+                        </>
+                      )}
                     </span>
                   </h2>
                   {captions}

@@ -224,7 +224,10 @@ export function ReportCardDetail({
                     : 'Ainda não há votações registadas para este partido.'
                 }
                 source={
-                  <DataSourceBadge label="Fonte: parlamento.pt, votações por grupo parlamentar" />
+                  <DataSourceBadge
+                    label="Fonte: parlamento.pt, votações por grupo parlamentar"
+                    sourceUrl="https://www.parlamento.pt/Cidadania/Paginas/DAIniciativas.aspx"
+                  />
                 }
               />
             </div>

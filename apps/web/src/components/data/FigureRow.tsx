@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom';
 import { signaturesLabel } from '@/lib/deputyIndicators';
 
 const column = 'md:w-28 md:shrink-0 md:text-right';
+// On a phone the words go under every figure, so all rows have the same height.
+const attendanceColumn =
+  'max-md:flex max-md:flex-col-reverse max-md:justify-end md:w-36 md:shrink-0 md:text-right';
+const attendanceLabel = 'max-md:text-sm max-md:lowercase md:sr-only';
 
 interface FigureRowProps {
   to: string;
@@ -53,22 +57,30 @@ export function FigureRow({
         {detail && <span className="min-w-0 text-sm">{detail}</span>}
         <span className="leader max-md:hidden" />
       </span>
-      <span className="mt-1 flex flex-wrap gap-x-4 md:mt-0 md:gap-x-0 md:text-lg">
+      <span className="mt-1 grid grid-cols-3 gap-x-3 md:mt-0 md:flex md:gap-x-0 md:text-lg">
         <span data-testid="deputy-count" className={column}>
           <span className="font-semibold">{deputies}</span>
-          <span className="md:sr-only"> {deputiesLabel}</span>
+          <span className="max-md:block max-md:text-sm md:sr-only"> {deputiesLabel}</span>
         </span>
         <span data-testid="total-signatures" className={column}>
           <span className="font-semibold">{signatures}</span>
-          <span className="md:sr-only"> {signaturesLabel(signatures)}</span>
+          <span className="max-md:block max-md:text-sm md:sr-only">
+            {' '}
+            {signaturesLabel(signatures)}
+          </span>
         </span>
         {attendance === null ? (
-          <span className="md:w-36 md:shrink-0 md:text-right">
-            <span className="md:sr-only">Presenças (média): </span>sem dados
+          <span className={attendanceColumn}>
+            <span className={attendanceLabel}>
+              Presenças (média)<span className="max-md:hidden">: </span>
+            </span>
+            <span>sem dados</span>
           </span>
         ) : (
-          <span data-testid="avg-attendance" className="md:w-36 md:shrink-0 md:text-right">
-            <span className="md:sr-only">Presenças (média): </span>
+          <span data-testid="avg-attendance" className={attendanceColumn}>
+            <span className={attendanceLabel}>
+              Presenças (média)<span className="max-md:hidden">: </span>
+            </span>
             <span className="font-semibold">{attendance.toFixed(0)} %</span>
           </span>
         )}

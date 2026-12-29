@@ -4,14 +4,11 @@ import type { DistrictStats } from '@/lib/supabase';
 
 /** A constituency in the list of constituencies. */
 export function DistrictCard({ district }: { district: DistrictStats }) {
-  const seats = district.seat_count;
-
   return (
     <FigureRow
       to={`/distrito/${slugify(district.name)}`}
       testId="district-card"
       name={district.name}
-      detail={seats ? `${seats} ${seats === 1 ? 'lugar' : 'lugares'}` : undefined}
       deputies={district.active_deputies}
       deputiesLabel={district.active_deputies === 1 ? 'deputado ativo' : 'deputados ativos'}
       signatures={district.total_proposals}

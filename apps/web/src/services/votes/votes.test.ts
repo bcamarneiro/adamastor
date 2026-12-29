@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatList,
+  hasPartyRecord,
   ilikePattern,
   officialUrl,
   partyFilterExpr,
@@ -25,6 +26,15 @@ describe('positionOf', () => {
     expect(
       positionOf({ parties_favor: null, parties_against: null, parties_abstain: null }, 'PS')
     ).toBe('sem registo');
+  });
+});
+
+describe('hasPartyRecord', () => {
+  it('distingue uma votação sem partidos registados', () => {
+    expect(hasPartyRecord(vote)).toBe(true);
+    expect(hasPartyRecord({ parties_favor: [], parties_against: null, parties_abstain: [] })).toBe(
+      false
+    );
   });
 });
 

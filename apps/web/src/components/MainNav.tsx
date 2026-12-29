@@ -9,11 +9,17 @@ import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
 interface NavItem {
   path: string;
   label: string;
+  /** Pages of this section that live under another address. */
+  also?: string[];
   featureFlag?: keyof FeatureFlags;
 }
 
 const allNavItems: NavItem[] = [
-  { path: '/report-card', label: 'Deputados' },
+  {
+    path: '/report-card',
+    label: 'Deputados',
+    also: ['/distritos', '/distrito', '/deputado'],
+  },
   { path: '/parliament', label: 'Parlamento' },
   { path: '/partidos', label: 'Partidos' },
   { path: '/votacoes', label: 'Votações' },
@@ -28,8 +34,15 @@ const MainNav = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const { flags } = useFeatureFlags();
 
-  const isActive = (path: string) =>
-    location.pathname === path || location.pathname.startsWith(`${path}/`);
+  const isActive = ({ path, also = [] }: NavItem) =>
+    [path, ...also].some(
+      (base) => location.pathname === base || location.pathname.startsWith(`${base}/`)
+    );
+  // «page» is only for the link to this very page; inside a section it is «true».
+  const ariaCurrent = (item: NavItem) => {
+    if (location.pathname === item.path) return 'page';
+    return isActive(item) ? 'true' : undefined;
+  };
 
   // Close mobile menu on route change
   // biome-ignore lint/correctness/useExhaustiveDependencies: location.pathname is the trigger; the effect must re-run on navigation
@@ -86,10 +99,10 @@ const MainNav = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                aria-current={isActive(item.path) ? 'page' : undefined}
+                aria-current={ariaCurrent(item)}
                 className={cn(
                   'type-narrow flex items-center px-2.5 font-semibold lg:px-3.5',
-                  isActive(item.path) ? 'bg-ink text-yellow' : 'hover:bg-yellow-deep'
+                  isActive(item) ? 'bg-ink text-yellow' : 'hover:bg-yellow-deep'
                 )}
               >
                 {item.label}
@@ -146,10 +159,10 @@ const MainNav = () => {
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  aria-current={isActive(item.path) ? 'page' : undefined}
+                  aria-current={ariaCurrent(item)}
                   className={cn(
                     '-mx-4 border-ink border-t px-4 py-3 font-bold text-2xl tracking-tight',
-                    isActive(item.path) && 'bg-ink text-yellow'
+                    isActive(item) && 'bg-ink text-yellow'
                   )}
                 >
                   {item.label}

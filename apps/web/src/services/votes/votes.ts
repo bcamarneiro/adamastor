@@ -27,6 +27,13 @@ export function positionOf(vote: VoteLists, party: string): VotePosition {
   return 'sem registo';
 }
 
+/** Some votes are published with the result only, without the parties. */
+export function hasPartyRecord(vote: VoteLists): boolean {
+  return [vote.parties_favor, vote.parties_against, vote.parties_abstain].some(
+    (parties) => !!parties?.length
+  );
+}
+
 export const POSITION_LABEL: Record<VotePosition, string> = {
   favor: 'A favor',
   contra: 'Contra',
