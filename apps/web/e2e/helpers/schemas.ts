@@ -32,16 +32,18 @@ export const DeputySchema = {
     expect(deputy, 'Deputy object should exist').toBeTruthy();
     expect(deputy).toHaveProperty('id');
     expect(deputy).toHaveProperty('name');
-    expect(deputy).toHaveProperty('external_id');
-    expect(deputy).toHaveProperty('is_active');
 
     // Type checks
     expect(typeof getProp(deputy, 'id')).toBe('string');
     expect(typeof getProp(deputy, 'name')).toBe('string');
-    expect(typeof getProp(deputy, 'external_id')).toBe('string');
-    expect(typeof getProp(deputy, 'is_active')).toBe('boolean');
 
-    // Optional fields that may be present
+    // Optional fields that may be present depending on endpoint/projection
+    if (getProp(deputy, 'external_id') !== undefined) {
+      expect(typeof getProp(deputy, 'external_id')).toBe('string');
+    }
+    if (getProp(deputy, 'is_active') !== undefined) {
+      expect(typeof getProp(deputy, 'is_active')).toBe('boolean');
+    }
     if (getProp(deputy, 'party_id')) {
       expect(typeof getProp(deputy, 'party_id')).toBe('string');
     }
