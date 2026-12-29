@@ -9,7 +9,9 @@ export interface PublicTableExportConfig {
   filename: string;
   orderBy: string;
   ascending?: boolean;
-  /** Explicit column list: never uses '*' and never includes legacy work_score/grade/rank fields. */
+  /** Unique column appended as final tiebreaker so pagination never skips or duplicates rows. */
+  uniqueKey: string;
+  /** Explicit column list: never uses '*', never includes private fields or legacy score/grade/rank columns. */
   columns: readonly { key: string; header: string }[];
 }
 
@@ -22,6 +24,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-deputados.csv',
     orderBy: 'name',
     ascending: true,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'external_id', header: 'external_id' },
@@ -45,6 +48,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-partidos.csv',
     orderBy: 'acronym',
     ascending: true,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'external_id', header: 'external_id' },
@@ -61,6 +65,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-circulos.csv',
     orderBy: 'name',
     ascending: true,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'name', header: 'name' },
@@ -77,6 +82,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-iniciativas.csv',
     orderBy: 'submitted_at',
     ascending: false,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'external_id', header: 'external_id' },
@@ -97,6 +103,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-votacoes.csv',
     orderBy: 'voted_at',
     ascending: false,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'external_id', header: 'external_id' },
@@ -104,7 +111,6 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
       { key: 'session_number', header: 'session_number' },
       { key: 'voted_at', header: 'voted_at' },
       { key: 'result', header: 'result' },
-      { key: 'is_unanimous', header: 'is_unanimous' },
       { key: 'parties_favor', header: 'parties_favor' },
       { key: 'parties_against', header: 'parties_against' },
       { key: 'parties_abstain', header: 'parties_abstain' },
@@ -118,6 +124,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-reunioes-plenarias.csv',
     orderBy: 'meeting_date',
     ascending: false,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'external_id', header: 'external_id' },
@@ -129,31 +136,31 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     id: 'plenary_attendance',
     table: 'plenary_attendance',
     label: 'Presenças em plenário',
-    description: 'Registo individual de presença ou falta por deputado e reunião plenária.',
+    description:
+      'Registo de presença ou falta por deputado e reunião plenária (sem motivos de falta).',
     filename: 'debaixo-dolho-presencas-plenario.csv',
     orderBy: 'id',
     ascending: true,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'deputy_id', header: 'deputy_id' },
       { key: 'meeting_id', header: 'meeting_id' },
       { key: 'status', header: 'status' },
-      { key: 'status_raw', header: 'status_raw' },
-      { key: 'reason', header: 'reason' },
     ],
   },
   {
     id: 'deputy_biographies',
     table: 'deputy_biographies',
     label: 'Biografias de deputados',
-    description: 'Data de nascimento, profissão, habilitações e ligação à página oficial.',
+    description: 'Profissão, habilitações e ligação à página oficial.',
     filename: 'debaixo-dolho-biografias.csv',
     orderBy: 'id',
     ascending: true,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'deputy_id', header: 'deputy_id' },
-      { key: 'birth_date', header: 'birth_date' },
       { key: 'profession', header: 'profession' },
       { key: 'education', header: 'education' },
       { key: 'source_url', header: 'source_url' },
@@ -168,6 +175,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-cargos.csv',
     orderBy: 'start_date',
     ascending: false,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'deputy_id', header: 'deputy_id' },
@@ -185,6 +193,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-historico-partidos.csv',
     orderBy: 'start_date',
     ascending: false,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'deputy_id', header: 'deputy_id' },
@@ -202,6 +211,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-historico-mandatos.csv',
     orderBy: 'start_date',
     ascending: false,
+    uniqueKey: 'id',
     columns: [
       { key: 'id', header: 'id' },
       { key: 'deputy_id', header: 'deputy_id' },
@@ -218,6 +228,7 @@ export const PUBLIC_DOWNLOAD_TABLES: readonly PublicTableExportConfig[] = [
     filename: 'debaixo-dolho-estado-sincronizacao.csv',
     orderBy: 'dataset',
     ascending: true,
+    uniqueKey: 'dataset',
     columns: [
       { key: 'dataset', header: 'dataset' },
       { key: 'hash', header: 'hash' },
@@ -236,7 +247,6 @@ export const FILTERED_VOTES_CSV_COLUMNS: readonly CsvColumn<PartyVote>[] = [
   { header: 'initiative_type', value: (v) => v.initiatives?.type ?? '' },
   { header: 'initiative_title', value: (v) => v.initiatives?.title ?? '' },
   { header: 'result', value: (v) => v.result },
-  { header: 'is_unanimous', value: (v) => v.is_unanimous },
   { header: 'parties_favor', value: (v) => v.parties_favor ?? [] },
   { header: 'parties_against', value: (v) => v.parties_against ?? [] },
   { header: 'parties_abstain', value: (v) => v.parties_abstain ?? [] },

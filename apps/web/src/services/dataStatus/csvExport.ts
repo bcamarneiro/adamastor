@@ -1,4 +1,10 @@
-import { buildCsv, type CsvColumn, fetchAllPages, triggerCsvDownload } from '@/lib/csv';
+import {
+  buildCsv,
+  type CsvColumn,
+  fetchAllPages,
+  MAX_EXPORT_ROWS,
+  triggerCsvDownload,
+} from '@/lib/csv';
 import { supabase } from '@/lib/supabase';
 import { accentInsensitivePattern } from '@/lib/text';
 import {
@@ -19,25 +25,36 @@ export interface ExportCallbacks {
   signal: AbortSignal;
   onProgress?: (loadedCount: number) => void;
   pageSize?: number;
+  maxRows?: number;
+}
+
+export interface ExportResult {
+  count: number;
+  truncated: boolean;
 }
 
 /**
  * Paginate a public table from Supabase, build UTF-8 BOM semicolon-separated CSV,
- * and trigger a browser download. Returns the number of exported rows.
+ * and trigger a browser download. Stops at `maxRows` (default 200 000).
  */
 export async function exportPublicTableCsv(
   config: PublicTableExportConfig,
-  { signal, onProgress, pageSize = 500 }: ExportCallbacks
-): Promise<number> {
+  { signal, onProgress, pageSize = 500, maxRows = MAX_EXPORT_ROWS }: ExportCallbacks
+): Promise<ExportResult> {
   const selectClause = config.columns.map((c) => c.key).join(', ');
 
-  const rows = await fetchAllPages<Record<string, unknown>>(
+  const { rows, truncated } = await fetchAllPages<Record<string, unknown>>(
     async (from, to, abortSignal) => {
       let query = supabase
         .from(config.table)
         .select(selectClause)
-        .order(config.orderBy, { ascending: config.ascending ?? true })
-        .range(from, to);
+        .order(config.orderBy, { ascending: config.ascending ?? true });
+
+      if (config.orderBy !== config.uniqueKey) {
+        query = query.order(config.uniqueKey, { ascending: true });
+      }
+
+      query = query.range(from, to);
 
       if (abortSignal) {
         query = query.abortSignal(abortSignal);
@@ -53,7 +70,7 @@ export async function exportPublicTableCsv(
 
       return (data ?? []) as unknown as Record<string, unknown>[];
     },
-    { pageSize, signal, onProgress }
+    { pageSize, maxRows, signal, onProgress }
   );
 
   const csvColumns: CsvColumn<Record<string, unknown>>[] = config.columns.map((col) => ({
@@ -63,27 +80,28 @@ export async function exportPublicTableCsv(
 
   const csv = buildCsv(csvColumns, rows);
   triggerCsvDownload(config.filename, csv);
-  return rows.length;
+  return { count: rows.length, truncated };
 }
 
 /**
  * Paginate the currently filtered list of votes on /votacoes and download as CSV.
- * Returns the number of exported rows.
+ * Always ends ordering with the unique `external_id` column and stops at `maxRows`.
  */
 export async function exportFilteredVotesCsv(
   filters: VoteFilters,
-  { signal, onProgress, pageSize = 500 }: ExportCallbacks
-): Promise<number> {
+  { signal, onProgress, pageSize = 500, maxRows = MAX_EXPORT_ROWS }: ExportCallbacks
+): Promise<ExportResult> {
   const search = filters.search?.trim();
   const join = search ? 'initiatives!inner' : 'initiatives';
 
-  const rows = await fetchAllPages<PartyVote>(
+  const { rows, truncated } = await fetchAllPages<PartyVote>(
     async (from, to, abortSignal) => {
       let query = supabase
         .from('party_votes')
         .select(`${VOTE_COLUMNS}, ${join}(${INITIATIVE_COLUMNS})`)
         .order('voted_at', { ascending: false })
         .order('initiative_id', { ascending: true })
+        .order('external_id', { ascending: true })
         .range(from, to);
 
       if (filters.party) query = query.or(partyFilterExpr(filters.party));
@@ -103,10 +121,10 @@ export async function exportFilteredVotesCsv(
 
       return (data ?? []) as unknown as PartyVote[];
     },
-    { pageSize, signal, onProgress }
+    { pageSize, maxRows, signal, onProgress }
   );
 
   const csv = buildCsv(FILTERED_VOTES_CSV_COLUMNS, rows);
   triggerCsvDownload('debaixo-dolho-votacoes-filtradas.csv', csv);
-  return rows.length;
+  return { count: rows.length, truncated };
 }
