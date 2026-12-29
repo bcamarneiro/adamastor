@@ -4,7 +4,7 @@
 
 # Debaixo d'olho
 
-**What the Portuguese Parliament does, in a form citizens can read.**
+**The Portuguese Parliament as a phone book: look someone up, read the figures, check the source.**
 
 [**Open the site**](https://adamastor-prod.vercel.app) · [How it works](#how-it-works) · [Engineering notes](#engineering-notes) · [Run it locally](#run-it-locally)
 
@@ -13,17 +13,32 @@
 
 </div>
 
-![Recent votes in Parliament, with how each party voted and a link to the official record](docs/images/votes.png)
+![Home page: a yellow cover with a large eye, a postal code field, and the electoral circles in alphabetical order](docs/images/home.png)
 
 Parliament publishes its data, but as large JSON files and web pages that are hard to follow. *Debaixo d'olho* ("under watch") collects it every day and answers the questions people actually have. The interface is in Portuguese. `adamastor` is the project's codename and the name of this repository.
 
 ## What you can do
 
-- **Find who represents you.** Type a postal code and see the members elected by your district.
+- **Find who represents you.** Type a postal code, or pick a district on the map, and see the members it elected.
+- **Look anyone up.** All sitting members on one page, A to Z, with attendance and initiatives.
 - **See how parties voted.** Browse and filter recent votes, each linked to the official record.
 - **Read a member's record.** Attendance, initiatives and biography in one page.
 - **Compare** parties and districts side by side.
 - **Search initiatives** and follow each one to parlamento.pt.
+
+| The full list, A to Z | How each party voted |
+|---|---|
+| ![List of members in alphabetical order, in two columns, with attendance and initiatives](docs/images/list.png) | ![Recent votes, with how each party voted and a link to the official record](docs/images/votes.png) |
+
+## Design
+
+The site is set like a telephone directory: yellow covers, white listing pages, a thumb index and one typeface in three widths. The form follows a rule of the project: it helps you find someone and never says who is best.
+
+- **Every member, party and district gets the same line.** No medals, positions or highlights, and every list says how it is ordered.
+- **No colour says good or bad.** A party's colour is only a small square next to its name.
+- **Figures carry their source.** What is missing reads "sem dados" (no data), never zero.
+
+[PRODUCT.md](apps/web/PRODUCT.md) covers who it is for and [DESIGN.md](apps/web/DESIGN.md) the design system.
 
 ## How it works
 
@@ -62,6 +77,7 @@ The project measures recorded activity. It takes no political position and endor
 - **Speeches are only shown per party.** Parliament only publishes debate totals per party; an equal share per member would be an estimate, so the site does not show one.
 - **Votes are per party.** Individual votes are only public in roll-call votes.
 - **Committee and constituency work is not counted.**
+- **Two pages are one legislature behind.** Parlamento and Iniciativas still show the XVI legislature, and say so on the page.
 - **There is no overall grade and no ranking, on purpose.** Until December 2026 the site showed an A–F grade and a ranking. They were removed because the average behind them included people who were not sitting members and because speeches were estimates. Each figure is now shown on its own, with its source.
 
 The full method is on the [methodology page](https://adamastor-prod.vercel.app/metodologia) (in Portuguese).
@@ -82,7 +98,7 @@ The database starts without parliamentary data. [CONTRIBUTING.md](CONTRIBUTING.m
 
 ## Contributing
 
-Bug reports and suggestions are welcome in [Issues](https://github.com/bcamarneiro/adamastor/issues) and [Discussions](https://github.com/bcamarneiro/adamastor/discussions), in Portuguese or English. For code, start with [CONTRIBUTING.md](CONTRIBUTING.md); [TESTING.md](TESTING.md) covers testing without writing any.
+Bug reports and suggestions are welcome in [Issues](https://github.com/bcamarneiro/adamastor/issues) and [Discussions](https://github.com/bcamarneiro/adamastor/discussions), in Portuguese or English. For code, start with [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) if you work with a coding agent; [TESTING.md](TESTING.md) covers testing without writing any.
 
 ## Data and license
 

@@ -1,206 +1,46 @@
-# Adamastor Web
+# Debaixo d'olho: web app
 
-A modern React application for tracking and analyzing Portuguese parliamentary activities.
+The site at [adamastor-prod.vercel.app](https://adamastor-prod.vercel.app). It only reads: the data comes from the Supabase database that [`apps/watcher`](../watcher) fills. The [main README](../../README.md) explains the project.
 
-## Overview
+Built with React 19, TypeScript, Vite, Tailwind CSS 4 and React Query.
 
-Adamastor Web is a web application built with React and TypeScript that bridges the gap between parliamentary activities and citizen understanding. While Portugal's Parliament produces extensive documentation of its activities, this information often remains inaccessible to the average citizen - buried in complex documents, technical jargon, and hard-to-navigate official websites. This project transforms this complex parliamentary data into an accessible, easy-to-understand format for everyone.
+## Run it
 
-## Why This Matters
-
-The distance between citizens and their elected representatives has never been greater. Most people:
-
-- Feel overwhelmed by the complexity of parliamentary processes
-- Struggle to track what their elected representatives are actually doing
-- Can't easily find or understand voting records on issues they care about
-- Get lost in technical jargon and bureaucratic language
-- Don't have time to monitor official channels and documents
-
-This tool democratizes access to parliamentary information by:
-
-- Presenting complex legislative processes in plain language
-- Making it easy to track specific issues or initiatives
-- Showing clear voting records and party positions
-- Highlighting the actual impact of parliamentary decisions
-- Enabling citizens to hold their representatives accountable
-
-## Key Features
-
-- Track parliamentary initiatives and their progress
-- Search and filter legislative proposals
-- View detailed information about:
-  - Parliamentary initiatives
-  - Voting records
-  - Debate transcripts
-  - Legislative timelines
-- Real-time updates on parliamentary activities
-- Modern UI with Radix UI and Tailwind CSS
-- Efficient data fetching with React Query
-- State management with Zustand
-- Type-safe development with TypeScript
-- Comprehensive testing with Vitest
-
-## Data Structure
-
-The application processes parliamentary data including:
-
-- Initiative types and titles
-- Author information (parliamentary groups)
-- Event timelines and phases
-- Voting records
-- Debate transcripts
-- Related documents and references
-
-## Prerequisites
-
-- Node.js (latest LTS version recommended)
-- npm or yarn
-
-## Getting Started
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/bcamarneiro/adamastor.git
-   cd adamastor/apps/web
-   Copy
-   Insert
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-### Development
-
-To start the development server:
+From the root of the repository:
 
 ```bash
-npm run dev
+bun install
+npx supabase start   # local database
+bun dev              # http://localhost:3000
 ```
 
-This will start the Vite development server, typically at [http://localhost:3000](http://localhost:3000).
+[ENV_SETUP.md](ENV_SETUP.md) lists the environment variables.
 
-### Building for Production
+## Check it
 
-To create a production build:
+From `apps/web`:
 
 ```bash
-npm run build
+bun run test         # unit tests
+bun run e2e          # Playwright, against a running site
+bun run lint
+bun run build        # type check and production build
 ```
 
-To preview the production build locally:
+## Find your way
 
-```bash
-npm run preview
-```
+| Folder | What it holds |
+|---|---|
+| `src/pages` | One folder per route |
+| `src/components` | Shared components |
+| `src/services` | Data access, one folder per subject |
+| `src/styles/index.css` | Design tokens and the few global styles |
+| `e2e` | Playwright tests, including data contracts with the database |
 
-### Testing
+Before changing the interface, read [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
 
-Run tests in watch mode:
+## Neutrality
 
-```bash
-npm run test
-```
+This project is independent and not affiliated with any political party. Some contributors may have political affiliations; the project endorses no party or ideology.
 
-Run tests for CI:
-
-```bash
-npm run test:ci
-```
-
-### Linting
-
-Check code for linting issues:
-
-```bash
-npm run lint
-```
-
-Fix linting issues automatically:
-
-```bash
-npm run lint:fix
-```
-
-### Project Structure
-
-```bash
-adamastor-web/
-├── src/
-│ ├── assets/ # Static assets
-│ ├── components/ # Reusable UI components
-│ ├── pages/ # Page components
-│ ├── services/ # API and service integrations
-│ │ └── initiatives/ # Parliamentary initiatives services
-│ ├── store/ # State management
-│ ├── styles/ # Global styles
-│ ├── utils/ # Utility functions
-│ ├── App.tsx # Main App component
-│ └── main.tsx # Application entry point
-├── public/
-│ └── data/ # Parliamentary data files
-│     └── XVI/ # Legislative term data
-└── ... # Config files
-```
-
-### Technologies
-
-- React 19
-- TypeScript
-- Vite
-- Tailwind CSS
-- Radix UI
-- React Query
-- Zustand
-- Vitest
-- Biome
-
-#### CI/CD
-
-The project uses GitHub Actions for continuous integration. The workflow runs tests on every push to ensure code quality.
-
-### Contributing
-
-1. Fork the repository
-2. Create your feature branch (git checkout -b feature/amazing-feature)
-3. Commit your changes (git commit -m 'Add some amazing feature')
-4. Push to the branch (git push origin feature/amazing-feature)
-5. Open a Pull Request
-
-#### Attribution of Contributions
-
-Contributions are made by individuals, not by the organizations they may be associated with.
-
-## 📜 License & Usage
-
-The code is licensed under the [MIT License](../../LICENSE). The parliamentary data comes from the Assembleia da República and is not covered by it.
-
-## 🏛 Political Neutrality
-
-This project is **independent and not affiliated with any political party**. Contributions from all parties, organizations, or individuals are welcome as long as they align with the principles of open data and transparency.
-
-While some contributors may have political affiliations, **this project does not endorse any party or ideology**. Contributions should be made in the spirit of data integrity and public interest.
-
-## 🎯 Project Goals
-
-1. **Democratize Access to Parliamentary Data**
-
-   - Make legislative processes more transparent and understandable
-   - Provide easy access to parliamentary activities
-   - Enable efficient tracking of legislative initiatives
-
-2. **Enhance Civic Participation**
-
-   - Lower barriers to understanding parliamentary processes
-   - Enable informed civic engagement
-   - Facilitate research and analysis of legislative activities
-
-3. **Ensure Data Transparency**
-   - Provide accurate and up-to-date information
-   - Maintain political neutrality
-   - Support open government initiatives
+Code: [MIT](../../LICENSE). The parliamentary data comes from the Assembleia da República and is not covered by the license.
