@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgendaEvent, AgendaInitiativeRef, AgendaSyncStatus } from '@/services/agenda';
@@ -12,9 +12,14 @@ const mockState = vi.hoisted(() => ({
   freshness: {
     lastSyncedAt: new Date('2026-12-29T07:00:00Z'),
     lastChangedAt: new Date('2026-12-28T07:00:00Z'),
+    syncAgeDays: 0,
+    isSyncStale: false,
     unchangedDays: 1,
     isStale: false,
   } as AgendaSyncStatus,
+  fullSummary: null as string | null,
+  fetchWeekExport: vi.fn(),
+  fetchFullSummary: vi.fn(),
   downloadIcs: vi.fn(),
 }));
 
@@ -48,6 +53,13 @@ vi.mock('@/services/agenda', async (importOriginal) => {
     useAgendaCommittees: () => ({ data: mockState.committees }),
     useAgendaFreshness: () => ({ status: mockState.freshness }),
     useAgendaInitiatives: () => ({ data: mockState.initiatives }),
+    useAgendaEventSummary: (_id: number, enabled: boolean) => ({
+      data: enabled ? mockState.fullSummary : undefined,
+      isLoading: false,
+      error: null,
+    }),
+    fetchAgendaEventFullSummary: (...args: unknown[]) => mockState.fetchFullSummary(...args),
+    fetchAgendaWeekForExport: (...args: unknown[]) => mockState.fetchWeekExport(...args),
   };
 });
 
@@ -65,7 +77,7 @@ const sampleEvents: AgendaEvent[] = [
     event_date: '2027-01-06',
     end_date: '2027-01-06',
     start_time: '11:00:00',
-    end_time: '23:59:00',
+    end_time: null,
     all_day: false,
     post_plenary: false,
     title: 'Comissão de Defesa Nacional',
@@ -76,7 +88,8 @@ const sampleEvents: AgendaEvent[] = [
     location: 'Sala 3',
     meeting_number: '19',
     official_url: 'https://www.parlamento.pt/sites/com/XVIILeg/3CDN/Paginas/default.aspx',
-    summary: 'Discussão e votação do relatório sobre a Proposta de Resolução.',
+    summary_excerpt: 'Discussão e votação do relatório sobre a Proposta de Resolução.',
+    has_more_summary: false,
     initiative_external_ids: ['377509'],
     legislature: 'XVII',
     order_value: 0,
@@ -86,7 +99,7 @@ const sampleEvents: AgendaEvent[] = [
     event_date: '2027-01-06',
     end_date: '2027-01-06',
     start_time: '15:00:00',
-    end_time: '23:59:00',
+    end_time: null,
     all_day: false,
     post_plenary: false,
     title: 'Plenário',
@@ -97,7 +110,8 @@ const sampleEvents: AgendaEvent[] = [
     location: 'Plenário',
     meeting_number: '32',
     official_url: null,
-    summary: 'ORDEM DO DIA 15:00 Fixação da Ordem do Dia.',
+    summary_excerpt: 'ORDEM DO DIA 15:00 Fixação da Ordem do Dia…',
+    has_more_summary: true,
     initiative_external_ids: ['377454', '999999'],
     legislature: 'XVII',
     order_value: 0,
@@ -123,9 +137,17 @@ describe('AgendaPage', () => {
     mockState.freshness = {
       lastSyncedAt: new Date('2026-12-29T07:00:00Z'),
       lastChangedAt: new Date('2026-12-28T07:00:00Z'),
+      syncAgeDays: 0,
+      isSyncStale: false,
       unchangedDays: 1,
       isStale: false,
     };
+    mockState.fullSummary =
+      'ORDEM DO DIA 15:00 Fixação da Ordem do Dia — ponto final da sessão plenária.';
+    mockState.fetchWeekExport.mockReset();
+    mockState.fetchWeekExport.mockResolvedValue(sampleEvents);
+    mockState.fetchFullSummary.mockReset();
+    mockState.fetchFullSummary.mockResolvedValue(mockState.fullSummary);
     mockState.downloadIcs.mockClear();
   });
 
@@ -138,13 +160,11 @@ describe('AgendaPage', () => {
     expect(screen.getByText('15:00 (hora de Lisboa)')).toBeInTheDocument();
     expect(screen.getByText('11:00 (hora de Lisboa)')).toBeInTheDocument();
 
-    // Held initiative links internally to /initiatives/:id/details
     const heldLink = screen.getByRole('link', {
       name: /Projeto de Lei n\.º 850\/XVII\/2\.ª — Repõe isenção temporária de IVA/,
     });
     expect(heldLink).toHaveAttribute('href', '/initiatives/377454/details');
 
-    // Unheld initiative links externally to parlamento.pt
     const externalIni = screen.getByRole('link', { name: 'Iniciativa 999999 no parlamento.pt' });
     expect(externalIni).toHaveAttribute(
       'href',
@@ -152,20 +172,59 @@ describe('AgendaPage', () => {
     );
   });
 
-  it('triggers single-event and filtered-week .ics downloads', () => {
+  it('expands full summary on demand via "Mostrar tudo" disclosure', () => {
+    renderPage();
+
+    const toggle = screen.getByRole('button', { name: 'Mostrar tudo' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(/ponto final da sessão plenária/)).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole('button', { name: 'Mostrar menos' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(screen.getByText(/ponto final da sessão plenária/)).toBeInTheDocument();
+  });
+
+  it('triggers single-event and full Mon-Sun week .ics downloads with dates in button label', async () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: 'Guardar no calendário: Plenário' }));
-    expect(mockState.downloadIcs).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mockState.downloadIcs).toHaveBeenCalledTimes(1));
     expect(mockState.downloadIcs.mock.calls[0][1]).toBe('agenda-parlamento-49025.ics');
     expect(mockState.downloadIcs.mock.calls[0][0]).toContain('TZID:Europe/Lisbon');
+    expect(mockState.downloadIcs.mock.calls[0][0]).not.toContain('DTEND;TZID=Europe/Lisbon');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar semana no calendário (.ics)' }));
-    expect(mockState.downloadIcs).toHaveBeenCalledTimes(2);
-    expect(mockState.downloadIcs.mock.calls[1][1]).toMatch(/^agenda-parlamento-semana-/);
-    expect((mockState.downloadIcs.mock.calls[1][0] as string).match(/BEGIN:VEVENT/g)).toHaveLength(
-      2
+    const weekBtn = screen.getByRole('button', {
+      name: /Guardar semana \(4 de jan – 10 de jan\) no calendário \(\.ics\)/,
+    });
+    fireEvent.click(weekBtn);
+
+    await waitFor(() => expect(mockState.downloadIcs).toHaveBeenCalledTimes(2));
+    expect(mockState.fetchWeekExport).toHaveBeenCalledWith(
+      { type: null, committee: null, search: '' },
+      '2027-01-04',
+      '2027-01-10'
     );
+    expect(mockState.downloadIcs.mock.calls[1][1]).toBe('agenda-parlamento-semana-2027-01-04.ics');
+  });
+
+  it('reports an error and never downloads a partial file when week export query fails', async () => {
+    mockState.fetchWeekExport.mockRejectedValueOnce(new Error('network error'));
+    renderPage();
+
+    const weekBtn = screen.getByRole('button', {
+      name: /Guardar semana \(4 de jan – 10 de jan\) no calendário \(\.ics\)/,
+    });
+    fireEvent.click(weekBtn);
+
+    await waitFor(() =>
+      expect(screen.getByTestId('agenda-week-export-error')).toHaveTextContent(
+        'Não foi possível exportar a semana completa'
+      )
+    );
+    expect(mockState.downloadIcs).not.toHaveBeenCalled();
   });
 
   it('updates pressed state for type and period filters', () => {
@@ -186,6 +245,8 @@ describe('AgendaPage', () => {
     mockState.freshness = {
       lastSyncedAt: new Date('2026-12-29T07:00:00Z'),
       lastChangedAt: new Date('2026-12-18T07:00:00Z'),
+      syncAgeDays: 0,
+      isSyncStale: false,
       unchangedDays: 11,
       isStale: true,
     };
@@ -202,6 +263,8 @@ describe('AgendaPage', () => {
     mockState.freshness = {
       lastSyncedAt: null,
       lastChangedAt: null,
+      syncAgeDays: null,
+      isSyncStale: false,
       unchangedDays: null,
       isStale: false,
     };
@@ -210,8 +273,6 @@ describe('AgendaPage', () => {
 
     expect(screen.getByText('Sem dados de agenda disponíveis')).toBeInTheDocument();
     expect(screen.getAllByText('sem dados')).toHaveLength(2);
-    expect(
-      screen.queryByRole('button', { name: 'Guardar semana no calendário (.ics)' })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Guardar semana/ })).not.toBeInTheDocument();
   });
 });

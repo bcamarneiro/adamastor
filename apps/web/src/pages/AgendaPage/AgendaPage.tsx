@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
@@ -13,15 +13,18 @@ import {
   type AgendaEventType,
   type AgendaInitiativeRef,
   eventTypeBadge,
+  fetchAgendaEventFullSummary,
+  fetchAgendaWeekForExport,
   formatEventTimeLisbon,
   formatLisbonCompactDate,
   formatLisbonDayHeading,
+  getExportWeekBounds,
   groupAgendaByDay,
   officialAgendaUrl,
   officialInitiativeUrl,
-  selectWeekEvents,
   todayInLisbon,
   useAgendaCommittees,
+  useAgendaEventSummary,
   useAgendaEvents,
   useAgendaFreshness,
   useAgendaInitiatives,
@@ -66,6 +69,16 @@ function EventCard({
   event: AgendaEvent;
   initiativesMap: Map<string, AgendaInitiativeRef>;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportingEvent, setExportingEvent] = useState(false);
+
+  const {
+    data: fullSummary,
+    isLoading: loadingFullSummary,
+    error: fullSummaryError,
+  } = useAgendaEventSummary(event.external_id, expanded && event.has_more_summary);
+
   const details: string[] = [];
   if (event.subtitle) details.push(event.subtitle);
   if (event.committee && event.committee !== event.title) details.push(event.committee);
@@ -87,8 +100,29 @@ function EventCard({
     else externalOnlyIds.push(String(bid));
   }
 
-  const handleDownloadEvent = () => {
-    downloadIcs(buildEventIcs(event), `agenda-parlamento-${event.external_id}.ics`);
+  const visibleSummary =
+    expanded && fullSummary ? fullSummary : (event.summary ?? event.summary_excerpt);
+
+  const handleDownloadEvent = async () => {
+    setExportError(null);
+    let summaryForIcs = fullSummary ?? event.summary ?? event.summary_excerpt;
+
+    if (event.has_more_summary && !fullSummary && !event.summary) {
+      setExportingEvent(true);
+      try {
+        summaryForIcs = await fetchAgendaEventFullSummary(event.external_id);
+      } catch {
+        setExportError('Não foi possível preparar o ficheiro de calendário. Tenta novamente.');
+        setExportingEvent(false);
+        return;
+      }
+      setExportingEvent(false);
+    }
+
+    downloadIcs(
+      buildEventIcs({ ...event, summary: summaryForIcs }),
+      `agenda-parlamento-${event.external_id}.ics`
+    );
   };
 
   return (
@@ -116,10 +150,33 @@ function EventCard({
           <p className="mt-1 break-words text-neutral-10 text-sm">{details.join(' · ')}</p>
         )}
 
-        {event.summary && (
-          <p className="mt-2 max-w-[68ch] break-words text-neutral-11 text-sm leading-relaxed">
-            {event.summary}
-          </p>
+        {visibleSummary && (
+          <div className="mt-2 max-w-[68ch]">
+            <p className="whitespace-pre-line break-words text-neutral-11 text-sm leading-relaxed">
+              {visibleSummary}
+            </p>
+            {event.has_more_summary && (
+              <div className="mt-1">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="link inline-flex min-h-11 items-center text-sm font-semibold"
+                >
+                  {expanded
+                    ? loadingFullSummary
+                      ? 'A carregar…'
+                      : 'Mostrar menos'
+                    : 'Mostrar tudo'}
+                </button>
+                {expanded && fullSummaryError && (
+                  <p role="alert" className="text-danger-9 text-sm">
+                    Não foi possível carregar o texto completo.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         )}
 
         {(heldInitiatives.length > 0 || externalOnlyIds.length > 0) && (
@@ -168,12 +225,19 @@ function EventCard({
           <button
             type="button"
             onClick={handleDownloadEvent}
+            disabled={exportingEvent}
             aria-label={`Guardar no calendário: ${event.title}`}
             className="link inline-flex min-h-11 items-center text-sm"
           >
-            Guardar no calendário
+            {exportingEvent ? 'A preparar calendário…' : 'Guardar no calendário'}
           </button>
         </div>
+
+        {exportError && (
+          <p role="alert" className="mt-1 text-danger-9 text-sm">
+            {exportError}
+          </p>
+        )}
       </div>
     </li>
   );
@@ -187,6 +251,9 @@ export function AgendaPage() {
   const type = TYPES.find(({ param }) => param === get('tipo'))?.value ?? null;
   const committee = get('comissao') || null;
   const hasFilters = Boolean(type || committee || search);
+
+  const [exportingWeek, setExportingWeek] = useState(false);
+  const [weekExportError, setWeekExportError] = useState<string | null>(null);
 
   const todayIso = useMemo(() => todayInLisbon(), []);
 
@@ -209,10 +276,17 @@ export function AgendaPage() {
   const { data: initiativesMap = new Map<string, AgendaInitiativeRef>() } =
     useAgendaInitiatives(referencedInitiativeIds);
 
-  const weekExport = useMemo(
-    () => selectWeekEvents(events, todayIso, mode),
+  const exportWeek = useMemo(
+    () => getExportWeekBounds(events, todayIso, mode),
     [events, todayIso, mode]
   );
+  const exportWeekLabel = `${formatLisbonCompactDate(exportWeek.monday)} – ${formatLisbonCompactDate(exportWeek.sunday)}`;
+
+  // Clear any prior week export error when filters change
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset error notice when query filters change
+  useEffect(() => {
+    setWeekExportError(null);
+  }, [mode, type, committee, search]);
 
   // Move focus to the first newly appended event heading after "Ver mais eventos"
   const firstNew = useRef<number | null>(null);
@@ -228,14 +302,33 @@ export function AgendaPage() {
     set({ q: null, tipo: null, comissao: null });
   };
 
-  const handleDownloadWeek = () => {
-    if (weekExport.events.length === 0) return;
-    const rangeLabel = `${formatLisbonCompactDate(weekExport.startDate)} – ${formatLisbonCompactDate(weekExport.endDate)}`;
-    const ics = buildAgendaIcs(
-      weekExport.events,
-      `Agenda da Assembleia da República (${rangeLabel})`
-    );
-    downloadIcs(ics, `agenda-parlamento-semana-${weekExport.startDate}.ics`);
+  const handleDownloadWeek = async () => {
+    if (exportingWeek) return;
+    setWeekExportError(null);
+    setExportingWeek(true);
+
+    try {
+      const fullWeekEvents = await fetchAgendaWeekForExport(
+        { type, committee, search },
+        exportWeek.monday,
+        exportWeek.sunday
+      );
+      if (fullWeekEvents.length === 0) {
+        setWeekExportError(`Não há eventos entre ${exportWeekLabel} com os filtros atuais.`);
+        return;
+      }
+      const ics = buildAgendaIcs(
+        fullWeekEvents,
+        `Agenda da Assembleia da República (${exportWeekLabel})`
+      );
+      downloadIcs(ics, `agenda-parlamento-semana-${exportWeek.monday}.ics`);
+    } catch {
+      setWeekExportError(
+        'Não foi possível exportar a semana completa para calendário. Nenhum ficheiro foi guardado; tenta novamente.'
+      );
+    } finally {
+      setExportingWeek(false);
+    }
   };
 
   const countText = events.length === 1 ? '1 evento' : `${events.length} eventos`;
@@ -257,15 +350,32 @@ export function AgendaPage() {
             title="Agenda"
             description="O que a Assembleia da República vai debater e votar nos próximos dias. Todos os horários são apresentados em hora de Lisboa."
             actions={
-              weekExport.events.length > 0 ? (
-                <button type="button" onClick={handleDownloadWeek} className="btn">
-                  Guardar semana no calendário (.ics)
+              !missingTable && events.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleDownloadWeek}
+                  disabled={exportingWeek}
+                  className="btn"
+                >
+                  {exportingWeek
+                    ? 'A preparar calendário…'
+                    : `Guardar semana (${exportWeekLabel}) no calendário (.ics)`}
                 </button>
               ) : undefined
             }
           />
         }
       >
+        {weekExportError && (
+          <div
+            role="alert"
+            data-testid="agenda-week-export-error"
+            className="mb-8 border-2 border-danger-9 bg-danger-2 p-4 text-sm"
+          >
+            {weekExportError}
+          </div>
+        )}
+
         {agendaFreshness.isStale && (
           <div
             role="status"
@@ -322,7 +432,7 @@ export function AgendaPage() {
                 className="field"
               />
               <p id="agenda-search-hint" className="mt-1 text-neutral-10 text-sm">
-                Procura no título, resumo ou comissão, com ou sem acentos.
+                Procura no título, ordem do dia ou comissão, com ou sem acentos.
               </p>
             </div>
 
@@ -528,8 +638,8 @@ export function AgendaPage() {
               <dt className="font-semibold text-neutral-10 text-sm">Âmbito e fuso horário</dt>
               <dd className="mt-1 text-sm">
                 Sessões plenárias, reuniões de comissão, subcomissões, grupos de trabalho e outros
-                eventos publicados pela Assembleia da República (XVII Legislatura). Todos os
-                horários estão em hora de Lisboa (Europe/Lisbon).
+                eventos institucionais publicados pela Assembleia da República (XVII Legislatura).
+                Todos os horários estão em hora de Lisboa (Europe/Lisbon).
               </dd>
             </div>
 
