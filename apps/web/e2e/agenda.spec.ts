@@ -18,31 +18,50 @@ interface MockAgendaEvent {
   location: string | null;
   meeting_number: string | null;
   official_url: string | null;
+  summary_excerpt: string | null;
+  has_more_summary: boolean;
   summary: string | null;
   initiative_external_ids: string[];
   legislature: string | null;
   order_value: number;
 }
 
-function isoDaysFromToday(offsetDays: number): string {
+function todayLisbonIso(): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Lisbon',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).formatToParts(new Date());
-  const y = Number(parts.find((p) => p.type === 'year')?.value ?? 2026);
-  const m = Number(parts.find((p) => p.type === 'month')?.value ?? 1);
-  const d = Number(parts.find((p) => p.type === 'day')?.value ?? 1);
-  const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
+  const y = parts.find((p) => p.type === 'year')?.value ?? '2026';
+  const m = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const d = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return `${y}-${m}-${d}`;
+}
+
+function addDays(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
   return `${String(dt.getUTCFullYear()).padStart(4, '0')}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
+function currentWeekSunday(todayIso: string): string {
+  const [y, m, d] = todayIso.split('-').map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const daysSinceMonday = (weekday + 6) % 7;
+  return addDays(todayIso, 6 - daysSinceMonday);
+}
+
 function buildMockAgenda(): MockAgendaEvent[] {
-  const day1 = isoDaysFromToday(1);
-  const day2 = isoDaysFromToday(2);
-  const day3 = isoDaysFromToday(3);
-  const pastDay = isoDaysFromToday(-2);
+  const today = todayLisbonIso();
+  const sunday = currentWeekSunday(today);
+  // Keep day1 inside the current Mon-Sun week (today itself)
+  const day1 = today;
+  const nextWeekDay = addDays(sunday, 3);
+  const pastDay = addDays(today, -3);
+
+  const longFullSummary =
+    'ORDEM DO DIA; 1 - Debate sobre habitação pública, com votação na generalidade.\n2 - Apreciação de medidas de eficiência energética nos edifícios públicos.\n3 - Votações regimentais no encerramento da sessão plenária.';
 
   return [
     {
@@ -50,7 +69,7 @@ function buildMockAgenda(): MockAgendaEvent[] {
       event_date: day1,
       end_date: day1,
       start_time: '11:00:00',
-      end_time: '23:59:00',
+      end_time: null,
       all_day: false,
       post_plenary: false,
       title: 'Comissão de Defesa Nacional',
@@ -58,9 +77,11 @@ function buildMockAgenda(): MockAgendaEvent[] {
       event_type: 'committee',
       section: 'Comissões Parlamentares',
       committee: 'Comissão de Defesa Nacional',
-      location: 'Sala 3',
+      location: null, // Intentionally null to verify .ics does NOT invent LOCATION
       meeting_number: '19',
       official_url: 'https://www.parlamento.pt/sites/com/XVIILeg/3CDN/Paginas/default.aspx',
+      summary_excerpt: 'Discussão e votação do relatório sobre a Proposta de Resolução.',
+      has_more_summary: false,
       summary: 'Discussão e votação do relatório sobre a Proposta de Resolução.',
       initiative_external_ids: ['377509'],
       legislature: 'XVII',
@@ -71,7 +92,7 @@ function buildMockAgenda(): MockAgendaEvent[] {
       event_date: day1,
       end_date: day1,
       start_time: '10:30:00',
-      end_time: '23:59:00',
+      end_time: null,
       all_day: false,
       post_plenary: false,
       title: 'Conferência de Líderes',
@@ -82,6 +103,8 @@ function buildMockAgenda(): MockAgendaEvent[] {
       location: 'Sala 7',
       meeting_number: '25',
       official_url: null,
+      summary_excerpt: 'Fixação da ordem de trabalhos das sessões seguintes.',
+      has_more_summary: false,
       summary: 'Fixação da ordem de trabalhos das sessões seguintes.',
       initiative_external_ids: [],
       legislature: 'XVII',
@@ -92,7 +115,7 @@ function buildMockAgenda(): MockAgendaEvent[] {
       event_date: day1,
       end_date: day1,
       start_time: '15:00:00',
-      end_time: '23:59:00',
+      end_time: null,
       all_day: false,
       post_plenary: false,
       title: 'Plenário',
@@ -103,17 +126,19 @@ function buildMockAgenda(): MockAgendaEvent[] {
       location: 'Plenário',
       meeting_number: '32',
       official_url: null,
-      summary: 'ORDEM DO DIA; Debate sobre habitação pública, com votação na generalidade.',
+      summary_excerpt: 'ORDEM DO DIA; 1 - Debate sobre habitação pública…',
+      has_more_summary: true,
+      summary: longFullSummary,
       initiative_external_ids: ['377454'],
       legislature: 'XVII',
       order_value: 0,
     },
     {
-      external_id: 49024,
-      event_date: day2,
-      end_date: day2,
-      start_time: '15:00:00',
-      end_time: '23:59:00',
+      external_id: 49026,
+      event_date: nextWeekDay,
+      end_date: nextWeekDay,
+      start_time: '10:00:00',
+      end_time: null,
       all_day: false,
       post_plenary: false,
       title: 'Plenário',
@@ -124,27 +149,8 @@ function buildMockAgenda(): MockAgendaEvent[] {
       location: 'Plenário',
       meeting_number: '33',
       official_url: null,
-      summary: 'Declarações políticas e votações regimentais.',
-      initiative_external_ids: [],
-      legislature: 'XVII',
-      order_value: 0,
-    },
-    {
-      external_id: 49026,
-      event_date: day3,
-      end_date: day3,
-      start_time: '10:00:00',
-      end_time: '23:59:00',
-      all_day: false,
-      post_plenary: false,
-      title: 'Plenário',
-      subtitle: 'Reunião n.º 34',
-      event_type: 'plenary',
-      section: 'Plenário',
-      committee: null,
-      location: 'Plenário',
-      meeting_number: '34',
-      official_url: null,
+      summary_excerpt: 'Debate setorial sobre transportes públicos.',
+      has_more_summary: false,
       summary: 'Debate setorial sobre transportes públicos.',
       initiative_external_ids: [],
       legislature: 'XVII',
@@ -166,6 +172,8 @@ function buildMockAgenda(): MockAgendaEvent[] {
       location: 'Sala 2',
       meeting_number: '70',
       official_url: 'https://www.parlamento.pt/sites/com/XVIILeg/9CS/Paginas/default.aspx',
+      summary_excerpt: 'Audição sobre cuidados de saúde primários.',
+      has_more_summary: false,
       summary: 'Audição sobre cuidados de saúde primários.',
       initiative_external_ids: [],
       legislature: 'XVII',
@@ -177,26 +185,38 @@ function buildMockAgenda(): MockAgendaEvent[] {
 interface MockOptions {
   events?: MockAgendaEvent[];
   missingTable?: boolean;
-  staleAgenda?: boolean;
+  staleAgendaFile?: boolean;
+  staleAgendaSync?: boolean;
+  noAgendaSyncRow?: boolean;
+  failWeekExport?: boolean;
 }
 
 async function mockAgendaBackend(page: Page, options: MockOptions = {}) {
   const allEvents = options.events ?? buildMockAgenda();
   const now = new Date();
-  const staleChangedAt = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString();
+  const staleFileChangedAt = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString();
+  const staleSyncedAt = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString();
   const freshChangedAt = new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000).toISOString();
 
   await page.route('**/rest/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
+    const accept = route.request().headers().accept ?? '';
 
     if (path.endsWith('/sync_state')) {
       const datasetFilter = url.searchParams.get('dataset');
       if (datasetFilter === 'eq.agenda') {
-        const accept = route.request().headers().accept ?? '';
+        if (options.noAgendaSyncRow) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(accept.includes('vnd.pgrst.object') ? null : []),
+          });
+          return;
+        }
         const row = {
-          last_synced_at: now.toISOString(),
-          last_changed_at: options.staleAgenda ? staleChangedAt : freshChangedAt,
+          last_synced_at: options.staleAgendaSync ? staleSyncedAt : now.toISOString(),
+          last_changed_at: options.staleAgendaFile ? staleFileChangedAt : freshChangedAt,
         };
         await route.fulfill({
           status: 200,
@@ -250,14 +270,47 @@ async function mockAgendaBackend(page: Page, options: MockOptions = {}) {
         return;
       }
 
+      const selectParam = url.searchParams.get('select') ?? '';
+      const preferHeader = route.request().headers().prefer ?? '';
+
+      // Simulate week export failure when requested
+      if (options.failWeekExport && preferHeader.includes('count=exact')) {
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ message: 'Simulated export failure' }),
+        });
+        return;
+      }
+
+      // Single-event on-demand full summary lookup
+      const extIdParam = url.searchParams.get('external_id');
+      if (selectParam === 'summary' && extIdParam?.startsWith('eq.')) {
+        const id = Number(extIdParam.slice(3));
+        const found = allEvents.find((e) => e.external_id === id);
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(
+            accept.includes('vnd.pgrst.object')
+              ? { summary: found?.summary ?? null }
+              : [{ summary: found?.summary ?? null }]
+          ),
+        });
+        return;
+      }
+
       let filtered = [...allEvents];
-      const dateParam = url.searchParams.get('event_date');
-      if (dateParam?.startsWith('gte.')) {
-        const min = dateParam.slice(4);
-        filtered = filtered.filter((e) => e.event_date >= min);
-      } else if (dateParam?.startsWith('lt.')) {
-        const max = dateParam.slice(3);
-        filtered = filtered.filter((e) => e.event_date < max);
+      for (const dateParam of url.searchParams.getAll('event_date')) {
+        if (dateParam.startsWith('gte.')) {
+          filtered = filtered.filter((e) => e.event_date >= dateParam.slice(4));
+        } else if (dateParam.startsWith('lte.')) {
+          filtered = filtered.filter((e) => e.event_date <= dateParam.slice(4));
+        } else if (dateParam.startsWith('gt.')) {
+          filtered = filtered.filter((e) => e.event_date > dateParam.slice(3));
+        } else if (dateParam.startsWith('lt.')) {
+          filtered = filtered.filter((e) => e.event_date < dateParam.slice(3));
+        }
       }
 
       const typeParam = url.searchParams.get('event_type');
@@ -286,10 +339,24 @@ async function mockAgendaBackend(page: Page, options: MockOptions = {}) {
       }
 
       const limit = Number(url.searchParams.get('limit') || '30');
+      const includeFullSummary = selectParam.split(',').some((c) => c.trim() === 'summary');
+      const sliced = filtered.slice(0, limit).map((ev) => {
+        if (includeFullSummary) return ev;
+        const { summary: _omitted, ...listRow } = ev;
+        return listRow;
+      });
+
+      const headers: Record<string, string> = {};
+      if (preferHeader.includes('count=exact')) {
+        headers['content-range'] =
+          sliced.length > 0 ? `0-${sliced.length - 1}/${filtered.length}` : `*/0`;
+      }
+
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(filtered.slice(0, limit)),
+        headers,
+        body: JSON.stringify(sliced),
       });
       return;
     }
@@ -306,15 +373,6 @@ async function mockAgendaBackend(page: Page, options: MockOptions = {}) {
             title: 'Repõe isenção temporária de IVA sobre produtos alimentares',
           },
         ]),
-      });
-      return;
-    }
-
-    if (path.endsWith('/district_stats') || path.endsWith('/deputies')) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([]),
       });
       return;
     }
@@ -337,7 +395,7 @@ async function expectNoA11yViolations(page: Page) {
 }
 
 test.describe('Agenda (/agenda)', () => {
-  test('groups upcoming events by day with plenary first, filters in URL, links initiatives and downloads .ics', async ({
+  test('groups upcoming events by day with plenary first, expands summary on demand, filters in URL, links initiatives and downloads faithful .ics', async ({
     page,
   }) => {
     await mockAgendaBackend(page);
@@ -346,7 +404,7 @@ test.describe('Agenda (/agenda)', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
 
-    // First day has 3 events: Plenary (15:00) must appear BEFORE Conferência (10:30) and Comissão (11:00)
+    // First day: Plenary (15:00) before Conferência (10:30) and Comissão (11:00)
     const firstDaySection = page.locator('main section').first();
     const firstDayTitles = await firstDaySection.locator('h3').allTextContents();
     expect(firstDayTitles).toEqual([
@@ -355,8 +413,16 @@ test.describe('Agenda (/agenda)', () => {
       'Comissão de Defesa Nacional',
     ]);
 
-    // Lisbon time is explicitly labelled
     await expect(firstDaySection.getByText('15:00 (hora de Lisboa)')).toBeVisible();
+
+    // On-demand full summary disclosure ("Mostrar tudo" -> fetches full text)
+    await expect(page.getByText(/Votações regimentais no encerramento/)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Mostrar tudo' }).click();
+    await expect(page.getByText(/Votações regimentais no encerramento/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mostrar menos' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
 
     // Held initiative links to /initiatives/:id/details
     const heldInitiative = page.getByRole('link', {
@@ -364,26 +430,28 @@ test.describe('Agenda (/agenda)', () => {
     });
     await expect(heldInitiative).toHaveAttribute('href', '/initiatives/377454/details');
 
-    // Download single-event .ics and inspect RFC 5545 content
+    // Download single-event .ics for committee with NO location and NO end_time -> must NOT invent DTEND or LOCATION
     const singleDownloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Guardar no calendário: Plenário' }).first().click();
+    await page
+      .getByRole('button', { name: 'Guardar no calendário: Comissão de Defesa Nacional' })
+      .click();
     const singleDownload = await singleDownloadPromise;
-    expect(singleDownload.suggestedFilename()).toBe('agenda-parlamento-49025.ics');
-    const singlePath = await singleDownload.path();
-    const singleIcs = await readFile(singlePath ?? '', 'utf8');
+    expect(singleDownload.suggestedFilename()).toBe('agenda-parlamento-49042.ics');
+    const singleIcs = await readFile((await singleDownload.path()) ?? '', 'utf8');
     expect(singleIcs).toContain('BEGIN:VCALENDAR');
-    expect(singleIcs).toContain('TZID:Europe/Lisbon');
     expect(singleIcs).toContain('DTSTART;TZID=Europe/Lisbon:');
-    expect(singleIcs).toContain('UID:agenda-49025@debaixo-dolho.pt');
+    expect(singleIcs).not.toContain('DTEND;TZID=Europe/Lisbon:');
+    expect(singleIcs).not.toContain('DURATION:');
+    expect(singleIcs).not.toContain('\r\nLOCATION:');
 
-    // Download filtered week .ics
+    // Download full Mon–Sun week .ics (button label carries explicit dates)
+    const weekBtn = page.getByRole('button', { name: /Guardar semana \(.*–.*\) no calendário/ });
     const weekDownloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Guardar semana no calendário (.ics)' }).click();
+    await weekBtn.click();
     const weekDownload = await weekDownloadPromise;
     expect(weekDownload.suggestedFilename()).toMatch(/^agenda-parlamento-semana-/);
-    const weekPath = await weekDownload.path();
-    const weekIcs = await readFile(weekPath ?? '', 'utf8');
-    expect((weekIcs.match(/BEGIN:VEVENT/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    const weekIcs = await readFile((await weekDownload.path()) ?? '', 'utf8');
+    expect((weekIcs.match(/BEGIN:VEVENT/g) ?? []).length).toBe(3);
 
     // Filter by type updates URL and list
     await page.getByRole('button', { name: 'Comissões' }).click();
@@ -399,11 +467,11 @@ test.describe('Agenda (/agenda)', () => {
       .selectOption('Comissão de Defesa Nacional');
     await expect(page).toHaveURL(/comissao=/);
 
-    // Clear filters and test search keeping focus
+    // Search matches full summary even beyond excerpt and keeps focus while typing
     await page.getByRole('button', { name: 'Limpar filtros' }).click();
     const searchField = page.getByLabel('Pesquisar na agenda');
-    await searchField.pressSequentially('habitacao', { delay: 60 });
-    await expect(page).toHaveURL(/q=habitacao/);
+    await searchField.pressSequentially('eficiencia', { delay: 50 });
+    await expect(page).toHaveURL(/q=eficiencia/);
     await expect(searchField).toBeFocused();
     await expect(page.getByRole('heading', { level: 3, name: 'Plenário' })).toHaveCount(1);
 
@@ -414,16 +482,48 @@ test.describe('Agenda (/agenda)', () => {
     await expect(page.getByRole('heading', { level: 3, name: 'Comissão de Saúde' })).toBeVisible();
   });
 
-  test('displays stale notice when agenda dataset is unchanged for more than 7 days', async ({
+  test('shows error and does not export a partial file when week export query fails', async ({
     page,
   }) => {
-    await mockAgendaBackend(page, { staleAgenda: true });
+    await mockAgendaBackend(page, { failWeekExport: true });
+    await page.goto('/agenda');
+    await page.waitForLoadState('networkidle');
+
+    let downloadHappened = false;
+    page.on('download', () => {
+      downloadHappened = true;
+    });
+
+    await page.getByRole('button', { name: /Guardar semana \(.*–.*\) no calendário/ }).click();
+    await expect(page.getByTestId('agenda-week-export-error')).toBeVisible();
+    expect(downloadHappened).toBe(false);
+  });
+
+  test('displays stale notice when agenda file is unchanged for more than 7 days', async ({
+    page,
+  }) => {
+    await mockAgendaBackend(page, { staleAgendaFile: true });
     await page.goto('/agenda');
     await page.waitForLoadState('networkidle');
 
     const notice = page.getByTestId('agenda-stale-notice');
     await expect(notice).toBeVisible();
     await expect(notice).toContainText(/sem alterações há \d+ dias/);
+  });
+
+  test('handles empty agenda table cleanly with no crash and passes accessibility', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await mockAgendaBackend(page, { events: [], noAgendaSyncRow: true });
+    await page.goto('/agenda');
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.getByText('Sem eventos agendados para os próximos dias')).toBeVisible();
+    expect(errors).toEqual([]);
+    await expectNoA11yViolations(page);
   });
 
   test('handles missing agenda table cleanly without crashing', async ({ page }) => {
@@ -438,9 +538,10 @@ test.describe('Agenda (/agenda)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('shows "Esta semana no Parlamento" on the landing page with next 3 plenary items, and hides it when empty', async ({
+  test('landing page "Esta semana no Parlamento" bounds to current week, shows recess fallback + stale notice, and hides when empty', async ({
     page,
   }) => {
+    // 1) Current week has a plenary -> shows ONLY this week's plenary (not next week's!)
     await mockAgendaBackend(page);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -451,12 +552,25 @@ test.describe('Agenda (/agenda)', () => {
       '/agenda'
     );
     await expect(page.getByText('Plenário — Reunião n.º 32')).toBeVisible();
-    await expect(page.getByText('Plenário — Reunião n.º 33')).toBeVisible();
-    await expect(page.getByText('Plenário — Reunião n.º 34')).toBeVisible();
+    // Next week's plenary (Reunião n.º 33) must NOT leak into "Esta semana no Parlamento"
+    await expect(page.getByText('Plenário — Reunião n.º 33')).toHaveCount(0);
 
-    // When agenda table is missing or empty, the block must be completely hidden
+    // 2) Recess week (no plenary this week, next plenary is next week) + stale sync (>3 days)
+    const nextWeekOnly = buildMockAgenda().filter((e) => e.external_id === 49026);
     await page.unroute('**/rest/v1/**');
-    await mockAgendaBackend(page, { missingTable: true });
+    await mockAgendaBackend(page, { events: nextWeekOnly, staleAgendaSync: true });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    await expect(
+      page.getByText(/Não há sessões plenárias agendadas para esta semana/)
+    ).toBeVisible();
+    await expect(page.getByText(/Próximo plenário:/)).toBeVisible();
+    await expect(page.getByTestId('landing-agenda-stale-notice')).toBeVisible();
+
+    // 3) Empty agenda table -> block hidden completely
+    await page.unroute('**/rest/v1/**');
+    await mockAgendaBackend(page, { events: [], noAgendaSyncRow: true });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
@@ -466,7 +580,7 @@ test.describe('Agenda (/agenda)', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`passes WCAG 2.2 AA axe checks in ${colorScheme} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
-      await mockAgendaBackend(page, { staleAgenda: true });
+      await mockAgendaBackend(page, { staleAgendaFile: true });
       await page.goto('/agenda');
       await page.waitForLoadState('networkidle');
 
@@ -478,7 +592,7 @@ test.describe('Agenda (/agenda)', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await mockAgendaBackend(page, { staleAgenda: true });
+    await mockAgendaBackend(page, { staleAgendaFile: true });
     await page.goto('/agenda');
     await page.waitForLoadState('networkidle');
 
