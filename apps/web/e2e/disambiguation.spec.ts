@@ -24,7 +24,7 @@ test.describe('Postal Code Disambiguation', () => {
     await page.waitForTimeout(1000);
 
     // Look for the disambiguation warning panel
-    const disambiguationPanel = page.getByText(/abrange dois distritos/i);
+    const disambiguationPanel = page.getByText(/abrange dois círculos/i);
     await expect(disambiguationPanel).toBeVisible({ timeout: 5000 });
 
     // Should show both district options (Braga and Porto for 4620)
@@ -55,7 +55,7 @@ test.describe('Postal Code Disambiguation', () => {
     await page.waitForLoadState('networkidle');
 
     // Wait for disambiguation UI
-    const disambiguationPanel = page.getByText(/abrange dois distritos/i);
+    const disambiguationPanel = page.getByText(/abrange dois círculos/i);
 
     try {
       await expect(disambiguationPanel).toBeVisible({ timeout: 5000 });

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import InitiativeDetails from './InitiativeDetails';
@@ -8,6 +8,7 @@ type UseInitiativesReturn = {
   isLoading: boolean;
   isError: boolean;
   error: Error | null;
+  refetch?: () => void;
 };
 
 let mockHookState: UseInitiativesReturn = {
@@ -45,6 +46,8 @@ const iniciativaCompleta = {
   ],
 };
 
+vi.mock('@/components/SEO', () => ({ SEO: () => null }));
+
 // The page shell has its own tests
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
@@ -66,27 +69,22 @@ describe('InitiativeDetails', () => {
     expect(screen.getByText('Iniciativa não encontrada')).toBeTruthy();
   });
 
-  it('mostra o erro em português quando o pedido falha', () => {
+  it('says the file did not arrive and tries again', () => {
+    const refetch = vi.fn();
     mockHookState = {
       initiatives: [],
       isLoading: false,
       isError: true,
-      error: new Error('Falha de rede'),
+      error: new Error('Failed to fetch initiatives: 500'),
+      refetch,
     };
     renderDetails();
     expect(screen.getByRole('heading', { name: 'Erro ao carregar a iniciativa' })).toBeTruthy();
-    expect(screen.getByText('Falha de rede')).toBeTruthy();
-  });
+    // The technical reason is no use to the reader
+    expect(screen.queryByText(/Failed to fetch/)).toBeNull();
 
-  it('usa a mensagem em português quando o erro não é um Error', () => {
-    mockHookState = {
-      initiatives: [],
-      isLoading: false,
-      isError: true,
-      error: 'x' as unknown as Error,
-    };
-    renderDetails();
-    expect(screen.getByText('Ocorreu um erro inesperado')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 
   it('liga à ficha oficial da iniciativa no parlamento.pt', () => {

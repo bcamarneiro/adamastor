@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DistrictPage } from './DistrictPage';
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
@@ -12,8 +12,11 @@ vi.mock('@/services/reportCard/useDeputiesByDistrict', () => ({
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: {}, type: {} }));
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: () => ({ data: null, isLoading: false }),
+  useQuery: () => query.current,
 }));
+
+const refetch = vi.fn();
+const query = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 
 function renderPage() {
   return render(
@@ -25,11 +28,15 @@ function renderPage() {
   );
 }
 
-describe('DistrictPage — distrito não encontrado', () => {
-  it('mostra o título com acento quando o distrito não existe', () => {
+describe('DistrictPage — círculo não encontrado', () => {
+  beforeEach(() => {
+    query.current = { data: null, isFetching: false, isError: false, refetch };
+  });
+
+  it('mostra o título com acento quando o círculo não existe', () => {
     renderPage();
 
-    expect(screen.getByRole('heading', { name: 'Distrito não encontrado' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Círculo não encontrado' })).toBeTruthy();
   });
 
   it('não mostra a forma sem acento', () => {
@@ -38,11 +45,19 @@ describe('DistrictPage — distrito não encontrado', () => {
     expect(screen.queryByText(/nao encontrado/)).toBeNull();
   });
 
-  it('leva mesmo ao início, por link, quando o distrito não existe', () => {
+  it('leva à lista dos círculos, por link', () => {
     renderPage();
 
-    const inicio = screen.getByRole('link', { name: 'Voltar ao início' });
-    expect(inicio.getAttribute('href')).toBe('/');
-    expect(screen.queryByRole('button', { name: /Voltar ao inicio/ })).toBeNull();
+    const all = screen.getByRole('link', { name: 'Ver todos os círculos' });
+    expect(all.getAttribute('href')).toBe('/distritos');
+  });
+
+  it('não diz que o círculo não existe quando foi a ligação que falhou', () => {
+    query.current = { data: undefined, isFetching: false, isError: true, refetch };
+    renderPage();
+
+    expect(screen.queryByText(/não encontrado/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 });

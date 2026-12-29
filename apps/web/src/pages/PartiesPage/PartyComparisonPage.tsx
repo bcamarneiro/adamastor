@@ -7,14 +7,14 @@ export function PartyComparisonPage() {
   return (
     <>
       <SEO
-        title="Comparar Partidos"
+        title="Comparar partidos"
         description="Põe dois partidos lado a lado: deputados, iniciativas, intervenções e presenças em plenário."
         url="/partidos/comparar"
       />
       <Page
         cover={
           <PageHeader
-            title="Comparar Partidos"
+            title="Comparar partidos"
             description="Dois partidos, os mesmos indicadores, lado a lado."
             actions={
               <Link to="/partidos" className="link inline-flex min-h-10 items-center">

@@ -19,7 +19,7 @@ export function DeputyIndicators({ deputy, className = '' }: DeputyIndicatorsPro
   return (
     <div
       data-testid="deputy-indicators"
-      className={`flex flex-col items-end text-right text-sm whitespace-nowrap ${className}`}
+      className={`flex flex-col items-end text-right text-sm ${className}`}
     >
       <span data-testid="indicator-attendance">
         {attendance ? (

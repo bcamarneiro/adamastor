@@ -14,7 +14,7 @@ export const DeputyCard = memo(function DeputyCard({ deputy }: DeputyCardProps) 
     <Link
       to={`/deputado/${deputy.id}`}
       data-testid="deputy-card"
-      className="type-narrow flex break-inside-avoid items-center gap-3 py-2 leading-tight hover:bg-yellow hover:text-ink"
+      className="type-narrow flex break-inside-avoid flex-wrap items-center gap-3 py-2 leading-tight hover:bg-yellow hover:text-ink"
     >
       <img
         src={deputy.photo_url || '/placeholder-avatar.svg'}
@@ -25,7 +25,7 @@ export const DeputyCard = memo(function DeputyCard({ deputy }: DeputyCardProps) 
           (e.target as HTMLImageElement).src = '/placeholder-avatar.svg';
         }}
       />
-      <div className="flex min-w-0 flex-1 items-baseline gap-2">
+      <div className="flex min-w-28 flex-1 items-baseline gap-2">
         <div className="min-w-0">
           <h3 className="text-lg leading-tight">{deputy.short_name}</h3>
           <div className="flex flex-wrap gap-x-2 text-sm">
@@ -35,7 +35,7 @@ export const DeputyCard = memo(function DeputyCard({ deputy }: DeputyCardProps) 
         </div>
         <span className="leader max-sm:hidden" />
       </div>
-      <DeputyIndicators deputy={deputy} className="shrink-0" />
+      <DeputyIndicators deputy={deputy} className="ml-auto" />
     </Link>
   );
 });

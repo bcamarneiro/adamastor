@@ -10,25 +10,25 @@ import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 import { useDistrictStats } from '@/services/districts';
 
 export function DistrictsPage() {
-  const { data: districts, isLoading, error } = useDistrictStats();
+  const { data: districts, isLoading, error, refetch } = useDistrictStats();
   const totalDeputies = districts?.reduce((sum, d) => sum + d.active_deputies, 0) ?? 0;
 
   return (
     <>
       <SEO
-        title="Distritos"
+        title="Círculos eleitorais"
         description="Os círculos eleitorais portugueses: quantos deputados tem cada um, as assinaturas em iniciativas e as presenças em plenário."
         url="/distritos"
       />
       <Page
         cover={
           <PageHeader
-            title="Distritos"
+            title="Círculos eleitorais"
             aside={<LegislatureBadge className="font-semibold text-lg" />}
             description="Deputados, assinaturas em iniciativas e presenças de cada círculo eleitoral"
             actions={
               <Link to="/distritos/comparar" className="btn">
-                Comparar Distritos
+                Comparar círculos
               </Link>
             }
           />
@@ -36,12 +36,12 @@ export function DistrictsPage() {
       >
         {isLoading && <LoadingState count={16} />}
         {error && (
-          <ErrorState title="Erro ao carregar distritos" message="Tenta novamente mais tarde." />
+          <ErrorState title="Não foi possível carregar os círculos" onRetry={() => refetch()} />
         )}
         {districts && (
           <div className="grid gap-12 lg:grid-cols-[7fr_4fr]">
             <Section
-              title="Círculos eleitorais"
+              title="Todos os círculos"
               aside={
                 <span className="type-narrow">
                   {districts.length} círculos, {totalDeputies} deputados

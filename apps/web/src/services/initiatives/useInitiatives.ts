@@ -52,7 +52,7 @@ export const useInitiatives = () => {
     return response.json();
   }, []);
 
-  const { isError, isFetching, isSuccess, data, error } = useQuery({
+  const { isError, isFetching, isSuccess, data, error, refetch } = useQuery({
     queryKey: ['initiatives'],
     queryFn: fetchInitiatives,
     staleTime: 60 * 60 * 1000, // 1 hour - data syncs daily
@@ -105,9 +105,11 @@ export const useInitiatives = () => {
   return {
     initiatives: parsedData,
     metadata,
-    isLoading: isFetching,
-    isError,
+    // A refresh behind data already on screen is not loading; a new try after an error is.
+    isLoading: isFetching && !data,
+    isError: isError && !isFetching,
     isSuccess,
     error,
+    refetch,
   };
 };

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PartyStats } from '@/lib/supabase';
@@ -48,6 +48,8 @@ describe('PartyPage — indicadores do partido', () => {
     vi.mocked(usePartyStats).mockReturnValue({
       data: parties,
       isLoading: false,
+      isFetching: false,
+      isError: false,
       error: null,
     } as ReturnType<typeof usePartyStats>);
   }
@@ -82,5 +84,26 @@ describe('PartyPage — indicadores do partido', () => {
 
     expectNoScoreLanguage(container.textContent);
     expect(container.textContent).not.toMatch(/Perguntas/i);
+  });
+
+  it('separa um partido que não existe de uma ligação que falhou', () => {
+    vi.mocked(usePartyStats).mockReturnValue({
+      data: [{ ...partido, acronym: 'PB' }],
+      isLoading: false,
+    } as ReturnType<typeof usePartyStats>);
+    const { unmount } = renderPage();
+    expect(screen.getByRole('heading', { name: 'Partido não encontrado' })).toBeTruthy();
+    unmount();
+
+    const refetch = vi.fn();
+    vi.mocked(usePartyStats).mockReturnValue({
+      data: undefined,
+      isError: true,
+      refetch,
+    } as unknown as ReturnType<typeof usePartyStats>);
+    renderPage();
+    expect(screen.queryByText(/não encontrado/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 });

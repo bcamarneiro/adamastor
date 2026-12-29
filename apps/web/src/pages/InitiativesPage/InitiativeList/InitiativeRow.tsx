@@ -49,16 +49,12 @@ export const days = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 export const typeName = (i: { IniTipo: string; IniDescTipo?: string }) =>
   i.IniDescTipo ?? (i.IniTipo === 'P' ? 'Proposta de Lei' : i.IniTipo);
 
-/** Columns shared with the list header. On narrow screens the phase and title stack. */
-export const ROW_GRID =
-  'grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 px-1 md:grid-cols-[1.25rem_7rem_13rem_minmax(0,1fr)_5rem]';
-
 const toIso = (date: string | Date) => (typeof date === 'string' ? date : date.toISOString());
 
 /**
  * InitiativeRow component - displays a single initiative row with expandable content
  * Supports both collapsed (summary) and expanded (detailed) states
- * Uses div-based layout for virtualization compatibility
+ * The title is the button that opens it; its click area covers the whole row.
  */
 const InitiativeRow = memo(function InitiativeRow({
   initiative,
@@ -81,93 +77,89 @@ const InitiativeRow = memo(function InitiativeRow({
   const votingEvents = initiative.IniEventos.filter((event) =>
     event.Fase.toLowerCase().includes('votação')
   );
+  const panelId = `iniciativa-${initiative.IniId}`;
   const Chevron = isExpanded ? ChevronDown : ChevronRight;
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: rowgroup role required for virtualized table structure
-    <div role="rowgroup">
-      {/* Main Row */}
-      {/* biome-ignore lint/a11y/useSemanticElements: row role for grid-based accessible table */}
-      <div
-        role="row"
-        className={`${ROW_GRID} min-h-14 cursor-pointer content-center border-neutral-5 border-b py-2.5 hover:bg-neutral-3 focus-visible:-outline-offset-4`}
-        onClick={() => onToggle(initiative.IniId)}
-        tabIndex={0}
-        onKeyDown={(e) => {
-          // Enter on the «Detalhes» link must follow the link, not toggle the row.
-          if (e.target !== e.currentTarget) return;
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onToggle(initiative.IniId);
-          }
-        }}
-        aria-expanded={isExpanded}
-      >
-        {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div role="cell" className="self-start pt-0.5">
-          <Chevron className="size-5" aria-hidden="true" />
-        </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: rowheader role for table structure */}
-        {/* biome-ignore lint/a11y/useFocusableInteractive: header of a read-only role="table"; nothing to activate */}
-        <div role="rowheader" className="min-w-0 break-words font-bold">
-          {initiative.IniNr}
-        </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div role="cell" className="col-start-2 col-end-4 min-w-0 md:col-auto">
-          <span className="break-words">{initiative.latestEvent.Fase?.trim()}</span>
+    <div>
+      <div className="relative grid min-h-14 grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-neutral-5 border-b px-1 py-2.5 hover:bg-neutral-3 md:grid-cols-[1.25rem_15rem_minmax(0,1fr)_5rem]">
+        <h2 className="col-start-2 col-end-4 row-start-2 min-w-0 text-lg leading-snug md:col-start-3 md:col-end-4 md:row-start-1">
+          <button
+            type="button"
+            aria-expanded={isExpanded}
+            aria-controls={isExpanded ? panelId : undefined}
+            onClick={() => onToggle(initiative.IniId)}
+            className="w-full cursor-pointer break-words text-left font-semibold after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-current focus-visible:after:-outline-offset-4"
+          >
+            {initiative.IniTitulo}
+          </button>
+        </h2>
+        <Chevron className="col-start-1 row-start-1 size-5 self-start" aria-hidden="true" />
+        <div className="col-start-2 row-start-1 min-w-0 break-words text-sm">
+          <p className="font-bold">
+            {typeName(initiative)} n.º {initiative.IniNr}
+          </p>
+          <p>{initiative.latestEvent.Fase?.trim()}</p>
           {(hasVotingPhases || duration > 180) && (
-            <span className="flex flex-wrap gap-x-3 text-neutral-10 text-sm">
+            <p className="flex flex-wrap gap-x-3 text-neutral-10">
               {hasVotingPhases && <span title="Tem fases de votação">Com votação</span>}
               {duration > 180 && (
                 <span title="Entre a primeira e a última fase registada">Mais de 180 dias</span>
               )}
-            </span>
+            </p>
           )}
         </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div
-          role="cell"
-          className="col-start-2 col-end-4 min-w-0 break-words font-semibold text-lg leading-snug md:col-auto"
+        <Link
+          to={`/initiatives/${initiative.IniId}/details`}
+          className="link relative z-1 col-start-3 row-start-1 -my-2.5 inline-flex min-h-11 items-center justify-self-end text-sm md:col-start-4"
+          aria-label={`Detalhes da iniciativa ${initiative.IniTitulo}`}
         >
-          {initiative.IniTitulo}
-        </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div
-          role="cell"
-          className="col-start-3 row-start-1 justify-self-end md:col-auto md:row-auto"
-        >
-          <Link
-            to={`/initiatives/${initiative.IniId}/details`}
-            className="link -my-2.5 inline-flex min-h-11 items-center text-sm"
-            aria-label={`Detalhes da iniciativa ${initiative.IniTitulo}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            Detalhes
-          </Link>
-        </div>
+          Detalhes
+        </Link>
       </div>
 
-      {/* Expanded Content Row */}
       {isExpanded && (
-        // biome-ignore lint/a11y/useSemanticElements: row role for expanded content in table
-        // biome-ignore lint/a11y/useFocusableInteractive: Expanded content doesn't need independent focus
-        <div role="row" className="border-neutral-12 border-b">
-          {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-          <div role="cell" className="flex flex-col gap-6 px-1 py-4 md:pl-9">
-            {/* Description Section */}
-            {initiative.description && (
-              <div>
-                <h2 className="mb-1 text-base">Descrição</h2>
-                <p className="max-w-[75ch] break-words">{initiative.description}</p>
-              </div>
-            )}
-
-            {/* Timeline Progress */}
+        <div
+          id={panelId}
+          className="flex flex-col gap-6 border-neutral-12 border-b px-1 py-4 md:pl-9"
+        >
+          {/* Description Section */}
+          {initiative.description && (
             <div>
-              <h2 className="mb-1 text-base">Progresso no tempo</h2>
-              <p className="mb-2">{days(duration)} entre a primeira e a última fase registada</p>
-              <ol>
-                {initiative.IniEventos.map((event) => (
+              <h3 className="mb-1 text-base">Descrição</h3>
+              <p className="max-w-[75ch] break-words">{initiative.description}</p>
+            </div>
+          )}
+
+          {/* Timeline Progress */}
+          <div>
+            <h3 className="mb-1 text-base">Progresso no tempo</h3>
+            <p className="mb-2">{days(duration)} entre a primeira e a última fase registada</p>
+            <ol>
+              {initiative.IniEventos.map((event) => (
+                <li
+                  key={event.OevId}
+                  className="grid gap-x-4 border-neutral-5 border-t py-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+                >
+                  <p className="text-neutral-10">{formatDate(toIso(event.DataFase))}</p>
+                  <div className="min-w-0 break-words">
+                    <p className="font-semibold">{event.Fase}</p>
+                    {event.Observacoes && (
+                      <p className="text-neutral-10 text-sm">{event.Observacoes}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Voting Information */}
+          {hasVotingPhases && (
+            <div>
+              <h3 className="mb-1 text-base">Informação de votação</h3>
+              <p className="mb-2 text-neutral-10 text-sm">Fases de votação</p>
+              <ul>
+                {votingEvents.map((event) => (
                   <li
                     key={event.OevId}
                     className="grid gap-x-4 border-neutral-5 border-t py-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
@@ -181,59 +173,34 @@ const InitiativeRow = memo(function InitiativeRow({
                     </div>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </div>
+          )}
 
-            {/* Voting Information */}
-            {hasVotingPhases && (
-              <div>
-                <h2 className="mb-1 text-base">Informação de votação</h2>
-                <p className="mb-2 text-neutral-10 text-sm">Fases de votação</p>
-                <ul>
-                  {votingEvents.map((event) => (
-                    <li
-                      key={event.OevId}
-                      className="grid gap-x-4 border-neutral-5 border-t py-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
-                    >
-                      <p className="text-neutral-10">{formatDate(toIso(event.DataFase))}</p>
-                      <div className="min-w-0 break-words">
-                        <p className="font-semibold">{event.Fase}</p>
-                        {event.Observacoes && (
-                          <p className="text-neutral-10 text-sm">{event.Observacoes}</p>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+          <dl className="grid grid-cols-2 gap-4 border-neutral-5 border-t pt-3 md:grid-cols-3">
+            <div>
+              <dt className="text-neutral-10 text-sm">Tipo</dt>
+              <dd>{typeName(initiative)}</dd>
+            </div>
+            <div>
+              <dt className="text-neutral-10 text-sm">Data da última fase registada</dt>
+              <dd>{formatDate(toIso(initiative.latestEvent.DataFase))}</dd>
+            </div>
+            {initiative.latestEvent.Responsavel && (
+              <div className="min-w-0 break-words">
+                <dt className="text-neutral-10 text-sm">Responsável atual</dt>
+                <dd>{initiative.latestEvent.Responsavel}</dd>
               </div>
             )}
+          </dl>
 
-            {/* Basic Information Grid */}
-            <div className="grid grid-cols-2 gap-4 border-neutral-5 border-t pt-3 md:grid-cols-3">
-              <div>
-                <h2 className="text-neutral-10 text-sm">Tipo</h2>
-                <p>{typeName(initiative)}</p>
-              </div>
-              <div>
-                <h2 className="text-neutral-10 text-sm">Última fase registada</h2>
-                <p>{formatDate(toIso(initiative.latestEvent.DataFase))}</p>
-              </div>
-              {initiative.latestEvent.Responsavel && (
-                <div className="min-w-0 break-words">
-                  <h2 className="text-neutral-10 text-sm">Responsável atual</h2>
-                  <p>{initiative.latestEvent.Responsavel}</p>
-                </div>
-              )}
+          {/* Latest Observations */}
+          {initiative.latestEvent.Observacoes && (
+            <div>
+              <h3 className="mb-1 text-base">Últimas observações</h3>
+              <p className="max-w-[75ch] break-words">{initiative.latestEvent.Observacoes}</p>
             </div>
-
-            {/* Latest Observations */}
-            {initiative.latestEvent.Observacoes && (
-              <div>
-                <h2 className="mb-1 text-base">Últimas observações</h2>
-                <p className="max-w-[75ch] break-words">{initiative.latestEvent.Observacoes}</p>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       )}
     </div>

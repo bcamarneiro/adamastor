@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { LoadingState } from '@/components/data';
+import { ErrorState, LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { BackButton, Page, PageHeader, SeeAlso } from '@/components/layout';
 import { DistrictDeputyList } from '@/components/ReportCard/DistrictDeputyList';
@@ -8,12 +8,17 @@ import { SEO } from '@/components/SEO';
 import { type District, supabase } from '@/lib/supabase';
 import { useDeputiesByDistrict } from '@/services/reportCard/useDeputiesByDistrict';
 
+/** Null when no circle has this address. A failure throws, so it can be tried again. */
 async function fetchDistrictBySlug(slug: string): Promise<District | null> {
-  const { data, error } = await supabase.from('districts').select('*').eq('slug', slug).single();
+  const { data, error } = await supabase
+    .from('districts')
+    .select('*')
+    .eq('slug', slug)
+    .maybeSingle();
 
   if (error) {
     console.error('Error fetching district:', error);
-    return null;
+    throw new Error('Erro ao carregar o círculo');
   }
   return data;
 }
@@ -21,7 +26,12 @@ async function fetchDistrictBySlug(slug: string): Promise<District | null> {
 export function DistrictPage() {
   const { districtSlug } = useParams<{ districtSlug: string }>();
 
-  const { data: district, isLoading: districtLoading } = useQuery({
+  const {
+    data: district,
+    isFetching,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['district', 'slug', districtSlug],
     queryFn: () => fetchDistrictBySlug(districtSlug as string),
     enabled: !!districtSlug,
@@ -31,28 +41,50 @@ export function DistrictPage() {
     district?.id || null
   );
 
-  if (districtLoading) {
+  if (!district && isFetching) {
     return (
-      <Page cover={<PageHeader title="A carregar..." />}>
+      <Page cover={<PageHeader title="A carregar…" />}>
         <LoadingState />
       </Page>
     );
   }
 
+  if (!district && isError) {
+    return (
+      <>
+        <SEO title="Círculo eleitoral" noindex />
+        <Page cover={<PageHeader title="Círculo eleitoral" />}>
+          <ErrorState
+            title="Não foi possível carregar este círculo"
+            onRetry={() => refetch()}
+            action={
+              <Link to="/distritos" className="link">
+                Ver todos os círculos
+              </Link>
+            }
+          />
+        </Page>
+      </>
+    );
+  }
+
   if (!district) {
     return (
-      <Page
-        cover={
-          <PageHeader
-            title="Distrito não encontrado"
-            description="O endereço não corresponde a nenhum círculo eleitoral."
-          />
-        }
-      >
-        <Link to="/" className="btn">
-          Voltar ao início
-        </Link>
-      </Page>
+      <>
+        <SEO title="Círculo não encontrado" noindex />
+        <Page
+          cover={
+            <PageHeader
+              title="Círculo não encontrado"
+              description="O endereço não corresponde a nenhum círculo eleitoral."
+            />
+          }
+        >
+          <Link to="/distritos" className="btn">
+            Ver todos os círculos
+          </Link>
+        </Page>
+      </>
     );
   }
 
@@ -77,8 +109,8 @@ export function DistrictPage() {
         <SeeAlso
           links={[
             { to: '/distritos', label: 'Todos os círculos' },
-            { to: '/distritos/comparar', label: 'Comparar Distritos' },
-            { to: '/lista', label: 'Lista de todos os deputados' },
+            { to: '/distritos/comparar', label: 'Comparar círculos' },
+            { to: '/lista', label: 'Todos os deputados' },
           ]}
         />
       </Page>

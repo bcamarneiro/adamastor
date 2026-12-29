@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { DeputyPage } from './DeputyPage';
 
 const mockDeputy = { current: null as unknown };
+const refetch = vi.fn();
 const mockError = { current: null as unknown };
 const seoProps = vi.hoisted(() => ({ current: null as { description?: string } | null }));
 
@@ -25,8 +26,9 @@ vi.mock('@/services/reportCard/useDeputyExtendedInfo', () => ({
 vi.mock('@/services/reportCard/useDeputyDetail', () => ({
   useDeputyDetail: () => ({
     data: mockDeputy.current,
-    isLoading: false,
-    error: mockError.current,
+    isFetching: false,
+    isError: mockError.current !== null,
+    refetch,
   }),
 }));
 
@@ -58,12 +60,23 @@ describe('DeputyPage — deputado não encontrado', () => {
     expect(screen.queryByRole('button', { name: /Voltar ao inicio/ })).toBeNull();
   });
 
-  it('diz «Voltar ao início» com acento', () => {
+  it('leva à lista de deputados, por link', () => {
     mockDeputy.current = null;
     mockError.current = null;
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeTruthy();
+    const all = screen.getByRole('link', { name: 'Ver todos os deputados' });
+    expect(all.getAttribute('href')).toBe('/lista');
+  });
+
+  it('não diz que o deputado não existe quando foi a ligação que falhou', () => {
+    mockDeputy.current = undefined;
+    mockError.current = new Error('Failed to fetch');
+    renderPage();
+
+    expect(screen.queryByText(/não encontrado/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 });
 

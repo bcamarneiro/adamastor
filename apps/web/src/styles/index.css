@@ -125,6 +125,15 @@
   --color-ring: var(--color-neutral-12);
 }
 
+/* Form controls and scrollbars follow the theme too. */
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
 :root {
   --header-height: 3.5rem;
 
@@ -225,6 +234,8 @@
     line-height: 1.12;
     letter-spacing: -0.015em;
     text-wrap: balance;
+    /* Only breaks a word that is wider than the line, as happens with very large text. */
+    overflow-wrap: anywhere;
   }
 
   button:not(:disabled),
@@ -464,10 +475,13 @@
     margin-block: 2.5em;
   }
 
-  .prose table {
-    display: block;
-    width: 100%;
+  /* The wrapper scrolls, so the table keeps its meaning for screen readers. */
+  .prose .table-scroll {
     overflow-x: auto;
+  }
+
+  .prose table {
+    width: 100%;
     font-stretch: 85%;
     font-variant-numeric: tabular-nums;
   }

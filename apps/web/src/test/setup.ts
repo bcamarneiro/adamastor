@@ -38,3 +38,6 @@ global.IntersectionObserver = vi.fn().mockImplementation(() => ({
 
 // Suppress console errors during tests (optional, can be removed)
 // vi.spyOn(console, 'error').mockImplementation(() => {});
+
+// Every page carries the banner, and the banner asks the database. Its own test puts it back.
+vi.mock('@/components/DataFreshnessBanner', () => ({ DataFreshnessBanner: () => null }));

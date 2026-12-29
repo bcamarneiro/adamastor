@@ -45,7 +45,7 @@ export function HomePage() {
         cover={
           <>
             <PageHeader
-              title="O Teu Deputado em Números"
+              title="Os deputados do teu círculo"
               description="Descobre quem te representa na Assembleia da República e vê o trabalho dos deputados eleitos pelo teu círculo."
             />
             <div className="bg-yellow pb-10 text-ink md:pb-14">
@@ -53,7 +53,10 @@ export function HomePage() {
                 <PostalCodeInput
                   onSubmit={handleSubmit}
                   isLoading={isLoading}
-                  error={data?.error || (error ? 'Erro ao procurar distrito' : null)}
+                  error={
+                    data?.error ||
+                    (error ? 'Não foi possível procurar o círculo. Tenta outra vez.' : null)
+                  }
                 />
                 {data?.ambiguous && data.district && data.alternativeDistrict && (
                   <div className="max-w-md">

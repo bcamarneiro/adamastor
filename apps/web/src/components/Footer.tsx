@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { type Theme, useAppSettingsStore } from '@/store/useAppSettingsStore';
 import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
 
 const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
@@ -14,8 +15,8 @@ const groups: { title: string; links: FooterLink[] }[] = [
     title: 'Consultar',
     links: [
       { to: '/report-card', label: 'Deputados do teu círculo' },
-      { to: '/lista', label: 'Lista' },
-      { to: '/distritos', label: 'Distritos' },
+      { to: '/lista', label: 'Deputados' },
+      { to: '/distritos', label: 'Círculos' },
       { to: '/partidos', label: 'Partidos' },
       { to: '/votacoes', label: 'Votações' },
       { to: '/initiatives', label: 'Iniciativas' },
@@ -23,9 +24,9 @@ const groups: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: 'O projecto',
+    title: 'O projeto',
     links: [
-      { to: '/missao', label: 'A Nossa Missão' },
+      { to: '/missao', label: 'A nossa missão' },
       { to: '/about', label: 'Sobre' },
       { to: '/metodologia', label: 'Metodologia' },
       { to: '/contribuir', label: 'Contribuir' },
@@ -51,6 +52,37 @@ const groups: { title: string; links: FooterLink[] }[] = [
 
 const linkClass = 'inline-block py-1.5 hover:text-yellow hover:underline underline-offset-4';
 
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'system', label: 'Como no aparelho' },
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Escuro' },
+];
+
+function ThemeChoice() {
+  const { theme, setTheme } = useAppSettingsStore();
+
+  return (
+    <fieldset className="mt-10">
+      <legend className="mb-1 font-bold text-white">Aspeto</legend>
+      <div className="type-narrow flex flex-wrap gap-x-5">
+        {THEMES.map(({ value, label }) => (
+          <label key={value} className="inline-flex min-h-8 cursor-pointer items-center gap-2">
+            <input
+              type="radio"
+              name="tema"
+              value={value}
+              checked={theme === value}
+              onChange={() => setTheme(value)}
+              className="size-4 accent-yellow"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 const Footer = () => {
   return (
     <footer className="bg-ink text-[#d5d3ca]">
@@ -65,14 +97,14 @@ const Footer = () => {
               Debaixo d'olho
             </Link>
             <p className="mt-3 max-w-[34ch]">
-              Projecto aberto de cidadania activa, feito com os dados públicos da Assembleia da
+              Projeto aberto de cidadania ativa, feito com os dados públicos da Assembleia da
               República.
             </p>
           </div>
 
           {groups.map((group) => (
             <div key={group.title}>
-              <h3 className="mb-2 font-bold text-white">{group.title}</h3>
+              <h2 className="mb-2 font-bold text-white">{group.title}</h2>
               <ul className="type-narrow">
                 {group.links.map((link) => (
                   <li key={link.to}>
@@ -97,7 +129,9 @@ const Footer = () => {
           ))}
         </div>
 
-        <div className="type-narrow mt-12 flex flex-wrap justify-between gap-x-6 gap-y-1 border-[#4a483f] border-t pt-4 text-sm">
+        <ThemeChoice />
+
+        <div className="type-narrow mt-6 flex flex-wrap justify-between gap-x-6 gap-y-1 border-[#4a483f] border-t pt-4 text-sm">
           <p>© {new Date().getFullYear()} Debaixo d'olho. Fonte: dados públicos da AR.</p>
           <p>v{__APP_VERSION__}</p>
         </div>

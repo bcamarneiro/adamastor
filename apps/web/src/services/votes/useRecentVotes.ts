@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import { ilikePattern, type PartyVote, partyFilterExpr, type VoteResult } from './votes';
+import { accentInsensitivePattern } from '../../lib/text';
+import { type PartyVote, partyFilterExpr, type VoteResult } from './votes';
 
 export const VOTES_PAGE_SIZE = 30;
 
@@ -28,7 +29,7 @@ async function fetchVotesPage(
 
   if (filters.party) q = q.or(partyFilterExpr(filters.party));
   if (filters.result) q = q.eq('result', filters.result);
-  if (search) q = q.ilike('initiatives.title', ilikePattern(search));
+  if (search) q = q.filter('initiatives.title', 'imatch', accentInsensitivePattern(search));
 
   const { data, error } = await q;
   if (error) throw error;

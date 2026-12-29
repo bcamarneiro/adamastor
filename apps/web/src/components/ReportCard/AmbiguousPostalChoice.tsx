@@ -31,7 +31,7 @@ export function AmbiguousPostalChoice({
 
   return (
     <div role="alert" className="mt-5 border-2 border-ink bg-white p-5 text-ink">
-      <h3 className="text-lg">O código postal {postalCode} abrange dois distritos</h3>
+      <h2 className="text-lg">O código postal {postalCode} abrange dois círculos</h2>
       <p className="mt-1 mb-4">Escolhe o teu:</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={() => onChoice(districtA.slug)} className="btn-outline">

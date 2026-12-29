@@ -133,7 +133,7 @@ Section rules and field borders use the darkest neutral, which equals ink in the
 - **Danger** (danger): the border of a rejected postcode, error text.
 - **Map ramp** (map-few, yellow, map-many, map-most): the number of deputies per circle.
 
-The dark theme has its own tokens (neutrals and map ramp invert; yellow, yellow-deep and ink stay), but the interface has no switch for it.
+The dark theme has its own tokens (neutrals and map ramp invert; yellow, yellow-deep and ink stay). The site follows the device, and the footer has a choice between device, light and dark.
 
 ### Named Rules
 **The Small Square Rule.** A party's colour appears only as a small square beside its written acronym. It never fills a row, a button, a bar or a heading, and its value comes from the data, not from these tokens. The Parlamento page still reads a fixed list in the code, because its data is a snapshot of the XVI legislature.

@@ -65,7 +65,7 @@ const LandingPage = () => {
           <div className="relative overflow-hidden border-ink border-b-[10px] bg-yellow text-ink md:border-b-[14px]">
             <div className="page-width relative flex flex-col gap-8 pt-8 md:min-h-[34rem] md:justify-center md:pt-10 md:pb-12">
               <div className="relative z-10 flex flex-col gap-7 md:gap-9">
-                <h1 className="type-wide text-[clamp(2.6rem,11.5vw,3.5rem)] leading-[0.98] md:text-[clamp(3.5rem,6.6vw,6rem)]">
+                <h1 className="type-wide text-[min(11.5vw,3.5rem)] leading-[0.98] md:text-[clamp(3.5rem,6.6vw,6rem)]">
                   O Parlamento <br />
                   debaixo d'olho
                 </h1>
@@ -85,7 +85,7 @@ const LandingPage = () => {
           <div className="grid border-2 border-ink bg-ink md:grid-cols-6 md:gap-0.5">
             <Box
               to="/lista"
-              title="Lista"
+              title="Deputados"
               className="bg-yellow text-ink md:col-span-4 md:row-span-2 md:min-h-80"
               titleClassName="type-wide text-6xl md:text-8xl"
             >
@@ -114,7 +114,7 @@ const LandingPage = () => {
               className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
               titleClassName="type-narrow text-4xl"
             >
-              Projectos de lei, propostas e resoluções, com o texto oficial.
+              Projetos de lei, propostas e resoluções, com o texto oficial.
             </Box>
             <Box
               to="/metodologia"

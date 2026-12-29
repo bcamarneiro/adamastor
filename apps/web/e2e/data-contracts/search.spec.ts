@@ -1,124 +1,60 @@
 import { expect, test } from '@playwright/test';
+import { skipWithoutData } from '../helpers/data';
 
 // Issue #171: Search Functionality Data Contract Tests
 // @see https://github.com/bcamarneiro/debaixo-dolho/issues/171
 
-test('search results match API response', async ({ page }) => {
-  let apiSearchResults: unknown;
+interface Deputy {
+  short_name: string;
+  name: string;
+  party_acronym: string | null;
+  district_name: string | null;
+}
 
-  // Listen for API responses (don't intercept)
-  page.on('response', async (response) => {
+const fold = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+test('deputies found are the ones in the API response, alphabetical and never by score', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  const bodies: Promise<unknown>[] = [];
+  page.on('response', (response) => {
     const url = response.url();
-    // Check if it's a search query with 'or' parameter
-    if (url.includes('/rest/v1/deputy_details') && url.includes('or=')) {
-      try {
-        apiSearchResults = await response.json();
-      } catch (_error) {
-        // Ignore parsing errors
-      }
-    }
+    if (!url.includes('/rest/v1/deputy_details') || response.request().method() !== 'GET') return;
+    requests.push(decodeURIComponent(url));
+    bodies.push(response.json().catch(() => []));
   });
 
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await page.getByTestId('search-toggle').click();
+  await page.getByTestId('global-search-input').first().fill('silva');
 
-  // Open search (click search toggle button)
-  const searchToggle = page.locator('[data-testid="search-toggle"]');
-  if (await searchToggle.isVisible()) {
-    await searchToggle.click();
-    await page.waitForTimeout(200); // Wait for search input to appear
-  }
+  const group = page.getByRole('group', { name: 'Deputados', exact: true });
+  const options = group.getByRole('option');
+  await skipWithoutData(options.first());
 
-  // Perform search (use .first() since both desktop and mobile inputs exist)
-  const searchInput = page.locator('[data-testid="global-search-input"]').first();
-  await searchInput.waitFor({ state: 'visible' });
-  await searchInput.fill('Silva');
-  await page.waitForTimeout(500); // Wait for debounce and API call
+  const deputies = (await Promise.all(bodies)).filter(Array.isArray).flat() as Deputy[];
+  const expected = deputies.filter((d) => fold(`${d.short_name} ${d.name}`).includes('silva'));
+  const names = (await options.allInnerTexts())
+    .map((text) => text.split('\n')[0].trim())
+    .filter((name) => !name.startsWith('Ver os '));
 
-  // Skip if no search results from API
-  if (!apiSearchResults || (Array.isArray(apiSearchResults) && apiSearchResults.length === 0)) {
-    test.skip();
-    return;
-  }
-
-  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-  const results = apiSearchResults as any[];
-
-  // Validate result count
-  const resultItems = page.locator('[role="option"]');
-  const resultCount = await resultItems.count();
-  expect(resultCount).toBeGreaterThan(0);
-  expect(resultCount).toBeLessThanOrEqual(results.length);
-
-  // Validate first 3 search results
-  for (let i = 0; i < Math.min(3, results.length, resultCount); i++) {
-    const deputy = results[i];
-    const resultItem = resultItems.nth(i);
-
-    // Validate deputy name is displayed (either short_name or name)
-    if (deputy.short_name) {
-      await expect(resultItem).toContainText(deputy.short_name);
-    } else if (deputy.name) {
-      await expect(resultItem).toContainText(deputy.name);
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'pt')));
+  for (const [position, name] of names.entries()) {
+    const deputy = expected.find((d) => d.short_name === name);
+    expect(deputy, `${name} is in the API response`).toBeTruthy();
+    if (deputy?.party_acronym) {
+      await expect(options.nth(position)).toContainText(deputy.party_acronym);
     }
-
-    // Validate party acronym if present
-    if (deputy.party_acronym) {
-      await expect(resultItem).toContainText(deputy.party_acronym);
-    }
-
-    // Validate district name if present
-    if (deputy.district_name) {
-      await expect(resultItem).toContainText(deputy.district_name);
+    if (deputy?.district_name) {
+      await expect(options.nth(position)).toContainText(deputy.district_name);
     }
   }
-});
 
-test('search query parameters match API request', async ({ page }) => {
-  let capturedUrl: string | undefined;
-
-  // Listen for API requests
-  page.on('request', (request) => {
-    const url = request.url();
-    // Capture URL if it's a search query with 'or' parameter
-    if (url.includes('/rest/v1/deputy_details') && url.includes('or=')) {
-      capturedUrl = url;
-    }
-  });
-
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-
-  // Open search
-  const searchToggle = page.locator('[data-testid="search-toggle"]');
-  if (await searchToggle.isVisible()) {
-    await searchToggle.click();
-    await page.waitForTimeout(200);
-  }
-
-  // Perform search with specific term (use .first() since both desktop and mobile inputs exist)
-  const searchInput = page.locator('[data-testid="global-search-input"]').first();
-  await searchInput.waitFor({ state: 'visible' });
-  const searchTerm = 'Costa';
-  await searchInput.fill(searchTerm);
-  await page.waitForTimeout(500); // Wait for debounce and API call
-
-  // Verify API URL was captured
-  if (!capturedUrl) {
-    test.skip();
-    return;
-  }
-
-  // Validate that URL contains the search term in the 'or' parameter
-  // The API uses: or=name.ilike.%searchTerm%,short_name.ilike.%searchTerm%
-  expect(capturedUrl).toContain('or=');
-  expect(capturedUrl).toContain('name.ilike');
-  expect(capturedUrl).toContain('short_name.ilike');
-  expect(capturedUrl.toLowerCase()).toContain(searchTerm.toLowerCase());
-
-  // Validate other query parameters
-  expect(capturedUrl).toContain('is_active=eq.true'); // Only active deputies
-  expect(capturedUrl).toContain('order=short_name.asc'); // Alphabetical, never by score
-  expect(capturedUrl).not.toMatch(/score|grade|rank/);
-  expect(capturedUrl).toContain('limit=10'); // Limited to 10 results
+  expect(requests.some((url) => url.includes('is_active=eq.true'))).toBe(true);
+  for (const url of requests) expect(url).not.toMatch(/order=[^&]*(score|grade|rank)/);
 });

@@ -6,7 +6,7 @@ Esta página explica o que é cada indicador, de onde vem e o que não mede.
 
 ### Presenças em plenário
 
-**O que é:** a percentagem de reuniões plenárias em que o deputado esteve presente, e o número de reuniões que entram na conta (por exemplo, «presente em 46 de 50»).
+**O que é:** a percentagem de reuniões plenárias em que o deputado esteve presente ou em missão parlamentar, e o número de reuniões que entram na conta (por exemplo, «presente ou em missão parlamentar em 46 de 50»). A missão parlamentar é trabalho em nome da Assembleia fora do plenário, e por isso conta como presença.
 
 **De onde vem:** dos registos de presenças publicados em parlamento.pt para cada reunião plenária.
 
@@ -46,7 +46,7 @@ As comparações entre dois partidos ou dois círculos põem os mesmos números 
 
 ## A lista de deputados
 
-A [lista](/lista) tem todos os deputados em funções, por ordem alfabética. Podes filtrar por partido e por distrito e, se quiseres, ordenar por nome, por presenças ou por iniciativas. A ordem é uma escolha de quem lê, não uma classificação do site.
+A [lista](/lista) tem todos os deputados em funções, por ordem alfabética. Podes filtrar por partido e por círculo e, se quiseres, ordenar por nome, por presenças ou por iniciativas. A ordem é uma escolha de quem lê, não uma classificação do site.
 
 Só entram deputados em funções. Quem está suspenso, foi substituído ou deixou o mandato não aparece.
 
@@ -75,4 +75,4 @@ Qualquer pessoa pode verificar como se chega a cada número. Se encontrares um e
 
 ---
 
-*Última atualização: Dezembro 2026*
+*Última atualização: dezembro de 2026*

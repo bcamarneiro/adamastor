@@ -4,9 +4,9 @@ Acreditamos que uma democracia saudável exige cidadãos informados. Não basta 
 
 ---
 
-## Os Nossos Valores
+## Os nossos valores
 
-### Transparência Total
+### Transparência total
 
 Somos um projeto **open source**. Todo o nosso código está disponível no [GitHub](https://github.com/bcamarneiro/debaixo-dolho). Qualquer pessoa pode verificar como calculamos as métricas, de onde vêm os dados, e sugerir melhorias.
 
@@ -24,7 +24,7 @@ Respeitamos a privacidade dos utilizadores. Não rastreamos comportamentos indiv
 
 ---
 
-## O Que NÃO Somos
+## O que não somos
 
 Para evitar mal-entendidos, queremos ser claros:
 
@@ -62,7 +62,7 @@ Não se trata de vigilância hostil, mas de cidadania ativa. Os deputados trabal
 
 ---
 
-## Junta-te a Nós
+## Junta-te a nós
 
 Este projeto só faz sentido se for útil para os cidadãos. Se partilhas da nossa visão:
 

@@ -2,6 +2,7 @@ import type React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
+import { SEO } from '@/components/SEO';
 import { type Initiative, useInitiatives } from '@/services/initiatives/useInitiatives';
 import { officialUrl } from '@/services/votes/votes';
 import { formatDate } from '@/utils/dateUtils';
@@ -54,7 +55,7 @@ const InitiativeDetails: React.FC = () => {
     selectedInitiativeId: string;
   }>();
 
-  const { initiatives, isLoading, isError, error } = useInitiatives();
+  const { initiatives, isLoading, isError, refetch } = useInitiatives();
   const initiative = initiatives.find(
     (initiative: Initiative) => initiative.IniId === selectedInitiativeId
   );
@@ -70,21 +71,29 @@ const InitiativeDetails: React.FC = () => {
   if (isError) {
     return (
       <Page cover={<PageHeader title="Iniciativas" breadcrumbs={crumbs} />}>
-        <ErrorState
-          title="Erro ao carregar a iniciativa"
-          message={error instanceof Error ? error.message : 'Ocorreu um erro inesperado'}
-        />
+        <ErrorState title="Erro ao carregar a iniciativa" onRetry={() => refetch()} />
       </Page>
     );
   }
 
   if (!initiative) {
     return (
-      <Page cover={<PageHeader title="Iniciativa não encontrada" breadcrumbs={crumbs} />}>
-        <Link to="/initiatives" className="btn">
-          Ver todas as iniciativas
-        </Link>
-      </Page>
+      <>
+        <SEO title="Iniciativa não encontrada" noindex />
+        <Page
+          cover={
+            <PageHeader
+              title="Iniciativa não encontrada"
+              description="O endereço pode estar errado, ou a iniciativa não está na lista que o Parlamento publica."
+              breadcrumbs={crumbs}
+            />
+          }
+        >
+          <Link to="/initiatives" className="btn">
+            Ver todas as iniciativas
+          </Link>
+        </Page>
+      </>
     );
   }
 
@@ -100,106 +109,113 @@ const InitiativeDetails: React.FC = () => {
   );
 
   return (
-    <Page
-      cover={
-        <PageHeader
-          title={
-            // Legislative titles run to several lines: smaller than a section name.
-            <span className="block break-words text-2xl md:text-4xl">{initiative.IniTitulo}</span>
-          }
-          aside={
-            <p className="font-semibold text-lg">
-              {typeName(initiative)} n.º {initiative.IniNr}
-              {initiative.IniLeg && `, ${initiative.IniLeg} Legislatura`}
-            </p>
-          }
-          description={initiative.description || undefined}
-          breadcrumbs={crumbs}
-          actions={
-            <a
-              href={officialUrl(initiative.IniId)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn whitespace-nowrap"
-            >
-              Ver no parlamento.pt
-            </a>
-          }
-        />
-      }
-    >
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-        <div className="flex min-w-0 flex-col gap-10">
-          {votingPhases.length > 0 && (
-            <Section title="Informação de votação">
-              <ul>
-                {votingPhases.map((phase) => (
-                  <li
-                    key={phase.OevId}
-                    className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
-                  >
-                    <p className="text-neutral-10 tabular-nums">
-                      {formatDate(toIso(phase.DataFase))}
-                    </p>
-                    <div className="min-w-0 break-words">
-                      <h3 className="text-base">{phase.Fase}</h3>
-                      {phase.Observacoes && <p>{phase.Observacoes}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          <Section title="Cronologia">
-            <ol>
-              {initiative.IniEventos.map((event, index) => {
-                const prevEvent = index > 0 ? initiative.IniEventos[index - 1] : null;
-                const duration = prevEvent
-                  ? calcularDuracao(toIso(prevEvent.DataFase), toIso(event.DataFase))
-                  : 0;
-
-                return (
-                  <li
-                    key={event.OevId}
-                    className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
-                  >
-                    <p className="type-narrow text-neutral-10">
-                      {formatDate(toIso(event.DataFase))}
-                      {duration > 0 && (
-                        <span className="block text-sm">({days(duration)} depois)</span>
-                      )}
-                    </p>
-                    <div className="min-w-0 break-words">
-                      <p className="font-bold">{event.Fase}</p>
-                      {event.Observacoes && <p>{event.Observacoes}</p>}
-                      <div className="text-neutral-10 text-sm">
-                        {event.Responsavel && <p>Responsável: {event.Responsavel}</p>}
-                        {event.Estado && <p>Estado: {event.Estado}</p>}
-                        {event.DataPrevista && (
-                          <p>Data prevista: {formatDate(event.DataPrevista)}</p>
-                        )}
+    <>
+      <SEO
+        title={initiative.IniTitulo}
+        description={`${typeName(initiative)} n.º ${initiative.IniNr}. Última fase registada: ${currentPhase}.`}
+        url={`/initiatives/${initiative.IniId}/details`}
+      />
+      <Page
+        cover={
+          <PageHeader
+            title={
+              // Legislative titles run to several lines: smaller than a section name.
+              <span className="block break-words text-2xl md:text-4xl">{initiative.IniTitulo}</span>
+            }
+            aside={
+              <p className="font-semibold text-lg">
+                {typeName(initiative)} n.º {initiative.IniNr}
+                {initiative.IniLeg && `, ${initiative.IniLeg} Legislatura`}
+              </p>
+            }
+            description={initiative.description || undefined}
+            breadcrumbs={crumbs}
+            actions={
+              <a
+                href={officialUrl(initiative.IniId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn whitespace-nowrap"
+              >
+                Ver no parlamento.pt
+              </a>
+            }
+          />
+        }
+      >
+        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+          <div className="flex min-w-0 flex-col gap-10">
+            {votingPhases.length > 0 && (
+              <Section title="Informação de votação">
+                <ul>
+                  {votingPhases.map((phase) => (
+                    <li
+                      key={phase.OevId}
+                      className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+                    >
+                      <p className="text-neutral-10 tabular-nums">
+                        {formatDate(toIso(phase.DataFase))}
+                      </p>
+                      <div className="min-w-0 break-words">
+                        <h3 className="text-base">{phase.Fase}</h3>
+                        {phase.Observacoes && <p>{phase.Observacoes}</p>}
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </Section>
-        </div>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
 
-        <div className="flex min-w-0 flex-col gap-10">
-          <Section title="Resumo">
-            <dl>
-              <dt className="text-neutral-10 text-sm">Última fase registada</dt>
-              <dd className="break-words font-bold text-lg">{currentPhase}</dd>
-              <dt className="mt-3 text-neutral-10 text-sm">Da primeira à última fase</dt>
-              <dd className="font-bold text-lg tabular-nums">{days(totalDuration)}</dd>
-            </dl>
-          </Section>
+            <Section title="Cronologia">
+              <ol>
+                {initiative.IniEventos.map((event, index) => {
+                  const prevEvent = index > 0 ? initiative.IniEventos[index - 1] : null;
+                  const duration = prevEvent
+                    ? calcularDuracao(toIso(prevEvent.DataFase), toIso(event.DataFase))
+                    : 0;
+
+                  return (
+                    <li
+                      key={event.OevId}
+                      className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+                    >
+                      <p className="type-narrow text-neutral-10">
+                        {formatDate(toIso(event.DataFase))}
+                        {duration > 0 && (
+                          <span className="block text-sm">({days(duration)} depois)</span>
+                        )}
+                      </p>
+                      <div className="min-w-0 break-words">
+                        <p className="font-bold">{event.Fase}</p>
+                        {event.Observacoes && <p>{event.Observacoes}</p>}
+                        <div className="text-neutral-10 text-sm">
+                          {event.Responsavel && <p>Responsável: {event.Responsavel}</p>}
+                          {event.Estado && <p>Estado: {event.Estado}</p>}
+                          {event.DataPrevista && (
+                            <p>Data prevista: {formatDate(event.DataPrevista)}</p>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </Section>
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-10">
+            <Section title="Resumo">
+              <dl>
+                <dt className="text-neutral-10 text-sm">Última fase registada</dt>
+                <dd className="break-words font-bold text-lg">{currentPhase}</dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Da primeira à última fase</dt>
+                <dd className="font-bold text-lg tabular-nums">{days(totalDuration)}</dd>
+              </dl>
+            </Section>
+          </div>
         </div>
-      </div>
-    </Page>
+      </Page>
+    </>
   );
 };
 

@@ -4,6 +4,7 @@ import type { DeputyDetail } from './supabase';
 export type DeputyListItem = Pick<
   DeputyDetail,
   | 'id'
+  | 'name'
   | 'short_name'
   | 'photo_url'
   | 'party_id'
@@ -18,7 +19,7 @@ export type DeputyListItem = Pick<
 
 /** The columns of `deputy_details` behind {@link DeputyListItem}. */
 export const DEPUTY_LIST_COLUMNS =
-  'id, short_name, photo_url, party_id, party_acronym, party_color, district_id, district_name, proposal_count, attendance_rate, meetings_total';
+  'id, name, short_name, photo_url, party_id, party_acronym, party_color, district_id, district_name, proposal_count, attendance_rate, meetings_total';
 
 /** A deputy with no attendance records gets «sem dados», never 0 %. */
 export function hasAttendanceData(deputy: { meetings_total: number | null }): boolean {

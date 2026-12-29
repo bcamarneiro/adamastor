@@ -93,27 +93,30 @@ describe('sortDeputies', () => {
 describe('filterDeputies', () => {
   it('devolve todos quando não há filtros', () => {
     expect(filterDeputies(all, {})).toHaveLength(4);
-    expect(filterDeputies(all, { partyId: null, districtId: null })).toHaveLength(4);
+    expect(filterDeputies(all, { query: '', party: '', district: '' })).toHaveLength(4);
   });
 
   it('filtra por partido', () => {
-    expect(names(filterDeputies(all, { partyId: 'party-b' })).sort()).toEqual([
+    expect(names(filterDeputies(all, { party: 'pb' })).sort()).toEqual([
       'Bruna Teste',
       'Álvaro Modelo',
     ]);
   });
 
   it('filtra por distrito', () => {
-    expect(names(filterDeputies(all, { districtId: 'district-evora' }))).toEqual([
-      'Zulmira Amostra',
-    ]);
+    expect(names(filterDeputies(all, { district: 'evora' }))).toEqual(['Zulmira Amostra']);
+  });
+
+  it('procura no nome sem olhar a acentos nem a maiúsculas', () => {
+    expect(names(filterDeputies(all, { query: 'alvaro' }))).toEqual(['Álvaro Modelo']);
+    expect(filterDeputies(all, { query: 'ninguém' })).toEqual([]);
   });
 
   it('junta os dois filtros', () => {
-    expect(
-      names(filterDeputies(all, { partyId: 'party-b', districtId: 'district-lisboa' }))
-    ).toEqual(['Bruna Teste']);
-    expect(filterDeputies(all, { partyId: 'party-a', districtId: 'district-porto' })).toEqual([]);
+    expect(names(filterDeputies(all, { party: 'pb', district: 'lisboa' }))).toEqual([
+      'Bruna Teste',
+    ]);
+    expect(filterDeputies(all, { party: 'pa', district: 'porto' })).toEqual([]);
   });
 });
 
@@ -122,8 +125,8 @@ describe('filterOptions', () => {
     const options = filterOptions(all);
 
     expect(options.parties).toEqual([
-      { id: 'party-a', label: 'PA' },
-      { id: 'party-b', label: 'PB' },
+      { value: 'pa', label: 'PA' },
+      { value: 'pb', label: 'PB' },
     ]);
     expect(options.districts.map((d) => d.label)).toEqual(['Évora', 'Lisboa', 'Porto']);
   });

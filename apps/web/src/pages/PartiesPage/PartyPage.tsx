@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { OfficialSource } from '@/components/DataSource';
-import { LoadingState } from '@/components/data';
+import { ErrorState, LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { BackButton, Page, PageHeader, SeeAlso } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
@@ -13,8 +13,10 @@ import { useDeputiesByParty } from '@/services/reportCard';
 function Fact({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
     <div data-testid={testId} className="type-narrow flex items-baseline gap-2 py-1.5 text-lg">
-      <dt>{label}</dt>
-      <span aria-hidden="true" className="leader" />
+      <dt className="flex grow items-baseline gap-2">
+        {label}
+        <span aria-hidden="true" className="leader" />
+      </dt>
       <dd className="font-semibold text-xl">{value}</dd>
     </div>
   );
@@ -22,28 +24,57 @@ function Fact({ label, value, testId }: { label: string; value: string; testId?:
 
 export function PartyPage() {
   const { partySlug } = useParams<{ partySlug: string }>();
-  const { data: parties, isLoading, error } = usePartyStats();
+  const { data: parties, isLoading, isFetching, isError, refetch } = usePartyStats();
 
   // Find party by slug (case-insensitive acronym match)
   const party = parties?.find((p) => p.acronym.toLowerCase() === partySlug?.toLowerCase());
 
   const { data: deputies = [], isLoading: deputiesLoading } = useDeputiesByParty(party?.id || null);
 
-  if (isLoading) {
+  if (isLoading || (!parties && isFetching)) {
     return (
-      <Page cover={<PageHeader title="A carregar..." />}>
+      <Page cover={<PageHeader title="A carregar…" />}>
         <LoadingState />
       </Page>
     );
   }
 
-  if (error || !party) {
+  if (!parties && isError) {
     return (
-      <Page cover={<PageHeader title="Partido não encontrado" actions={<BackButton />} />}>
-        <Link to="/partidos" className="btn">
-          Ver todos os partidos
-        </Link>
-      </Page>
+      <>
+        <SEO title="Partido" noindex />
+        <Page cover={<PageHeader title="Partido" />}>
+          <ErrorState
+            title="Não foi possível carregar este partido"
+            onRetry={() => refetch()}
+            action={
+              <Link to="/partidos" className="link">
+                Ver todos os partidos
+              </Link>
+            }
+          />
+        </Page>
+      </>
+    );
+  }
+
+  if (!party) {
+    return (
+      <>
+        <SEO title="Partido não encontrado" noindex />
+        <Page
+          cover={
+            <PageHeader
+              title="Partido não encontrado"
+              description="O endereço não corresponde a nenhum partido com deputados em funções."
+            />
+          }
+        >
+          <Link to="/partidos" className="btn">
+            Ver todos os partidos
+          </Link>
+        </Page>
+      </>
     );
   }
 
@@ -72,7 +103,12 @@ export function PartyPage() {
         <dl className="max-w-xl">
           <Fact label="Deputados" value={String(party.deputy_count)} />
           <Fact label="Assinaturas em iniciativas" value={String(party.total_proposals ?? 0)} />
-          <Fact label="Intervenções" value={String(party.total_interventions ?? 0)} />
+          <Fact
+            label="Intervenções"
+            value={
+              party.total_interventions === null ? 'sem dados' : String(party.total_interventions)
+            }
+          />
           <Fact
             label="Presenças em plenário (média)"
             value={attendance}
@@ -91,10 +127,10 @@ export function PartyPage() {
 
         <SeeAlso
           links={[
-            { to: '/partidos/comparar', label: 'Comparar Partidos' },
+            { to: '/partidos/comparar', label: 'Comparar partidos' },
             { to: '/votacoes', label: 'Votações' },
-            { to: '/initiatives', label: 'Iniciativas Legislativas' },
-            { to: '/lista', label: 'Lista de todos os deputados' },
+            { to: '/initiatives', label: 'Iniciativas' },
+            { to: '/lista', label: 'Todos os deputados' },
           ]}
         />
       </Page>

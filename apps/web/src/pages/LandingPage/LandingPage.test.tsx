@@ -55,7 +55,7 @@ describe('LandingPage', () => {
       renderLandingPage();
       expect(screen.getByText('Quem te representa no Parlamento?')).toBeInTheDocument();
       expect(screen.getByLabelText('O teu código postal')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'escolhe o distrito' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'escolhe-o na lista' })).toHaveAttribute(
         'href',
         '/distritos'
       );
@@ -69,7 +69,7 @@ describe('LandingPage', () => {
         'href',
         '/distrito/porto'
       );
-      fireEvent.click(screen.getByRole('button', { name: 'mudar' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Mudar de círculo' }));
       expect(screen.getByLabelText('O teu código postal')).toBeInTheDocument();
       expect(localStorage.getItem('dolho:distrito')).toBeNull();
     });

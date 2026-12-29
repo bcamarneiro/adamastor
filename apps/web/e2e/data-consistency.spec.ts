@@ -127,8 +127,8 @@ test.describe('Data Consistency - Deputy Profile Math Validation', () => {
     const block = page.getByTestId('attendance-metric');
     const blockText = await block.innerText();
 
-    // Format: "Presente em X de Y reuniões plenárias"
-    const attendanceMatch = blockText.match(/Presente em (\d+) de (\d+) reuni/);
+    // Format: "Presente ou em missão parlamentar em X de Y reuniões plenárias"
+    const attendanceMatch = blockText.match(/missão parlamentar em (\d+) de (\d+) reuni/);
     if (!attendanceMatch) {
       // No attendance records: the block must say so instead of showing 0 %
       expect(blockText).toContain('sem dados');

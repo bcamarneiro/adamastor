@@ -29,41 +29,21 @@ test('initiatives page renders API data correctly', async ({ page }) => {
   // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
   const initiatives = apiInitiatives as any[];
 
-  // Wait for initiative rows to be rendered
-  const initiativeRows = page
-    .locator('[role="row"]')
-    .filter({ has: page.locator('[role="rowheader"]') });
-  const rowCount = await initiativeRows.count();
+  // The newest phase comes first, so the rows are matched by their title and not by position
+  const rows = page.getByRole('list', { name: 'Iniciativas' }).getByRole('listitem');
+  await expect(rows.first()).toBeVisible();
 
-  // Skip if no rows rendered (feature not implemented yet)
-  if (rowCount === 0) {
-    test.skip();
-    return;
-  }
+  for (const row of (await rows.all()).slice(0, 5)) {
+    const title = (await row.getByRole('heading', { level: 2 }).innerText()).trim();
+    const sameTitle = initiatives.filter((i) => i.IniTitulo.trim() === title);
+    expect(sameTitle.length).toBeGreaterThan(0);
 
-  // Validate rendered matches API (first 5 initiatives)
-  const sampleSize = Math.min(5, Math.min(rowCount, initiatives.length));
-  for (let i = 0; i < sampleSize; i++) {
-    const initiative = initiatives[i];
-    const row = initiativeRows.nth(i);
+    const text = await row.innerText();
+    const match = sameTitle.find((i) => text.includes(`n.º ${i.IniNr}`));
+    expect(match, `number shown for "${title}"`).toBeTruthy();
 
-    // Validate initiative number (IniNr)
-    if (initiative.IniNr) {
-      await expect(row.locator('[role="rowheader"]')).toContainText(initiative.IniNr);
-    }
-
-    // Validate title (IniTitulo)
-    if (initiative.IniTitulo) {
-      await expect(row).toContainText(initiative.IniTitulo);
-    }
-
-    // Validate latest phase (Fase from latestEvent)
-    if (initiative.IniEventos && initiative.IniEventos.length > 0) {
-      const latestEvent = initiative.IniEventos[initiative.IniEventos.length - 1];
-      if (latestEvent.Fase) {
-        await expect(row).toContainText(latestEvent.Fase.trim());
-      }
-    }
+    const latest = match.IniEventos.at(-1);
+    if (latest?.Fase) await expect(row).toContainText(latest.Fase.trim());
   }
 });
 
@@ -92,49 +72,26 @@ test('initiatives page voting results match API', async ({ page }) => {
 
   const initiatives = apiInitiatives as Initiative[];
 
-  // Find first initiative with voting phases
-  const initiativeWithVotes = initiatives.find((i) => {
-    if (!i.IniEventos || !Array.isArray(i.IniEventos)) return false;
-    return i.IniEventos.some((event) => event.Fase?.toLowerCase().includes('votação'));
-  });
-
+  const initiativeWithVotes = initiatives.find((i) =>
+    i.IniEventos?.some((event) => event.Fase?.toLowerCase().includes('votação'))
+  );
   if (!initiativeWithVotes) {
     test.skip();
     return;
   }
 
-  // Find the initiative row by its number
-  const initiativeNumber = initiativeWithVotes.IniNr;
-  const initiativeRows = page.locator('[role="row"]').filter({
-    has: page.locator('[role="rowheader"]').filter({ hasText: initiativeNumber }),
-  });
+  // The list only renders what is on screen, so the filter brings the initiative into view
+  await page.getByLabel('Palavras do título').fill(initiativeWithVotes.IniTitulo as string);
+  const row = page
+    .getByRole('list', { name: 'Iniciativas' })
+    .getByRole('listitem')
+    .filter({ hasText: `n.º ${initiativeWithVotes.IniNr}` })
+    .first();
+  await row.getByRole('heading', { level: 2 }).getByRole('button').click();
 
-  const rowCount = await initiativeRows.count();
-  if (rowCount === 0) {
-    test.skip();
-    return;
-  }
-
-  // Expand the initiative row to see details
-  await initiativeRows.first().click();
-  await page.waitForTimeout(500); // Wait for expansion animation
-
-  // Check if voting information section is visible
-  const votingSection = page.locator('text=Informação de votação').first();
-  const isVotingSectionVisible = await votingSection.isVisible().catch(() => false);
-
-  if (!isVotingSectionVisible) {
-    test.skip();
-    return;
-  }
-
-  // Validate voting phases are displayed
-  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-  const votingPhases = initiativeWithVotes.IniEventos.filter((event: any) =>
-    event.Fase?.toLowerCase().includes('votação')
-  );
-
-  for (const votingPhase of votingPhases) {
-    await expect(page.locator('body')).toContainText(votingPhase.Fase);
+  for (const event of initiativeWithVotes.IniEventos ?? []) {
+    if (event.Fase?.toLowerCase().includes('votação')) {
+      await expect(row).toContainText(event.Fase.trim());
+    }
   }
 });
