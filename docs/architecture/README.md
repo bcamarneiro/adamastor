@@ -39,7 +39,6 @@ adamastor/
 │   └── shared/           # Shared types & utilities
 ├── docs/
 │   ├── architecture/     # ADRs (this directory)
-│   ├── AI_AGENTS.md      # AI collaboration guidelines
 │   └── TESTING.md        # Testing guide
 └── .github/workflows/    # CI/CD pipelines
 ```
@@ -96,7 +95,7 @@ Save as `docs/architecture/ADR-XXX-short-title.md` (use next available number).
 
 ## Related Documentation
 
-- **[docs/AI_AGENTS.md](../AI_AGENTS.md)**: AI agent collaboration guidelines
+- **[AGENTS.md](../../AGENTS.md)**: rules for coding agents
 - **[docs/TESTING.md](../TESTING.md)**: How to run tests locally
 - **[.claude/CLAUDE.md](../../.claude/CLAUDE.md)**: Claude Code project guidelines
 - **[README.md](../../README.md)**: Project overview and setup
