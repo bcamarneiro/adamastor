@@ -45,6 +45,9 @@ test.describe('Report Card (Postal Code Lookup)', () => {
     await postalCodeInput.fill('100');
 
     // Button should still be disabled
-    await expect(submitButton).toBeDisabled();
+    await submitButton.click();
+    await expect(page.locator('#postal-code-error')).toHaveText(
+      'Escreve pelo menos os quatro primeiros algarismos.'
+    );
   });
 });
