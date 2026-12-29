@@ -11,6 +11,7 @@ import { useDataFreshness } from '@/services/freshness/useDataFreshness';
 import { countTopic, useTopics } from '@/services/topics/topics';
 import { useVisitStore } from '@/services/visit/visit';
 import { useNewVotes } from '@/services/votes';
+import { votePath } from '@/services/votes/votes';
 
 const SHOWN = 3;
 
@@ -131,12 +132,16 @@ export function SinceLastVisit() {
         <ul>
           {data.votes.slice(0, SHOWN).map((vote) => (
             <li
-              key={`${vote.initiative_id}-${vote.voted_at}-${vote.session_number}`}
+              key={
+                vote.external_id || `${vote.initiative_id}-${vote.voted_at}-${vote.session_number}`
+              }
               className="grid gap-x-8 gap-y-3 border-neutral-12 border-t-2 py-4 md:grid-cols-[1fr_20rem]"
             >
               <div>
                 <h3 className="max-w-[60ch] text-lg leading-snug">
-                  {vote.initiatives?.title ?? 'Sem título'}
+                  <Link to={votePath(vote.external_id)} className="link">
+                    {vote.initiatives?.title ?? 'Sem título'}
+                  </Link>
                 </h3>
                 <p className="mt-1 text-sm">
                   Votada a {new Date(vote.voted_at).toLocaleDateString('pt-PT')}
