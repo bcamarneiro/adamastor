@@ -64,11 +64,12 @@ export async function fetchParliamentPage(
   const search = filters.search?.trim();
   const partyJoin = filters.party ? 'parties!inner' : 'parties';
   const districtJoin = filters.district ? 'districts!inner' : 'districts';
+  const seatedJoin = filters.includeFormer ? ', seated:deputy_status_history!inner(status)' : '';
 
   let query = supabase
     .from('deputies')
     .select(
-      `${DEPUTY_COLUMNS}, ${partyJoin}(${PARTY_COLUMNS}), ${districtJoin}(${DISTRICT_COLUMNS}), deputy_status_history(${STATUS_COLUMNS})`,
+      `${DEPUTY_COLUMNS}, ${partyJoin}(${PARTY_COLUMNS}), ${districtJoin}(${DISTRICT_COLUMNS})${seatedJoin}, deputy_status_history(${STATUS_COLUMNS})`,
       { count: 'exact' }
     )
     .order('short_name', { ascending: true, nullsFirst: false })
@@ -78,6 +79,13 @@ export async function fetchParliamentPage(
 
   if (filters.legislature != null) {
     query = query.eq('legislature', filters.legislature);
+  }
+  if (filters.includeFormer) {
+    // Only people who actually took a seat (Efetivo, Efetivo Temporário, Efetivo Definitivo).
+    // List candidates whose only status is "Suplente" are never returned.
+    query = query.ilike('seated.status', '%efetivo%');
+  } else {
+    query = query.eq('is_active', true);
   }
   if (filters.party) {
     query = query.eq('parties.acronym', filters.party);
@@ -113,6 +121,7 @@ export function useParliamentDeputies(
       filters.search ?? '',
       filters.district ?? null,
       filters.party ?? null,
+      Boolean(filters.includeFormer),
       pageSize,
     ],
     queryFn: ({ pageParam }) => fetchParliamentPage(filters, pageParam, pageSize),
@@ -134,7 +143,10 @@ export function useParliamentDeputies(
 export async function fetchParliamentSummary(
   legislature?: number | null
 ): Promise<ParliamentSummary> {
-  let countQuery = supabase.from('deputies').select('id', { count: 'exact', head: true });
+  let countQuery = supabase
+    .from('deputies')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_active', true);
   if (legislature != null) {
     countQuery = countQuery.eq('legislature', legislature);
   }

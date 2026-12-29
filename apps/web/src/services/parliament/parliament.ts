@@ -39,6 +39,8 @@ export interface ParliamentFilters {
   district?: string | null;
   party?: string | null;
   legislature?: number | null;
+  /** When true, includes deputies who held a seat earlier in this legislature (never-seated Suplentes remain excluded). */
+  includeFormer?: boolean;
 }
 
 export interface ParliamentPageResult {

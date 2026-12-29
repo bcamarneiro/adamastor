@@ -7,6 +7,7 @@ import { Page, PageHeader } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { readableName } from '@/lib/names';
+import { cn } from '@/lib/utils';
 import { useCurrentLegislature } from '@/services/legislature';
 import {
   deputyDisplayName,
@@ -17,11 +18,36 @@ import {
 
 const labelClass = 'mb-1 block font-semibold text-sm';
 
+function Choice({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'type-narrow min-h-11 border-2 border-neutral-12 px-3 font-semibold',
+        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 const ParliamentList = () => {
   const { get, set } = useUrlFilters();
   const { input, setInput, value: query } = useUrlText('q');
   const selectedDistrict = get('circulo');
   const selectedParty = get('partido');
+  const includeFormer = get('mandato') === 'todos';
 
   const { data: activeLegislature, isPending: isLegislaturePending } = useCurrentLegislature();
   const legislatureNumber = activeLegislature?.number ?? null;
@@ -44,6 +70,7 @@ const ParliamentList = () => {
       district: selectedDistrict || null,
       party: selectedParty || null,
       legislature: legislatureNumber,
+      includeFormer,
     },
     { enabled: !isLegislaturePending }
   );
@@ -74,11 +101,11 @@ const ParliamentList = () => {
     !selectedDistrict || districts.some((d) => d.name === selectedDistrict);
   const hasSelectedPartyOption = !selectedParty || parties.some((p) => p.acronym === selectedParty);
 
-  const hasActiveFilters = Boolean(query || selectedDistrict || selectedParty);
+  const hasActiveFilters = Boolean(query || selectedDistrict || selectedParty || includeFormer);
 
   const clearFilters = () => {
     setInput('');
-    set({ q: null, circulo: null, partido: null });
+    set({ q: null, circulo: null, partido: null, mandato: null });
   };
 
   const cover = (
@@ -89,7 +116,7 @@ const ParliamentList = () => {
           <span className="font-semibold text-lg">{legislatureRoman} Legislatura</span>
         ) : undefined
       }
-      description="Os deputados da Assembleia da República nesta legislatura, incluindo quem substituiu e foi substituído, por ordem alfabética."
+      description="Os deputados em funções na Assembleia da República, por ordem alfabética, com opção para ver também quem ocupou lugar anteriormente nesta legislatura."
       breadcrumbs={[{ label: 'Início', href: '/' }, { label: 'Parlamento' }]}
     />
   );
@@ -108,7 +135,7 @@ const ParliamentList = () => {
 
   const facts = [
     {
-      label: 'Deputados, contando quem substituiu e foi substituído',
+      label: 'Deputados em funções',
       value: summary?.totalDeputies != null ? String(summary.totalDeputies) : 'sem dados',
     },
     {
@@ -125,13 +152,14 @@ const ParliamentList = () => {
     if (isLoading) return 'A carregar deputados…';
     if (deputies.length === 0) return 'Nenhum deputado encontrado';
     const shown = deputies.length;
+    const scopeSuffix = includeFormer ? ' (em funções e mandatos anteriores)' : ' em funções';
     if (hasNextPage) {
       return totalCount !== null
-        ? `A mostrar ${shown} de ${totalCount} deputados, por ordem alfabética`
-        : `A mostrar ${shown} deputados, por ordem alfabética`;
+        ? `A mostrar ${shown} de ${totalCount} deputados${scopeSuffix}, por ordem alfabética`
+        : `A mostrar ${shown} deputados${scopeSuffix}, por ordem alfabética`;
     }
     const total = totalCount ?? shown;
-    return `${total} ${total === 1 ? 'deputado' : 'deputados'}, por ordem alfabética`;
+    return `${total} ${total === 1 ? 'deputado' : 'deputados'}${scopeSuffix}, por ordem alfabética`;
   })();
 
   return (
@@ -147,67 +175,89 @@ const ParliamentList = () => {
         </dl>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor="parliament-name" className={labelClass}>
-            Nome
-          </label>
-          <input
-            id="parliament-name"
-            type="search"
-            autoComplete="off"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setInput('');
-            }}
-            aria-describedby="parliament-name-hint"
-            className="field"
-          />
-          <p id="parliament-name-hint" className="mt-1 text-neutral-10 text-sm">
-            Procura pelo nome parlamentar ou completo, com ou sem acentos.
+      <div className="mb-8 space-y-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label htmlFor="parliament-name" className={labelClass}>
+              Nome
+            </label>
+            <input
+              id="parliament-name"
+              type="search"
+              autoComplete="off"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setInput('');
+              }}
+              aria-describedby="parliament-name-hint"
+              className="field"
+            />
+            <p id="parliament-name-hint" className="mt-1 text-neutral-10 text-sm">
+              Procura pelo nome parlamentar ou completo, com ou sem acentos.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="parliament-district" className={labelClass}>
+              Círculo
+            </label>
+            <select
+              id="parliament-district"
+              value={selectedDistrict}
+              onChange={(e) => set({ circulo: e.target.value })}
+              className="field"
+            >
+              <option value="">Todos os círculos</option>
+              {!hasSelectedDistrictOption && (
+                <option value={selectedDistrict}>{readableName(selectedDistrict)}</option>
+              )}
+              {districts.map((district) => (
+                <option key={district.id} value={district.name}>
+                  {readableName(district.name)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="parliament-party" className={labelClass}>
+              Partido
+            </label>
+            <select
+              id="parliament-party"
+              value={selectedParty}
+              onChange={(e) => set({ partido: e.target.value })}
+              className="field"
+            >
+              <option value="">Todos os partidos</option>
+              {!hasSelectedPartyOption && <option value={selectedParty}>{selectedParty}</option>}
+              {parties.map((party) => (
+                <option key={party.id} value={party.acronym}>
+                  {party.acronym}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend className="mb-1 font-semibold text-sm">Mandato</legend>
+          <div className="flex flex-wrap gap-2">
+            <Choice active={!includeFormer} onClick={() => set({ mandato: null })}>
+              Em funções
+            </Choice>
+            <Choice
+              active={includeFormer}
+              onClick={() => set({ mandato: includeFormer ? null : 'todos' })}
+            >
+              Em funções e mandatos anteriores
+            </Choice>
+          </div>
+          <p className="mt-1.5 max-w-[70ch] text-neutral-10 text-sm">
+            «Em funções e mandatos anteriores» inclui quem ocupou lugar nesta legislatura (efetivo
+            ou efetivo temporário) e já cessou ou suspendeu o mandato. Suplentes que nunca tomaram
+            posse ficam de fora.
           </p>
-        </div>
-        <div>
-          <label htmlFor="parliament-district" className={labelClass}>
-            Círculo
-          </label>
-          <select
-            id="parliament-district"
-            value={selectedDistrict}
-            onChange={(e) => set({ circulo: e.target.value })}
-            className="field"
-          >
-            <option value="">Todos os círculos</option>
-            {!hasSelectedDistrictOption && (
-              <option value={selectedDistrict}>{readableName(selectedDistrict)}</option>
-            )}
-            {districts.map((district) => (
-              <option key={district.id} value={district.name}>
-                {readableName(district.name)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="parliament-party" className={labelClass}>
-            Partido
-          </label>
-          <select
-            id="parliament-party"
-            value={selectedParty}
-            onChange={(e) => set({ partido: e.target.value })}
-            className="field"
-          >
-            <option value="">Todos os partidos</option>
-            {!hasSelectedPartyOption && <option value={selectedParty}>{selectedParty}</option>}
-            {parties.map((party) => (
-              <option key={party.id} value={party.acronym}>
-                {party.acronym}
-              </option>
-            ))}
-          </select>
-        </div>
+        </fieldset>
       </div>
 
       <div className="mb-3 flex min-h-8 flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -227,7 +277,7 @@ const ParliamentList = () => {
           description={
             hasActiveFilters
               ? 'Nenhum deputado corresponde a estes filtros.'
-              : 'Não há deputados disponíveis para esta legislatura.'
+              : 'Não há deputados em funções disponíveis para esta legislatura.'
           }
         />
       )}
@@ -294,8 +344,9 @@ const ParliamentList = () => {
 
       <p className="mt-10 max-w-[75ch] text-neutral-10 text-sm">
         Registo de deputados
-        {legislatureRoman ? ` da ${legislatureRoman} Legislatura` : ''}, incluindo mandatos cessados
-        e substituições. Os deputados em funções com presenças e iniciativas estão na{' '}
+        {legislatureRoman ? ` da ${legislatureRoman} Legislatura` : ''}. Por omissão mostra apenas
+        os deputados em funções; suplentes que nunca tomaram posse ficam de fora. Para ver presenças
+        em plenário e iniciativas por deputado, consulta a{' '}
         <Link to="/lista" className="link">
           lista de deputados
         </Link>

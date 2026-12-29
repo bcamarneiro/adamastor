@@ -99,7 +99,7 @@ describe('ParliamentList', () => {
       isPending: false,
     };
     summaryState = {
-      data: createMockParliamentSummary(),
+      data: createMockParliamentSummary({ totalDeputies: 230 }),
       isLoading: false,
     };
     deputiesState = {
@@ -118,14 +118,16 @@ describe('ParliamentList', () => {
   });
 
   describe('Header and legislature', () => {
-    it('shows title, breadcrumbs, stated order, and legislature from config', () => {
+    it('shows title, breadcrumbs, stated order, "em funções" scope, and legislature from config', () => {
       legislatureState = { data: { number: 18, roman: 'XVIII' }, isPending: false };
       renderList();
 
       expect(screen.getByRole('heading', { level: 1, name: 'Parlamento' })).toBeTruthy();
       expect(screen.getByText('XVIII Legislatura')).toBeTruthy();
       expect(screen.getByRole('navigation', { name: 'Navegação estrutural' })).toBeTruthy();
-      expect(screen.getByRole('status').textContent).toContain('ordem alfabética');
+      expect(screen.getByRole('status').textContent).toBe(
+        '5 deputados em funções, por ordem alfabética'
+      );
       expect(screen.queryByRole('note')).toBeNull();
     });
 
@@ -166,24 +168,27 @@ describe('ParliamentList', () => {
       expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeTruthy();
     });
 
-    it('shows empty state when legislature has no deputies', () => {
+    it('shows empty state when legislature has no active deputies', () => {
       setDeputies([]);
       renderList();
 
       expect(screen.getByText('Sem deputados')).toBeTruthy();
-      expect(screen.getByText('Não há deputados disponíveis para esta legislatura.')).toBeTruthy();
+      expect(
+        screen.getByText('Não há deputados em funções disponíveis para esta legislatura.')
+      ).toBeTruthy();
     });
   });
 
   describe('Summary statistics', () => {
-    it('displays summary facts from the database', () => {
+    it('displays active deputies count ("Deputados em funções") from the database', () => {
       summaryState = {
-        data: createMockParliamentSummary({ totalDeputies: 274 }),
+        data: createMockParliamentSummary({ totalDeputies: 230 }),
         isLoading: false,
       };
       renderList();
 
-      expect(screen.getByText('274')).toBeTruthy();
+      expect(screen.getByText('Deputados em funções')).toBeTruthy();
+      expect(screen.getByText('230')).toBeTruthy();
       expect(screen.getByText('Círculos eleitorais')).toBeTruthy();
       expect(screen.getByText('Partidos')).toBeTruthy();
     });
@@ -199,35 +204,62 @@ describe('ParliamentList', () => {
     });
   });
 
-  describe('URL filters and search', () => {
-    it('initializes filters from the URL and passes them to the database query', () => {
-      renderList('/parliament?q=joao&circulo=Lisboa&partido=PS');
+  describe('URL filters, search, and mandate toggle', () => {
+    it('defaults to "Em funções" and passes includeFormer: false', () => {
+      renderList();
+
+      expect(screen.getByRole('button', { name: 'Em funções' }).getAttribute('aria-pressed')).toBe(
+        'true'
+      );
+      expect(
+        screen
+          .getByRole('button', { name: 'Em funções e mandatos anteriores' })
+          .getAttribute('aria-pressed')
+      ).toBe('false');
+      expect(lastFilters?.includeFormer).toBe(false);
+    });
+
+    it('initializes filters including mandato=todos from the URL and passes them to the database query', () => {
+      renderList('/parliament?q=joao&circulo=Lisboa&partido=PS&mandato=todos');
 
       expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('joao');
       expect((screen.getByLabelText('Círculo') as HTMLSelectElement).value).toBe('Lisboa');
       expect((screen.getByLabelText('Partido') as HTMLSelectElement).value).toBe('PS');
+      expect(
+        screen
+          .getByRole('button', { name: 'Em funções e mandatos anteriores' })
+          .getAttribute('aria-pressed')
+      ).toBe('true');
+      expect(screen.getByRole('status').textContent).toBe(
+        '5 deputados (em funções e mandatos anteriores), por ordem alfabética'
+      );
       expect(lastFilters).toEqual({
         legislature: 17,
         search: 'joao',
         district: 'Lisboa',
         party: 'PS',
+        includeFormer: true,
       });
     });
 
-    it('syncs search, district, and party filters to the URL and clears them all', () => {
+    it('syncs search, district, party, and mandate toggle to the URL and clears them all', () => {
       renderList();
 
       typeSearch('joao');
-      expect(screen.getByTestId('address').textContent).toBe('?q=joao');
-
       fireEvent.change(screen.getByLabelText('Círculo'), { target: { value: 'Porto' } });
       fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'PSD' } });
-      expect(screen.getByTestId('address').textContent).toBe('?q=joao&circulo=Porto&partido=PSD');
+      fireEvent.click(screen.getByRole('button', { name: 'Em funções e mandatos anteriores' }));
+      expect(screen.getByTestId('address').textContent).toBe(
+        '?q=joao&circulo=Porto&partido=PSD&mandato=todos'
+      );
 
       fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
       act(() => vi.advanceTimersByTime(300));
       expect(screen.getByTestId('address').textContent).toBe('');
       expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('');
+      expect(screen.getByRole('button', { name: 'Em funções' }).getAttribute('aria-pressed')).toBe(
+        'true'
+      );
     });
 
     it('clears the search input with Escape', () => {
@@ -243,14 +275,14 @@ describe('ParliamentList', () => {
   describe('Pagination', () => {
     it('shows load-more button with progress count and calls fetchNextPage', () => {
       setDeputies(createParliamentDeputiesList(2), {
-        totalCount: 120,
+        totalCount: 230,
         hasNextPage: true,
       });
 
       renderList();
 
       expect(screen.getByRole('status').textContent).toBe(
-        'A mostrar 2 de 120 deputados, por ordem alfabética'
+        'A mostrar 2 de 230 deputados em funções, por ordem alfabética'
       );
 
       const loadMore = screen.getByRole('button', { name: 'Ver mais deputados' });
@@ -313,7 +345,7 @@ describe('ParliamentList', () => {
         }),
       ]);
 
-      const { container } = renderList();
+      const { container } = renderList('/parliament?mandato=todos');
 
       const link = screen.getByRole('link', { name: /Ana Ferreira/ });
       expect(link.getAttribute('href')).toBe('/deputado/uuid-42');

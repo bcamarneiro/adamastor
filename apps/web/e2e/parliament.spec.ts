@@ -36,9 +36,40 @@ const MOCK_DISTRICTS = [
 
 function buildMockDeputies(): MockDeputy[] {
   const deputies: MockDeputy[] = [
+    // Active deputies (55 total: page 1 has 50, page 2 has 5)
     {
       id: 'dep-uuid-001',
       external_id: '7001',
+      name: 'João Manuel Silva Santos',
+      short_name: 'João Silva',
+      is_active: true,
+      mandate_start: '2025-06-03',
+      mandate_end: null,
+      legislature: 17,
+      parties: { id: 'party-ps', acronym: 'PS', color: '#FF66B2' },
+      districts: { id: 'dist-lisboa', name: 'Lisboa' },
+      deputy_status_history: [{ status: 'Efetivo', start_date: '2025-06-03', end_date: null }],
+    },
+    {
+      id: 'dep-uuid-002',
+      external_id: '7002',
+      name: 'Maria Teresa Oliveira Costa',
+      short_name: 'Maria Costa',
+      is_active: true,
+      mandate_start: '2025-06-03',
+      mandate_end: null,
+      legislature: 17,
+      parties: { id: 'party-psd', acronym: 'PSD', color: '#FF6600' },
+      districts: { id: 'dist-porto', name: 'Porto' },
+      deputy_status_history: [
+        { status: 'Suplente', start_date: '2025-06-03', end_date: '2025-06-05' },
+        { status: 'Efetivo Temporário', start_date: '2025-06-06', end_date: null },
+      ],
+    },
+    // Former seat-holders (2 total: held Efetivo earlier in this legislature)
+    {
+      id: 'dep-uuid-former-1',
+      external_id: '8001',
       name: 'Ana Paula Ferreira',
       short_name: 'Ana Ferreira',
       is_active: false,
@@ -53,35 +84,39 @@ function buildMockDeputies(): MockDeputy[] {
       ],
     },
     {
-      id: 'dep-uuid-002',
-      external_id: '7002',
-      name: 'João Manuel Silva Santos',
-      short_name: 'João Silva',
-      is_active: true,
+      id: 'dep-uuid-former-2',
+      external_id: '8002',
+      name: 'António José Mendes',
+      short_name: 'António Mendes',
+      is_active: false,
+      mandate_start: '2025-06-03',
+      mandate_end: '2025-06-10',
+      legislature: 17,
+      parties: { id: 'party-psd', acronym: 'PSD', color: '#FF6600' },
+      districts: { id: 'dist-porto', name: 'Porto' },
+      deputy_status_history: [
+        { status: 'Efetivo', start_date: '2025-06-03', end_date: '2025-06-10' },
+        { status: 'Suspenso(Eleito)', start_date: '2025-06-11', end_date: null },
+      ],
+    },
+    // Never-seated Suplente candidates (must NEVER be counted or listed in either mode)
+    {
+      id: 'dep-uuid-suplente-1',
+      external_id: '9001',
+      name: 'Candidato Suplente Nunca Sentado',
+      short_name: 'Suplente Nunca Sentado',
+      is_active: false,
       mandate_start: '2025-06-03',
       mandate_end: null,
       legislature: 17,
       parties: { id: 'party-ps', acronym: 'PS', color: '#FF66B2' },
       districts: { id: 'dist-lisboa', name: 'Lisboa' },
-      deputy_status_history: [{ status: 'Efetivo', start_date: '2025-06-03', end_date: null }],
-    },
-    {
-      id: 'dep-uuid-003',
-      external_id: '7003',
-      name: 'Maria Teresa Oliveira Costa',
-      short_name: 'Maria Costa',
-      is_active: true,
-      mandate_start: '2025-06-03',
-      mandate_end: null,
-      legislature: 17,
-      parties: { id: 'party-psd', acronym: 'PSD', color: '#FF6600' },
-      districts: { id: 'dist-porto', name: 'Porto' },
-      deputy_status_history: [{ status: 'Efetivo', start_date: '2025-06-03', end_date: null }],
+      deputy_status_history: [{ status: 'Suplente', start_date: '2025-06-03', end_date: null }],
     },
   ];
 
-  // 55 deputies total so page 1 has 50 items and page 2 has 5 items.
-  for (let i = 4; i <= 55; i++) {
+  // Fill active deputies to 55 total so page 1 has 50 items and page 2 has 5 items.
+  for (let i = 3; i <= 55; i++) {
     const party = MOCK_PARTIES[i % MOCK_PARTIES.length];
     const district = MOCK_DISTRICTS[i % MOCK_DISTRICTS.length];
     const padded = String(i).padStart(2, '0');
@@ -97,6 +132,23 @@ function buildMockDeputies(): MockDeputy[] {
       parties: { id: party.id, acronym: party.acronym, color: party.color },
       districts: { id: district.id, name: district.name },
       deputy_status_history: [{ status: 'Efetivo', start_date: '2025-06-03', end_date: null }],
+    });
+  }
+
+  // Add 9 more never-seated Suplentes to mirror production's inflated deputies table
+  for (let i = 2; i <= 10; i++) {
+    deputies.push({
+      id: `dep-uuid-suplente-${i}`,
+      external_id: String(9000 + i),
+      name: `Outro Suplente Lista ${i}`,
+      short_name: `Suplente Lista ${i}`,
+      is_active: false,
+      mandate_start: '2025-06-03',
+      mandate_end: null,
+      legislature: 17,
+      parties: { id: 'party-il', acronym: 'IL', color: '#00ADEF' },
+      districts: { id: 'dist-braga', name: 'Braga' },
+      deputy_status_history: [{ status: 'Suplente', start_date: '2025-06-03', end_date: null }],
     });
   }
 
@@ -197,12 +249,27 @@ async function mockSupabaseParliament(
         return;
       }
 
+      const select = url.searchParams.get('select') ?? '';
       let filtered = [...dataset];
 
       const legParam = url.searchParams.get('legislature');
       if (legParam?.startsWith('eq.')) {
         const legNum = Number(legParam.slice(3));
         filtered = filtered.filter((d) => d.legislature === legNum);
+      }
+
+      const activeParam = url.searchParams.get('is_active');
+      if (activeParam === 'eq.true') {
+        filtered = filtered.filter((d) => d.is_active);
+      } else if (activeParam === 'eq.false') {
+        filtered = filtered.filter((d) => !d.is_active);
+      }
+
+      if (select.includes('seated:deputy_status_history!inner')) {
+        const seatedStatus = url.searchParams.get('seated.status') ?? '';
+        const pattern = seatedStatus.replace(/^ilike\./, '').replace(/[%*]/g, '');
+        const re = new RegExp(pattern, 'i');
+        filtered = filtered.filter((d) => d.deputy_status_history.some((s) => re.test(s.status)));
       }
 
       if (request.method() === 'HEAD') {
@@ -279,7 +346,7 @@ async function expectNoViolations(page: Page) {
 }
 
 test.describe('Parliament (database-backed)', () => {
-  test('loads paginated deputies with legislature, summary counts, status, and links', async ({
+  test('lists and counts only active deputies ("em funções") by default and pages forward', async ({
     page,
   }) => {
     await mockSupabaseParliament(page);
@@ -288,25 +355,61 @@ test.describe('Parliament (database-backed)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Parlamento' })).toBeVisible();
     await expect(page.getByText('XVII Legislatura').first()).toBeVisible();
     await expect(page.getByRole('note')).toHaveCount(0);
+    await expect(page.getByText('Deputados em funções', { exact: true })).toBeVisible();
+    // 55 active deputies (not 67 including former & never-seated Suplentes)
     await expect(page.locator('dd').first()).toHaveText('55');
     await expect(rows(page)).toHaveCount(50);
     await expect(page.getByRole('main').getByRole('status')).toHaveText(
-      'A mostrar 50 de 55 deputados, por ordem alfabética'
+      'A mostrar 50 de 55 deputados em funções, por ordem alfabética'
     );
-
-    const anaRow = rows(page).filter({ hasText: 'Ana Ferreira' }).first();
-    await expect(anaRow).toContainText('Renunciou');
-    await expect(anaRow.getByRole('link')).toHaveAttribute('href', '/deputado/dep-uuid-001');
+    await expect(page.getByText('Ana Ferreira')).toHaveCount(0);
+    await expect(page.getByText('Suplente Nunca Sentado')).toHaveCount(0);
 
     const loadMore = page.getByRole('button', { name: 'Ver mais deputados' });
     await loadMore.click();
 
     await expect(rows(page)).toHaveCount(55);
     await expect(page.getByRole('main').getByRole('status')).toHaveText(
-      '55 deputados, por ordem alfabética'
+      '55 deputados em funções, por ordem alfabética'
     );
     await expect(loadMore).toHaveCount(0);
     await expect(rows(page).nth(50).getByRole('link')).toBeFocused();
+  });
+
+  test('can include former seat-holders in this legislature while still excluding never-seated suplentes', async ({
+    page,
+  }) => {
+    await mockSupabaseParliament(page);
+    await page.goto('/parliament');
+    await expect(rows(page)).toHaveCount(50);
+
+    await page.getByRole('button', { name: 'Em funções e mandatos anteriores' }).click();
+    await expect(page).toHaveURL(/\?mandato=todos$/);
+    // 55 active + 2 former seat-holders = 57 (10 never-seated Suplentes excluded)
+    await expect(page.getByRole('main').getByRole('status')).toHaveText(
+      'A mostrar 50 de 57 deputados (em funções e mandatos anteriores), por ordem alfabética'
+    );
+
+    const anaRow = rows(page).filter({ hasText: 'Ana Ferreira' }).first();
+    await expect(anaRow).toContainText('Renunciou');
+    await expect(anaRow.getByRole('link')).toHaveAttribute('href', '/deputado/dep-uuid-former-1');
+
+    // Never-seated Suplente must not appear even when searched explicitly
+    await page.getByLabel('Nome').fill('Suplente');
+    await expect(page.getByText('Sem deputados')).toBeVisible();
+
+    await page.reload();
+    await expect(
+      page.getByRole('button', { name: 'Em funções e mandatos anteriores' })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByRole('button', { name: 'Limpar filtros' }).click();
+    await expect(page).toHaveURL(/\/parliament$/);
+    await expect(page.getByRole('button', { name: 'Em funções', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(rows(page)).toHaveCount(50);
   });
 
   test('filters by accent-insensitive name, district, and party in the address', async ({

@@ -15,6 +15,7 @@ function makeQueryMock(result: { data: unknown; error: unknown; count?: number |
   const query = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
+    ilike: vi.fn().mockReturnThis(),
     or: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     range: vi.fn().mockReturnThis(),
@@ -65,7 +66,7 @@ describe('fetchParliamentPage', () => {
     fromMock.mockReset();
   });
 
-  it('requests a paginated slice with exact count, filters, and accent-insensitive search', async () => {
+  it('filters to active deputies by default with pagination, filters, and accent-insensitive search', async () => {
     const query = makeQueryMock({
       data: [
         {
@@ -100,7 +101,12 @@ describe('fetchParliamentPage', () => {
     expect(query.select).toHaveBeenCalledWith(expect.stringContaining('districts!inner'), {
       count: 'exact',
     });
+    expect(query.select).toHaveBeenCalledWith(
+      expect.not.stringContaining('seated:deputy_status_history!inner'),
+      { count: 'exact' }
+    );
     expect(query.eq).toHaveBeenCalledWith('legislature', 17);
+    expect(query.eq).toHaveBeenCalledWith('is_active', true);
     expect(query.eq).toHaveBeenCalledWith('parties.acronym', 'PS');
     expect(query.eq).toHaveBeenCalledWith('districts.name', 'Lisboa');
     expect(query.or).toHaveBeenCalledWith(buildDeputySearchExpr('joao'));
@@ -108,6 +114,43 @@ describe('fetchParliamentPage', () => {
     expect(res.totalCount).toBe(65);
     expect(res.items).toHaveLength(1);
     expect(res.items[0].parties?.color).toBe('#FF66B2');
+  });
+
+  it('includes former seat-holders via seated status inner join and excludes never-seated suplentes when includeFormer is true', async () => {
+    const query = makeQueryMock({
+      data: [
+        {
+          id: 'dep-former',
+          external_id: '202',
+          name: 'Ana Ferreira',
+          short_name: 'Ana Ferreira',
+          is_active: false,
+          mandate_start: '2025-06-03',
+          mandate_end: '2026-01-10',
+          legislature: 17,
+          parties: { id: 'p-1', acronym: 'PS', color: '#FF66B2' },
+          districts: { id: 'd-1', name: 'Lisboa' },
+          deputy_status_history: [
+            { status: 'Efetivo', start_date: '2025-06-03', end_date: '2026-01-10' },
+            { status: 'Renunciou', start_date: '2026-01-11', end_date: null },
+          ],
+        },
+      ],
+      error: null,
+      count: 270,
+    });
+    fromMock.mockReturnValueOnce(query);
+
+    const res = await fetchParliamentPage({ legislature: 17, includeFormer: true }, 0, 50);
+
+    expect(query.select).toHaveBeenCalledWith(
+      expect.stringContaining('seated:deputy_status_history!inner(status)'),
+      { count: 'exact' }
+    );
+    expect(query.ilike).toHaveBeenCalledWith('seated.status', '%efetivo%');
+    expect(query.eq).not.toHaveBeenCalledWith('is_active', true);
+    expect(res.totalCount).toBe(270);
+    expect(res.items[0].deputy_status_history).toHaveLength(2);
   });
 
   it('throws when Supabase returns an error', async () => {
@@ -122,8 +165,8 @@ describe('fetchParliamentSummary', () => {
     fromMock.mockReset();
   });
 
-  it('loads reference parties, districts, and head count without fetching deputy rows', async () => {
-    const countQuery = makeQueryMock({ data: null, error: null, count: 274 });
+  it('counts only active deputies in office via head query alongside parties and districts', async () => {
+    const countQuery = makeQueryMock({ data: null, error: null, count: 230 });
     const partiesQuery = makeQueryMock({
       data: [{ id: 'p-1', acronym: 'PS', name: 'Partido Socialista', color: '#FF66B2' }],
       error: null,
@@ -144,8 +187,9 @@ describe('fetchParliamentSummary', () => {
     const summary = await fetchParliamentSummary(17);
 
     expect(countQuery.select).toHaveBeenCalledWith('id', { count: 'exact', head: true });
+    expect(countQuery.eq).toHaveBeenCalledWith('is_active', true);
     expect(countQuery.eq).toHaveBeenCalledWith('legislature', 17);
-    expect(summary.totalDeputies).toBe(274);
+    expect(summary.totalDeputies).toBe(230);
     expect(summary.districts.map((d) => d.name)).toEqual(['Águeda', 'Porto']);
     expect(summary.parties).toHaveLength(1);
   });
