@@ -196,7 +196,7 @@ jobs:
       - name: Load E2E test fixtures
         run: |
           # Use hardcoded local Supabase DB URL (always the same)
-          PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/seed-e2e.sql
+          PGPASSWORD=postgres psql -v ON_ERROR_STOP=1 "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/seed-e2e.sql
           echo "E2E fixtures loaded successfully"
 
       - name: Run E2E tests
@@ -273,7 +273,7 @@ jobs:
         if: steps.check-paths.outputs.should_run == 'true'
         run: |
           # Use hardcoded local Supabase DB URL (always the same)
-          PGPASSWORD=postgres psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/seed-e2e.sql || {
+          PGPASSWORD=postgres psql -v ON_ERROR_STOP=1 "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/seed-e2e.sql || {
             echo "::error::E2E fixtures don't match current schema!"
             echo "::error::Update supabase/seed-e2e.sql to match new columns"
             exit 1
