@@ -53,7 +53,8 @@ export async function validate(
       validateSchema: false, // Skip validating schema against meta-schema
     });
     const validate = ajv.compile(schema);
-    let raw = JSON.parse(await readFile(path, 'utf8'));
+    const content = (await readFile(path, 'utf8')).replace(/^\uFEFF/, '');
+    let raw = JSON.parse(content);
 
     // Sanitize data to handle API inconsistencies
     raw = sanitizeData(raw);
