@@ -38,6 +38,10 @@ export const DATASETS = [
     name: 'requerimentos',
     url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=69c702cf-8242-4749-b022-7a98be99fdc9&fich=RequerimentosXVII_json.txt&Inline=true',
   },
+  {
+    name: 'peticoes',
+    url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=4e63e72c-72a6-4b4b-951c-bc0ab2e17d17&fich=PeticoesXVII_json.txt&Inline=true',
+  },
 ];
 
 // =============================================================================

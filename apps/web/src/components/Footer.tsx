@@ -22,6 +22,7 @@ const groups: { title: string; links: FooterLink[] }[] = [
       { to: '/como-votavas', label: 'E tu, como votavas?' },
       { to: '/initiatives', label: 'Iniciativas' },
       { to: '/perguntas', label: 'Perguntas ao Governo' },
+      { to: '/peticoes', label: 'Petições' },
       { to: '/parliament', label: 'Parlamento' },
     ],
   },

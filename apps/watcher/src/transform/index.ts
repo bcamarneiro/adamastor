@@ -11,6 +11,8 @@ import { transformDistricts } from './districts.js';
 import { transformInitiatives, upsertPartyVotes } from './initiatives.js';
 import { detectLegislatureFromData } from './legislature-detection.js';
 import { transformParties } from './parties.js';
+import { transformPetitions } from './petitions.js';
+import { stripBom } from './petitions-helpers.js';
 import { transformGovernmentQuestions } from './questions.js';
 import { parseJsonWithBom } from './questions-helpers.js';
 import {
@@ -34,12 +36,15 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log('📂 Loading data files...\n');
   const loadStart = Date.now();
 
-  const [infoBase, iniciativas, atividades, requerimentos] = await Promise.all([
+  const [infoBase, iniciativas, atividades, requerimentos, peticoes] = await Promise.all([
     readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/requerimentos.json`, 'utf8')
       .then((text) => parseJsonWithBom<unknown[]>(text))
+      .catch(() => null),
+    readFile(`${snapshotPath}/peticoes.json`, 'utf8')
+      .then((text) => JSON.parse(stripBom(text)))
       .catch(() => null),
   ]);
 
@@ -51,6 +56,9 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log(
     `  requerimentos: ${Array.isArray(requerimentos) ? `${requerimentos.length} records` : 'not present in snapshot'}`
   );
+  if (Array.isArray(peticoes)) {
+    console.log(`  peticoes: ${peticoes.length} petitions`);
+  }
   console.log(`  ⏱️  Files loaded in ${((Date.now() - loadStart) / 1000).toFixed(1)}s\n`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -207,6 +215,23 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
       },
       { critical: false }
     ),
+    // Task 5: Petitions (when present in snapshot)
+    ...(Array.isArray(peticoes)
+      ? [
+          runStep(
+            'Petitions',
+            async () => {
+              console.log('  📜 Starting petitions transform...');
+              const result = await transformPetitions(peticoes);
+              console.log(
+                `  ✅ Petitions complete (${result.petitionMap.size} petitions, ${result.stepsUpserted} committee steps)`
+              );
+              return { processed: result.petitionMap.size, failed: 0 };
+            },
+            { critical: false }
+          ),
+        ]
+      : []),
   ]);
 
   // Check for any failures in Phase 3

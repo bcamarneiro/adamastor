@@ -3,6 +3,7 @@ import schemaAgenda from './schemas/agenda.schema.json';
 import schemaAtv from './schemas/atividades.schema.json';
 import schemaBase from './schemas/informacao_base.schema.json';
 import schemaIniciativas from './schemas/iniciativas.schema.json';
+import schemaPeticoes from './schemas/peticoes.schema.json';
 import schemaRequerimentos from './schemas/requerimentos.schema.json';
 import { DATASETS, SNAPSHOT_PATH } from './src/config.js';
 import { fetchDatasets } from './src/fetcher.js';
@@ -35,7 +36,9 @@ let errorCount = 0;
                 ? schemaAtv
                 : d.name === 'requerimentos'
                   ? schemaRequerimentos
-                  : schemaIniciativas;
+                  : d.name === 'peticoes'
+                    ? schemaPeticoes
+                    : schemaIniciativas;
         console.log(`[DEBUG] Validating ${d.name} with schema`);
         await validate(p, schema);
 
