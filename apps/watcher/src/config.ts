@@ -16,8 +16,15 @@ export { CURRENT_LEGISLATURE, CURRENT_LEGISLATURE_ROMAN } from 'shared';
 // DATA SOURCES
 // =============================================================================
 
+export interface DatasetConfig {
+  name: string;
+  url: string;
+  /** Optional datasets log a warning on download failure without aborting the daily sync. */
+  optional?: boolean;
+}
+
 // XVII Legislature (current) - URLs obtained from parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx
-export const DATASETS = [
+export const DATASETS: DatasetConfig[] = [
   {
     name: 'informacao_base',
     url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=a4zfhVMRlkdx8PM4w%2fg1C1Vt1TLL3nxEyDWBwgqjBdJ7w%2f%2bbRwjvq2lIPr1xRzJ6DBy%2fOxQCKfWDla%2fScSjS6%2f0N3a%2b%2b%2bTVRcUvCJTkFrTAUT%2bpzIFRAScSKhiWv2HGWkAHIxlwTIeOsSOOsrXmbVE%2bHE%2fHLJ6RWbSsJBaLWq70lF4rBy8G6GbdPHdrrdiatO%2fCimTiuyO8Wki6C7zu5Klq5f53YZ%2b4MtX8FF5lC1pyiQrC%2bwSVBcu%2brHigPkI56fz8xBGvxVgoQ0nQdAuby1qmhEyYT6RCxaQAqbqv0m70pJF19SyzE62kUF%2fYRio8PiC5DjRA4%2b2eF1X7FfO4s7Bfcq7lsR9LR2PCbXn9zBNQ9mqEnp0H%2brT%2f5vD%2fgcT%2bzF3SPcKfuZKhhDvK1cBgse9ktAzWSZxzzqgCqsUeQ760%3d&fich=InformacaoBaseXVII_json.txt&Inline=true',
@@ -33,6 +40,19 @@ export const DATASETS = [
   {
     name: 'iniciativas',
     url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=Yz8kckc%2fHKUrwsW5K50QhxjWY9xUh9OHGQI1m8LzCYqid4%2bQA61kIcK%2fkcXn0ch3QBk8i38ciIwq8%2b5WlsgEmok3%2fiP%2fmgbCMayFdyVZziZOuis%2bEQjEB4UqSyViYoIt7yC5YLIdbQtXXB6u2UedPJ%2bxanNa0TetcHCXLoWeDxEGMn5Wc8XVaSuF4g%2ftt9JVkxpA4RelGdYOw30DJNx25X7u%2bsw3LsDCKpRYtb9X3dYPeQ6aO3162M%2bFWnYaf32NwiTs7j7qym%2f%2bI%2bfA2JUpan9A3%2fcQNnVarImiljhv6X1vGI1h%2fPxi0PtQPKg8ffPTXdFLok%2fzeZDpprEEeW34axU6%2b6YFKcmH3bAm%2fssYCoc%3d&fich=IniciativasXVII_json.txt&Inline=true',
+  },
+  {
+    name: 'requerimentos',
+    url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=69c702cf-8242-4749-b022-7a98be99fdc9&fich=RequerimentosXVII_json.txt&Inline=true',
+  },
+  {
+    name: 'peticoes',
+    url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=4e63e72c-72a6-4b4b-951c-bc0ab2e17d17&fich=PeticoesXVII_json.txt&Inline=true',
+  },
+  {
+    name: 'diplomas',
+    url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=35aca939-4ebc-4c57-9c42-dfd5d37be52b&fich=DiplomasXVII_json.txt&Inline=true',
+    optional: true,
   },
 ];
 

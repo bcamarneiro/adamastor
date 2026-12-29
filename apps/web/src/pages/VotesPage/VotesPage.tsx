@@ -1,12 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { Download, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { MAX_EXPORT_ROWS } from '@/lib/csv';
 import { formatMoment } from '@/lib/formatMoment';
 import { cn } from '@/lib/utils';
+import { exportFilteredVotesCsv, formatCount } from '@/services/dataStatus';
 import {
   officialUrl,
   useRecentVotes,
@@ -75,6 +78,54 @@ export function VotesPage() {
   const clearFilters = () => {
     setInput('');
     set({ q: null, partido: null, resultado: null, desde: null });
+  };
+
+  type ExportState =
+    | { status: 'idle' }
+    | { status: 'downloading'; loaded: number }
+    | { status: 'done'; count: number; truncated: boolean }
+    | { status: 'cancelled' }
+    | { status: 'error' };
+
+  const [exportState, setExportState] = useState<ExportState>({ status: 'idle' });
+  const exportControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      exportControllerRef.current?.abort();
+    };
+  }, []);
+
+  const handleDownloadCsv = async () => {
+    exportControllerRef.current?.abort();
+    const controller = new AbortController();
+    exportControllerRef.current = controller;
+    setExportState({ status: 'downloading', loaded: 0 });
+
+    try {
+      const { count: exported, truncated } = await exportFilteredVotesCsv(
+        { party, result, search, since },
+        {
+          signal: controller.signal,
+          onProgress: (loaded) => setExportState({ status: 'downloading', loaded }),
+        }
+      );
+      setExportState({ status: 'done', count: exported, truncated });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setExportState({ status: 'cancelled' });
+      } else {
+        setExportState({ status: 'error' });
+      }
+    } finally {
+      if (exportControllerRef.current === controller) {
+        exportControllerRef.current = null;
+      }
+    }
+  };
+
+  const handleCancelCsv = () => {
+    exportControllerRef.current?.abort();
   };
 
   const count = votes.length === 1 ? '1 votação' : `${votes.length} votações`;
@@ -157,7 +208,7 @@ export function VotesPage() {
           )}
         </div>
 
-        <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5">
+        <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2">
           <p role="status" className="font-semibold">
             {isLoading && 'A carregar votações…'}
             {!isLoading &&
@@ -172,6 +223,37 @@ export function VotesPage() {
             </button>
           )}
           <FollowTopic topic={search} />
+          {!isLoading && !error && votes.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {exportState.status === 'downloading' ? (
+                <button
+                  type="button"
+                  onClick={handleCancelCsv}
+                  className="link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                  Cancelar ({formatCount(exportState.loaded)})
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleDownloadCsv}
+                  className="link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  Descarregar CSV
+                </button>
+              )}
+              <span role="status" aria-live="polite" className="text-neutral-10 text-sm">
+                {exportState.status === 'done' &&
+                  (exportState.truncated
+                    ? `CSV pronto (${formatCount(exportState.count)} registos — limite de segurança de ${formatCount(MAX_EXPORT_ROWS)} registos atingido).`
+                    : `CSV pronto (${formatCount(exportState.count)} ${exportState.count === 1 ? 'registo' : 'registos'}).`)}
+                {exportState.status === 'cancelled' && 'Descarregamento cancelado.'}
+                {exportState.status === 'error' && 'Não foi possível gerar o CSV.'}
+              </span>
+            </div>
+          )}
         </div>
 
         {isLoading && <LoadingState count={10} />}

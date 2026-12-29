@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "Id": { "type": ["string", "number"] },
+      "Nr": { "type": ["string", "number", "null"] },
+      "Legislatura": { "type": ["string", "null"] },
+      "Sessao": { "type": ["string", "number", "null"] },
+      "Tipo": { "type": ["string", "null"] },
+      "ReqTipo": { "type": ["string", "null"] },
+      "Assunto": { "type": ["string", "null"] },
+      "DtEntrada": { "type": ["string", "null"] },
+      "DataEnvio": { "type": ["string", "null"] },
+      "Ficheiro": { "type": ["string", "null"] },
+      "Autores": { "type": ["array", "object", "null"] },
+      "Destinatarios": { "type": ["array", "object", "null"] }
+    },
+    "required": ["Id", "Tipo"]
+  }
+}
