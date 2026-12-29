@@ -1,48 +1,19 @@
 import type React from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { legislatureToRoman } from 'shared';
+import { OfficialSource } from '@/components/DataSource';
 import { ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
+import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
-import { type Initiative, useInitiatives } from '@/services/initiatives/useInitiatives';
-import { officialUrl } from '@/services/votes/votes';
+import { VoteOutcome } from '@/components/Votes/VoteOutcome';
+import { readableName } from '@/lib/names';
+import {
+  initiativeOfficialUrl,
+  initiativeTypeLabel,
+  useInitiativeDetail,
+} from '@/services/initiatives';
 import { formatDate } from '@/utils/dateUtils';
-import { days, typeName } from '../InitiativeList/InitiativeRow';
-
-/**
- * Calculates the duration in days between two dates
- * @param inicio - Start date string in ISO format
- * @param fim - End date string in ISO format (optional, defaults to current date)
- * @returns Number of days between the dates
- */
-const calcularDuracao = (inicio: string, fim?: string): number => {
-  try {
-    const dataInicio = new Date(inicio);
-
-    // Check if the start date is valid
-    if (Number.isNaN(dataInicio.getTime())) {
-      console.error('Data de início inválida:', inicio);
-      return 0;
-    }
-
-    const dataFim = fim ? new Date(fim) : new Date();
-
-    // Check if the end date is valid
-    if (Number.isNaN(dataFim.getTime())) {
-      console.error('Data de fim inválida:', fim);
-      return 0;
-    }
-
-    const diferencaTempo = Math.abs(dataFim.getTime() - dataInicio.getTime());
-    const diferencaDias = Math.ceil(diferencaTempo / (1000 * 60 * 60 * 24));
-
-    return diferencaDias;
-  } catch (error) {
-    console.error('Erro ao calcular duração:', error);
-    return 0;
-  }
-};
-
-const toIso = (date: string | Date) => (typeof date === 'string' ? date : date.toISOString());
 
 const crumbs = [
   { label: 'Início', href: '/' },
@@ -55,10 +26,12 @@ const InitiativeDetails: React.FC = () => {
     selectedInitiativeId: string;
   }>();
 
-  const { initiatives, isLoading, isError, refetch } = useInitiatives();
-  const initiative = initiatives.find(
-    (initiative: Initiative) => initiative.IniId === selectedInitiativeId
-  );
+  const {
+    data: initiative,
+    isLoading,
+    isError,
+    refetch,
+  } = useInitiativeDetail(selectedInitiativeId);
 
   if (isLoading) {
     return (
@@ -84,7 +57,7 @@ const InitiativeDetails: React.FC = () => {
           cover={
             <PageHeader
               title="Iniciativa não encontrada"
-              description="O endereço pode estar errado, ou a iniciativa não está na lista que o Parlamento publica."
+              description="O endereço pode estar errado, ou a iniciativa não está nos dados atuais da Assembleia da República."
               breadcrumbs={crumbs}
             />
           }
@@ -97,46 +70,39 @@ const InitiativeDetails: React.FC = () => {
     );
   }
 
-  const currentPhase = initiative.latestEvent.Fase;
-  const totalDuration = calcularDuracao(
-    toIso(initiative.IniEventos[0].DataFase),
-    toIso(initiative.latestEvent.DataFase)
-  );
-
-  // Get voting phases
-  const votingPhases = initiative.IniEventos.filter((event) =>
-    event.Fase.toLowerCase().includes('votação')
-  );
+  const typeLabel = initiativeTypeLabel(initiative);
+  const statusLabel = initiative.status?.trim() || 'sem dados';
+  const submittedLabel = initiative.submitted_at
+    ? formatDate(initiative.submitted_at)
+    : 'sem dados';
+  const legislatureRoman = legislatureToRoman(initiative.legislature);
+  const sourceHref = initiativeOfficialUrl(initiative);
+  const authors = initiative.authors ?? [];
 
   return (
     <>
       <SEO
-        title={initiative.IniTitulo}
-        description={`${typeName(initiative)} n.º ${initiative.IniNr}. Última fase registada: ${currentPhase}.`}
-        url={`/initiatives/${initiative.IniId}/details`}
+        title={initiative.title}
+        description={`${typeLabel}${initiative.number ? ` n.º ${initiative.number}` : ''}. Última fase registada: ${statusLabel}.`}
+        url={`/initiatives/${encodeURIComponent(initiative.external_id)}/details`}
       />
       <Page
         cover={
           <PageHeader
             title={
               // Legislative titles run to several lines: smaller than a section name.
-              <span className="block break-words text-2xl md:text-4xl">{initiative.IniTitulo}</span>
+              <span className="block break-words text-2xl md:text-4xl">{initiative.title}</span>
             }
             aside={
               <p className="font-semibold text-lg">
-                {typeName(initiative)} n.º {initiative.IniNr}
-                {initiative.IniLeg && `, ${initiative.IniLeg} Legislatura`}
+                {typeLabel}
+                {initiative.number ? ` n.º ${initiative.number}` : ''}, {legislatureRoman}{' '}
+                Legislatura
               </p>
             }
-            description={initiative.description || undefined}
             breadcrumbs={crumbs}
             actions={
-              <a
-                href={officialUrl(initiative.IniId)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn whitespace-nowrap"
-              >
+              <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="btn">
                 Ver no parlamento.pt
               </a>
             }
@@ -145,72 +111,83 @@ const InitiativeDetails: React.FC = () => {
       >
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
           <div className="flex min-w-0 flex-col gap-10">
-            {votingPhases.length > 0 && (
-              <Section title="Informação de votação">
-                <ul>
-                  {votingPhases.map((phase) => (
-                    <li
-                      key={phase.OevId}
-                      className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
-                    >
-                      <p className="text-neutral-10 tabular-nums">
-                        {formatDate(toIso(phase.DataFase))}
-                      </p>
-                      <div className="min-w-0 break-words">
-                        <h3 className="text-base">{phase.Fase}</h3>
-                        {phase.Observacoes && <p>{phase.Observacoes}</p>}
-                      </div>
+            <Section title="Votações">
+              {initiative.party_votes.length > 0 ? (
+                <>
+                  <p className="mb-4 max-w-[65ch] text-neutral-10 text-sm">
+                    Os votos são registados por grupo parlamentar; o voto individual de cada
+                    deputado só é público em votações nominais.
+                  </p>
+                  <ul>
+                    {initiative.party_votes.map((vote) => (
+                      <li
+                        key={vote.id}
+                        className="grid gap-x-6 gap-y-2 border-neutral-5 border-t py-4 first:border-t-0 first:pt-0 sm:grid-cols-[8rem_minmax(0,1fr)]"
+                      >
+                        <div className="text-neutral-10 text-sm tabular-nums">
+                          <p className="font-semibold text-neutral-12">
+                            {formatDate(vote.voted_at)}
+                          </p>
+                          {vote.session_number != null && <p>Reunião n.º {vote.session_number}</p>}
+                        </div>
+                        <VoteOutcome vote={vote} />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="max-w-[65ch] text-neutral-10">
+                  Sem votações registadas nos dados disponíveis. Consulta o registo completo no{' '}
+                  <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="link">
+                    parlamento.pt
+                  </a>
+                  .
+                </p>
+              )}
+            </Section>
+
+            {authors.length > 0 && (
+              <Section title="Autores">
+                <ul className="type-narrow border-neutral-5 border-t">
+                  {authors.map((author) => (
+                    <li key={author.id} className="border-neutral-5 border-b">
+                      <Link
+                        to={`/deputado/${author.id}`}
+                        className="flex min-h-11 flex-wrap items-center justify-between gap-2 py-2 hover:bg-yellow hover:text-ink"
+                      >
+                        <span className="font-semibold">
+                          {readableName(author.short_name || author.name)}
+                        </span>
+                        {author.party_acronym && (
+                          <PartyMark acronym={author.party_acronym} color={author.party_color} />
+                        )}
+                      </Link>
                     </li>
                   ))}
                 </ul>
               </Section>
             )}
-
-            <Section title="Cronologia">
-              <ol>
-                {initiative.IniEventos.map((event, index) => {
-                  const prevEvent = index > 0 ? initiative.IniEventos[index - 1] : null;
-                  const duration = prevEvent
-                    ? calcularDuracao(toIso(prevEvent.DataFase), toIso(event.DataFase))
-                    : 0;
-
-                  return (
-                    <li
-                      key={event.OevId}
-                      className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
-                    >
-                      <p className="type-narrow text-neutral-10">
-                        {formatDate(toIso(event.DataFase))}
-                        {duration > 0 && (
-                          <span className="block text-sm">({days(duration)} depois)</span>
-                        )}
-                      </p>
-                      <div className="min-w-0 break-words">
-                        <p className="font-bold">{event.Fase}</p>
-                        {event.Observacoes && <p>{event.Observacoes}</p>}
-                        <div className="text-neutral-10 text-sm">
-                          {event.Responsavel && <p>Responsável: {event.Responsavel}</p>}
-                          {event.Estado && <p>Estado: {event.Estado}</p>}
-                          {event.DataPrevista && (
-                            <p>Data prevista: {formatDate(event.DataPrevista)}</p>
-                          )}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </Section>
           </div>
 
           <div className="flex min-w-0 flex-col gap-10">
             <Section title="Resumo">
               <dl>
-                <dt className="text-neutral-10 text-sm">Última fase registada</dt>
-                <dd className="break-words font-bold text-lg">{currentPhase}</dd>
-                <dt className="mt-3 text-neutral-10 text-sm">Da primeira à última fase</dt>
-                <dd className="font-bold text-lg tabular-nums">{days(totalDuration)}</dd>
+                <dt className="text-neutral-10 text-sm">Tipo</dt>
+                <dd className="break-words font-bold text-lg">{typeLabel}</dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Número</dt>
+                <dd className="font-bold text-lg tabular-nums">
+                  {initiative.number?.trim() || 'sem dados'}
+                </dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Última fase registada</dt>
+                <dd className="break-words font-bold text-lg">{statusLabel}</dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Data de entrada</dt>
+                <dd className="font-bold text-lg tabular-nums">{submittedLabel}</dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Legislatura</dt>
+                <dd className="font-bold text-lg">{legislatureRoman} Legislatura</dd>
               </dl>
+              <p className="mt-6 text-neutral-10 text-sm">
+                <OfficialSource />
+              </p>
             </Section>
           </div>
         </div>

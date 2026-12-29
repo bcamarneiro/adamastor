@@ -1,115 +1,204 @@
-import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import { accentInsensitivePattern } from '@/lib/text';
+import { unwrapRelation } from '@/services/parliament/parliament';
+import {
+  buildTypeFilterExpr,
+  type InitiativeAuthor,
+  type InitiativeFilters,
+  type InitiativeRecord,
+  type InitiativesPageResult,
+  type InitiativeVote,
+  isUuid,
+  sortVotesNewestFirst,
+} from './initiatives';
 
-type Event = Fase & {
-  OevId: string;
-  DataFase: string | Date;
-  Observacoes?: string;
-  Responsavel?: string;
-  Estado?: string;
-  DataPrevista?: string;
-};
+export const INITIATIVES_PAGE_SIZE = 30;
 
-export type Initiative = {
-  IniId: string;
-  IniNr: string;
-  IniTitulo: string;
-  description: string;
-  IniTipo: string;
-  /** Official name of the type, e.g. «Projeto de Resolução». */
-  IniDescTipo?: string;
-  /** Legislature, as a roman numeral. */
-  IniLeg?: string;
-  IniEventos: Event[];
-};
+const INITIATIVE_COLUMNS =
+  'id, external_id, title, number, type, type_desc, status, submitted_at, legislature, source_url';
+const VOTE_COLUMNS =
+  'id, external_id, session_number, voted_at, result, is_unanimous, parties_favor, parties_against, parties_abstain';
+const AUTHOR_SELECT = 'initiative_authors(deputies(id, name, short_name, parties(acronym, color)))';
 
-type ParsedInitiative = Initiative & {
-  latestEvent: Event;
-  IniEventos: (Event & { DataFase: Date })[];
-};
+interface RawAuthorRow {
+  deputies:
+    | {
+        id: string;
+        name: string;
+        short_name: string | null;
+        parties:
+          | { acronym: string; color: string | null }
+          | { acronym: string; color: string | null }[]
+          | null;
+      }
+    | {
+        id: string;
+        name: string;
+        short_name: string | null;
+        parties:
+          | { acronym: string; color: string | null }
+          | { acronym: string; color: string | null }[]
+          | null;
+      }[]
+    | null;
+}
 
-type Fase = {
-  CodigoFase: string;
-  Fase: string;
-};
+interface RawInitiativeRow {
+  id: string;
+  external_id: string;
+  title: string;
+  number: string | null;
+  type: string | null;
+  type_desc: string | null;
+  status: string | null;
+  submitted_at: string | null;
+  legislature: number;
+  source_url: string | null;
+  party_votes?: InitiativeVote[] | null;
+  initiative_authors?: RawAuthorRow[] | null;
+}
 
-type InitiativesListMetadata = {
-  total?: number;
-  totalByFase?: Record<string, number>;
-  fasesList?: Record<string, string>;
-};
+function normalizeAuthors(rows: RawAuthorRow[] | null | undefined): InitiativeAuthor[] {
+  if (!rows?.length) return [];
+  const seen = new Set<string>();
+  const authors: InitiativeAuthor[] = [];
 
-export const useInitiatives = () => {
-  const fetchInitiatives = useCallback(async (): Promise<Initiative[]> => {
-    const url = import.meta.env.VITE_INITIATIVES_URL;
-    if (!url) throw new Error('VITE_INITIATIVES_URL is not defined');
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch initiatives: ${response.status}`);
-    }
-
-    return response.json();
-  }, []);
-
-  const { isError, isFetching, isSuccess, data, error, refetch } = useQuery({
-    queryKey: ['initiatives'],
-    queryFn: fetchInitiatives,
-    staleTime: 60 * 60 * 1000, // 1 hour - data syncs daily
-    retry: 2,
-  });
-
-  const parsedData = useMemo<ParsedInitiative[]>(() => {
-    if (!data) return [];
-    return data.map((initiative) => {
-      return {
-        ...initiative,
-        latestEvent: initiative.IniEventos[initiative.IniEventos.length - 1],
-        IniEventos: initiative.IniEventos.map((event) => ({
-          ...event,
-          DataFase: new Date(event.DataFase as string),
-        })),
-      };
+  for (const row of rows) {
+    const deputy = unwrapRelation(row.deputies);
+    if (!deputy || seen.has(deputy.id)) continue;
+    seen.add(deputy.id);
+    const party = unwrapRelation(deputy.parties);
+    authors.push({
+      id: deputy.id,
+      name: deputy.name,
+      short_name: deputy.short_name,
+      party_acronym: party?.acronym ?? null,
+      party_color: party?.color ?? null,
     });
-  }, [data]);
+  }
 
-  const metadata = useMemo<InitiativesListMetadata>(() => {
-    if (!parsedData.length) return {};
+  return authors.sort((a, b) =>
+    (a.short_name || a.name).localeCompare(b.short_name || b.name, 'pt')
+  );
+}
 
-    const fasesList: Record<string, string> = {};
-
-    // Using for...of instead of forEach
-    for (const initiative of parsedData) {
-      for (const event of initiative.IniEventos) {
-        if (fasesList[event.CodigoFase]) continue;
-        fasesList[event.CodigoFase] = event.Fase;
-      }
-    }
-
-    const totalByFase = parsedData.reduce((acc: Record<string, number>, initiative) => {
-      const phase = initiative.latestEvent.CodigoFase;
-      if (!acc[phase]) {
-        acc[phase] = 0;
-      }
-      acc[phase]++;
-      return acc;
-    }, {});
-
-    return {
-      total: parsedData.length,
-      totalByFase,
-      fasesList,
-    };
-  }, [parsedData]);
-
+function normalizeInitiative(row: RawInitiativeRow): InitiativeRecord {
   return {
-    initiatives: parsedData,
-    metadata,
-    // A refresh behind data already on screen is not loading; a new try after an error is.
-    isLoading: isFetching && !data,
-    isError: isError && !isFetching,
-    isSuccess,
-    error,
-    refetch,
+    id: row.id,
+    external_id: row.external_id,
+    title: row.title,
+    number: row.number,
+    type: row.type,
+    type_desc: row.type_desc,
+    status: row.status,
+    submitted_at: row.submitted_at,
+    legislature: row.legislature,
+    source_url: row.source_url,
+    party_votes: sortVotesNewestFirst(row.party_votes ?? []),
+    authors: row.initiative_authors ? normalizeAuthors(row.initiative_authors) : undefined,
   };
-};
+}
+
+export async function fetchInitiativesPage(
+  filters: InitiativeFilters,
+  page: number,
+  pageSize: number
+): Promise<InitiativesPageResult> {
+  const search = filters.search?.trim();
+  const status = filters.status?.trim();
+  const voteJoin = filters.withVotes ? 'party_votes!inner' : 'party_votes';
+
+  let query = supabase
+    .from('initiatives')
+    .select(`${INITIATIVE_COLUMNS}, ${voteJoin}(${VOTE_COLUMNS})`, { count: 'exact' })
+    .order('submitted_at', { ascending: false, nullsFirst: false })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: true })
+    .range(page * pageSize, page * pageSize + pageSize - 1);
+
+  if (filters.legislature != null) {
+    query = query.eq('legislature', filters.legislature);
+  }
+  if (filters.type) {
+    query = query.or(buildTypeFilterExpr(filters.type));
+  }
+  if (status) {
+    query = query.filter('status', 'imatch', accentInsensitivePattern(status));
+  }
+  if (search) {
+    query = query.filter('title', 'imatch', accentInsensitivePattern(search));
+  }
+
+  const { data, error, count } = await query;
+  if (error) throw error;
+
+  const items = ((data ?? []) as unknown as RawInitiativeRow[]).map(normalizeInitiative);
+  return {
+    items,
+    totalCount: count ?? null,
+  };
+}
+
+export function useInitiatives(
+  filters: InitiativeFilters = {},
+  options?: { enabled?: boolean; pageSize?: number }
+) {
+  const pageSize = options?.pageSize ?? INITIATIVES_PAGE_SIZE;
+  const enabled = options?.enabled ?? true;
+
+  return useInfiniteQuery({
+    queryKey: [
+      'initiatives',
+      filters.legislature ?? null,
+      filters.search ?? '',
+      filters.type ?? null,
+      filters.status ?? null,
+      Boolean(filters.withVotes),
+      pageSize,
+    ],
+    queryFn: ({ pageParam }) => fetchInitiativesPage(filters, pageParam, pageSize),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) => {
+      const loaded = all.reduce((sum, page) => sum + page.items.length, 0);
+      if (last.totalCount !== null) {
+        return loaded < last.totalCount ? all.length : undefined;
+      }
+      return last.items.length === pageSize ? all.length : undefined;
+    },
+    placeholderData: keepPreviousData,
+    enabled,
+    staleTime: 1000 * 60 * 60, // 1 hour - data syncs daily
+    retry: 1,
+  });
+}
+
+export async function fetchInitiativeById(idParam: string): Promise<InitiativeRecord | null> {
+  let query = supabase
+    .from('initiatives')
+    .select(`${INITIATIVE_COLUMNS}, party_votes(${VOTE_COLUMNS}), ${AUTHOR_SELECT}`);
+
+  if (isUuid(idParam)) {
+    query = query.or(`id.eq.${idParam},external_id.eq.${idParam}`);
+  } else {
+    query = query.eq('external_id', idParam);
+  }
+
+  const { data, error } = await query.limit(1).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  return normalizeInitiative(data as unknown as RawInitiativeRow);
+}
+
+export function useInitiativeDetail(idParam: string | undefined) {
+  const trimmed = idParam?.trim();
+
+  return useQuery({
+    queryKey: ['initiative', trimmed ?? null],
+    queryFn: () => fetchInitiativeById(trimmed as string),
+    enabled: Boolean(trimmed),
+    staleTime: 1000 * 60 * 60, // 1 hour - data syncs daily
+    retry: 1,
+  });
+}
