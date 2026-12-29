@@ -19,7 +19,6 @@ const POLITENESS_DELAY_MS = 500; // Delay between requests to be polite
 
 export interface BiographyData {
   biographyId: number;
-  birthDate: string | null;
   profession: string | null;
   education: string | null;
   bioNarrative: string | null;
@@ -67,49 +66,6 @@ async function fetchWithRetry(url: string, retries = MAX_RETRIES): Promise<strin
   }
 
   throw lastError || new Error('Fetch failed after retries');
-}
-
-/**
- * Parse date strings in Portuguese format
- * Examples: "23 de Agosto de 1975", "5 de Janeiro de 1960"
- */
-function parsePortugueseDate(dateStr: string): string | null {
-  if (!dateStr || dateStr.trim() === '') return null;
-
-  const months: Record<string, string> = {
-    janeiro: '01',
-    fevereiro: '02',
-    marco: '03',
-    abril: '04',
-    maio: '05',
-    junho: '06',
-    julho: '07',
-    agosto: '08',
-    setembro: '09',
-    outubro: '10',
-    novembro: '11',
-    dezembro: '12',
-  };
-
-  // Normalize and match
-  const normalized = dateStr
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, ''); // Remove accents
-
-  const match = normalized.match(/(\d{1,2})\s+de\s+(\w+)\s+de\s+(\d{4})/);
-  if (!match) return null;
-
-  const day = match[1];
-  const monthName = match[2];
-  const year = match[3];
-
-  if (!day || !monthName || !year) return null;
-
-  const month = months[monthName];
-  if (!month) return null;
-
-  return `${year}-${month}-${day.padStart(2, '0')}`;
 }
 
 /**
@@ -229,12 +185,8 @@ export async function fetchBiography(biographyId: number): Promise<BiographyData
   try {
     const html = await fetchWithRetry(url);
 
-    // Extract birth date (format: YYYY-MM-DD directly from API)
-    let birthDate: string | null = extractSpanValue(html, 'ucDOB');
-    // If it's not in ISO format, try parsing Portuguese format
-    if (birthDate && !birthDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
-      birthDate = parsePortugueseDate(birthDate);
-    }
+    // The page also carries the birth date. It is deliberately not read:
+    // the site has no use for it.
 
     // Extract profession
     const profession = extractSpanValue(html, 'ucProf');
@@ -254,13 +206,12 @@ export async function fetchBiography(biographyId: number): Promise<BiographyData
     const photoUrl = extractPhotoUrl(html);
 
     // Only return if we found at least some data
-    if (!birthDate && !profession && !education && !bioNarrative && !photoUrl) {
+    if (!profession && !education && !bioNarrative && !photoUrl) {
       return null;
     }
 
     return {
       biographyId,
-      birthDate,
       profession,
       education,
       bioNarrative,
@@ -414,7 +365,6 @@ if (import.meta.main) {
 
     if (testBio) {
       console.log('\n[TEST] Sample biography:');
-      console.log(`  Birth Date: ${testBio.birthDate || 'N/A'}`);
       console.log(`  Profession: ${testBio.profession || 'N/A'}`);
       console.log(`  Education: ${testBio.education || 'N/A'}`);
       console.log(`  Bio Length: ${testBio.bioNarrative?.length || 0} chars`);
@@ -436,17 +386,14 @@ if (import.meta.main) {
     console.log(`Biographies scraped: ${biographies.size}`);
 
     // Stats
-    let withBirthDate = 0;
     let withProfession = 0;
     let withEducation = 0;
 
     for (const bio of biographies.values()) {
-      if (bio.birthDate) withBirthDate++;
       if (bio.profession) withProfession++;
       if (bio.education) withEducation++;
     }
 
-    console.log(`With birth date: ${withBirthDate}`);
     console.log(`With profession: ${withProfession}`);
     console.log(`With education: ${withEducation}`);
   } catch (err) {

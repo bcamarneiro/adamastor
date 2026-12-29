@@ -20,6 +20,8 @@ const allNavItems: NavItem[] = [
   { path: '/votacoes', label: 'Votações', also: ['/como-votavas'] },
   { path: '/initiatives', label: 'Iniciativas' },
   { path: '/diplomas', label: 'Diplomas' },
+  { path: '/perguntas', label: 'Perguntas' },
+  { path: '/peticoes', label: 'Petições' },
   { path: '/about', label: 'Sobre' },
 ];
 

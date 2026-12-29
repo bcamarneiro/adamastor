@@ -19,10 +19,13 @@ const ROUTES = [
   '/votacoes/E2E-VOTE-001',
   '/como-votavas',
   '/diplomas',
+  '/perguntas',
+  '/peticoes',
   '/initiatives',
   '/parliament',
   '/report-card',
   '/metodologia',
+  '/dados',
   '/missao',
   '/contribuir',
   '/privacidade',
@@ -153,10 +156,13 @@ test.describe('keyboard and focus', () => {
     '/votacoes/E2E-VOTE-001',
     '/como-votavas',
     '/diplomas',
+    '/perguntas',
+    '/peticoes',
     '/partidos/psd',
     '/distrito/porto',
     '/initiatives',
     '/parliament',
+    '/dados',
   ]) {
     test(`${route} fits a phone with letters at twice the size`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });

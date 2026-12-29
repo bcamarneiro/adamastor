@@ -4,6 +4,8 @@ import schemaAtv from './schemas/atividades.schema.json';
 import schemaDiplomas from './schemas/diplomas.schema.json';
 import schemaBase from './schemas/informacao_base.schema.json';
 import schemaIniciativas from './schemas/iniciativas.schema.json';
+import schemaPeticoes from './schemas/peticoes.schema.json';
+import schemaRequerimentos from './schemas/requerimentos.schema.json';
 import { DATASETS, SNAPSHOT_PATH } from './src/config.js';
 import { fetchDatasets } from './src/fetcher.js';
 import { sha256 } from './src/hash.js';
@@ -16,6 +18,8 @@ const SCHEMAS: Record<string, object> = {
   agenda: schemaAgenda,
   atividades: schemaAtv,
   iniciativas: schemaIniciativas,
+  requerimentos: schemaRequerimentos,
+  peticoes: schemaPeticoes,
   diplomas: schemaDiplomas,
 };
 

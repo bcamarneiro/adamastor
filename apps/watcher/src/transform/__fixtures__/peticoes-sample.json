@@ -1,0 +1,886 @@
+[
+  {
+    "DadosComissao": [
+      {
+        "Admissibilidade": null,
+        "Audicoes": null,
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": null,
+        "DadosRelatorioFinal": null,
+        "DataAdmissibilidade": null,
+        "DataArquivo": "2026-04-14",
+        "DataBaixaComissao": "2026-02-02",
+        "DataEnvioPAR": null,
+        "DataReaberta": null,
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2026-04-14",
+              "Descricao": null,
+              "TipoDocumento": "Anexos",
+              "TituloDocumento": "Ofício de Redistribuição",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e50545338784e454e4a545567765247396a6457316c626e52766331426c64476c6a595738764f5755314e474a6d595745744d7a4a6a4e6930304d5451314c54686d4f5451744e6a45324d6a55785a5467794d6d56684c6e426b5a673d3d&fich=9e54bfaa-32c6-4145-8f94-616251e822ea.pdf&Inline=true"
+            }
+          ],
+          "DocsPedidoInformacoes": null,
+          "DocsRelatorioFinal": null,
+          "DocsRespostaPedidoInformacoes": null
+        },
+        "IdComissao": "8460",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Infraestruturas, Mobilidade e Habitação",
+        "NotasAdmissibilidade": null,
+        "Numero": "14",
+        "Publicacao": null,
+        "Relatores": null,
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Concluída",
+        "Transitada": null
+      },
+      {
+        "Admissibilidade": null,
+        "Audicoes": null,
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": null,
+        "DadosRelatorioFinal": null,
+        "DataAdmissibilidade": null,
+        "DataArquivo": null,
+        "DataBaixaComissao": "2026-04-14",
+        "DataEnvioPAR": null,
+        "DataReaberta": null,
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2026-12-10",
+              "Descricao": null,
+              "TipoDocumento": "Anexos",
+              "TituloDocumento": "Ofício de redistribuição",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453383151303947515641765247396a6457316c626e52766331426c64476c6a595738764e7a67774e6a6c695a5449744f5441774d7930304d6a566d4c5749784e3249744d6d45784d6a49324f444e68596a45354c6e426b5a673d3d&fich=78069be2-9003-425f-b17b-2a122683ab19.pdf&Inline=true"
+            }
+          ],
+          "DocsPedidoInformacoes": null,
+          "DocsRelatorioFinal": null,
+          "DocsRespostaPedidoInformacoes": null
+        },
+        "IdComissao": "8451",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Orçamento, Finanças e Administração Pública ",
+        "NotasAdmissibilidade": null,
+        "Numero": "5",
+        "Publicacao": null,
+        "Relatores": null,
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Aguarda deliberação sobre a sua admissibilidade",
+        "Transitada": null
+      }
+    ],
+    "DataDebate": null,
+    "Documentos": [
+      {
+        "DataDocumento": "2026-02-02",
+        "Descricao": null,
+        "TipoDocumento": "Texto final",
+        "TituloDocumento": "Texto Final da Petição",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c637939684d544d325a6a6b314d53316a597a4a6b4c5451345a6a4974596a5531597930794d6a6b794d5752685a6d4a6a593259756347526d&fich=a136f951-cc2d-48f2-b55c-22921dafbccf.pdf&Inline=true"
+      }
+    ],
+    "IniciativasConjuntas": null,
+    "Iniciativasoriginadas": null,
+    "Intervencoes": null,
+    "Links": null,
+    "PedidosEsclarecimento": null,
+    "PetActividadeId": "44365",
+    "PetAssunto": "Apoio à Habitação Justo: Abrir Garantias de Crédito à Famílias Monoparentais e Cidadãos Divorciados",
+    "PetAutor": "Cidadão A",
+    "PetDataEntrada": "2026-01-26",
+    "PeticoesAssociadas": null,
+    "PetId": "44365",
+    "PetLeg": "XVII",
+    "PetNr": "126",
+    "PetNrAssinaturas": "12",
+    "PetNrAssinaturasInicial": null,
+    "PetObs": null,
+    "PetSel": "1",
+    "PetSituacao": "Aguarda deliberação sobre a sua admissibilidade",
+    "PetUrlTexto": null,
+    "PublicacaoDebate": null,
+    "PublicacaoPeticao": null
+  },
+  {
+    "DadosComissao": [
+      {
+        "Admissibilidade": null,
+        "Audicoes": null,
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": [
+          {
+            "dataOficio": "2025-10-13",
+            "dataResposta": null,
+            "entidades": ["Secretaria de Estado da Administração Publica"],
+            "nrOficio": null,
+            "pedidosReiteracao": null,
+            "publicacao": null,
+            "relatorioIntercalar": null
+          },
+          {
+            "dataOficio": "2025-10-13",
+            "dataResposta": "2026-03-17",
+            "entidades": ["Instituto de Proteção e Assistência na Doença, I. P. (ADSE, I.P.)"],
+            "nrOficio": null,
+            "pedidosReiteracao": null,
+            "publicacao": null,
+            "relatorioIntercalar": null
+          }
+        ],
+        "DadosRelatorioFinal": [
+          {
+            "data": null,
+            "publicacao": null,
+            "votacao": {
+              "ausencias": null,
+              "data": null,
+              "descricao": null,
+              "detalhe": null,
+              "id": null,
+              "publicacao": null,
+              "resultado": null,
+              "reuniao": null,
+              "tipoReuniao": null,
+              "unanime": null
+            }
+          }
+        ],
+        "DataAdmissibilidade": "2025-09-24",
+        "DataArquivo": null,
+        "DataBaixaComissao": "2025-07-24",
+        "DataEnvioPAR": null,
+        "DataReaberta": "2025-09-24",
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2025-09-24",
+              "Descricao": null,
+              "TipoDocumento": "Notas Admissibilidade",
+              "TituloDocumento": "Nota de admissibilidade",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453383151303947515641765247396a6457316c626e52766331426c64476c6a59573876595759325a54497a596d55744d7a45304f5330305a4441344c5749774d446774595452684e44417a4f446b31596d59784c6e426b5a673d3d&fich=af6e23be-3149-4d08-b008-a4a403895bf1.pdf&Inline=true"
+            }
+          ],
+          "DocsPedidoInformacoes": [
+            {
+              "DataDocumento": "2025-10-13",
+              "Descricao": null,
+              "TipoDocumento": "Pedidos de Informação",
+              "TituloDocumento": "Pedido de Informação SEAP",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453383151303947515641765247396a6457316c626e52766331426c64476c6a595738765954566c4f5749324f446774597a6730597930304e5441344c57497a4e7a67744e4459325a4751784f4745354d54517a4c6e426b5a673d3d&fich=a5e9b688-c84c-4508-b378-466dd18a9143.pdf&Inline=true"
+            },
+            {
+              "DataDocumento": "2025-10-13",
+              "Descricao": null,
+              "TipoDocumento": "Pedidos de Informação",
+              "TituloDocumento": "Pedido de Informação ADSE, I.P.",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453383151303947515641765247396a6457316c626e52766331426c64476c6a595738764e445a6b4d6a55794d3255744f54646d4d7930304f545a684c5467354f4467745a6a426a5a4449345a6a55334e6a64694c6e426b5a673d3d&fich=46d2523e-97f3-496a-8988-f0cd28f5767b.pdf&Inline=true"
+            }
+          ],
+          "DocsRelatorioFinal": null,
+          "DocsRespostaPedidoInformacoes": [
+            {
+              "DataDocumento": "2026-03-17",
+              "Descricao": null,
+              "TipoDocumento": "Resposta pedido de Informação",
+              "TituloDocumento": "Resposta ao pedido de informação ADSE I.P.",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453383151303947515641765247396a6457316c626e52766331426c64476c6a595738764d6a466d4d544e6a4e6a59744e7a497a4e4330304d7a55354c546c6b5a6d59744f5441344d6a5a6c597a6b7a4d6d4a6a4c6e426b5a673d3d&fich=21f13c66-7234-4359-9dff-90826ec932bc.pdf&Inline=true"
+            }
+          ]
+        },
+        "IdComissao": "8451",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Orçamento, Finanças e Administração Pública ",
+        "NotasAdmissibilidade": null,
+        "Numero": "5",
+        "Publicacao": null,
+        "Relatores": [
+          {
+            "dataCessacao": null,
+            "dataNomeacao": "2025-09-24",
+            "gp": "PSD",
+            "id": "4330",
+            "motivoCessacao": null,
+            "nome": "Relator 2-1"
+          }
+        ],
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Em apreciação",
+        "Transitada": null
+      }
+    ],
+    "DataDebate": null,
+    "Documentos": [
+      {
+        "DataDocumento": "2025-07-24",
+        "Descricao": null,
+        "TipoDocumento": "Texto final",
+        "TituloDocumento": "Texto final da petição",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c637939684f444669597a517a4e7931694f5463324c5451784d6a4d744f5756685a4330305a4451314d6a6c6a4d6d49794f4455756347526d&fich=a81bc437-b976-4123-9ead-4d4529c2b285.pdf&Inline=true"
+      }
+    ],
+    "IniciativasConjuntas": null,
+    "Iniciativasoriginadas": null,
+    "Intervencoes": null,
+    "Links": null,
+    "PedidosEsclarecimento": null,
+    "PetActividadeId": "34255",
+    "PetAssunto": "Pelo Fim dos Descontos da ADSE no Subsídio de Férias e de Natal",
+    "PetAutor": "Cidadão B",
+    "PetDataEntrada": "2025-07-22",
+    "PeticoesAssociadas": null,
+    "PetId": "34255",
+    "PetLeg": "XVII",
+    "PetNr": "28",
+    "PetNrAssinaturas": "25008",
+    "PetNrAssinaturasInicial": null,
+    "PetObs": "Pedido de informação à SEAP a 13-10-2025\nPedido de informação à ADSE, I.P. a 13-10-2025 - resposta a  17-03-2026",
+    "PetSel": "1",
+    "PetSituacao": "Em apreciação",
+    "PetUrlTexto": null,
+    "PublicacaoDebate": null,
+    "PublicacaoPeticao": [
+      {
+        "debateDtReu": null,
+        "idAct": null,
+        "idDeb": null,
+        "idInt": null,
+        "idPag": "915337",
+        "obs": null,
+        "pag": ["17-17"],
+        "pagFinalDiarioSupl": null,
+        "pubdt": "2025-10-18",
+        "pubLeg": "XVII",
+        "pubNr": "24",
+        "pubSL": "1",
+        "pubTipo": "DAR II série B",
+        "pubTp": "B",
+        "supl": null,
+        "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2b/17/01/024/2025-10-18/17?pgs=17&org=PLC"
+      }
+    ]
+  },
+  {
+    "DadosComissao": [
+      {
+        "Admissibilidade": null,
+        "Audicoes": [
+          {
+            "data": "2025-12-09",
+            "entidades": null,
+            "id": "159649",
+            "tipo": null,
+            "titulo": "Audição em 2025-12-09 com Associação C"
+          }
+        ],
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": null,
+        "DadosRelatorioFinal": [
+          {
+            "data": null,
+            "publicacao": null,
+            "votacao": {
+              "ausencias": null,
+              "data": null,
+              "descricao": null,
+              "detalhe": null,
+              "id": null,
+              "publicacao": null,
+              "resultado": null,
+              "reuniao": null,
+              "tipoReuniao": null,
+              "unanime": null
+            }
+          }
+        ],
+        "DataAdmissibilidade": "2025-09-10",
+        "DataArquivo": null,
+        "DataBaixaComissao": "2025-08-07",
+        "DataEnvioPAR": null,
+        "DataReaberta": "2025-09-10",
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2025-09-10",
+              "Descricao": null,
+              "TipoDocumento": "Notas Admissibilidade",
+              "TituloDocumento": "Nota de admissibilidade",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453387851304644524578484c305276593356745a57353062334e515a585270593246764c7a597a596a6335596a49334c5459344e4759744e474d774f433035595467324c54673059546c694d6d4d774f54526d5a6935775a47593d&fich=63b79b27-684f-4c08-9a86-84a9b2c094ff.pdf&Inline=true"
+            },
+            {
+              "DataDocumento": "2025-12-17",
+              "Descricao": null,
+              "TipoDocumento": "Anexos",
+              "TituloDocumento": "Súmula da Audição",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453387851304644524578484c305276593356745a57353062334e515a585270593246764c7a6c694e47457a5a446b774c5467304e4751744e47526d5a433168597a42694c5441324e6a686a5957526d4e54566a4e5335775a47593d&fich=9b4a3d90-844d-4dfd-ac0b-0668cadf55c5.pdf&Inline=true"
+            },
+            {
+              "DataDocumento": "2025-12-17",
+              "Descricao": null,
+              "TipoDocumento": "Link",
+              "TituloDocumento": "Vídeo da Audição",
+              "URL": "https://canal.parlamento.pt/cid/8911/audicao-exemplo"
+            }
+          ],
+          "DocsPedidoInformacoes": null,
+          "DocsRelatorioFinal": null,
+          "DocsRespostaPedidoInformacoes": null
+        },
+        "IdComissao": "8447",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+        "NotasAdmissibilidade": null,
+        "Numero": "1",
+        "Publicacao": null,
+        "Relatores": [
+          {
+            "dataCessacao": null,
+            "dataNomeacao": "2025-09-10",
+            "gp": "CH",
+            "id": "8418",
+            "motivoCessacao": null,
+            "nome": "Relator 3-1"
+          }
+        ],
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Em apreciação",
+        "Transitada": null
+      }
+    ],
+    "DataDebate": null,
+    "Documentos": [
+      {
+        "DataDocumento": "2026-01-23",
+        "Descricao": null,
+        "TipoDocumento": "Anexos",
+        "TituloDocumento": "Pedido de apensação da Petição n.º 30/XVII/1 com a Petição 84/XVII/1",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c637938304d6a4d354e6a51334e43316a5a574e694c54526c5a4755744f4459774e6930795a544a684e5455324d6a4d334d4463756347526d&fich=42396474-cecb-4ede-8606-2e2a55623707.pdf&Inline=true"
+      },
+      {
+        "DataDocumento": "2025-08-13",
+        "Descricao": null,
+        "TipoDocumento": "Texto final",
+        "TituloDocumento": "Texto final da petição",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c6379396b596d59345a6a45785a4330795a6d51784c54526d4d544d74596d4d775a4331684e6a6c6c4d544a684d6a5931595449756347526d&fich=dbf8f11d-2fd1-4f13-bc0d-a69e12a265a2.pdf&Inline=true"
+      }
+    ],
+    "IniciativasConjuntas": null,
+    "Iniciativasoriginadas": null,
+    "Intervencoes": null,
+    "Links": null,
+    "PedidosEsclarecimento": null,
+    "PetActividadeId": "34257",
+    "PetAssunto": "Para Criação de Regime Transitório do Reagrupamento Familiar – Proteção dos Direitos dos Residentes Legais",
+    "PetAutor": "Associação C",
+    "PetDataEntrada": "2025-07-28",
+    "PeticoesAssociadas": ["34322"],
+    "PetId": "34257",
+    "PetLeg": "XVII",
+    "PetNr": "30",
+    "PetNrAssinaturas": "1588",
+    "PetNrAssinaturasInicial": null,
+    "PetObs": null,
+    "PetSel": "1",
+    "PetSituacao": "Em apreciação",
+    "PetUrlTexto": null,
+    "PublicacaoDebate": null,
+    "PublicacaoPeticao": null
+  },
+  {
+    "DadosComissao": [
+      {
+        "Admissibilidade": null,
+        "Audicoes": [
+          {
+            "data": "2026-03-25",
+            "entidades": null,
+            "id": "179934",
+            "tipo": null,
+            "titulo": "Audição em 2026-03-25 com Associação D"
+          }
+        ],
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": null,
+        "DadosRelatorioFinal": [
+          {
+            "data": null,
+            "publicacao": null,
+            "votacao": {
+              "ausencias": null,
+              "data": null,
+              "descricao": null,
+              "detalhe": null,
+              "id": null,
+              "publicacao": null,
+              "resultado": null,
+              "reuniao": null,
+              "tipoReuniao": null,
+              "unanime": null
+            }
+          }
+        ],
+        "DataAdmissibilidade": "2025-09-09",
+        "DataArquivo": "2026-04-21",
+        "DataBaixaComissao": "2025-07-18",
+        "DataEnvioPAR": "2026-04-22",
+        "DataReaberta": "2025-09-09",
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2025-09-09",
+              "Descricao": null,
+              "TipoDocumento": "Notas Admissibilidade",
+              "TituloDocumento": "Nota de Admissibilidade",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e5054533833513046515a584d765247396a6457316c626e52766331426c64476c6a595738764e7a49784e7a56684f546b744e6a5979595330304e544d344c5745324d7a55744e544e685a446b79596d526a596d4e684c6e426b5a673d3d&fich=72175a99-662a-4538-a635-53ad92bdcbca.pdf&Inline=true"
+            }
+          ],
+          "DocsPedidoInformacoes": null,
+          "DocsRelatorioFinal": [
+            {
+              "DataDocumento": "2026-04-21",
+              "Descricao": null,
+              "TipoDocumento": "Relatório Final",
+              "TituloDocumento": "Relatório",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e5054533833513046515a584d765247396a6457316c626e52766331426c64476c6a595738764e544e6c4e6d457a4f5441744d546c6c4d6930304e7a49344c5749314e54457459325a6c4f4467354d445a6c4e7a63784c6e426b5a673d3d&fich=53e6a390-19e2-4728-b551-cfe88906e771.pdf&Inline=true"
+            }
+          ],
+          "DocsRespostaPedidoInformacoes": null
+        },
+        "IdComissao": "8453",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Agricultura e Pescas ",
+        "NotasAdmissibilidade": null,
+        "Numero": "7",
+        "Publicacao": null,
+        "Relatores": [
+          {
+            "dataCessacao": null,
+            "dataNomeacao": "2025-09-09",
+            "gp": "PSD",
+            "id": "6081",
+            "motivoCessacao": null,
+            "nome": "Relator 4-1"
+          }
+        ],
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Concluída",
+        "Transitada": null
+      }
+    ],
+    "DataDebate": "2026-12-18",
+    "Documentos": [
+      {
+        "DataDocumento": "2025-07-23",
+        "Descricao": null,
+        "TipoDocumento": "Texto final",
+        "TituloDocumento": "Texto final da petição",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c63793832597a677a5a5745785a6930784d32466c4c545134596d49744f5745325953316a4d5451794e4441334e44677a4f5441756347526d&fich=6c83ea1f-13ae-48bb-9a6a-c14240748390.pdf&Inline=true"
+      }
+    ],
+    "IniciativasConjuntas": ["377432", "377475", "377476", "377486", "377485", "377491", "377493"],
+    "Iniciativasoriginadas": ["377432", "377475", "377476", "377485", "377491", "377493", "377486"],
+    "Intervencoes": null,
+    "Links": null,
+    "PedidosEsclarecimento": null,
+    "PetActividadeId": "34251",
+    "PetAssunto": "Pelo apuramento de responsabilidades políticas e criminais do caso de maus-tratos a 73 animais em Foz Côa",
+    "PetAutor": "Associação D",
+    "PetDataEntrada": "2025-07-16",
+    "PeticoesAssociadas": null,
+    "PetId": "34251",
+    "PetLeg": "XVII",
+    "PetNr": "24",
+    "PetNrAssinaturas": "23349",
+    "PetNrAssinaturasInicial": null,
+    "PetObs": null,
+    "PetSel": "1",
+    "PetSituacao": "Concluída",
+    "PetUrlTexto": null,
+    "PublicacaoDebate": null,
+    "PublicacaoPeticao": [
+      {
+        "debateDtReu": null,
+        "idAct": null,
+        "idDeb": null,
+        "idInt": null,
+        "idPag": "915336",
+        "obs": null,
+        "pag": ["10-11"],
+        "pagFinalDiarioSupl": null,
+        "pubdt": "2025-07-26",
+        "pubLeg": "XVII",
+        "pubNr": "9",
+        "pubSL": "1",
+        "pubTipo": "DAR II série B",
+        "pubTp": "B",
+        "supl": null,
+        "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2b/17/01/009/2025-07-26/10?pgs=10-11&org=PLC"
+      }
+    ]
+  },
+  {
+    "DadosComissao": [
+      {
+        "Admissibilidade": null,
+        "Audicoes": null,
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": null,
+        "DadosRelatorioFinal": [
+          {
+            "data": "2025-09-10",
+            "publicacao": null,
+            "votacao": {
+              "ausencias": ["JPP", "PAN", "BE", "PCP", "L", "IL"],
+              "data": "2025-09-10",
+              "descricao": null,
+              "detalhe": "A Favor: <I>PSD</I>, <I> CH</I>, <I> PS</I>, <I> CDS-PP</I><BR>Ausência: <I>IL</I>, <I> L</I>, <I> PCP</I>, <I> BE</I>, <I> PAN</I>, <I> JPP</I>",
+              "id": "139546",
+              "publicacao": null,
+              "resultado": "Aprovado",
+              "reuniao": "7",
+              "tipoReuniao": "Ordinária",
+              "unanime": "S"
+            }
+          }
+        ],
+        "DataAdmissibilidade": "2025-07-09",
+        "DataArquivo": "2025-09-10",
+        "DataBaixaComissao": "2025-07-01",
+        "DataEnvioPAR": "2025-09-10",
+        "DataReaberta": "2025-07-09",
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2025-07-09",
+              "Descricao": null,
+              "TipoDocumento": "Notas Admissibilidade",
+              "TituloDocumento": "Nota de Admissibilidade ",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453387851304644524578484c305276593356745a57353062334e515a585270593246764c7a67795957566c4f446c6c4c5751344e7a51744e44466b4d5331694f546c694c5749335a446730596a6c6b4f4445344e4335775a47593d&fich=82aee89e-d874-41d1-b99b-b7d84b9d8184.pdf&Inline=true"
+            }
+          ],
+          "DocsPedidoInformacoes": null,
+          "DocsRelatorioFinal": [
+            {
+              "DataDocumento": "2025-09-10",
+              "Descricao": null,
+              "TipoDocumento": "Relatório Final",
+              "TituloDocumento": "Relatório",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453387851304644524578484c305276593356745a57353062334e515a585270593246764c32526b5a4463324e444e6c4c5459305a6a63744e4441314d5330344d544a6d4c544a6d4e7a686859324d794e4468684f5335775a47593d&fich=ddd7643e-64f7-4051-812f-2f78acc248a9.pdf&Inline=true"
+            }
+          ],
+          "DocsRespostaPedidoInformacoes": null
+        },
+        "IdComissao": "8447",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+        "NotasAdmissibilidade": null,
+        "Numero": "1",
+        "Publicacao": null,
+        "Relatores": [
+          {
+            "dataCessacao": "2025-09-10",
+            "dataNomeacao": "2025-07-09",
+            "gp": "PSD",
+            "id": "7274",
+            "motivoCessacao": "Entrega de relatório ",
+            "nome": "Relator 5-1"
+          }
+        ],
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Concluída",
+        "Transitada": null
+      }
+    ],
+    "DataDebate": null,
+    "Documentos": [
+      {
+        "DataDocumento": "2025-07-03",
+        "Descricao": null,
+        "TipoDocumento": "Texto final",
+        "TituloDocumento": "Texto final da petição",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c637938775a57466a4f5467775a6930334e574e6c4c54526b4d5751744f4463784f433033596d52684e5459354d545a69597a51756347526d&fich=0eac980f-75ce-4d1d-8718-7bda56916bc4.pdf&Inline=true"
+      }
+    ],
+    "IniciativasConjuntas": null,
+    "Iniciativasoriginadas": null,
+    "Intervencoes": null,
+    "Links": [
+      {
+        "DataDocumento": "2025-07-03",
+        "Descricao": null,
+        "TipoDocumento": "Link",
+        "TituloDocumento": "Video da Petição",
+        "URL": "https://youtu.be/3UAXGGzpHUg"
+      }
+    ],
+    "PedidosEsclarecimento": null,
+    "PetActividadeId": "34220",
+    "PetAssunto": "Revisão Constitucional para melhorar o Sistema Eleitoral para a Assembleia da República",
+    "PetAutor": "Cidadão E",
+    "PetDataEntrada": "2025-06-05",
+    "PeticoesAssociadas": null,
+    "PetId": "34220",
+    "PetLeg": "XVII",
+    "PetNr": "1",
+    "PetNrAssinaturas": "169",
+    "PetNrAssinaturasInicial": null,
+    "PetObs": null,
+    "PetSel": "1",
+    "PetSituacao": "Concluída",
+    "PetUrlTexto": null,
+    "PublicacaoDebate": null,
+    "PublicacaoPeticao": null
+  },
+  {
+    "DadosComissao": [
+      {
+        "Admissibilidade": null,
+        "Audicoes": null,
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": null,
+        "DadosRelatorioFinal": [
+          {
+            "data": null,
+            "publicacao": null,
+            "votacao": {
+              "ausencias": null,
+              "data": null,
+              "descricao": null,
+              "detalhe": null,
+              "id": null,
+              "publicacao": null,
+              "resultado": null,
+              "reuniao": null,
+              "tipoReuniao": null,
+              "unanime": null
+            }
+          }
+        ],
+        "DataAdmissibilidade": "2026-06-24",
+        "DataArquivo": "2026-09-23",
+        "DataBaixaComissao": "2026-06-15",
+        "DataEnvioPAR": null,
+        "DataReaberta": "2026-06-24",
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2026-06-24",
+              "Descricao": null,
+              "TipoDocumento": "Notas Admissibilidade",
+              "TituloDocumento": "Nota de Admissibilidade",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e50545338784d454e5555314e4a4c305276593356745a57353062334e515a585270593246764c7a5a6c5a6d45774d6a67304c5455304d544d744e474d77597930345954457a4c57466a4d54566a4d7a41304f574535597935775a47593d&fich=6efa0284-5413-4c0c-8a13-ac15c3049a9c.pdf&Inline=true"
+            },
+            {
+              "DataDocumento": "2026-09-23",
+              "Descricao": null,
+              "TipoDocumento": "Anexos",
+              "TituloDocumento": "Pedido de desistência da petição",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e50545338784d454e5555314e4a4c305276593356745a57353062334e515a585270593246764c7a526d4d6a49314e3252684c5445794e5745744e474d785a433035595467774c544a6c4d325a684d4467355a6d526b4e7935775a47593d&fich=4f2257da-125a-4c1d-9a80-2e3fa089fdd7.pdf&Inline=true"
+            }
+          ],
+          "DocsPedidoInformacoes": null,
+          "DocsRelatorioFinal": null,
+          "DocsRespostaPedidoInformacoes": null
+        },
+        "IdComissao": "8456",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Trabalho, Segurança Social e Inclusão ",
+        "NotasAdmissibilidade": null,
+        "Numero": "10",
+        "Publicacao": null,
+        "Relatores": [
+          {
+            "dataCessacao": null,
+            "dataNomeacao": "2026-06-24",
+            "gp": "L",
+            "id": "7356",
+            "motivoCessacao": null,
+            "nome": "Relator 6-1"
+          }
+        ],
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Concluída",
+        "Transitada": null
+      }
+    ],
+    "DataDebate": null,
+    "Documentos": [
+      {
+        "DataDocumento": "2026-06-16",
+        "Descricao": null,
+        "TipoDocumento": "Texto final",
+        "TituloDocumento": "Texto Final da Petição",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c6379396c4d5463315a446b31596930314e5455784c54517a4f545974595468684e4330354e6a45774f5441324e6d5a6d4f5445756347526d&fich=e175d95b-5551-4396-a8a4-96109066ff91.pdf&Inline=true"
+      }
+    ],
+    "IniciativasConjuntas": null,
+    "Iniciativasoriginadas": null,
+    "Intervencoes": null,
+    "Links": null,
+    "PedidosEsclarecimento": null,
+    "PetActividadeId": "44420",
+    "PetAssunto": "Revisão do regime das entidades contratantes constante do Código dos Regimes Contributivos do Sistema Previdencial de Segurança Social",
+    "PetAutor": "Cidadão F",
+    "PetDataEntrada": "2026-06-11",
+    "PeticoesAssociadas": null,
+    "PetId": "44420",
+    "PetLeg": "XVII",
+    "PetNr": "180",
+    "PetNrAssinaturas": "199",
+    "PetNrAssinaturasInicial": null,
+    "PetObs": null,
+    "PetSel": "1",
+    "PetSituacao": "Retirada a pedido do Peticionário",
+    "PetUrlTexto": null,
+    "PublicacaoDebate": null,
+    "PublicacaoPeticao": null
+  },
+  {
+    "DadosComissao": [
+      {
+        "Admissibilidade": null,
+        "Audicoes": [
+          {
+            "data": "2026-01-27",
+            "entidades": null,
+            "id": "159757",
+            "tipo": null,
+            "titulo": "Audição em 2026-01-27 com Associação G"
+          }
+        ],
+        "Audiencias": null,
+        "AudienciasOutros": null,
+        "Codigo": null,
+        "DadosPedidosInformacao": null,
+        "DadosRelatorioFinal": [
+          {
+            "data": "2026-03-25",
+            "publicacao": null,
+            "votacao": {
+              "ausencias": ["PCP", "PAN", "JPP"],
+              "data": "2026-03-25",
+              "descricao": null,
+              "detalhe": "A Favor: <I>PSD</I>, <I> CH</I>, <I> PS</I>, <I> IL</I>, <I> L</I>, <I> CDS-PP</I>, <I> BE</I><BR>Ausência: <I>PCP</I>, <I> PAN</I>, <I> JPP</I>",
+              "id": "171205",
+              "publicacao": null,
+              "resultado": "Aprovado",
+              "reuniao": "49",
+              "tipoReuniao": "Ordinária",
+              "unanime": "S"
+            }
+          }
+        ],
+        "DataAdmissibilidade": "2025-12-03",
+        "DataArquivo": "2026-03-25",
+        "DataBaixaComissao": "2025-10-31",
+        "DataEnvioPAR": "2026-03-25",
+        "DataReaberta": "2025-12-03",
+        "DocumentosPeticao": {
+          "DocsOutros": [
+            {
+              "DataDocumento": "2025-12-03",
+              "Descricao": null,
+              "TipoDocumento": "Notas Admissibilidade",
+              "TituloDocumento": "Nota de admissibilidade",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453387851304644524578484c305276593356745a57353062334e515a585270593246764c324a6b4d325269596d4e684c5459325a574d744e4441324d7931684f5451334c54426a5a6d597a4d4745794f575669595335775a47593d&fich=bd3dbbca-66ec-4063-a947-0cff30a29eba.pdf&Inline=true"
+            }
+          ],
+          "DocsPedidoInformacoes": null,
+          "DocsRelatorioFinal": [
+            {
+              "DataDocumento": "2026-03-25",
+              "Descricao": null,
+              "TipoDocumento": "Relatório Final",
+              "TituloDocumento": "Relatório CACDLG",
+              "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c304e505453387851304644524578484c305276593356745a57353062334e515a585270593246764c7a63354d4755334e5745344c545134595759744e444e6c4d6931695a5759304c5449344f57526b5a6d4a6d4f446c6c4e6935775a47593d&fich=790e75a8-48af-43e2-bef4-289ddfbf89e6.pdf&Inline=true"
+            }
+          ],
+          "DocsRespostaPedidoInformacoes": null
+        },
+        "IdComissao": "8447",
+        "Legislatura": "XVII",
+        "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+        "NotasAdmissibilidade": null,
+        "Numero": "1",
+        "Publicacao": null,
+        "Relatores": [
+          {
+            "dataCessacao": "2026-03-25",
+            "dataNomeacao": "2025-12-10",
+            "gp": "PS",
+            "id": "4453",
+            "motivoCessacao": null,
+            "nome": "Relator 7-1"
+          }
+        ],
+        "RelatorioFinal": null,
+        "Sessao": null,
+        "Situacao": "Concluída",
+        "Transitada": null
+      }
+    ],
+    "DataDebate": null,
+    "Documentos": [
+      {
+        "DataDocumento": "2025-10-31",
+        "Descricao": null,
+        "TipoDocumento": "Texto final",
+        "TituloDocumento": "Texto Final da Petição",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c63793830597a59354f47466a5a6930324f575a6c4c5451315a575174596a426d4e793079597a646c4d545177597a59345a6d4d756347526d&fich=4c698acf-69fe-45ed-b0f7-2c7e140c68fc.pdf&Inline=true"
+      },
+      {
+        "DataDocumento": "2026-01-08",
+        "Descricao": null,
+        "TipoDocumento": "Anexos",
+        "TituloDocumento": "Despacho de apensações_Petição n.º 12/XVII/1ª, Petição 60/XVII/1.ª e Petição 73/XVII/1.ª",
+        "URL": "http://app.parlamento.pt/webutils/docs/doc.pdf?path=6148523063484d364c793968636d356c6443397a6158526c63793959566b6c4a5447566e4c31526c65485276526d6c75595778515a5852705932396c6379396c4e7a49354d324d304e7930335a6a637a4c5452694f544174595441774e4330344d6d4d345a5455304e6a677a596d49756347526d&fich=e7293c47-7f73-4b90-a004-82c8e54683bb.pdf&Inline=true"
+      }
+    ],
+    "IniciativasConjuntas": ["315160", "315160", "315160"],
+    "Iniciativasoriginadas": ["315160"],
+    "Intervencoes": null,
+    "Links": null,
+    "PedidosEsclarecimento": null,
+    "PetActividadeId": "34298",
+    "PetAssunto": "Alteração à Lei da Nacionalidade relativa à contagem dos cinco anos de residência legal em Portugal para naturalização",
+    "PetAutor": "Associação G",
+    "PetDataEntrada": "2025-10-26",
+    "PeticoesAssociadas": ["34231", "34311"],
+    "PetId": "34298",
+    "PetLeg": "XVII",
+    "PetNr": "60",
+    "PetNrAssinaturas": "7684",
+    "PetNrAssinaturasInicial": null,
+    "PetObs": null,
+    "PetSel": "1",
+    "PetSituacao": "Concluída",
+    "PetUrlTexto": null,
+    "PublicacaoDebate": null,
+    "PublicacaoPeticao": null
+  }
+]

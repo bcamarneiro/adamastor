@@ -94,7 +94,8 @@ async function upsertBiography(deputyId: string, bio: BiographyData): Promise<bo
   const { error } = await supabase.from('deputy_biographies').upsert(
     {
       deputy_id: deputyId,
-      birth_date: bio.birthDate,
+      // Clears the value older syncs stored; the site does not keep it.
+      birth_date: null,
       profession: bio.profession,
       education: bio.education,
       bio_narrative: bio.bioNarrative,
@@ -121,7 +122,6 @@ export async function transformBiographies(forceAll = false): Promise<{
   total: number;
   scraped: number;
   skipped: number;
-  withBirthDate: number;
   withProfession: number;
   withEducation: number;
 }> {
@@ -150,14 +150,12 @@ export async function transformBiographies(forceAll = false): Promise<{
       total: totalActive || 0,
       scraped: 0,
       skipped,
-      withBirthDate: 0,
       withProfession: 0,
       withEducation: 0,
     };
   }
 
   let scraped = 0;
-  let withBirthDate = 0;
   let withProfession = 0;
   let withEducation = 0;
 
@@ -174,7 +172,6 @@ export async function transformBiographies(forceAll = false): Promise<{
         const success = await upsertBiography(deputy.id, bio);
         if (success) {
           scraped++;
-          if (bio.birthDate) withBirthDate++;
           if (bio.profession) withProfession++;
           if (bio.education) withEducation++;
           console.log(`  ${progress} ✓ ${deputy.name}`);
@@ -198,7 +195,6 @@ export async function transformBiographies(forceAll = false): Promise<{
   console.log(`    Total deputies: ${totalActive || 0}`);
   console.log(`    Skipped (recent): ${skipped}`);
   console.log(`    Biographies scraped: ${scraped}`);
-  console.log(`    With birth date: ${withBirthDate}`);
   console.log(`    With profession: ${withProfession}`);
   console.log(`    With education: ${withEducation}`);
 
@@ -206,7 +202,6 @@ export async function transformBiographies(forceAll = false): Promise<{
     total: totalActive || 0,
     scraped,
     skipped,
-    withBirthDate,
     withProfession,
     withEducation,
   };
