@@ -44,7 +44,7 @@ export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) 
   const partyUrl = `/partidos/${partySlug}`;
 
   const cardClassName = `
-    bg-neutral-1 rounded-xl p-4 border transition-all
+    block bg-neutral-1 rounded-xl p-4 border transition-all
     ${onClick ? 'cursor-pointer hover:border-accent-7 hover:shadow-md' : 'hover:border-accent-7 hover:shadow-md'}
     ${isSelected ? 'border-accent-9 ring-2 ring-accent-5' : 'border-neutral-5'}
   `;

@@ -1,169 +1,91 @@
-# Adamastor
+<div align="center">
 
-> Track Portuguese Parliament performance with transparency.
+<img src="apps/web/public/debaixo-dolho-logo.svg" alt="" width="96" />
+
+# Debaixo d'olho
+
+**What the Portuguese Parliament does, in a form citizens can read.**
+
+[**Open the site**](https://adamastor-prod.vercel.app) · [How it works](#how-it-works) · [Engineering notes](#engineering-notes) · [Run it locally](#run-it-locally)
 
 [![CI](https://github.com/bcamarneiro/adamastor/actions/workflows/ci.yml/badge.svg)](https://github.com/bcamarneiro/adamastor/actions/workflows/ci.yml)
+[![Data sync](https://github.com/bcamarneiro/adamastor/actions/workflows/sync-data.yml/badge.svg)](https://github.com/bcamarneiro/adamastor/actions/workflows/sync-data.yml)
 
-## What is this?
+</div>
 
-Adamastor collects public data from the Portuguese Parliament and calculates **performance metrics** for each deputy:
+![Recent votes in Parliament, with how each party voted and a link to the official record](docs/images/votes.png)
 
-- **Proposals** - Bills and legislative initiatives authored
-- **Interventions** - Speeches and participation in debates
-- **Attendance** - Presence at plenary meetings
-- **Questions** - Parliamentary questions submitted
+Parliament publishes its data, but as large JSON files and web pages that are hard to follow. *Debaixo d'olho* ("under watch") collects it every day and answers the questions people actually have. The interface is in Portuguese. `adamastor` is the project's codename and the name of this repository.
 
-Each deputy gets a **Work Score** and **letter grade** (A-F) based on their activity compared to the average.
+## What you can do
 
-> **Note:** This project measures *activity*, not *ideology*. We don't rate deputies on their political positions.
+- **Find who represents you.** Type a postal code and see the members elected by your district.
+- **See how parties voted.** Browse and filter recent votes, each linked to the official record.
+- **Read a member's record.** Attendance, initiatives and biography in one page.
+- **Compare** parties and districts side by side.
+- **Search initiatives** and follow each one to parlamento.pt.
 
----
+## How it works
 
-## Quick Start
+```mermaid
+flowchart LR
+  P["Parliament<br/>open data + web pages"] --> W["Watcher<br/>fetch, validate, transform"]
+  W --> B[("Backblaze B2<br/>raw snapshots")]
+  W --> D[("Supabase<br/>PostgreSQL")]
+  D --> S["Web app<br/>React on Vercel"]
+```
+
+A GitHub Actions job runs the watcher once a day. It downloads four datasets, checks them against JSON schemas, keeps the raw files, and updates the database. The web app only reads.
+
+| Part | Where | Built with |
+|------|-------|------------|
+| Web app | [`apps/web`](apps/web) | React 19, TypeScript, Vite, Tailwind CSS 4, React Query |
+| Data pipeline | [`apps/watcher`](apps/watcher) | Bun, TypeScript, JSON Schema |
+| Database | [`supabase`](supabase) | PostgreSQL: SQL migrations, views and functions |
+| Shared types | [`packages/shared`](packages/shared) | TypeScript |
+
+[ARCHITECTURE.md](ARCHITECTURE.md) has the details.
+
+## Engineering notes
+
+The hard part is trusting a source you don't control.
+
+- **Bad input is refused before anything is written.** Parliament has served an initiatives file with 344 of 2,508 records. Counts are recomputed from that file, so it would have quietly lowered everyone's numbers. The sync now [stops when the list is suspiciously short](apps/watcher/src/transform/snapshot-guard.ts).
+- **Several IDs for one person.** The same member has different identifiers in photos, initiatives and attendance pages. The pipeline maps between them.
+- **Scraping where there is no API.** Attendance and biographies only exist as HTML, so they have [their own scrapers](apps/watcher/src/scrapers) with tested parsers.
+- **Tests check the data as well as the screens.** On every pull request, CI runs unit tests, then Playwright against a real local Supabase, including [data-contract tests](apps/web/e2e/data-contracts) between the database and the interface.
+
+## What the numbers don't say
+
+The project measures recorded activity. It takes no political position and endorses no party.
+
+- **Speeches are estimated.** Parliament only publishes debate totals per party, so each member gets an equal share of their party's total.
+- **Votes are per party.** Individual votes are only public in roll-call votes.
+- **Committee and constituency work is not counted.**
+- **The A–F grade is under review.** It combines the figures above, limits included. Read the individual figures first.
+
+The full method is on the [methodology page](https://adamastor-prod.vercel.app/metodologia) (in Portuguese).
+
+## Run it locally
+
+You need [Bun](https://bun.sh) and [Docker](https://docker.com).
 
 ```bash
-# Prerequisites: Bun, Docker
-
 git clone https://github.com/bcamarneiro/adamastor.git
 cd adamastor
 bun install
-
-# Start local database
-npx supabase start
-
-# Run the web app
-bun dev
+npx supabase start   # local database
+bun dev              # http://localhost:3000
 ```
 
-Open <http://localhost:3000>
+The database starts without parliamentary data. [CONTRIBUTING.md](CONTRIBUTING.md#run-the-full-pipeline-locally) explains how to load it.
 
-To populate with data, see [CONTRIBUTING.md](CONTRIBUTING.md#running-the-full-pipeline-locally).
+## Contributing
 
----
+Bug reports and suggestions are welcome in [Issues](https://github.com/bcamarneiro/adamastor/issues) and [Discussions](https://github.com/bcamarneiro/adamastor/discussions), in Portuguese or English. For code, start with [CONTRIBUTING.md](CONTRIBUTING.md); [TESTING.md](TESTING.md) covers testing without writing any.
 
-## Documentation
+## Data and license
 
-| Document | What it covers |
-|----------|----------------|
-| **[ARCHITECTURE.md](ARCHITECTURE.md)** | How the system works - data flow, transforms, database |
-| **[CONTRIBUTING.md](CONTRIBUTING.md)** | Setup guide, development workflow, how to contribute |
-| **[TESTING.md](TESTING.md)** | How to test the platform and report bugs |
-| **[docs/AI_AGENTS.md](docs/AI_AGENTS.md)** | Guidelines for AI agents and AI-assisted development |
+Data: [Assembleia da República, open data](https://www.parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx) and parlamento.pt.
 
----
-
-## Project Structure
-
-```
-adamastor/
-├── apps/
-│   ├── watcher/     # Data pipeline - fetches & transforms Parliament data
-│   └── web/         # React frontend - displays deputy performance
-├── packages/
-│   └── shared/      # Shared TypeScript types
-└── supabase/        # Database migrations and seed data
-```
-
-### How the pieces fit together
-
-```
-Parliament API  ──→  Watcher  ──→  Supabase  ──→  Web App  ──→  Browser
-(public data)      (daily job)    (database)    (React)       (you)
-```
-
-**Watcher** runs daily via GitHub Actions, fetching Parliament data and transforming it.
-**Web** is a React app that reads from Supabase and displays deputy performance.
-
----
-
-## Features
-
-| Feature | Description |
-|---------|-------------|
-| **Report Card** | Enter your postal code → see your deputies' grades |
-| **Rankings** | National and district leaderboards |
-| **Battle** | Compare two deputies head-to-head |
-| **Waste Calculator** | See the cost of underperformance |
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Runtime | [Bun](https://bun.sh) |
-| Frontend | React 19, Vite, Tailwind CSS v4 |
-| Database | [Supabase](https://supabase.com) (PostgreSQL) |
-| Pipeline | GitHub Actions |
-| Hosting | Vercel |
-
----
-
-## Data Sources
-
-All data comes from official Parliament sources:
-
-- [Open Data API](https://www.parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx) (deputies, initiatives, activities)
-- Parliament website (attendance, biographies - scraped)
-
-Data updates daily at 06:00 UTC.
-
----
-
-## Political Neutrality
-
-This project is **non-partisan**. We measure activity metrics only:
-
-✓ How many proposals a deputy authored
-✓ How many times they spoke in Parliament
-✓ Whether they attended plenary sessions
-
-✗ We do not rate political positions
-✗ We do not endorse any party
-
----
-
-## Help Us Test
-
-Want to help improve Adamastor? **No coding required!**
-
-We're looking for testers to explore the platform and report bugs, UX issues, or suggest improvements.
-
-👉 **[Start Testing](https://github.com/bcamarneiro/adamastor/discussions/203)** - Complete guide in Portuguese
-
-**What to test:**
-
-- Desktop & mobile experience
-- All pages (Rankings, Battle Royale, Deputy Profiles, etc.)
-- Report anything confusing or broken
-
-**Where to report:**
-
-- 🐛 [Bug reports](https://github.com/bcamarneiro/adamastor/discussions/new?category=testing-pagina-inicial)
-- 💡 [Suggestions](https://github.com/bcamarneiro/adamastor/discussions/new?category=sugestoes)
-- ❓ [Questions](https://github.com/bcamarneiro/adamastor/discussions/new?category=perguntas)
-
----
-
-## Contributing Code
-
-1. Fork the repo
-2. Create branch from `main`: `git checkout -b fix/my-fix`
-3. Make changes, test locally (`bun dev`)
-4. Submit PR to `main`
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed setup.
-
-### Working with AI Agents
-
-This repository is optimized for AI collaboration (Cursor, GitHub Copilot, Claude Code). See [docs/AI_AGENTS.md](docs/AI_AGENTS.md) for:
-- Guidelines for AI-assisted development
-- Best practices for writing prompts
-- Monorepo-specific patterns
-- Testing and code quality standards
-
----
-
-## License
-
-MIT
+Code: MIT.

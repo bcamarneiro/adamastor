@@ -417,7 +417,18 @@ h6 {
   font-family: var(--font-sans);
   font-weight: 700;
   line-height: 1.2;
-  color: var(--color-neutral-12);
+}
+
+/* In the base layer so that colour utilities (e.g. text-white on dark sections) win. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-neutral-12);
+  }
 }
 
 h1 {

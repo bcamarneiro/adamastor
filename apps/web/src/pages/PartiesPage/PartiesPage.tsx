@@ -23,7 +23,7 @@ export function PartiesPage() {
       <SEO {...SEO_CONFIGS.parties} url="/partidos" />
       <MainNav scrollY={0} />
 
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-8">
+      <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
         <button
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-2 text-neutral-11 hover:text-neutral-12 mb-6"

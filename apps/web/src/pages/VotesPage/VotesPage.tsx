@@ -44,7 +44,7 @@ export function VotesPage() {
       />
       <MainNav scrollY={0} />
 
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-8">
+      <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
         <h1 className="text-3xl font-bold text-neutral-12">Votações</h1>
         <p className="mt-2 text-neutral-11">
           Como votou cada partido nas propostas do Parlamento. Os votos são registados por grupo
