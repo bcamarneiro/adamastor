@@ -18,6 +18,7 @@ const allNavItems: NavItem[] = [
   { path: '/report-card', label: 'O teu círculo', also: ['/distritos', '/distrito'] },
   { path: '/partidos', label: 'Partidos' },
   { path: '/votacoes', label: 'Votações', also: ['/como-votavas'] },
+  { path: '/agenda', label: 'Agenda' },
   { path: '/initiatives', label: 'Iniciativas' },
   { path: '/about', label: 'Sobre' },
 ];

@@ -198,23 +198,26 @@ export function useUpcomingPlenaryItems(limit = 3) {
   return useQuery({
     queryKey: ['agenda-upcoming-plenary', todayIso, limit],
     queryFn: async (): Promise<AgendaEvent[]> => {
-      const { data, error } = await supabase
-        .from('agenda_events')
-        .select(AGENDA_EVENT_COLUMNS)
-        .eq('event_type', 'plenary')
-        .gte('event_date', todayIso)
-        .order('event_date', { ascending: true })
-        .order('start_time', { ascending: true, nullsFirst: false })
-        .order('order_value', { ascending: true })
-        .order('external_id', { ascending: true })
-        .limit(limit);
+      try {
+        const { data, error } = await supabase
+          .from('agenda_events')
+          .select(AGENDA_EVENT_COLUMNS)
+          .eq('event_type', 'plenary')
+          .gte('event_date', todayIso)
+          .order('event_date', { ascending: true })
+          .order('start_time', { ascending: true, nullsFirst: false })
+          .order('order_value', { ascending: true })
+          .order('external_id', { ascending: true })
+          .limit(limit);
 
-      if (error) {
-        // Landing page block stays hidden when agenda data is unavailable
+        if (error) {
+          return [];
+        }
+
+        return (data ?? []) as unknown as AgendaEvent[];
+      } catch {
         return [];
       }
-
-      return (data ?? []) as unknown as AgendaEvent[];
     },
     staleTime: 1000 * 60 * 15,
     retry: false,
