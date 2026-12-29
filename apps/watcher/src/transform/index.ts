@@ -7,6 +7,8 @@ import { countInterventions, distributeInterventionsToDeputies } from './activit
 import { transformAttendance } from './attendance.js';
 import { transformBiographies } from './biography.js';
 import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './deputies/index.js';
+import { transformDiplomas } from './diplomas.js';
+import { parseDiplomasJson } from './diplomas-helpers.js';
 import { transformDistricts } from './districts.js';
 import { transformInitiatives, upsertPartyVotes } from './initiatives.js';
 import { detectLegislatureFromData } from './legislature-detection.js';
@@ -32,10 +34,13 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log('📂 Loading data files...\n');
   const loadStart = Date.now();
 
-  const [infoBase, iniciativas, atividades] = await Promise.all([
+  const [infoBase, iniciativas, atividades, diplomasRaw] = await Promise.all([
     readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
+    readFile(`${snapshotPath}/diplomas.json`, 'utf8')
+      .then(parseDiplomasJson)
+      .catch(() => null),
   ]);
 
   console.log(
@@ -43,6 +48,9 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   );
   console.log(`  iniciativas: ${iniciativas.length} initiatives`);
   console.log(`  atividades: ${atividades.Debates?.length || 0} debates`);
+  console.log(
+    `  diplomas: ${diplomasRaw ? `${diplomasRaw.length} diplomas` : 'not present in snapshot'}`
+  );
   console.log(`  ⏱️  Files loaded in ${((Date.now() - loadStart) / 1000).toFixed(1)}s\n`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -181,6 +189,21 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
           `  ✅ Biographies complete (${result.scraped} scraped, ${result.skipped} skipped)`
         );
         return { processed: result.scraped, failed: 0 };
+      },
+      { critical: false }
+    ),
+
+    // Task 5: Approved Diplomas (CPU-bound + DB upsert)
+    runStep(
+      'Approved Diplomas',
+      async () => {
+        if (!diplomasRaw) {
+          console.log('  ⊘ Diplomas file not found in snapshot, skipping');
+          return { processed: 0, failed: 0 };
+        }
+        console.log('  📜 Starting diplomas transform...');
+        const result = await transformDiplomas(diplomasRaw);
+        return { processed: result.upsertedDiplomas, failed: result.failedBatches };
       },
       { critical: false }
     ),

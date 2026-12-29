@@ -16,6 +16,7 @@
 import { formatISO } from 'date-fns';
 import schemaAgenda from '../../schemas/agenda.schema.json';
 import schemaAtv from '../../schemas/atividades.schema.json';
+import schemaDiplomas from '../../schemas/diplomas.schema.json';
 import schemaBase from '../../schemas/informacao_base.schema.json';
 import schemaIniciativas from '../../schemas/iniciativas.schema.json';
 import { DATASETS, SNAPSHOT_PATH } from '../config.js';
@@ -30,6 +31,7 @@ const SCHEMAS: Record<string, object> = {
   agenda: schemaAgenda,
   atividades: schemaAtv,
   iniciativas: schemaIniciativas,
+  diplomas: schemaDiplomas,
 };
 
 export async function runFetch(): Promise<string> {

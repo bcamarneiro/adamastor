@@ -1,6 +1,7 @@
 import { formatISO } from 'date-fns';
 import schemaAgenda from './schemas/agenda.schema.json';
 import schemaAtv from './schemas/atividades.schema.json';
+import schemaDiplomas from './schemas/diplomas.schema.json';
 import schemaBase from './schemas/informacao_base.schema.json';
 import schemaIniciativas from './schemas/iniciativas.schema.json';
 import { DATASETS, SNAPSHOT_PATH } from './src/config.js';
@@ -9,6 +10,14 @@ import { sha256 } from './src/hash.js';
 import { isBlobEnabled, makeLatest } from './src/normalise.js';
 import { isB2Enabled, uploadFile } from './src/upload-b2.js';
 import { validate } from './src/validator.js';
+
+const SCHEMAS: Record<string, object> = {
+  informacao_base: schemaBase,
+  agenda: schemaAgenda,
+  atividades: schemaAtv,
+  iniciativas: schemaIniciativas,
+  diplomas: schemaDiplomas,
+};
 
 let errorCount = 0;
 
@@ -25,14 +34,7 @@ let errorCount = 0;
       try {
         const p = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
         // biome-ignore lint/suspicious/noExplicitAny: Schema types from JSON don't match Ajv's strict typing
-        const schema: any =
-          d.name === 'informacao_base'
-            ? schemaBase
-            : d.name === 'agenda'
-              ? schemaAgenda
-              : d.name === 'atividades'
-                ? schemaAtv
-                : schemaIniciativas;
+        const schema: any = SCHEMAS[d.name] ?? schemaIniciativas;
         console.log(`[DEBUG] Validating ${d.name} with schema`);
         await validate(p, schema);
 
