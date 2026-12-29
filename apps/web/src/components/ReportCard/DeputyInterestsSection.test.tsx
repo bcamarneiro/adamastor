@@ -72,11 +72,12 @@ const SAMPLE_INTERESTS: DeputyInterestsData = {
   profileError: false,
   positionsError: false,
   organsError: false,
+  hasAnyProfiles: true,
   profileSyncedAt: '2026-12-20T07:00:00Z',
   fileSyncedAt: '2026-12-29T07:00:00Z',
 };
 
-describe('DeputyInterestsSection — four states & accuracy', () => {
+describe('DeputyInterestsSection — states & accuracy', () => {
   it('State 1 (loading): renders skeleton only, with no text claim', () => {
     render(
       <MemoryRouter>
@@ -88,6 +89,7 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
     expect(skeleton).toHaveAttribute('aria-busy', 'true');
     expect(skeleton.textContent).toBe('');
     expect(screen.queryByTestId('deputy-interests-absent')).toBeNull();
+    expect(screen.queryByTestId('deputy-interests-empty')).toBeNull();
     expect(screen.queryByTestId('deputy-interests-error')).toBeNull();
     expect(screen.queryByText(/Nada declarado/)).toBeNull();
     expect(screen.queryByText(/Sem dados/)).toBeNull();
@@ -96,7 +98,6 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
   it('State 2 (error): shows "Não foi possível carregar" with retry (never "sem registo"), including per-group errors', () => {
     const onRetry = vi.fn();
 
-    // Case A: whole-section error (profile query failed)
     const { rerender } = render(
       <MemoryRouter>
         <DeputyInterestsSection
@@ -107,6 +108,7 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
             profileError: true,
             positionsError: false,
             organsError: false,
+            hasAnyProfiles: false,
             profileSyncedAt: null,
             fileSyncedAt: '2026-12-29T07:00:00Z',
           }}
@@ -122,7 +124,6 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
     fireEvent.click(within(errorBox).getByRole('button', { name: 'Tentar novamente' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
 
-    // Case B: per-group error (positions failed while profile and organs succeeded)
     rerender(
       <MemoryRouter>
         <DeputyInterestsSection
@@ -142,12 +143,11 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
     expect(posError).toHaveTextContent('Não foi possível carregar');
     fireEvent.click(within(posError).getByRole('button', { name: 'Tentar novamente' }));
     expect(onRetry).toHaveBeenCalledTimes(2);
-    // Sibling group (commissions) still renders normally
     expect(screen.getByTestId('interests-group-commissions')).toBeTruthy();
   });
 
-  it('State 3 (deputy absent from source file): names the published file date when known', () => {
-    const { rerender } = render(
+  it('State 3a (empty or unmigrated tables, before first sync): shows plain "Sem dados" with no date and no false absence claim', () => {
+    render(
       <MemoryRouter>
         <DeputyInterestsSection
           interests={{
@@ -157,6 +157,35 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
             profileError: false,
             positionsError: false,
             organsError: false,
+            hasAnyProfiles: false,
+            profileSyncedAt: null,
+            fileSyncedAt: '2026-12-29T07:00:00Z',
+          }}
+          biographyId={90001}
+        />
+      </MemoryRouter>
+    );
+
+    const empty = screen.getByTestId('deputy-interests-empty');
+    expect(empty).toHaveTextContent('Sem dados');
+    expect(empty.textContent).not.toContain('não consta');
+    expect(empty.textContent).not.toContain('29/12/2026');
+    expect(screen.queryByTestId('deputy-interests-absent')).toBeNull();
+    expect(screen.queryByTestId('deputy-interests-date')).toBeNull();
+  });
+
+  it('State 3b (deputy absent from a populated source file): shows absence sentence with published date', () => {
+    render(
+      <MemoryRouter>
+        <DeputyInterestsSection
+          interests={{
+            profile: null,
+            positions: [],
+            organs: [],
+            profileError: false,
+            positionsError: false,
+            organsError: false,
+            hasAnyProfiles: true,
             profileSyncedAt: null,
             fileSyncedAt: '2026-12-29T07:00:00Z',
           }}
@@ -169,30 +198,15 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
       'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento em 29/12/2026.'
     );
     expect(screen.queryByTestId('deputy-interests-date')).toBeNull();
-
-    // Without sync_state date (e.g. empty tables)
-    rerender(
-      <MemoryRouter>
-        <DeputyInterestsSection interests={null} biographyId={90001} />
-      </MemoryRouter>
-    );
-    expect(screen.getByTestId('deputy-interests-absent')).toHaveTextContent(
-      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'
-    );
   });
 
   it('State 4 (deputy present): distinguishes populated groups (without counts) from empty groups ("Nada declarado neste campo"), uses profile.synced_at, and shows disclaimer once', () => {
     const { container } = render(
       <MemoryRouter>
-        <DeputyInterestsSection
-          interests={SAMPLE_INTERESTS}
-          biographyId={90001}
-          headerHasProfession={false}
-        />
+        <DeputyInterestsSection interests={SAMPLE_INTERESTS} biographyId={90001} />
       </MemoryRouter>
     );
 
-    // Accurate heading & link to Parliament's Registo de Interesses
     expect(
       screen.getByRole('heading', { name: 'Registo biográfico: profissão, cargos e órgãos' })
     ).toBeTruthy();
@@ -202,15 +216,11 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
       'https://www.parlamento.pt/RegistoInteresses/Paginas/deputados-e-membrosgoverno.aspx'
     );
 
-    // Profession shown when header does NOT already show it
     expect(screen.getByTestId('deputy-declared-profession')).toHaveTextContent('Economista');
-
-    // Data date comes strictly from profile.synced_at (20/12/2026), NOT fileSyncedAt (29/12/2026)
     expect(screen.getByTestId('deputy-interests-date')).toHaveTextContent(
       'Data dos dados: 20/12/2026'
     );
 
-    // Disclaimer appears ONCE
     const disclaimerMatches = container.textContent?.match(
       /Mostrado tal como declarado no registo oficial da Assembleia da República; pode estar desatualizado\./g
     );
@@ -234,7 +244,6 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
       'Nada declarado neste campo'
     );
 
-    // Expanding shows items as published in stated order
     fireEvent.click(currentBtn);
     expect(currentBtn).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/Membro da Assembleia Municipal/)).toBeTruthy();
@@ -254,10 +263,10 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
     expectNoGradeLetter(container);
   });
 
-  it('does not repeat profession when page header already shows it, and does not duplicate scraped Biografia', () => {
+  it('always shows declared profession (CadProfissao) in the block even when page header shows a profession from another source, while hiding duplicate scraped Biografia', () => {
     const deputy = createMockDeputyDetail({
       biography_id: 90001,
-      profession: 'Economista',
+      profession: 'Professora (biografia raspada)',
       bio_narrative: 'Texto antigo raspado',
     });
 
@@ -267,10 +276,10 @@ describe('DeputyInterestsSection — four states & accuracy', () => {
       </MemoryRouter>
     );
 
-    // Header has profession, so section omits duplicate profession row
-    expect(screen.getByTestId('deputy-background')).toHaveTextContent('Economista');
-    expect(screen.queryByTestId('interests-group-profession')).toBeNull();
-    // Scraped Biografia is hidden when structured positions exist
+    expect(screen.getByTestId('deputy-background')).toHaveTextContent(
+      'Professora (biografia raspada)'
+    );
+    expect(screen.getByTestId('deputy-declared-profession')).toHaveTextContent('Economista');
     expect(screen.queryByRole('heading', { name: 'Biografia' })).toBeNull();
   });
 });

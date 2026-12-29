@@ -13,15 +13,48 @@ function isMissingTableError(error: { code?: string | null; message?: string } |
   return error.code === 'PGRST205' || error.code === '42P01';
 }
 
+export interface PublishedProfilesStatus {
+  hasAny: boolean;
+  missingTable: boolean;
+  error: boolean;
+}
+
+/**
+ * Cheap head/count query cached across deputy pages to distinguish
+ * "tables are empty/unmigrated before first sync" from "this deputy is absent
+ * from a published file that has rows for the legislature".
+ */
+export async function fetchHasPublishedProfiles(): Promise<PublishedProfilesStatus> {
+  try {
+    const { count, error } = await supabase
+      .from('deputy_declared_profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('legislature', CURRENT_LEGISLATURE);
+
+    if (isMissingTableError(error)) {
+      return { hasAny: false, missingTable: true, error: false };
+    }
+    if (error) {
+      return { hasAny: false, missingTable: false, error: true };
+    }
+    return { hasAny: (count ?? 0) > 0, missingTable: false, error: false };
+  } catch {
+    return { hasAny: false, missingTable: false, error: true };
+  }
+}
+
 /**
  * Fetches declared professional activity, positions/functions, and parliamentary organs
  * for a single deputy in the current legislature.
  *
  * Preserves per-query error flags so a failed group query is never silently dropped
  * or misreported as "nada declarado" / "sem registo". If all three new tables are
- * absent from the schema (unmigrated database), returns clean absent state.
+ * absent from the schema (unmigrated database), returns clean empty state.
  */
-export async function fetchDeputyInterests(deputyId: string): Promise<DeputyInterestsData> {
+export async function fetchDeputyInterests(
+  deputyId: string,
+  hasAnyProfilesOverride?: boolean
+): Promise<DeputyInterestsData> {
   try {
     const [profileResult, positionsResult, organsResult, syncStateResult] = await Promise.all([
       supabase
@@ -75,6 +108,7 @@ export async function fetchDeputyInterests(deputyId: string): Promise<DeputyInte
         profileError: false,
         positionsError: false,
         organsError: false,
+        hasAnyProfiles: false,
         profileSyncedAt: null,
         fileSyncedAt: null,
       };
@@ -101,6 +135,7 @@ export async function fetchDeputyInterests(deputyId: string): Promise<DeputyInte
       profileError,
       positionsError,
       organsError,
+      hasAnyProfiles: Boolean(profile) || Boolean(hasAnyProfilesOverride),
       profileSyncedAt: profile?.synced_at ?? null,
       fileSyncedAt,
     };
@@ -112,6 +147,7 @@ export async function fetchDeputyInterests(deputyId: string): Promise<DeputyInte
       profileError: true,
       positionsError: true,
       organsError: true,
+      hasAnyProfiles: false,
       profileSyncedAt: null,
       fileSyncedAt: null,
     };
@@ -119,11 +155,41 @@ export async function fetchDeputyInterests(deputyId: string): Promise<DeputyInte
 }
 
 export function useDeputyInterests(deputyId: string | null) {
-  return useQuery({
+  const publishedQuery = useQuery({
+    queryKey: ['deputy', 'interests', 'published', CURRENT_LEGISLATURE],
+    queryFn: fetchHasPublishedProfiles,
+    enabled: !!deputyId,
+    retry: false,
+    staleTime: 1000 * 60 * 60, // 1 hour - shared across deputy pages
+  });
+
+  const deputyQuery = useQuery({
     queryKey: ['deputy', 'interests', deputyId],
     queryFn: () => fetchDeputyInterests(deputyId as string),
     enabled: !!deputyId,
     retry: false,
     staleTime: 1000 * 60 * 60, // 1 hour - data syncs daily
   });
+
+  const waitingForPresence =
+    Boolean(deputyId) &&
+    (deputyQuery.isPending || (!deputyQuery.data?.profile && publishedQuery.isPending));
+
+  const data: DeputyInterestsData | undefined = deputyQuery.data
+    ? {
+        ...deputyQuery.data,
+        hasAnyProfiles: Boolean(deputyQuery.data.profile) || Boolean(publishedQuery.data?.hasAny),
+        profileError:
+          deputyQuery.data.profileError ||
+          (!deputyQuery.data.profile && Boolean(publishedQuery.data?.error)),
+      }
+    : undefined;
+
+  return {
+    data,
+    isPending: waitingForPresence,
+    refetch: async () => {
+      await Promise.all([publishedQuery.refetch(), deputyQuery.refetch()]);
+    },
+  };
 }

@@ -46,7 +46,7 @@ const MOCK_PROFILE = {
   deputy_id: DEPUTY_ID,
   cadastro_id: 90001,
   legislature: 17,
-  profession: 'Economista',
+  profession: 'Gestora Financeira',
   source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=90001',
   synced_at: '2026-12-20T07:00:00Z',
 };
@@ -177,6 +177,20 @@ async function mockDeputyPageApi(page: Page, mode: MockMode = 'populated') {
   }
 
   await page.route('**/rest/v1/deputy_declared_profiles*', async (route) => {
+    const method = route.request().method();
+    if (method === 'HEAD') {
+      const contentRange = mode === 'empty-tables' ? '*/0' : '0-0/340';
+      await route.fulfill({
+        status: 200,
+        headers: {
+          'content-range': contentRange,
+          'access-control-expose-headers': 'content-range',
+        },
+        body: '',
+      });
+      return;
+    }
+
     const accept = route.request().headers().accept ?? '';
     const isSingle = accept.includes('application/vnd.pgrst.object+json');
     if (mode === 'empty-tables' || mode === 'absent-with-date') {
@@ -220,7 +234,7 @@ async function mockDeputyPageApi(page: Page, mode: MockMode = 'populated') {
 }
 
 test.describe('Deputy biographical register section (/deputado/:deputyId)', () => {
-  test('renders populated & empty groups without counts, avoids repeating header profession or scraped Biografia, and uses profile synced_at', async ({
+  test('renders declared profession even when header has another profession, shows groups without counts, hides scraped Biografia, and uses profile synced_at', async ({
     page,
   }) => {
     const pageErrors: Error[] = [];
@@ -237,9 +251,9 @@ test.describe('Deputy biographical register section (/deputado/:deputyId)', () =
       })
     ).toBeVisible();
 
-    // Header already shows profession -> not repeated in the section
+    // Header profession (from deputy_biographies) AND declared profession (from CadProfissao) both appear
     await expect(page.getByTestId('deputy-background')).toContainText('Economista');
-    await expect(page.getByTestId('interests-group-profession')).toHaveCount(0);
+    await expect(page.getByTestId('deputy-declared-profession')).toHaveText('Gestora Financeira');
 
     // Date comes from profile.synced_at (20/12/2026), not sync_state (29/12/2026)
     await expect(page.getByTestId('deputy-interests-date')).toContainText('20/12/2026');
@@ -263,7 +277,7 @@ test.describe('Deputy biographical register section (/deputado/:deputyId)', () =
       'Nada declarado neste campo'
     );
 
-    // Official links (Registo de Interesses note + deputy biographical page)
+    // Official links
     await expect(
       page.getByRole('link', { name: /Registo de Interesses do Parlamento/ })
     ).toHaveAttribute(
@@ -279,28 +293,32 @@ test.describe('Deputy biographical register section (/deputado/:deputyId)', () =
     expect(pageErrors).toEqual([]);
   });
 
-  test('passes cleanly with empty tables and missing tables', async ({ page }) => {
+  test('shows plain "Sem dados" for empty/unmigrated tables and absence message with date only when legislature has synced profiles', async ({
+    page,
+  }) => {
     const pageErrors: Error[] = [];
     page.on('pageerror', (err) => pageErrors.push(err));
 
+    // Empty tables (0 profiles in legislature) -> plain "Sem dados" with no date and no false absence claim
     await mockDeputyPageApi(page, 'empty-tables');
     await page.goto(`/deputado/${DEPUTY_ID}`);
-    await expect(page.getByTestId('deputy-interests-absent')).toContainText(
-      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'
-    );
+    await expect(page.getByTestId('deputy-interests-empty')).toHaveText('Sem dados');
+    await expect(page.getByTestId('deputy-interests-absent')).toHaveCount(0);
+    await expect(page.getByTestId('deputy-interests-date')).toHaveCount(0);
 
+    // Missing tables (unmigrated) -> plain "Sem dados"
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await mockDeputyPageApi(page, 'missing-tables');
+    await page.goto(`/deputado/${DEPUTY_ID}`);
+    await expect(page.getByTestId('deputy-interests-empty')).toHaveText('Sem dados');
+    await expect(page.getByTestId('deputy-interests-absent')).toHaveCount(0);
+
+    // Populated legislature (340 profiles) where this deputy is absent -> absence sentence with published date
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await mockDeputyPageApi(page, 'absent-with-date');
     await page.goto(`/deputado/${DEPUTY_ID}`);
     await expect(page.getByTestId('deputy-interests-absent')).toContainText(
       'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento em 29/12/2026.'
-    );
-
-    await page.unrouteAll({ behavior: 'ignoreErrors' });
-    await mockDeputyPageApi(page, 'missing-tables');
-    await page.goto(`/deputado/${DEPUTY_ID}`);
-    await expect(page.getByTestId('deputy-interests-absent')).toContainText(
-      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'
     );
 
     expect(pageErrors).toEqual([]);
@@ -317,7 +335,6 @@ test.describe('Deputy biographical register section (/deputado/:deputyId)', () =
     await expect(posError).toContainText('Não foi possível carregar');
     await expect(posError.getByRole('button', { name: 'Tentar novamente' })).toBeVisible();
 
-    // Commissions still loaded and visible
     await expect(page.getByTestId('interests-group-commissions')).toBeVisible();
   });
 

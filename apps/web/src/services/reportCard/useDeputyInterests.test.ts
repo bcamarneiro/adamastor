@@ -1,32 +1,51 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchDeputyInterests } from './useDeputyInterests';
+import { fetchDeputyInterests, fetchHasPublishedProfiles } from './useDeputyInterests';
 
 interface MockResponse {
-  data: unknown;
+  data?: unknown;
+  count?: number | null;
   error: { code?: string; message: string } | null;
 }
 
 const tableResponses = new Map<string, MockResponse>();
+let headResponse: MockResponse = { count: 0, error: null };
 const recordedQueries: Array<{
   table: string;
   select?: string;
+  selectOptions?: unknown;
   filters: Array<[string, unknown]>;
 }> = [];
 
 vi.mock('../../lib/supabase', () => ({
   supabase: {
     from(table: string) {
-      const record: { table: string; select?: string; filters: Array<[string, unknown]> } = {
+      const record: {
+        table: string;
+        select?: string;
+        selectOptions?: unknown;
+        filters: Array<[string, unknown]>;
+      } = {
         table,
         filters: [],
       };
       recordedQueries.push(record);
 
-      const response = () => tableResponses.get(table) ?? { data: null, error: null };
+      const response = () => {
+        if (
+          record.selectOptions &&
+          typeof record.selectOptions === 'object' &&
+          'head' in record.selectOptions &&
+          (record.selectOptions as { head?: boolean }).head
+        ) {
+          return headResponse;
+        }
+        return tableResponses.get(table) ?? { data: null, error: null };
+      };
 
       const builder = {
-        select(cols: string) {
+        select(cols: string, options?: unknown) {
           record.select = cols;
+          record.selectOptions = options;
           return builder;
         },
         eq(col: string, val: unknown) {
@@ -50,10 +69,51 @@ vi.mock('../../lib/supabase', () => ({
   },
 }));
 
+describe('fetchHasPublishedProfiles', () => {
+  beforeEach(() => {
+    tableResponses.clear();
+    recordedQueries.length = 0;
+    headResponse = { count: 0, error: null };
+  });
+
+  it('uses a head/count query for the legislature and distinguishes populated, empty, unmigrated, and error states', async () => {
+    headResponse = { count: 340, error: null };
+    expect(await fetchHasPublishedProfiles()).toEqual({
+      hasAny: true,
+      missingTable: false,
+      error: false,
+    });
+    expect(recordedQueries[0]?.selectOptions).toEqual({ count: 'exact', head: true });
+    expect(recordedQueries[0]?.filters).toContainEqual(['legislature', 17]);
+
+    headResponse = { count: 0, error: null };
+    expect(await fetchHasPublishedProfiles()).toEqual({
+      hasAny: false,
+      missingTable: false,
+      error: false,
+    });
+
+    headResponse = { count: null, error: { code: 'PGRST205', message: 'table missing' } };
+    expect(await fetchHasPublishedProfiles()).toEqual({
+      hasAny: false,
+      missingTable: true,
+      error: false,
+    });
+
+    headResponse = { count: null, error: { code: '500', message: 'db down' } };
+    expect(await fetchHasPublishedProfiles()).toEqual({
+      hasAny: false,
+      missingTable: false,
+      error: true,
+    });
+  });
+});
+
 describe('fetchDeputyInterests', () => {
   beforeEach(() => {
     tableResponses.clear();
     recordedQueries.length = 0;
+    headResponse = { count: 0, error: null };
   });
 
   it('uses profile.synced_at (not sync_state) for profileSyncedAt and records fileSyncedAt separately', async () => {
@@ -111,10 +171,10 @@ describe('fetchDeputyInterests', () => {
     expect(result.profile?.profession).toBe('Economista');
     expect(result.positions).toHaveLength(1);
     expect(result.organs).toHaveLength(1);
+    expect(result.hasAnyProfiles).toBe(true);
     expect(result.profileError).toBe(false);
     expect(result.positionsError).toBe(false);
     expect(result.organsError).toBe(false);
-    // Date for a present deputy must come strictly from profile.synced_at, NOT sync_state
     expect(result.profileSyncedAt).toBe('2026-12-20T07:00:00Z');
     expect(result.fileSyncedAt).toBe('2026-12-29T07:00:00Z');
 
@@ -153,7 +213,7 @@ describe('fetchDeputyInterests', () => {
     expect(result.organsError).toBe(false);
   });
 
-  it('returns absent state cleanly when all three new tables are missing (unmigrated schema)', async () => {
+  it('returns empty state (hasAnyProfiles: false) when all three new tables are missing (unmigrated schema)', async () => {
     const missingErr = { code: 'PGRST205', message: 'Could not find table in schema cache' };
     tableResponses.set('deputy_declared_profiles', { data: null, error: missingErr });
     tableResponses.set('deputy_declared_positions', { data: null, error: missingErr });
@@ -169,12 +229,13 @@ describe('fetchDeputyInterests', () => {
       profileError: false,
       positionsError: false,
       organsError: false,
+      hasAnyProfiles: false,
       profileSyncedAt: null,
       fileSyncedAt: null,
     });
   });
 
-  it('returns absent state when tables exist but have no rows for the deputy', async () => {
+  it('returns hasAnyProfiles: false when tables exist but have no rows for the deputy and no override', async () => {
     tableResponses.set('deputy_declared_profiles', { data: null, error: null });
     tableResponses.set('deputy_declared_positions', { data: [], error: null });
     tableResponses.set('deputy_parliamentary_organs', { data: [], error: null });
@@ -192,6 +253,7 @@ describe('fetchDeputyInterests', () => {
       profileError: false,
       positionsError: false,
       organsError: false,
+      hasAnyProfiles: false,
       profileSyncedAt: null,
       fileSyncedAt: '2026-12-29T07:00:00Z',
     });

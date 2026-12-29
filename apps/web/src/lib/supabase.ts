@@ -169,6 +169,8 @@ export interface DeputyInterestsData {
   profileError: boolean;
   positionsError: boolean;
   organsError: boolean;
+  /** True only when at least one profile row exists for the legislature (file has been synced). */
+  hasAnyProfiles: boolean;
   /** From the deputy's profile row synced_at (never sync_state). */
   profileSyncedAt: string | null;
   /** From sync_state for registo_biografico; used only when a deputy is absent from the file. */

@@ -22,8 +22,6 @@ interface DeputyInterestsSectionProps {
   isLoading?: boolean;
   onRetry?: () => void;
   biographyId?: number | null;
-  /** True when the page header already displays the deputy's profession. */
-  headerHasProfession?: boolean;
 }
 
 function formatFullDate(dateStr: string | null | undefined): string | null {
@@ -187,7 +185,6 @@ export function DeputyInterestsSection({
   isLoading = false,
   onRetry,
   biographyId,
-  headerHasProfession = false,
 }: DeputyInterestsSectionProps) {
   const profile = interests?.profile ?? null;
   const positions = interests?.positions ?? [];
@@ -195,6 +192,7 @@ export function DeputyInterestsSection({
   const profileError = interests?.profileError ?? false;
   const positionsError = interests?.positionsError ?? false;
   const organsError = interests?.organsError ?? false;
+  const hasAnyProfiles = interests?.hasAnyProfiles ?? false;
 
   const currentPositions = positions.filter((p) => !p.is_former);
   const formerPositions = positions.filter((p) => p.is_former);
@@ -259,33 +257,37 @@ export function DeputyInterestsSection({
             )}
           </div>
         ) : !profile ? (
-          <div data-testid="deputy-interests-absent" className="py-1">
-            <p className="max-w-[68ch]">
-              {formattedFileDate
-                ? `Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento em ${formattedFileDate}.`
-                : 'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'}
-            </p>
-          </div>
+          hasAnyProfiles ? (
+            <div data-testid="deputy-interests-absent" className="py-1">
+              <p className="max-w-[68ch]">
+                {formattedFileDate
+                  ? `Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento em ${formattedFileDate}.`
+                  : 'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'}
+              </p>
+            </div>
+          ) : (
+            <div data-testid="deputy-interests-empty" className="py-1">
+              <p>Sem dados</p>
+            </div>
+          )
         ) : (
           <div className="flex flex-col">
-            {!headerHasProfession && (
-              <div
-                data-testid="interests-group-profession"
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-neutral-5 border-b pb-3"
+            <div
+              data-testid="interests-group-profession"
+              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-neutral-5 border-b pb-3"
+            >
+              <h3 className="text-base">Atividade profissional</h3>
+              <p
+                data-testid="deputy-declared-profession"
+                className={
+                  profession
+                    ? 'min-w-0 break-words text-sm'
+                    : 'min-w-0 break-words text-neutral-10 text-sm'
+                }
               >
-                <h3 className="text-base">Atividade profissional</h3>
-                <p
-                  data-testid="deputy-declared-profession"
-                  className={
-                    profession
-                      ? 'min-w-0 break-words text-sm'
-                      : 'min-w-0 break-words text-neutral-10 text-sm'
-                  }
-                >
-                  {profession ?? 'Nada declarado neste campo'}
-                </p>
-              </div>
-            )}
+                {profession ?? 'Nada declarado neste campo'}
+              </p>
+            </div>
 
             {positionsError ? (
               <GroupError

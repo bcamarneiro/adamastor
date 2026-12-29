@@ -123,7 +123,6 @@ export function ReportCardDetail({
   const hasStructuredPositions = Boolean(
     interests && !interests.positionsError && interests.positions.length > 0
   );
-  const headerHasProfession = Boolean(deputy.profession?.trim());
 
   return (
     <>
@@ -257,7 +256,6 @@ export function ReportCardDetail({
             isLoading={interestsLoading}
             onRetry={onRetryInterests}
             biographyId={officialBid}
-            headerHasProfession={headerHasProfession}
           />
           {votes}
         </div>
