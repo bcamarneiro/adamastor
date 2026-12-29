@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { CircleFinder } from './CircleFinder';
 import { CircleList } from './CircleList';
 import { HeroEye } from './HeroEye';
+import { SinceLastVisit } from './SinceLastVisit';
 
 const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
 
@@ -76,6 +77,7 @@ const LandingPage = () => {
           </div>
         }
       >
+        <SinceLastVisit />
         <CircleList />
 
         <section aria-labelledby="ferramentas" className="mt-16 md:mt-24">

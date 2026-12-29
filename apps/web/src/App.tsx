@@ -13,6 +13,7 @@ import { Page } from './components/layout/Page';
 import { ScrollToTop } from './components/ScrollToTop';
 // Core pages - loaded eagerly
 import LandingPage from './pages/LandingPage/LandingPage';
+import { useTrackVisit } from './services/visit/visit';
 import { useApplyTheme } from './store/useAppSettingsStore';
 
 // Lazy-loaded pages for code splitting
@@ -61,6 +62,7 @@ function PageLoader() {
 
 const App = () => {
   useApplyTheme();
+  useTrackVisit();
 
   return (
     <ErrorBoundary>

@@ -57,12 +57,16 @@ Os dados de navegação agregados são utilizados para:
 
 ## O que fica guardado no teu navegador
 
-O site não usa cookies de publicidade nem de rastreamento. Guarda no teu navegador, e só aí:
+O site não usa cookies de publicidade nem de rastreamento. Guarda no teu navegador:
 
 - **O teu círculo eleitoral**, se o escolheres, para não teres de o procurar outra vez
 - **O aspeto do site** (claro, escuro ou como no aparelho)
+- **A data da tua última visita**, para te mostrar o que chegou desde então
+- **Os temas que segues**, se escolheres algum
 
-Estes dados não nos são enviados. Podes apagá-los nas definições do teu navegador, e o site continua a funcionar.
+Não há conta nem perfil, e a lista de temas não é enviada a ninguém: a contagem é feita no teu navegador. Para saber o que é novo, o site pergunta à base de dados o que chegou depois da data da tua última visita, e esse pedido não leva nome, conta nem número que te identifique. Quando pesquisas ou abres um tema, essas palavras vão no pedido, como em qualquer pesquisa.
+
+Podes apagar estes dados nas definições do teu navegador, e o site continua a funcionar.
 
 ---
 

@@ -49,6 +49,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
     }
 
+    test('a returning reader who follows topics', async ({ page }) => {
+      await page.addInitScript(() => {
+        const seenAt = new Date(Date.now() - 90 * 86_400_000).toISOString();
+        localStorage.setItem('dolho:visita', JSON.stringify({ since: null, seenAt }));
+        localStorage.setItem(
+          'dolho:temas',
+          JSON.stringify({ state: { topics: ['saude', 'habitação'] }, version: 1 })
+        );
+      });
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: 'Temas que segues' })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoViolations(page);
+    });
+
     test('open states', async ({ page }) => {
       await page.goto('/');
       await page.getByTestId('search-toggle').click();

@@ -2,17 +2,12 @@ import { useEffect, useRef } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { formatMoment } from '@/lib/formatMoment';
 import { cn } from '@/lib/utils';
-import {
-  formatList,
-  hasPartyRecord,
-  officialUrl,
-  resultLabel,
-  useRecentVotes,
-  useVoteParties,
-  type VoteResult,
-} from '@/services/votes';
+import { officialUrl, useRecentVotes, useVoteParties, type VoteResult } from '@/services/votes';
+import { FollowTopic } from './FollowTopic';
 
 function Choice({
   active,
@@ -50,11 +45,12 @@ export function VotesPage() {
   const { input, setInput, value: search } = useUrlText('q');
   const party = get('partido') || null;
   const result = RESULTS.find(({ param }) => param === get('resultado'))?.value ?? null;
-  const hasFilters = Boolean(party || result || search);
+  const since = Number.isFinite(Date.parse(get('desde'))) ? get('desde') : null;
+  const hasFilters = Boolean(party || result || search || since);
 
   const { data: parties } = useVoteParties();
   const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useRecentVotes({ party, result, search });
+    useRecentVotes({ party, result, search, since });
   const votes = data?.pages.flat() ?? [];
 
   // «Ver mais» takes the reader to the first of the new votes: the button moves down the
@@ -69,7 +65,7 @@ export function VotesPage() {
 
   const clearFilters = () => {
     setInput('');
-    set({ q: null, partido: null, resultado: null });
+    set({ q: null, partido: null, resultado: null, desde: null });
   };
 
   const count = votes.length === 1 ? '1 votação' : `${votes.length} votações`;
@@ -137,6 +133,14 @@ export function VotesPage() {
               ))}
             </div>
           </fieldset>
+          {since && (
+            <p className="flex flex-wrap items-center gap-x-4">
+              <span>Só as que chegaram ao site depois de {formatMoment(since)}.</span>
+              <button type="button" onClick={() => set({ desde: null })} className="link min-h-11">
+                Mostrar todas
+              </button>
+            </p>
+          )}
         </div>
 
         <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5">
@@ -153,6 +157,7 @@ export function VotesPage() {
               Limpar filtros
             </button>
           )}
+          <FollowTopic topic={search} />
         </div>
 
         {isLoading && <LoadingState count={10} />}
@@ -193,23 +198,7 @@ export function VotesPage() {
                   </a>
                 )}
               </div>
-              <div>
-                <p className="mb-1 font-bold">{resultLabel(v)}</p>
-                {hasPartyRecord(v) ? (
-                  <dl className="type-narrow grid grid-cols-[5.5rem_1fr] gap-y-1">
-                    <dt>A favor</dt>
-                    <dd className="font-semibold">{formatList(v.parties_favor)}</dd>
-                    <dt>Contra</dt>
-                    <dd className="font-semibold">{formatList(v.parties_against)}</dd>
-                    <dt>Abstenção</dt>
-                    <dd className="font-semibold">{formatList(v.parties_abstain)}</dd>
-                  </dl>
-                ) : (
-                  <p className="text-sm">
-                    Os dados do Parlamento não dizem como votou cada partido.
-                  </p>
-                )}
-              </div>
+              <VoteOutcome vote={v} />
             </article>
           ))}
         </div>
