@@ -1,146 +1,176 @@
-import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
-import type { MP, ParliamentData } from '@/types/parliament';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import {
+  buildDeputySearchExpr,
+  type ParliamentDeputy,
+  type ParliamentDistrict,
+  type ParliamentFilters,
+  type ParliamentPageResult,
+  type ParliamentParty,
+  type ParliamentStatusEntry,
+  type ParliamentSummary,
+  unwrapRelation,
+} from './parliament';
 
-type ParliamentMetadata = {
-  total: number;
-  totalByParty: Record<string, number>;
-  totalByDistrict: Record<string, number>;
-  totalByStatus: Record<string, number>;
-};
+export const PARLIAMENT_PAGE_SIZE = 50;
 
-export const useParliament = () => {
-  const fetchParliament = useCallback(async (): Promise<ParliamentData> => {
-    const url = import.meta.env.VITE_BASE_INFO_URL;
-    if (!url) throw new Error('VITE_BASE_INFO_URL is not defined');
-    const response = await fetch(url);
+const DEPUTY_COLUMNS =
+  'id, external_id, name, short_name, is_active, mandate_start, mandate_end, legislature';
+const PARTY_COLUMNS = 'id, acronym, color';
+const DISTRICT_COLUMNS = 'id, name';
+const STATUS_COLUMNS = 'status, start_date, end_date';
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch parliament data: ${response.status}`);
-    }
+interface RawParliamentDeputyRow {
+  id: string;
+  external_id: string;
+  name: string;
+  short_name: string | null;
+  is_active: boolean;
+  mandate_start: string | null;
+  mandate_end: string | null;
+  legislature: number;
+  parties:
+    | Pick<ParliamentParty, 'id' | 'acronym' | 'color'>
+    | Pick<ParliamentParty, 'id' | 'acronym' | 'color'>[]
+    | null;
+  districts:
+    | Pick<ParliamentDistrict, 'id' | 'name'>
+    | Pick<ParliamentDistrict, 'id' | 'name'>[]
+    | null;
+  deputy_status_history?: ParliamentStatusEntry[] | null;
+}
 
-    return response.json();
-  }, []);
+function normalizeDeputy(row: RawParliamentDeputyRow): ParliamentDeputy {
+  return {
+    id: row.id,
+    external_id: row.external_id,
+    name: row.name,
+    short_name: row.short_name,
+    is_active: row.is_active,
+    mandate_start: row.mandate_start,
+    mandate_end: row.mandate_end,
+    legislature: row.legislature,
+    parties: unwrapRelation(row.parties),
+    districts: unwrapRelation(row.districts),
+    deputy_status_history: row.deputy_status_history ?? [],
+  };
+}
 
-  const { isError, isFetching, isSuccess, data, error, refetch } = useQuery({
-    queryKey: ['parliament'],
-    queryFn: fetchParliament,
-    staleTime: 60 * 60 * 1000, // 1 hour - data syncs daily
-    retry: 2,
+export async function fetchParliamentPage(
+  filters: ParliamentFilters,
+  page: number,
+  pageSize: number
+): Promise<ParliamentPageResult> {
+  const search = filters.search?.trim();
+  const partyJoin = filters.party ? 'parties!inner' : 'parties';
+  const districtJoin = filters.district ? 'districts!inner' : 'districts';
+
+  let query = supabase
+    .from('deputies')
+    .select(
+      `${DEPUTY_COLUMNS}, ${partyJoin}(${PARTY_COLUMNS}), ${districtJoin}(${DISTRICT_COLUMNS}), deputy_status_history(${STATUS_COLUMNS})`,
+      { count: 'exact' }
+    )
+    .order('short_name', { ascending: true, nullsFirst: false })
+    .order('name', { ascending: true })
+    .order('id', { ascending: true })
+    .range(page * pageSize, page * pageSize + pageSize - 1);
+
+  if (filters.legislature != null) {
+    query = query.eq('legislature', filters.legislature);
+  }
+  if (filters.party) {
+    query = query.eq('parties.acronym', filters.party);
+  }
+  if (filters.district) {
+    query = query.eq('districts.name', filters.district);
+  }
+  if (search) {
+    query = query.or(buildDeputySearchExpr(search));
+  }
+
+  const { data, error, count } = await query;
+  if (error) throw error;
+
+  const items = ((data ?? []) as unknown as RawParliamentDeputyRow[]).map(normalizeDeputy);
+  return {
+    items,
+    totalCount: count ?? null,
+  };
+}
+
+export function useParliamentDeputies(
+  filters: ParliamentFilters,
+  options?: { enabled?: boolean; pageSize?: number }
+) {
+  const pageSize = options?.pageSize ?? PARLIAMENT_PAGE_SIZE;
+  const enabled = options?.enabled ?? true;
+
+  return useInfiniteQuery({
+    queryKey: [
+      'parliament-deputies',
+      filters.legislature ?? null,
+      filters.search ?? '',
+      filters.district ?? null,
+      filters.party ?? null,
+      pageSize,
+    ],
+    queryFn: ({ pageParam }) => fetchParliamentPage(filters, pageParam, pageSize),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) => {
+      const loaded = all.reduce((sum, page) => sum + page.items.length, 0);
+      if (last.totalCount !== null) {
+        return loaded < last.totalCount ? all.length : undefined;
+      }
+      return last.items.length === pageSize ? all.length : undefined;
+    },
+    placeholderData: keepPreviousData,
+    enabled,
+    staleTime: 1000 * 60 * 60, // 1 hour - data syncs daily
+    retry: 1,
   });
+}
 
-  const parsedData = useMemo(() => {
-    if (!data) return { CirculosEleitorais: [], Deputados: [], legislature: undefined };
+export async function fetchParliamentSummary(
+  legislature?: number | null
+): Promise<ParliamentSummary> {
+  let countQuery = supabase.from('deputies').select('id', { count: 'exact', head: true });
+  if (legislature != null) {
+    countQuery = countQuery.eq('legislature', legislature);
+  }
 
-    // Parse dates in MP data
-    const parsedMPs = data.Deputados.map((mp: MP) => ({
-      ...mp,
-      DepGP: mp.DepGP.map((group) => ({
-        ...group,
-        gpDtInicio: new Date(group.gpDtInicio),
-        gpDtFim: new Date(group.gpDtFim),
-      })),
-      DepSituacao: mp.DepSituacao.map((situation) => ({
-        ...situation,
-        sioDtInicio: new Date(situation.sioDtInicio),
-        sioDtFim: situation.sioDtFim ? new Date(situation.sioDtFim) : null,
-      })),
-    }));
+  const [partiesResult, districtsResult, countResult] = await Promise.all([
+    supabase
+      .from('parties')
+      .select('id, acronym, name, color')
+      .order('acronym', { ascending: true }),
+    supabase.from('districts').select('id, name, slug').order('name', { ascending: true }),
+    countQuery,
+  ]);
 
-    return {
-      CirculosEleitorais: data.CirculosEleitorais,
-      Deputados: parsedMPs,
-      legislature: data.DetalheLegislatura?.sigla,
-    };
-  }, [data]);
+  if (partiesResult.error) throw partiesResult.error;
+  if (districtsResult.error) throw districtsResult.error;
+  if (countResult.error) throw countResult.error;
 
-  const metadata = useMemo<ParliamentMetadata>(() => {
-    if (!parsedData.Deputados.length) {
-      return {
-        total: 0,
-        totalByParty: {},
-        totalByDistrict: {},
-        totalByStatus: {},
-      };
-    }
-
-    const totalByParty = parsedData.Deputados.reduce(
-      (acc, mp) => {
-        // Get current party (most recent parliamentary group)
-        const currentParty = mp.DepGP[mp.DepGP.length - 1]?.gpSigla;
-        if (currentParty) {
-          acc[currentParty] = (acc[currentParty] || 0) + 1;
-        }
-        return acc;
-      },
-      {} as Record<string, number>
-    );
-
-    const totalByDistrict = parsedData.Deputados.reduce(
-      (acc, mp) => {
-        acc[mp.DepCPDes] = (acc[mp.DepCPDes] || 0) + 1;
-        return acc;
-      },
-      {} as Record<string, number>
-    );
-
-    const totalByStatus = parsedData.Deputados.reduce(
-      (acc, mp) => {
-        // Get current status (most recent situation)
-        const currentStatus = mp.DepSituacao[mp.DepSituacao.length - 1]?.sioDes;
-        if (currentStatus) {
-          acc[currentStatus] = (acc[currentStatus] || 0) + 1;
-        }
-        return acc;
-      },
-      {} as Record<string, number>
-    );
-
-    return {
-      total: parsedData.Deputados.length,
-      totalByParty,
-      totalByDistrict,
-      totalByStatus,
-    };
-  }, [parsedData]);
-
-  // Helper functions
-  const getCurrentParty = useCallback((mp: MP) => {
-    return mp.DepGP[mp.DepGP.length - 1]?.gpSigla || null;
-  }, []);
-
-  const getCurrentStatus = useCallback((mp: MP) => {
-    return mp.DepSituacao[mp.DepSituacao.length - 1]?.sioDes || null;
-  }, []);
-
-  const getDistrictMPs = useCallback(
-    (districtId: number) => {
-      return parsedData.Deputados.filter((mp) => mp.DepCPId === districtId);
-    },
-    [parsedData.Deputados]
+  const parties = ((partiesResult.data ?? []) as ParliamentParty[]).sort((a, b) =>
+    a.acronym.localeCompare(b.acronym, 'pt')
   );
-
-  const getPartyMPs = useCallback(
-    (partySigla: string) => {
-      return parsedData.Deputados.filter(
-        (mp) => mp.DepGP[mp.DepGP.length - 1]?.gpSigla === partySigla
-      );
-    },
-    [parsedData.Deputados]
+  const districts = ((districtsResult.data ?? []) as ParliamentDistrict[]).sort((a, b) =>
+    a.name.localeCompare(b.name, 'pt')
   );
 
   return {
-    parliament: parsedData,
-    metadata,
-    isLoading: isFetching && !data,
-    isError: isError && !isFetching,
-    isSuccess,
-    error,
-    refetch,
-    // Helper functions
-    getCurrentParty,
-    getCurrentStatus,
-    getDistrictMPs,
-    getPartyMPs,
+    parties,
+    districts,
+    totalDeputies: countResult.count ?? null,
   };
-};
+}
+
+export function useParliamentSummary(legislature?: number | null, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ['parliament-summary', legislature ?? null],
+    queryFn: () => fetchParliamentSummary(legislature),
+    enabled: options?.enabled ?? true,
+    staleTime: 1000 * 60 * 60, // 1 hour - data syncs daily
+  });
+}
