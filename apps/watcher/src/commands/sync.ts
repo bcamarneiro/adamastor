@@ -6,21 +6,35 @@
  * Usage: bun run src/commands/sync.ts [--force]
  *
  * Options:
- *   --force  Skip hash comparison and run full transform regardless of changes
+ *   --force  Skip hash comparison and the truncated-list check, and run full transform
  *
  * This is the command run by the daily GitHub Action.
  * It fetches fresh data from Parliament and transforms it to the database.
  * Uses hash comparison to skip transform when data hasn't changed.
  */
 
+import { readFile } from 'node:fs/promises';
 import { DATASETS, SNAPSHOT_PATH } from '../config.js';
+import { supabase } from '../supabase.js';
 import { checkAllDatasetsChanged, updateAllSyncStates } from '../sync-state.js';
 import { runTransformPipeline } from '../transform/index.js';
+import { assertInitiativesNotTruncated } from '../transform/snapshot-guard.js';
 import { flushSentry, initSentry, reportError } from '../utils/sentry.js';
 import { runFetch } from './fetch.js';
 
 interface SyncOptions {
   force?: boolean;
+}
+
+async function checkInitiativesSnapshot(snapshotPath: string): Promise<void> {
+  const fetched = JSON.parse(await readFile(`${snapshotPath}/iniciativas.json`, 'utf8')).length;
+  const { count, error } = await supabase
+    .from('initiatives')
+    .select('id', { count: 'exact', head: true });
+  if (error || count === null) {
+    throw new Error(`Could not count stored initiatives: ${error?.message ?? 'no count'}`);
+  }
+  assertInitiativesNotTruncated(fetched, count);
 }
 
 async function runSync(options: SyncOptions = {}): Promise<number> {
@@ -39,6 +53,11 @@ async function runSync(options: SyncOptions = {}): Promise<number> {
   const snapshotPath = `${SNAPSHOT_PATH}/${timestamp}`;
 
   console.log('\n');
+
+  // Refuse a truncated list before anything is written
+  if (!options.force) {
+    await checkInitiativesSnapshot(snapshotPath);
+  }
 
   // Step 2: Check for changes (unless force mode)
   let changeResults: Map<string, { hasChanged: boolean; hash: string; fileSize: number }> | null =
