@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 import { DeputySchema } from '../helpers/schemas.ts';
 
 // Issue #172: Homepage Data Contract Test

@@ -10,7 +10,8 @@ import { DataFreshnessBanner } from './components/DataFreshnessBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import FourOFour from './components/FourOFour/FourOFour';
 import LoadingScreen from './components/LoadingScreen/LoadingScreen';
-import { OnboardingModal } from './components/Onboarding';
+import { Page } from './components/layout/Page';
+import { ScrollToTop } from './components/ScrollToTop';
 
 // Core pages - loaded eagerly
 import LandingPage from './pages/LandingPage/LandingPage';
@@ -54,12 +55,9 @@ const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
 
+/** Keeps the navigation, the cover and the footer in place while a route's code arrives. */
 function PageLoader() {
-  return (
-    <div className="flex items-center justify-center min-h-[50vh]">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent-9" />
-    </div>
-  );
+  return <Page cover={<div className="min-h-44 bg-yellow" />} />;
 }
 
 const App = () => {
@@ -67,13 +65,8 @@ const App = () => {
 
   return (
     <ErrorBoundary>
-      <div
-        className={cn(
-          'flex flex-col h-[100vh] w-[100vw] bg-neutral-1 text-neutral-12 font-serif',
-          theme === 'dark' && 'dark'
-        )}
-      >
-        <OnboardingModal />
+      <div className={cn('min-h-dvh bg-neutral-1 text-neutral-12', theme === 'dark' && 'dark')}>
+        <ScrollToTop />
         <LoadingScreen />
         <DataFreshnessBanner />
         <Suspense fallback={<PageLoader />}>

@@ -1,5 +1,3 @@
-# A Nossa Missão
-
 ## Democracia precisa de transparência
 
 Acreditamos que uma democracia saudável exige cidadãos informados. Não basta votar de quatro em quatro anos - é preciso acompanhar o trabalho dos eleitos entre eleições. O nosso objetivo é simples: **tornar a informação parlamentar acessível a todos**.

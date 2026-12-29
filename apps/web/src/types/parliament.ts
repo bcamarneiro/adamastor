@@ -40,6 +40,8 @@ export interface MP {
 export interface ParliamentData {
   CirculosEleitorais: ElectoralDistrict[];
   Deputados: MP[];
+  /** Which legislature the file is about. */
+  DetalheLegislatura?: { sigla: string };
 }
 
 // Enums for common values

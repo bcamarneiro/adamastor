@@ -79,6 +79,10 @@ vi.mock('@tanstack/react-virtual', () => ({
   },
 }));
 
+// The page shell has its own tests
+vi.mock('@/components/MainNav', () => ({ default: () => null }));
+vi.mock('@/components/Footer', () => ({ default: () => null }));
+
 // Mock react-router-dom Link component
 vi.mock('react-router-dom', () => ({
   Link: ({
@@ -237,14 +241,14 @@ const createMockInitiatives = (count: number): InitiativeData[] =>
       IniTipo: 'P',
       IniEventos: [
         {
-          EvtId: `evt-${i}-1`,
+          OevId: `evt-${i}-1`,
           DataFase: new Date(`2024-01-${String(day1).padStart(2, '0')}`),
           CodigoFase: 'FASE1',
           Fase: 'Entrada',
           Observacoes: '',
         },
         {
-          EvtId: `evt-${i}-2`,
+          OevId: `evt-${i}-2`,
           DataFase: new Date(`2024-02-${String(day2).padStart(2, '0')}`),
           CodigoFase: 'FASE2',
           Fase: i % 2 === 0 ? 'Discussão' : 'Votação',
@@ -252,7 +256,7 @@ const createMockInitiatives = (count: number): InitiativeData[] =>
         },
       ],
       latestEvent: {
-        EvtId: `evt-${i}-2`,
+        OevId: `evt-${i}-2`,
         DataFase: new Date(`2024-02-${String(day2).padStart(2, '0')}`),
         CodigoFase: 'FASE2',
         Fase: i % 2 === 0 ? 'Discussão' : 'Votação',
@@ -282,24 +286,12 @@ describe('InitiativeList', () => {
       expect(loadingStatus.getAttribute('aria-label')).toBe('A carregar iniciativas');
     });
 
-    it('should display loading spinner when isLoading is true', () => {
+    it('should say it is loading, for screen readers', () => {
       setMockState({ isLoading: true });
 
       render(<InitiativeList />);
 
-      // The Spinner component has an aria-label="Loading"
-      const spinner = screen.getByLabelText('A carregar');
-      expect(spinner).toBeTruthy();
-    });
-
-    it('should display loading spinner with correct size class (lg)', () => {
-      setMockState({ isLoading: true });
-
-      const { container } = render(<InitiativeList />);
-
-      // The Spinner with size="lg" has w-8 h-8 classes
-      const spinner = container.querySelector('.w-8.h-8');
-      expect(spinner).toBeTruthy();
+      expect(screen.getByText('A carregar...')).toBeTruthy();
     });
 
     it('should not render table while loading', () => {
@@ -319,18 +311,6 @@ describe('InitiativeList', () => {
       expect(screen.queryByText('Fase')).toBeNull();
       expect(screen.queryByText('Título')).toBeNull();
       expect(screen.queryByText('Ações')).toBeNull();
-    });
-
-    it('should display spinner in a centered container', () => {
-      setMockState({ isLoading: true });
-
-      const { container } = render(<InitiativeList />);
-
-      // The spinner is wrapped in a flex container with justify-center and items-center
-      const spinnerContainer = container.querySelector(
-        '.flex.justify-center.items-center.h-full.min-h-64'
-      );
-      expect(spinnerContainer).toBeTruthy();
     });
 
     it('should still display page header when loading', () => {
@@ -425,32 +405,15 @@ describe('InitiativeList', () => {
       expect(screen.getByText('Ocorreu um erro inesperado')).toBeTruthy();
     });
 
-    it('should display error in a centered container', () => {
+    it('should announce the error as an alert', () => {
       setMockState({
         isError: true,
         error: new Error('Test error'),
       });
 
-      const { container } = render(<InitiativeList />);
+      render(<InitiativeList />);
 
-      // Error is wrapped in a flex container with centering
-      const errorContainer = container.querySelector(
-        '.w-full.h-full.flex.items-center.justify-center'
-      );
-      expect(errorContainer).toBeTruthy();
-    });
-
-    it('should apply red color styling to error text', () => {
-      setMockState({
-        isError: true,
-        error: new Error('Test error'),
-      });
-
-      const { container } = render(<InitiativeList />);
-
-      // Error container has text-red-600 class
-      const errorText = container.querySelector('.text-red-600');
-      expect(errorText).toBeTruthy();
+      expect(screen.getByRole('alert').textContent).toContain('Test error');
     });
 
     it('should NOT display loading spinner when in error state', () => {
@@ -461,7 +424,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.queryByLabelText('A carregar')).toBeNull();
+      expect(screen.queryByText('A carregar...')).toBeNull();
     });
 
     it('should NOT display the table when in error state', () => {
@@ -501,19 +464,6 @@ describe('InitiativeList', () => {
       // Search and filter should not render in error state
       expect(screen.queryByPlaceholderText('Pesquisar iniciativas...')).toBeNull();
       expect(screen.queryByLabelText('Filtrar por fase')).toBeNull();
-    });
-
-    it('should display error with text-center alignment', () => {
-      setMockState({
-        isError: true,
-        error: new Error('Test error'),
-      });
-
-      const { container } = render(<InitiativeList />);
-
-      // The inner error container has text-center class
-      const centeredErrorDiv = container.querySelector('.text-red-600.text-center');
-      expect(centeredErrorDiv).toBeTruthy();
     });
   });
 
@@ -570,7 +520,7 @@ describe('InitiativeList', () => {
 
       render(<InitiativeList />);
 
-      expect(screen.queryByLabelText('A carregar')).toBeNull();
+      expect(screen.queryByText('A carregar...')).toBeNull();
     });
 
     it('should NOT display error message when isError is false', () => {

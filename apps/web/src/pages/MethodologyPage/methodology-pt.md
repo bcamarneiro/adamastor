@@ -1,5 +1,3 @@
-# Metodologia
-
 O Debaixo d'Olho mostra factos sobre a atividade de cada deputado, um de cada vez e com a fonte ao lado. Não dá notas, não soma os números num só valor e não ordena deputados do melhor para o pior.
 
 Esta página explica o que é cada indicador, de onde vem e o que não mede.
@@ -14,7 +12,7 @@ Esta página explica o que é cada indicador, de onde vem e o que não mede.
 
 **O que não mede:** o trabalho nas comissões, as reuniões fora do plenário e o motivo das faltas. A percentagem não diz porque é que um deputado faltou.
 
-Quando não há registos para um deputado, o site escreve **«sem dados»**. Nunca mostra 0 % nesse caso, porque não saber não é o mesmo que faltar sempre.
+Quando não há registos para um deputado, o site escreve **«sem dados»**. Nunca mostra 0 % nesse caso, porque não saber não é o mesmo que faltar sempre.
 
 ### Iniciativas
 

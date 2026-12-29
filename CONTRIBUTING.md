@@ -46,7 +46,6 @@ adamastor/
 ├── apps/web/         # Frontend (React/Vite)
 ├── packages/shared/  # Shared types
 ├── supabase/         # Database migrations
-├── specs/            # Feature specs
 └── docs/             # Documentation
 ```
 
@@ -91,10 +90,12 @@ git checkout -b fix/issue-description
 bun lint
 
 # Type check
-bun --filter '*' tsc --noEmit
+bun typecheck
+bun --filter web build  # the web app is type-checked here
 
 # Unit tests
-bun test
+bun --filter watcher test
+bun --filter web test
 
 # Manual testing
 bun dev  # Check the UI
@@ -196,7 +197,8 @@ Parliament API doesn't expose per-deputy attendance or biography details. We scr
 
 ### Unit tests
 ```bash
-bun test
+bun --filter watcher test
+bun --filter web test
 ```
 
 ### Manual testing checklist
@@ -205,60 +207,14 @@ Before submitting a PR:
 - [ ] Landing page loads
 - [ ] Postal code lookup works
 - [ ] Deputy detail page displays correctly
-- [ ] Rankings page loads
+- [ ] `/lista` loads and its filters work
 - [ ] No console errors
 
 ---
 
 ## Using AI Assistance
 
-This repository is optimized for AI collaboration (Cursor, GitHub Copilot, Claude Code, GitHub Copilot Reviews). When using AI assistance:
-
-### Principles
-
-- **Keep changes small and focused** - One feature, one bug fix per PR
-- **Write clear prompts** - Be specific about what you want to change
-- **Always run tests** - `bun test` before committing
-- **Update tests when behavior changes** - Tests are safety nets
-- **Never commit secrets** - No API keys, tokens, or sensitive data
-
-### Writing Good Prompts
-
-**✅ Good:**
-- "Add unit tests for `transformParties()` in `apps/watcher/src/transform/parties.ts`"
-- "Fix TypeScript error in `apps/web/src/services/reportCard/useDeputy.ts` line 45"
-- "Refactor `DeputyCard` component: extract `GradeCircle` into separate file, add tests"
-
-**❌ Bad:**
-- "Fix the transform" (too vague)
-- "Make the UI better" (no scope)
-- "Add tests" (for what? where?)
-
-### Monorepo Considerations
-
-When using AI to change code:
-
-1. **If touching `packages/shared/`**: Test in both `watcher` and `web`
-   ```bash
-   bun --filter watcher test
-   bun --filter web test
-   ```
-
-2. **Use workspace commands**: `bun --filter watcher build`, `bun --filter web dev`
-
-3. **Be aware of cross-app dependencies**: Changes to shared types affect both apps
-
-### PR Descriptions for AI Reviewers
-
-When submitting a PR, write a clear description to help AI reviewers (especially GitHub Copilot Reviews):
-
-- **What** changed (summary)
-- **Why** it changed (context/motivation)
-- **How** it works (implementation details)
-- **Risks** (breaking changes, performance, data consistency)
-- **Testing** (what was tested, coverage added)
-
-See [docs/AI_AGENTS.md](docs/AI_AGENTS.md) for detailed guidelines and examples.
+Coding agents read [AGENTS.md](AGENTS.md): project rules, commands and what they must not touch. You are responsible for what you submit, so read the diff and run the tests before opening the pull request.
 
 ---
 
@@ -267,13 +223,12 @@ See [docs/AI_AGENTS.md](docs/AI_AGENTS.md) for detailed guidelines and examples.
 - **Questions**: Open a [Discussion](https://github.com/bcamarneiro/adamastor/discussions)
 - **Bugs**: Open an [Issue](https://github.com/bcamarneiro/adamastor/issues)
 - **Security**: Email directly (don't open public issue)
-- **AI assistance**: See [docs/AI_AGENTS.md](docs/AI_AGENTS.md)
 
 ---
 
 ## Political Neutrality
 
-This project tracks **performance metrics only** (attendance, proposals, interventions). We do not:
+This project shows **recorded activity only** (attendance, initiatives, votes per parliamentary group), with no grade and no ranking. We do not:
 - Endorse any political party
 - Make ideological judgments
 - Rate deputies on policy positions

@@ -1,112 +1,80 @@
-import { ArrowLeft, MapPin, Scale, Users } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { OfficialSource } from '@/components/DataSource';
 import { DistrictCard, PortugalMap } from '@/components/Districts';
-import Footer from '@/components/Footer';
+import { ErrorState, LoadingState } from '@/components/data';
+import { FigureCaptions } from '@/components/data/FigureRow';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
-import MainNav from '@/components/MainNav';
+import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 import { useDistrictStats } from '@/services/districts';
 
 export function DistrictsPage() {
-  const navigate = useNavigate();
   const { data: districts, isLoading, error } = useDistrictStats();
-
   const totalDeputies = districts?.reduce((sum, d) => sum + d.active_deputies, 0) ?? 0;
+
   return (
-    <div className="min-h-screen bg-neutral-2 flex flex-col">
+    <>
       <SEO
         title="Distritos"
-        description="Os círculos eleitorais portugueses: quantos deputados tem cada um, as suas iniciativas e as presenças em plenário."
+        description="Os círculos eleitorais portugueses: quantos deputados tem cada um, as assinaturas em iniciativas e as presenças em plenário."
         url="/distritos"
       />
-      <MainNav scrollY={0} />
-
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-neutral-11 hover:text-neutral-12 mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Voltar</span>
-        </button>
-
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-bold text-neutral-12">Distritos</h1>
-            <LegislatureBadge />
-          </div>
-          <p className="text-neutral-11">
-            Deputados, iniciativas e presenças de cada círculo eleitoral
-          </p>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="mb-8">
-          <Link
-            to="/distritos/comparar"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 transition-colors font-medium"
-          >
-            <Scale className="w-4 h-4" />
-            Comparar Distritos
-          </Link>
-        </div>
-
-        {/* Map */}
-        {districts && (
-          <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 mb-8">
-            <h2 className="text-lg font-semibold text-neutral-12 mb-4 text-center">
-              Mapa de Portugal
-            </h2>
-            <PortugalMap districts={districts} className="max-w-md mx-auto" />
-            <p className="text-xs text-neutral-10 text-center mt-2">
-              A cor mostra o número de deputados de cada círculo. Clica num distrito para ver os
-              seus deputados.
-            </p>
-          </div>
-        )}
-
-        {/* Summary Stats */}
-        <div className="grid grid-cols-2 gap-4 mb-8">
-          <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
-            <MapPin className="w-5 h-5 mx-auto mb-1 text-accent-9" />
-            <div className="text-2xl font-bold text-neutral-12">{districts?.length ?? 0}</div>
-            <div className="text-sm text-neutral-11">Distritos</div>
-          </div>
-          <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
-            <Users className="w-5 h-5 mx-auto mb-1 text-accent-9" />
-            <div className="text-2xl font-bold text-neutral-12">{totalDeputies}</div>
-            <div className="text-sm text-neutral-11">Deputados</div>
-          </div>
-        </div>
-
-        {/* District List */}
-        {isLoading && (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent-9" />
-          </div>
-        )}
-
+      <Page
+        cover={
+          <PageHeader
+            title="Distritos"
+            aside={<LegislatureBadge className="font-semibold text-lg" />}
+            description="Deputados, assinaturas em iniciativas e presenças de cada círculo eleitoral"
+            actions={
+              <Link to="/distritos/comparar" className="btn">
+                Comparar Distritos
+              </Link>
+            }
+          />
+        }
+      >
+        {isLoading && <LoadingState count={16} />}
         {error && (
-          <div className="bg-danger-3 text-danger-11 p-4 rounded-xl text-center">
-            Erro ao carregar distritos. Tenta novamente mais tarde.
-          </div>
+          <ErrorState title="Erro ao carregar distritos" message="Tenta novamente mais tarde." />
         )}
-
         {districts && (
-          <div className="space-y-3">
-            <h2 className="text-lg font-semibold text-neutral-12 mb-1">Círculos eleitorais</h2>
-            <p className="text-sm text-neutral-10 mb-4" data-testid="list-order">
-              Por ordem alfabética.
-            </p>
-            {districts.map((district) => (
-              <DistrictCard key={district.id} district={district} />
-            ))}
+          <div className="grid gap-12 lg:grid-cols-[7fr_4fr]">
+            <Section
+              title="Círculos eleitorais"
+              aside={
+                <span className="type-narrow">
+                  {districts.length} círculos, {totalDeputies} deputados
+                </span>
+              }
+              note={
+                <>
+                  <span data-testid="list-order">Por ordem alfabética.</span> {SIGNATURES_NOTE}{' '}
+                  <OfficialSource />
+                </>
+              }
+            >
+              <FigureCaptions />
+              <ul className="divide-y divide-neutral-6 md:divide-y-0 md:pt-1">
+                {districts.map((district) => (
+                  <li key={district.id}>
+                    <DistrictCard district={district} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+
+            <Section
+              title="Mapa de Portugal"
+              note="A cor mostra o número de deputados de cada círculo. Escolhe um para veres os seus deputados."
+              className="max-lg:order-first lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start"
+            >
+              <PortugalMap districts={districts} className="max-w-sm" />
+            </Section>
           </div>
         )}
-      </main>
-
-      <Footer />
-    </div>
+      </Page>
+    </>
   );
 }
 

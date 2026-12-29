@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 // TODO: Re-enable once initiatives feature is implemented
 // These tests were added before the feature exists

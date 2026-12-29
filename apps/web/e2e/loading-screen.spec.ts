@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Loading Screen', () => {
   test('should display loading screen during page data fetch', async ({ page }) => {

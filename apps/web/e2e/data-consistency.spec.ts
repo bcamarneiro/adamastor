@@ -8,7 +8,7 @@
  * Tests run against whatever environment the dev server is connected to.
  * For CI, this should be a seeded local Supabase instance.
  */
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 // What the site printed before: a position, points, a grade.
 const SCORE_LANGUAGE = /#\d+|\bpt[s]\b|\bpontos\b|pontua\u00e7|ranking|\bnota\b/i;

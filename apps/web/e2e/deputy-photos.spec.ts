@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Deputy Photos', () => {
   // Issue #36 & #156: Deputy photo URL format verification

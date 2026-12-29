@@ -30,7 +30,7 @@ export const useParliament = () => {
   });
 
   const parsedData = useMemo(() => {
-    if (!data) return { CirculosEleitorais: [], Deputados: [] };
+    if (!data) return { CirculosEleitorais: [], Deputados: [], legislature: undefined };
 
     // Parse dates in MP data
     const parsedMPs = data.Deputados.map((mp: MP) => ({
@@ -50,6 +50,7 @@ export const useParliament = () => {
     return {
       CirculosEleitorais: data.CirculosEleitorais,
       Deputados: parsedMPs,
+      legislature: data.DetalheLegislatura?.sigla,
     };
   }, [data]);
 

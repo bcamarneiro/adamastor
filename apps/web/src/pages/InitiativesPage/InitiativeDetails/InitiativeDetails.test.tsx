@@ -32,18 +32,22 @@ const iniciativaCompleta = {
     CodigoFase: '20',
     Fase: 'Apreciação na generalidade',
     DataFase: new Date('2026-02-10'),
-    EvtId: '2',
+    OevId: '2',
   },
   IniEventos: [
-    { CodigoFase: '10', Fase: 'Entrada', DataFase: new Date('2026-01-10'), EvtId: '1' },
+    { CodigoFase: '10', Fase: 'Entrada', DataFase: new Date('2026-01-10'), OevId: '1' },
     {
       CodigoFase: '20',
       Fase: 'Apreciação na generalidade',
       DataFase: new Date('2026-02-10'),
-      EvtId: '2',
+      OevId: '2',
     },
   ],
 };
+
+// The page shell has its own tests
+vi.mock('@/components/MainNav', () => ({ default: () => null }));
+vi.mock('@/components/Footer', () => ({ default: () => null }));
 
 function renderDetails() {
   return render(

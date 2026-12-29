@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 
 test('deputy profile renders API data correctly', async ({ page }) => {
   let apiDeputy: unknown;

@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 
 // Issue #171: Search Functionality Data Contract Tests
 // @see https://github.com/bcamarneiro/adamastor/issues/171

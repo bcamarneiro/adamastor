@@ -11,71 +11,45 @@ export const ShareableCard = forwardRef<HTMLDivElement, ShareableCardProps>(({ d
   const attendance = formatAttendanceRate(deputy);
   const profileUrl = `${window.location.origin}/deputado/${deputy.id}`;
 
+  // Fixed colours: the image looks the same whatever theme it was made in.
   return (
     <div
       ref={ref}
-      className="w-[1080px] h-[1080px] bg-neutral-1 p-12 flex flex-col"
-      style={{
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-      }}
+      className="flex h-[1080px] w-[1080px] flex-col justify-between bg-yellow p-16 font-sans text-ink"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div className="text-4xl font-bold text-accent-9">Debaixo d'olho</div>
-        <div className="text-xl text-neutral-9">Report Card</div>
+      <div className="flex items-center justify-between">
+        <div className="type-wide text-4xl">Debaixo d'olho</div>
+        <div className="text-2xl">{window.location.host}</div>
       </div>
 
-      {/* Deputy Info */}
-      <div className="flex-1 flex flex-col items-center justify-center">
-        {/* Photo */}
-        <div className="mb-8">
-          {deputy.photo_url ? (
-            <img
-              src={deputy.photo_url}
-              alt={deputy.short_name}
-              className="w-48 h-48 rounded-full object-cover border-8 border-accent-9 shadow-xl bg-neutral-4"
-              crossOrigin="anonymous"
-            />
-          ) : (
-            <div className="w-48 h-48 rounded-full bg-neutral-5 border-8 border-accent-9 flex items-center justify-center">
-              <span className="text-neutral-9 text-6xl">?</span>
-            </div>
-          )}
-        </div>
-
-        {/* Name */}
-        <h1 className="text-5xl font-bold text-neutral-12 mb-2 text-center">{deputy.short_name}</h1>
-        <p className="text-2xl text-neutral-11 mb-6 text-center">
+      {/* No photo: parlamento.pt does not let other sites draw its pictures into an image. */}
+      <div>
+        <p className="type-wide text-8xl">{deputy.short_name}</p>
+        <p className="mt-6 text-4xl">
           {deputy.party_acronym} | {deputy.district_name}
         </p>
-
-        {/* Dois factos separados, sem nota nem posição. */}
-        <div className="grid grid-cols-2 gap-8 w-full max-w-2xl mb-10">
-          <div className="text-center bg-neutral-2 rounded-xl p-6" data-testid="share-attendance">
-            <div className="text-lg mb-1">Presenças em plenário</div>
-            <div className="text-4xl font-bold text-neutral-12">{attendance ?? 'sem dados'}</div>
-          </div>
-          <div className="text-center bg-neutral-2 rounded-xl p-6" data-testid="share-initiatives">
-            <div className="text-lg mb-1 capitalize">{initiativesLabel(deputy.proposal_count)}</div>
-            <div className="text-4xl font-bold text-neutral-12">{deputy.proposal_count}</div>
-          </div>
-        </div>
-
-        <div className="text-xl text-neutral-11">Fonte: parlamento.pt</div>
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-between mt-8 pt-8 border-t border-neutral-5">
-        <div className="flex items-center gap-4">
-          <QRCodeSVG
-            value={profileUrl}
-            size={80}
-            bgColor="transparent"
-            fgColor="var(--color-neutral-12)"
-          />
-          <div className="text-lg text-neutral-11">Escaneia para ver mais</div>
+      {/* Two separate facts, with no grade and no position. */}
+      <div className="type-narrow flex flex-col gap-4 border-ink border-t-4 pt-6 text-4xl">
+        <div className="flex items-baseline gap-4" data-testid="share-attendance">
+          <span>Presenças em plenário</span>
+          <span className="leader" aria-hidden="true" />
+          <span className="font-bold text-6xl">{attendance ?? 'sem dados'}</span>
         </div>
-        <div className="text-xl text-neutral-9">{window.location.host}</div>
+        <div className="flex items-baseline gap-4" data-testid="share-initiatives">
+          <span className="first-letter:uppercase">{initiativesLabel(deputy.proposal_count)}</span>
+          <span className="leader" aria-hidden="true" />
+          <span className="font-bold text-6xl">{deputy.proposal_count}</span>
+        </div>
+      </div>
+
+      <div className="flex items-end justify-between text-2xl">
+        <div>Fonte: parlamento.pt</div>
+        <div className="flex items-center gap-5">
+          <div>Lê o código para ver mais</div>
+          <QRCodeSVG value={profileUrl} size={110} bgColor="transparent" fgColor="#16150f" />
+        </div>
       </div>
     </div>
   );

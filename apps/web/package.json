@@ -24,10 +24,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@headlessui/react": "^2.2.0",
     "@radix-ui/react-tabs": "^1.2.7",
-    "@radix-ui/react-tooltip": "^1.2.8",
-    "@radix-ui/themes": "^3.2.1",
     "@sentry/react": "^10.32.1",
     "@supabase/supabase-js": "^2.89.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -41,7 +38,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "framer-motion": "^12.5.0",
     "html-to-image": "^1.11.13",
     "lodash": "^4.17.21",
     "lucide-react": "^0.577.0",

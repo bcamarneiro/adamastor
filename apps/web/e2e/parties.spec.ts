@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Parties Page', () => {
   test('should load the parties page', async ({ page }) => {
@@ -46,27 +46,6 @@ test.describe('Parties Page', () => {
     expect(buttonText?.trim().length).toBeGreaterThan(0);
   });
 
-  // Issue #96: Missing emoji in '10 partidos' section
-  // @see https://github.com/bcamarneiro/adamastor/issues/96
-  test('parties stat card should have an icon', async ({ page }) => {
-    await page.goto('/partidos');
-    await page.waitForLoadState('networkidle');
-
-    // Find the stat card containing "Partidos" text
-    const partidosStatCard = page
-      .locator('.bg-neutral-1, [class*="stat"], [class*="card"]')
-      .filter({ hasText: /^Partidos$/i });
-
-    if ((await partidosStatCard.count()) === 0) {
-      test.skip();
-      return;
-    }
-
-    // Verify the stat card has an icon (SVG element - the Flag icon)
-    const icon = partidosStatCard.first().locator('svg').first();
-    await expect(icon).toBeVisible();
-  });
-
   // Issue #95: Party entries should link to party details page
   // @see https://github.com/bcamarneiro/adamastor/issues/95
   test('party cards should link to party details page', async ({ page }) => {
@@ -98,7 +77,7 @@ test.describe('Parties Page', () => {
     await expect(firstPartyCard.getByTestId('deputy-count')).toHaveText(
       /^\s*(1 deputado|\d+ deputados)\s*$/
     );
-    await expect(firstPartyCard.getByTestId('total-initiatives')).toContainText(/\d+ iniciativas?/);
+    await expect(firstPartyCard.getByTestId('total-signatures')).toContainText(/\d+ assinaturas?/);
     await expect(firstPartyCard).not.toContainText(/pontos|\bpt[s]\b/); // No score
 
     // Click the link and verify the party details page loads

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 // Issue #88: Add e2e tests for new content pages
 // @see https://github.com/bcamarneiro/adamastor/issues/88
@@ -19,7 +19,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible
@@ -102,7 +102,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible
@@ -200,7 +200,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible

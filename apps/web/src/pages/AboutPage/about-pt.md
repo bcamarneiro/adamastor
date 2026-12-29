@@ -1,5 +1,3 @@
-# Sobre o Debaixo d'olho
-
 ## Porquê este projeto?
 
 A informação sobre a Assembleia da República está disponível online, mas dispersa por múltiplas fontes e apresentada de forma técnica. Este projeto torna essa informação mais clara e acessível.

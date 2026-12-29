@@ -5,7 +5,7 @@
  * with real API data from the deputy list page.
  */
 
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 import { DeputySchema, validateArray } from '../helpers/schemas';
 
 test.describe('Schema Validators', () => {

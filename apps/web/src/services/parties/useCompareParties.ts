@@ -19,7 +19,7 @@ export function partyComparisonMetrics(partyA: PartyStats, partyB: PartyStats): 
   return [
     { label: 'Deputados', valueA: partyA.deputy_count, valueB: partyB.deputy_count },
     {
-      label: 'Iniciativas (total)',
+      label: 'Assinaturas em iniciativas',
       valueA: partyA.total_proposals ?? 0,
       valueB: partyB.total_proposals ?? 0,
     },

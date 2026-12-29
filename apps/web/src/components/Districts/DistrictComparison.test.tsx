@@ -63,7 +63,7 @@ describe('DistrictComparison — textos em português', () => {
     renderComparison();
 
     expect(screen.getByText('Deputados ativos')).toBeTruthy();
-    expect(screen.getByText('Iniciativas (total)')).toBeTruthy();
+    expect(screen.getByText('Assinaturas em iniciativas')).toBeTruthy();
     expect(screen.getByText('Presenças (média)')).toBeTruthy();
     expect(screen.queryByText('Presencas (media)')).toBeNull();
     expect(screen.getAllByTestId('chart-item')).toHaveLength(3);

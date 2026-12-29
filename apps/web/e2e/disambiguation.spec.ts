@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Postal Code Disambiguation', () => {
   // PR #227: When a CP4 code spans two districts, the user should be prompted to choose.

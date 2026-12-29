@@ -8,34 +8,6 @@ vi.mock('../../hooks/useGlobalLoading', () => ({
   useGlobalLoading: () => ({ isLoading: mockIsLoading }),
 }));
 
-// Mock framer-motion to avoid animation issues in tests
-vi.mock('framer-motion', () => ({
-  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  motion: {
-    div: ({
-      children,
-      className,
-      role,
-      'aria-live': ariaLive,
-      'aria-label': ariaLabel,
-    }: {
-      children: React.ReactNode;
-      className?: string;
-      role?: string;
-      'aria-live'?: 'polite' | 'off' | 'assertive';
-      'aria-label'?: string;
-    }) => (
-      // biome-ignore lint/a11y/useAriaPropsSupportedByRole: mock forwards whatever role the component under test passes
-      <div className={className} role={role} aria-live={ariaLive} aria-label={ariaLabel}>
-        {children}
-      </div>
-    ),
-    span: ({ children, className }: { children: React.ReactNode; className?: string }) => (
-      <span className={className}>{children}</span>
-    ),
-  },
-}));
-
 describe('LoadingScreen', () => {
   beforeEach(() => {
     mockIsLoading = true;
@@ -78,36 +50,18 @@ describe('LoadingScreen', () => {
     expect(loadingContainer.getAttribute('aria-live')).toBe('polite');
   });
 
-  it('should have accessible loading text for screen readers', () => {
-    render(<LoadingScreen />);
-
-    const loadingText = screen.getByText('A carregar...', { selector: '.sr-only' });
-    expect(loadingText).toBeTruthy();
-    expect(loadingText.className).toContain('sr-only');
-  });
-
   it('should display Portuguese loading text', () => {
     render(<LoadingScreen />);
 
-    const loadingText = screen.getAllByText('A carregar...')[0];
+    const loadingText = screen.getByText('A carregar...');
     expect(loadingText).toBeTruthy();
   });
 
-  it('should have proper styling for overlay', () => {
+  it('avisa a um canto, sem tapar a página', () => {
     render(<LoadingScreen />);
 
     const loadingContainer = screen.getByRole('status');
     expect(loadingContainer.className).toContain('fixed');
-    expect(loadingContainer.className).toContain('inset-0');
-    expect(loadingContainer.className).toContain('z-50');
-  });
-
-  it('should apply flex centering classes', () => {
-    render(<LoadingScreen />);
-
-    const loadingContainer = screen.getByRole('status');
-    expect(loadingContainer.className).toContain('flex');
-    expect(loadingContainer.className).toContain('items-center');
-    expect(loadingContainer.className).toContain('justify-center');
+    expect(loadingContainer.className).not.toContain('inset-0');
   });
 });

@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 import { InitiativeSchema } from '../helpers/schemas';
 
 // Issue #171: Initiatives Page Data Contract Tests

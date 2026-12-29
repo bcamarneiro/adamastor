@@ -219,7 +219,7 @@ describe('detectLegislatureFromData', () => {
 ### E2E Test Pattern
 ```typescript
 // apps/web/e2e/leaderboard.spec.ts
-import { test, expect } from './fixtures';
+import { test, expect } from '@playwright/test';
 
 test.describe('Leaderboard Page', () => {
   test('should display deputy rankings', async ({ page }) => {
