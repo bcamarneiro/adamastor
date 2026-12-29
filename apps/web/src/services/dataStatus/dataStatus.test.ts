@@ -6,8 +6,8 @@ import {
   formatDateWithAge,
   formatFileSize,
   formatRelativeDays,
+  isBiographyStale,
   isDatasetStale,
-  isScrapedStale,
   type SyncStateRow,
 } from './dataStatus';
 import { FILTERED_VOTES_CSV_COLUMNS, PUBLIC_DOWNLOAD_TABLES } from './exportTables';
@@ -27,8 +27,8 @@ const SAMPLE_SUMMARY: DataStatusSummary = {
   deputy_roles_total: 42,
   deputy_party_history_total: 250,
   deputy_status_history_total: 410,
-  latest_attendance_at: '2026-12-28T09:00:00Z',
-  latest_biography_at: '2026-12-20T07:10:00Z',
+  latest_attendance_at: '2026-12-01T09:00:00Z',
+  latest_biography_at: '2026-12-18T07:10:00Z',
   deputies_without_photo: 3,
   deputies_without_biography: 15,
   deputies_without_attendance: 4,
@@ -97,11 +97,11 @@ describe('staleness checks', () => {
     expect(isDatasetStale(null, NOW)).toBe(false);
   });
 
-  it('flags scraped sources whose latest saved record is older than 7 days', () => {
-    expect(isScrapedStale('2026-12-22T17:59:59Z', NOW)).toBe(true);
-    expect(isScrapedStale('2026-12-22T18:00:00Z', NOW)).toBe(false);
-    expect(isScrapedStale('2026-12-28T09:00:00Z', NOW)).toBe(false);
-    expect(isScrapedStale(null, NOW)).toBe(false);
+  it('flags biographies only when older than 10 days', () => {
+    expect(isBiographyStale('2026-12-19T17:59:59Z', NOW)).toBe(true);
+    expect(isBiographyStale('2026-12-19T18:00:00Z', NOW)).toBe(false);
+    expect(isBiographyStale('2026-12-22T09:00:00Z', NOW)).toBe(false);
+    expect(isBiographyStale(null, NOW)).toBe(false);
   });
 });
 
@@ -130,7 +130,7 @@ describe('date and file size formatting', () => {
 });
 
 describe('buildDatasetStatuses and buildDataGaps', () => {
-  it('maps sync_state rows and summary counts, marking stale open-data (>48h) and scraped (>7d) sources', () => {
+  it('maps sync_state rows and summary counts, marking stale open-data (>48h) and biographies (>10d), never attendance', () => {
     const statuses = buildDatasetStatuses(SAMPLE_SYNC, SAMPLE_SUMMARY, NOW);
     expect(statuses).toHaveLength(6);
 
@@ -147,12 +147,14 @@ describe('buildDatasetStatuses and buildDataGaps', () => {
     expect(statuses.find((s) => s.id === 'atividades')?.recordsHeld).toBe('sem contagem');
     expect(statuses.find((s) => s.id === 'agenda')?.recordsHeld).toBe('sem contagem');
 
-    // Scraped sources use "Último registo guardado", have no lastChangedAt, and compute 7-day staleness
+    // Attendance shows "Último registo guardado", has no file change date, and never raises a stale warning
     const attendance = statuses.find((s) => s.id === 'presencas_plenarias');
     expect(attendance?.dateLabel).toBe('Último registo guardado');
     expect(attendance?.lastChangedAt).toBeNull();
     expect(attendance?.isStale).toBe(false);
+    expect(attendance?.note).toContain('só muda quando há reuniões plenárias');
 
+    // Biographies uses a 10-day threshold (11 days old in SAMPLE_SUMMARY -> stale)
     const biographies = statuses.find((s) => s.id === 'biografias');
     expect(biographies?.dateLabel).toBe('Último registo guardado');
     expect(biographies?.lastChangedAt).toBeNull();
@@ -183,8 +185,8 @@ describe('buildDatasetStatuses and buildDataGaps', () => {
     const gaps = buildDataGaps(SAMPLE_SUMMARY, SAMPLE_SYNC);
     expect(gaps.map((g) => [g.id, g.missingCount, g.totalCount, g.dataDate])).toEqual([
       ['deputies_without_photo', 3, 230, '2026-12-29T07:00:00Z'],
-      ['deputies_without_biography', 15, 230, '2026-12-20T07:10:00Z'],
-      ['deputies_without_attendance', 4, 230, '2026-12-28T09:00:00Z'],
+      ['deputies_without_biography', 15, 230, '2026-12-18T07:10:00Z'],
+      ['deputies_without_attendance', 4, 230, '2026-12-01T09:00:00Z'],
       ['initiatives_without_votes', 715, 2525, '2026-12-26T07:00:00Z'],
       ['votes_without_party_detail', 4, 2540, '2026-12-26T07:00:00Z'],
     ]);

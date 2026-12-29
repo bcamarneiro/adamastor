@@ -162,9 +162,7 @@ test.describe('Estado dos dados (/dados)', () => {
     await expect(page.getByTestId('gap-count-votes_without_party_detail')).toHaveText(
       /4 de 2\s?540/
     );
-    await expect(
-      page.getByText('Unanimidade ainda não marcada nos registos de votação')
-    ).toBeVisible();
+    await expect(page.getByText(/Esta data só muda quando há reuniões plenárias\./)).toBeVisible();
     await expect(page.getByText('Último registo guardado').first()).toBeVisible();
     await expect(page.getByText('sem contagem').first()).toBeVisible();
 
