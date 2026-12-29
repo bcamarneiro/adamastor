@@ -11,6 +11,7 @@ import {
   parseRegistoBiografico,
   redactSensitiveText,
   sanitizeRegistoBiograficoSnapshot,
+  shouldPruneStaleProfiles,
   stripBom,
   syncDeputyInterestsWithDb,
   transformRegistoBiograficoRecords,
@@ -24,7 +25,7 @@ const DEPUTY_MAP = new Map<number, string>([
   [90002, '22222222-2222-4222-8222-222222222222'],
 ]);
 
-function createMockDb(options?: { failTable?: string }) {
+function createMockDb(options?: { failTable?: string; failCount?: boolean }) {
   const store = new Map<string, Map<string, Record<string, unknown>>>([
     ['deputy_declared_profiles', new Map()],
     ['deputy_declared_positions', new Map()],
@@ -34,6 +35,23 @@ function createMockDb(options?: { failTable?: string }) {
   const db: InterestsDbClient = {
     from(table: string) {
       return {
+        select() {
+          return {
+            eq(_col: string, val: unknown) {
+              if (options?.failCount) {
+                return Promise.resolve({ count: null, error: { message: 'count failed' } });
+              }
+              const tableMap = store.get(table);
+              let count = 0;
+              if (tableMap) {
+                for (const row of tableMap.values()) {
+                  if (row.legislature === val) count++;
+                }
+              }
+              return Promise.resolve({ count, error: null });
+            },
+          };
+        },
         upsert(rows: Record<string, unknown>[], opts: { onConflict: string }) {
           if (options?.failTable === table) {
             return Promise.resolve({ error: { message: 'simulated upsert error' } });
@@ -333,81 +351,141 @@ describe('transformRegistoBiograficoRecords', () => {
   });
 });
 
-describe('syncDeputyInterestsWithDb idempotency & departed-deputy cleanup', () => {
-  it('deletes rows in all three tables when a deputy leaves the file, and never deletes on empty or failed runs', async () => {
-    const { store, db } = createMockDb();
-    const records = parseRegistoBiografico(FIXTURE_RAW);
+describe('syncDeputyInterestsWithDb idempotency, departed-deputy cleanup & 80% truncation guard', () => {
+  it('enforces the 80% threshold in shouldPruneStaleProfiles', () => {
+    expect(shouldPruneStaleProfiles(0, 10)).toBe(false);
+    expect(shouldPruneStaleProfiles(5, 0)).toBe(true); // first sync
+    expect(shouldPruneStaleProfiles(4, 5)).toBe(true); // 80% exact -> allowed
+    expect(shouldPruneStaleProfiles(80, 100)).toBe(true); // 80% -> allowed
+    expect(shouldPruneStaleProfiles(79, 100)).toBe(false); // 79% -> skip pruning
+    expect(shouldPruneStaleProfiles(3, 5)).toBe(false); // 60% -> skip pruning
+  });
 
-    // Run 1: both deputies present
-    const first = await syncDeputyInterestsWithDb(db, records, DEPUTY_MAP, {
+  it('prunes departed deputies at >=80% and skips pruning with a warning when a truncated file is <80%', async () => {
+    const { store, db } = createMockDb();
+    const fiveDeputyMap = new Map<number, string>([
+      [90001, '11111111-1111-4111-8111-111111111111'],
+      [90002, '22222222-2222-4222-8222-222222222222'],
+      [90003, '33333333-3333-4333-8333-333333333333'],
+      [90004, '44444444-4444-4444-8444-444444444444'],
+      [90005, '55555555-5555-4555-8555-555555555555'],
+    ]);
+
+    const makeRecord = (cadId: number): ParliamentRegistoBiograficoRecord => ({
+      CadId: cadId,
+      CadProfissao: `Profissão ${cadId}`,
+      CadCargosFuncoes: [
+        { FunId: cadId * 10, FunDes: `Cargo ${cadId}`, FunAntiga: 'N', FunOrdem: 1 },
+      ],
+      CadActividadeOrgaos: {
+        actividadeCom: [
+          {
+            orgId: 8101,
+            orgSigla: 'CEC',
+            orgDes: 'Comissão de Educação e Ciência',
+            legDes: 'XVII',
+            timDes: 'Efetivo',
+            cargoDes: null,
+          },
+        ],
+        actividadeGT: null,
+        actividadeSCom: null,
+      },
+    });
+
+    const fiveRecords = [90001, 90002, 90003, 90004, 90005].map(makeRecord);
+
+    // Run 1: seed 5 deputies
+    const first = await syncDeputyInterestsWithDb(db, fiveRecords, fiveDeputyMap, {
       legislature: 17,
       legislatureRoman: 'XVII',
       syncedAt: '2026-12-29T10:00:00.000Z',
     });
     expect(first.failed).toBe(0);
-    expect(store.get('deputy_declared_profiles')?.size).toBe(2);
+    expect(first.pruned).toBe(true);
+    expect(store.get('deputy_declared_profiles')?.size).toBe(5);
     expect(store.get('deputy_declared_positions')?.size).toBe(5);
-    expect(store.get('deputy_parliamentary_organs')?.size).toBe(10);
+    expect(store.get('deputy_parliamentary_organs')?.size).toBe(5);
 
     // Run 2: identical input stays idempotent
-    const second = await syncDeputyInterestsWithDb(db, records, DEPUTY_MAP, {
+    const second = await syncDeputyInterestsWithDb(db, fiveRecords, fiveDeputyMap, {
       legislature: 17,
       legislatureRoman: 'XVII',
       syncedAt: '2026-12-29T11:00:00.000Z',
     });
     expect(second.failed).toBe(0);
-    expect(store.get('deputy_declared_profiles')?.size).toBe(2);
-    expect(store.get('deputy_declared_positions')?.size).toBe(5);
-    expect(store.get('deputy_parliamentary_organs')?.size).toBe(10);
+    expect(second.pruned).toBe(true);
+    expect(store.get('deputy_declared_profiles')?.size).toBe(5);
 
-    // Run 3: second deputy leaves the published file -> all rows for deputy B deleted across all 3 tables
-    const onlyFirstDeputy = [records[0] as ParliamentRegistoBiograficoRecord];
-    const third = await syncDeputyInterestsWithDb(db, onlyFirstDeputy, DEPUTY_MAP, {
+    // Run 3: 1 deputy leaves (4 of 5 = 80%) -> departed deputy deleted across all 3 tables
+    const fourRecords = fiveRecords.slice(0, 4);
+    const third = await syncDeputyInterestsWithDb(db, fourRecords, fiveDeputyMap, {
       legislature: 17,
       legislatureRoman: 'XVII',
       syncedAt: '2026-12-29T12:00:00.000Z',
     });
     expect(third.failed).toBe(0);
-    expect(store.get('deputy_declared_profiles')?.size).toBe(1);
-    expect(store.get('deputy_declared_positions')?.size).toBe(2);
-    expect(store.get('deputy_parliamentary_organs')?.size).toBe(6);
+    expect(third.pruned).toBe(true);
+    expect(store.get('deputy_declared_profiles')?.size).toBe(4);
+    expect(store.get('deputy_declared_positions')?.size).toBe(4);
+    expect(store.get('deputy_parliamentary_organs')?.size).toBe(4);
     for (const table of store.values()) {
       for (const row of table.values()) {
-        expect(row.deputy_id).toBe('11111111-1111-4111-8111-111111111111');
+        expect(row.deputy_id).not.toBe('55555555-5555-4555-8555-555555555555');
       }
     }
 
-    // Run 4: empty file MUST NOT delete existing rows
-    const fourth = await syncDeputyInterestsWithDb(db, [], DEPUTY_MAP, {
-      legislature: 17,
-      legislatureRoman: 'XVII',
-      syncedAt: '2026-12-29T13:00:00.000Z',
-    });
-    expect(fourth.matchedDeputies).toBe(0);
-    expect(store.get('deputy_declared_profiles')?.size).toBe(1);
-    expect(store.get('deputy_declared_positions')?.size).toBe(2);
-    expect(store.get('deputy_parliamentary_organs')?.size).toBe(6);
+    // Run 4: truncated file (2 of 4 = 50% < 80%) -> skips pruning and logs warning; all 4 remain
+    const warnMessages: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnMessages.push(args.map(String).join(' '));
+    };
+    try {
+      const truncated = fourRecords.slice(0, 2);
+      const fourth = await syncDeputyInterestsWithDb(db, truncated, fiveDeputyMap, {
+        legislature: 17,
+        legislatureRoman: 'XVII',
+        syncedAt: '2026-12-29T13:00:00.000Z',
+      });
+      expect(fourth.failed).toBe(0);
+      expect(fourth.pruned).toBe(false);
+      expect(store.get('deputy_declared_profiles')?.size).toBe(4);
+      expect(store.get('deputy_declared_positions')?.size).toBe(4);
+      expect(store.get('deputy_parliamentary_organs')?.size).toBe(4);
+      expect(warnMessages.some((m) => m.includes('80%'))).toBe(true);
+    } finally {
+      console.warn = origWarn;
+    }
 
-    // Run 5: if any upsert fails, stale rows are NOT pruned
-    const failing = createMockDb({ failTable: 'deputy_declared_positions' });
-    // Seed both deputies first via working db
-    await syncDeputyInterestsWithDb(db, records, DEPUTY_MAP, {
+    // Run 5: empty file MUST NOT delete existing rows
+    const fifth = await syncDeputyInterestsWithDb(db, [], fiveDeputyMap, {
       legislature: 17,
       legislatureRoman: 'XVII',
       syncedAt: '2026-12-29T14:00:00.000Z',
     });
+    expect(fifth.pruned).toBe(false);
+    expect(store.get('deputy_declared_profiles')?.size).toBe(4);
+
+    // Run 6: if any upsert fails, stale rows are NOT pruned
+    const failing = createMockDb({ failTable: 'deputy_declared_positions' });
     for (const [tbl, map] of store.entries()) {
       for (const [k, v] of map.entries()) {
         failing.store.get(tbl)?.set(k, v);
       }
     }
-    const fifth = await syncDeputyInterestsWithDb(failing.db, onlyFirstDeputy, DEPUTY_MAP, {
-      legislature: 17,
-      legislatureRoman: 'XVII',
-      syncedAt: '2026-12-29T15:00:00.000Z',
-    });
-    expect(fifth.failed).toBeGreaterThan(0);
-    // Deputy B must remain untouched because run failed
-    expect(failing.store.get('deputy_declared_profiles')?.size).toBe(2);
+    const sixth = await syncDeputyInterestsWithDb(
+      failing.db,
+      fourRecords.slice(0, 4),
+      fiveDeputyMap,
+      {
+        legislature: 17,
+        legislatureRoman: 'XVII',
+        syncedAt: '2026-12-29T15:00:00.000Z',
+      }
+    );
+    expect(sixth.failed).toBeGreaterThan(0);
+    expect(sixth.pruned).toBe(false);
+    expect(failing.store.get('deputy_declared_profiles')?.size).toBe(4);
   });
 });

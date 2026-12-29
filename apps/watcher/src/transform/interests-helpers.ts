@@ -442,6 +442,15 @@ export function transformRegistoBiograficoRecords(
 
 export interface InterestsDbClient {
   from(table: string): {
+    select(
+      columns: string,
+      options?: { count?: 'exact' | 'planned' | 'estimated'; head?: boolean }
+    ): {
+      eq(
+        column: string,
+        value: unknown
+      ): PromiseLike<{ count: number | null; error: { message: string } | null }>;
+    };
     upsert(
       rows: Record<string, unknown>[],
       options: { onConflict: string }
@@ -457,12 +466,25 @@ export interface InterestsDbClient {
   };
 }
 
+export const MIN_PRUNE_RATIO = 0.8;
+
+/**
+ * Only allow pruning stale rows when the incoming file covers at least 80% of
+ * the profiles currently stored for the legislature, guarding against truncated files.
+ */
+export function shouldPruneStaleProfiles(incomingCount: number, existingCount: number): boolean {
+  if (incomingCount <= 0) return false;
+  if (existingCount <= 0) return true;
+  return incomingCount >= existingCount * MIN_PRUNE_RATIO;
+}
+
 export interface TransformInterestsResult {
   matchedDeputies: number;
   unmatchedDeputies: number;
   profilesUpserted: number;
   positionsUpserted: number;
   organsUpserted: number;
+  pruned: boolean;
   failed: number;
 }
 
@@ -516,6 +538,7 @@ export async function syncDeputyInterestsWithDb(
       profilesUpserted: 0,
       positionsUpserted: 0,
       organsUpserted: 0,
+      pruned: false,
       failed: 0,
     };
   }
@@ -532,9 +555,16 @@ export async function syncDeputyInterestsWithDb(
       profilesUpserted: 0,
       positionsUpserted: 0,
       organsUpserted: 0,
+      pruned: false,
       failed: 0,
     };
   }
+
+  // Count currently stored profiles BEFORE upserting so we can guard pruning against truncated files.
+  const { count: existingProfileCount, error: countError } = await db
+    .from('deputy_declared_profiles')
+    .select('id', { count: 'exact', head: true })
+    .eq('legislature', legislature);
 
   const profileResult = await upsertInBatches(
     db,
@@ -562,21 +592,35 @@ export async function syncDeputyInterestsWithDb(
 
   const totalFailed = profileResult.failed + positionResult.failed + organResult.failed;
 
-  // Prune stale items AND deputies who left the source file, strictly when all upserts succeeded.
+  // Prune stale items AND deputies who left the source file, strictly when all upserts succeeded
+  // AND the incoming file has at least 80% of the profiles currently stored for the legislature.
   const syncedAt = transformed.profiles[0]?.synced_at;
+  let pruned = false;
+
   if (syncedAt && totalFailed === 0) {
-    for (const table of [
-      'deputy_declared_positions',
-      'deputy_parliamentary_organs',
-      'deputy_declared_profiles',
-    ] as const) {
-      const { error } = await db
-        .from(table)
-        .delete()
-        .eq('legislature', legislature)
-        .lt('synced_at', syncedAt);
-      if (error) {
-        console.warn(`  ⚠️ Failed to prune stale ${table}:`, error.message);
+    if (countError || existingProfileCount === null) {
+      console.warn(
+        `  ⚠️ Skipping stale pruning for registo_biografico: could not count stored profiles (${countError?.message ?? 'no count'})`
+      );
+    } else if (!shouldPruneStaleProfiles(transformed.profiles.length, existingProfileCount)) {
+      console.warn(
+        `  ⚠️ Skipping stale pruning for registo_biografico: incoming file has ${transformed.profiles.length} profiles (< 80% of ${existingProfileCount} stored for legislature ${legislature})`
+      );
+    } else {
+      pruned = true;
+      for (const table of [
+        'deputy_declared_positions',
+        'deputy_parliamentary_organs',
+        'deputy_declared_profiles',
+      ] as const) {
+        const { error } = await db
+          .from(table)
+          .delete()
+          .eq('legislature', legislature)
+          .lt('synced_at', syncedAt);
+        if (error) {
+          console.warn(`  ⚠️ Failed to prune stale ${table}:`, error.message);
+        }
       }
     }
   }
@@ -587,6 +631,7 @@ export async function syncDeputyInterestsWithDb(
     profilesUpserted: profileResult.upserted,
     positionsUpserted: positionResult.upserted,
     organsUpserted: organResult.upserted,
+    pruned,
     failed: totalFailed,
   };
 }
