@@ -234,8 +234,8 @@ const InitiativeDetails: React.FC = () => {
                         {diploma.is_published_dr && diploma.published_at
                           ? `Publicado em Diário da República a ${formatDate(diploma.published_at)}`
                           : diploma.dar_published_at
-                            ? `Ainda não publicado em DR (DAR a ${formatDate(diploma.dar_published_at)})`
-                            : 'Ainda não publicado em Diário da República'}
+                            ? `Sem publicação em Diário da República registada (DAR a ${formatDate(diploma.dar_published_at)})`
+                            : 'Sem publicação em Diário da República registada'}
                       </p>
                     </li>
                   ))}

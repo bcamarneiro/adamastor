@@ -4,6 +4,7 @@ import {
   computeTimelineMetrics,
   type DiplomaTimelineData,
   diplomaPath,
+  filterRelevantVotes,
   formatDaysLabel,
   formatDiplomaRef,
   formatDurationDays,
@@ -11,10 +12,44 @@ import {
   isMissingRelationError,
 } from './diplomas';
 
+const BASE_DIPLOMA: DiplomaTimelineData['diploma'] = {
+  external_id: '125303',
+  type: 'Lei',
+  type_code: 'L',
+  number: '5-A',
+  civil_year: 2026,
+  session: 1,
+  legislature: 17,
+  title: 'Lei de transparência',
+  text_url: 'https://app.parlamento.pt/doc.pdf',
+  observations: null,
+  is_published_dr: true,
+  published_at: '2026-01-28',
+  dr_number: '19',
+  dr_type: 'DR I série',
+  dr_url: 'http://data.dre.pt/eli/diario/1/19/2026/0/pt/html',
+  dar_published_at: '2026-01-08',
+  dar_number: '122',
+  dar_url: 'https://debates.parlamento.pt/dar',
+  decree_external_id: '125270',
+  decree_number: '34',
+  decree_year: 2026,
+  activity_date: '2026-01-28',
+  superseded_by_external_id: null,
+  publications: [],
+  diploma_initiatives: [],
+};
+
 describe('diplomas helpers', () => {
-  it('formats diploma references cleanly with or without number and year', () => {
-    expect(formatDiplomaRef({ type: 'Lei', number: '63', civil_year: 2026 })).toBe(
-      'Lei n.º 63/2026'
+  it('formats official diploma references including Numero2 suffixes', () => {
+    expect(formatDiplomaRef({ type: 'Lei', number: '73-A', civil_year: 2025 })).toBe(
+      'Lei n.º 73-A/2025'
+    );
+    expect(formatDiplomaRef({ type: 'Lei', number: '19-B', civil_year: 2026 })).toBe(
+      'Lei n.º 19-B/2026'
+    );
+    expect(formatDiplomaRef({ type: 'Deliberação', number: '4-PL', civil_year: 2025 })).toBe(
+      'Deliberação n.º 4-PL/2025'
     );
     expect(
       formatDiplomaRef({
@@ -75,34 +110,9 @@ describe('diplomas helpers', () => {
 
   it('computes timeline milestones and step durations from originating initiatives and votes', () => {
     const timeline: DiplomaTimelineData = {
-      diploma: {
-        external_id: '125303',
-        type: 'Lei',
-        type_code: 'L',
-        number: '5',
-        civil_year: 2026,
-        session: 1,
-        legislature: 17,
-        title: 'Lei de transparência',
-        text_url: 'https://app.parlamento.pt/doc.pdf',
-        observations: null,
-        is_published_dr: true,
-        published_at: '2026-01-28',
-        dr_number: '19',
-        dr_type: 'DR I série',
-        dr_url: 'http://data.dre.pt/eli/diario/1/19/2026/0/pt/html',
-        dar_published_at: '2026-01-08',
-        dar_number: '122',
-        dar_url: 'https://debates.parlamento.pt/dar',
-        decree_external_id: '125270',
-        decree_number: '34',
-        decree_year: 2026,
-        activity_date: '2026-01-28',
-        superseded_by_external_id: null,
-        publications: [],
-        diploma_initiatives: [],
-      },
+      diploma: BASE_DIPLOMA,
       supersededBy: null,
+      lastSyncedAt: '2026-12-29T07:00:00.000Z',
       initiatives: [
         {
           id: 'ini-uuid-1',
@@ -163,27 +173,109 @@ describe('diplomas helpers', () => {
     const metrics = computeTimelineMetrics(timeline);
     expect(metrics.submittedAt).toBe('2025-07-01');
     expect(metrics.finalVoteAt).toBe('2025-12-19');
-    expect(metrics.approvedAt).toBe('2026-01-08');
+    expect(metrics.darPublishedAt).toBe('2026-01-08');
     expect(metrics.publishedAt).toBe('2026-01-28');
     expect(metrics.daysSubmittedToVote).toBe(171);
-    expect(metrics.daysVoteToApproved).toBe(20);
-    expect(metrics.daysApprovedToPublished).toBe(20);
+    expect(metrics.daysVoteToDar).toBe(20);
+    expect(metrics.daysDarToDr).toBe(20);
+    expect(metrics.darAfterDr).toBe(false);
     expect(metrics.daysVoteToPublished).toBe(40);
+  });
+
+  it('bounds votes of an earlier/superseded or unpublished Decreto by its own DAR date', () => {
+    const supersededDecree: DiplomaTimelineData = {
+      diploma: {
+        ...BASE_DIPLOMA,
+        external_id: '105163',
+        type: 'Decreto da Assembleia da República',
+        type_code: 'D',
+        number: '17',
+        civil_year: 2025,
+        is_published_dr: false,
+        published_at: null,
+        dar_published_at: '2025-11-05',
+        superseded_by_external_id: '135585',
+      },
+      supersededBy: null,
+      lastSyncedAt: null,
+      initiatives: [
+        {
+          id: 'ini-315160',
+          external_id: '315160',
+          title: 'Proposta de Lei da Nacionalidade',
+          number: '1',
+          type: 'Proposta de Lei',
+          status: 'Lei',
+          submitted_at: '2025-06-20',
+        },
+      ],
+      votes: [
+        {
+          external_id: 'v-2025',
+          initiative_id: 'ini-315160',
+          session_number: 25,
+          voted_at: '2025-10-28',
+          result: 'approved',
+          is_unanimous: false,
+          parties_favor: ['PSD', 'CH'],
+          parties_against: ['PS'],
+          parties_abstain: [],
+        },
+        // Later 2026 re-vote after Constitutional Court review — must NOT count for Decreto 17/2025
+        {
+          external_id: 'v-2026-revote',
+          initiative_id: 'ini-315160',
+          session_number: 72,
+          voted_at: '2026-03-31',
+          result: 'approved',
+          is_unanimous: false,
+          parties_favor: ['PSD', 'CH'],
+          parties_against: ['PS'],
+          parties_abstain: [],
+        },
+      ],
+    };
+
+    const relevant = filterRelevantVotes(supersededDecree);
+    expect(relevant.map((v) => v.external_id)).toEqual(['v-2025']);
+
+    const metrics = computeTimelineMetrics(supersededDecree);
+    expect(metrics.finalVoteAt).toBe('2025-10-28');
+    expect(metrics.daysVoteToDar).toBe(8);
+  });
+
+  it('flags darAfterDr and returns null daysDarToDr when DAR date is after DR date', () => {
+    const rar172: DiplomaTimelineData = {
+      diploma: {
+        ...BASE_DIPLOMA,
+        external_id: '105161',
+        type: 'Resolução da Assembleia da República',
+        type_code: 'A',
+        number: '172',
+        civil_year: 2025,
+        is_published_dr: true,
+        published_at: '2025-11-04',
+        dar_published_at: '2025-11-05',
+      },
+      supersededBy: null,
+      lastSyncedAt: null,
+      initiatives: [],
+      votes: [],
+    };
+
+    const metrics = computeTimelineMetrics(rar172);
+    expect(metrics.darAfterDr).toBe(true);
+    expect(metrics.daysDarToDr).toBeNull();
   });
 
   it('returns null durations when dates are missing (sem dados)', () => {
     const timeline: DiplomaTimelineData = {
       diploma: {
+        ...BASE_DIPLOMA,
         external_id: '125331',
         type: 'Resolução',
         type_code: 'R',
         number: null,
-        civil_year: 2026,
-        session: 1,
-        legislature: 17,
-        title: 'Resolução sem publicação',
-        text_url: null,
-        observations: null,
         is_published_dr: false,
         published_at: null,
         dr_number: null,
@@ -196,11 +288,9 @@ describe('diplomas helpers', () => {
         decree_number: null,
         decree_year: null,
         activity_date: null,
-        superseded_by_external_id: null,
-        publications: [],
-        diploma_initiatives: [],
       },
       supersededBy: null,
+      lastSyncedAt: null,
       initiatives: [],
       votes: [],
     };
@@ -208,8 +298,9 @@ describe('diplomas helpers', () => {
     const metrics = computeTimelineMetrics(timeline);
     expect(metrics.submittedAt).toBeNull();
     expect(metrics.finalVoteAt).toBeNull();
-    expect(metrics.approvedAt).toBeNull();
+    expect(metrics.darPublishedAt).toBeNull();
     expect(metrics.publishedAt).toBeNull();
+    expect(metrics.darAfterDr).toBe(false);
     expect(metrics.daysVoteToPublished).toBeNull();
   });
 });

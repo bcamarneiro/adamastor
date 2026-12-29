@@ -38,8 +38,8 @@ export interface DiplomaSummary {
   total_raw: number;
   superseded_count: number;
   published_dr_count: number;
+  /** Canonical DR-eligible acts (excludes internal DAR-only Deliberações) without DR publication. */
   not_published_dr_count: number;
-  pending_dr_count: number;
   deliberacoes_count: number;
   by_type: DiplomaTypeCount[];
   available_years: number[];
@@ -52,6 +52,7 @@ export interface DiplomaListItem {
   external_id: string;
   type: string;
   type_code: string | null;
+  /** Official diploma number including any Numero2 suffix (e.g. "73-A", "19-B", "4-PL"). */
   number: string | null;
   civil_year: number | null;
   session: number | null;
@@ -124,16 +125,19 @@ export interface DiplomaTimelineData {
   supersededBy: DiplomaBrief | null;
   initiatives: DiplomaRelatedInitiative[];
   votes: DiplomaRelatedVote[];
+  lastSyncedAt: string | null;
 }
 
 export interface TimelineMetrics {
   submittedAt: string | null;
   finalVoteAt: string | null;
-  approvedAt: string | null;
+  darPublishedAt: string | null;
   publishedAt: string | null;
   daysSubmittedToVote: number | null;
-  daysVoteToApproved: number | null;
-  daysApprovedToPublished: number | null;
+  daysVoteToDar: number | null;
+  daysDarToDr: number | null;
+  /** True when the official DAR publication date falls after the DR publication date. */
+  darAfterDr: boolean;
   daysVoteToPublished: number | null;
 }
 
@@ -243,6 +247,26 @@ export function isMissingRelationError(error: unknown): boolean {
   return false;
 }
 
+/**
+ * Upper date bound for votes belonging to this diploma.
+ * For DR-published acts we bound by the DR publication date; for superseded or
+ * unpublished parliamentary acts (e.g. an earlier Decreto before a veto re-vote)
+ * we bound by that diploma's own DAR date so later re-votes are excluded.
+ */
+export function voteCutoffDateForDiploma(diploma: DiplomaDetail): string | null {
+  if (diploma.is_published_dr && diploma.published_at) {
+    return diploma.published_at;
+  }
+  return diploma.dar_published_at ?? null;
+}
+
+/** Returns only the votes dated on or before this diploma's applicable cutoff date. */
+export function filterRelevantVotes(data: DiplomaTimelineData): DiplomaRelatedVote[] {
+  const cutoff = voteCutoffDateForDiploma(data.diploma);
+  if (!cutoff) return data.votes;
+  return data.votes.filter((v) => Boolean(v.voted_at) && v.voted_at <= cutoff);
+}
+
 /** Computes the key milestone dates and inter-step durations for a diploma timeline. */
 export function computeTimelineMetrics(data: DiplomaTimelineData): TimelineMetrics {
   const submittedDates = data.initiatives
@@ -252,16 +276,12 @@ export function computeTimelineMetrics(data: DiplomaTimelineData): TimelineMetri
   const submittedAt = submittedDates[0] ?? null;
 
   const publishedAt = data.diploma.is_published_dr ? data.diploma.published_at : null;
-  const approvedAt = data.diploma.dar_published_at ?? null;
+  const darPublishedAt = data.diploma.dar_published_at ?? null;
+  const darAfterDr = Boolean(darPublishedAt && publishedAt && darPublishedAt > publishedAt);
 
-  // Final approved plenary vote (on or before DR publication when published)
-  const approvedVotes = data.votes
-    .filter(
-      (v) =>
-        v.result === 'approved' &&
-        Boolean(v.voted_at) &&
-        (!publishedAt || v.voted_at <= publishedAt)
-    )
+  const relevantVotes = filterRelevantVotes(data);
+  const approvedVotes = relevantVotes
+    .filter((v) => v.result === 'approved' && Boolean(v.voted_at))
     .map((v) => v.voted_at)
     .sort();
   const finalVoteAt = approvedVotes[approvedVotes.length - 1] ?? null;
@@ -269,11 +289,12 @@ export function computeTimelineMetrics(data: DiplomaTimelineData): TimelineMetri
   return {
     submittedAt,
     finalVoteAt,
-    approvedAt,
+    darPublishedAt,
     publishedAt,
     daysSubmittedToVote: calendarDaysBetween(submittedAt, finalVoteAt),
-    daysVoteToApproved: calendarDaysBetween(finalVoteAt, approvedAt),
-    daysApprovedToPublished: calendarDaysBetween(approvedAt, publishedAt),
+    daysVoteToDar: calendarDaysBetween(finalVoteAt, darPublishedAt),
+    daysDarToDr: darAfterDr ? null : calendarDaysBetween(darPublishedAt, publishedAt),
+    darAfterDr,
     daysVoteToPublished: calendarDaysBetween(finalVoteAt, publishedAt),
   };
 }

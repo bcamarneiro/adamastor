@@ -77,7 +77,10 @@ export async function fetchDiplomasPage(
 
   if (filters.type) query = query.eq('type', filters.type);
   if (filters.status === 'published') query = query.eq('is_published_dr', true);
-  if (filters.status === 'unpublished') query = query.eq('is_published_dr', false);
+  if (filters.status === 'unpublished') {
+    // Deliberações are internal DAR-only acts and never go to Diário da República.
+    query = query.eq('is_published_dr', false).neq('type', 'Deliberação');
+  }
   if (filters.year) query = query.eq('civil_year', filters.year);
   const search = filters.search?.trim();
   if (search) query = query.filter('title', 'imatch', accentInsensitivePattern(search));
@@ -140,11 +143,12 @@ export async function fetchDiplomaDetail(externalId: string): Promise<DiplomaTim
 
   let supersededBy: DiplomaBrief | null = null;
   if (diploma.superseded_by_external_id) {
-    const { data: target } = await supabase
+    const { data: target, error: targetError } = await supabase
       .from('diplomas')
       .select(DIPLOMA_BRIEF_COLUMNS)
       .eq('external_id', diploma.superseded_by_external_id)
       .maybeSingle();
+    if (targetError) throw targetError;
     supersededBy = (target as unknown as DiplomaBrief | null) ?? null;
   }
 
@@ -161,24 +165,34 @@ export async function fetchDiplomaDetail(externalId: string): Promise<DiplomaTim
       .select('id, external_id, title, number, type, status, submitted_at')
       .in('external_id', initiativeExternalIds);
 
-    if (!iniError && iniRows) {
-      initiatives = iniRows as unknown as DiplomaRelatedInitiative[];
-      const iniIds = initiatives.map((i) => i.id).filter(Boolean);
+    if (iniError) throw iniError;
 
-      if (iniIds.length > 0) {
-        const { data: voteRows, error: voteError } = await supabase
-          .from('party_votes')
-          .select(
-            'external_id, initiative_id, session_number, voted_at, result, is_unanimous, parties_favor, parties_against, parties_abstain'
-          )
-          .in('initiative_id', iniIds)
-          .order('voted_at', { ascending: true });
+    initiatives = (iniRows ?? []) as unknown as DiplomaRelatedInitiative[];
+    const iniIds = initiatives.map((i) => i.id).filter(Boolean);
 
-        if (!voteError && voteRows) {
-          votes = voteRows as unknown as DiplomaRelatedVote[];
-        }
-      }
+    if (iniIds.length > 0) {
+      const { data: voteRows, error: voteError } = await supabase
+        .from('party_votes')
+        .select(
+          'external_id, initiative_id, session_number, voted_at, result, is_unanimous, parties_favor, parties_against, parties_abstain'
+        )
+        .in('initiative_id', iniIds)
+        .order('voted_at', { ascending: true });
+
+      if (voteError) throw voteError;
+
+      votes = (voteRows ?? []) as unknown as DiplomaRelatedVote[];
     }
+  }
+
+  let lastSyncedAt: string | null = null;
+  const { data: syncRow, error: syncError } = await supabase
+    .from('sync_state')
+    .select('last_synced_at')
+    .eq('dataset', 'diplomas')
+    .maybeSingle();
+  if (!syncError && syncRow) {
+    lastSyncedAt = (syncRow as { last_synced_at: string | null }).last_synced_at ?? null;
   }
 
   return {
@@ -186,6 +200,7 @@ export async function fetchDiplomaDetail(externalId: string): Promise<DiplomaTim
     supersededBy,
     initiatives,
     votes,
+    lastSyncedAt,
   };
 }
 
@@ -196,6 +211,7 @@ export function useDiplomaDetail(externalId: string | null | undefined) {
     queryKey: ['diploma-detail', id],
     queryFn: () => fetchDiplomaDetail(id as string),
     enabled: id !== null,
+    retry: 1,
     staleTime: 1000 * 60 * 30,
   });
 }
@@ -248,10 +264,11 @@ export async function fetchDiplomasByInitiative(
   // returned above, fetch it so the reader lands on the published act without duplicates.
   const missingCanonicalIds = [...unresolvedSupersededIds].filter((id) => !byExternalId.has(id));
   if (missingCanonicalIds.length > 0) {
-    const { data: targets } = await supabase
+    const { data: targets, error: targetError } = await supabase
       .from('diplomas')
       .select(DIPLOMA_BRIEF_COLUMNS)
       .in('external_id', missingCanonicalIds);
+    if (targetError) throw targetError;
     for (const target of (targets ?? []) as unknown as DiplomaBrief[]) {
       byExternalId.set(target.external_id, target);
     }

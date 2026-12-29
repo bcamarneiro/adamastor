@@ -59,8 +59,7 @@ const SAMPLE_SUMMARY: DiplomaSummary = {
   total_raw: 1074,
   superseded_count: 518,
   published_dr_count: 515,
-  not_published_dr_count: 41,
-  pending_dr_count: 7,
+  not_published_dr_count: 7,
   deliberacoes_count: 34,
   by_type: [
     { type: 'Resolução da Assembleia da República', count: 398, published_dr: 398 },
@@ -80,7 +79,7 @@ const SAMPLE_ITEM: DiplomaListItem = {
   external_id: '125303',
   type: 'Lei',
   type_code: 'L',
-  number: '5',
+  number: '5-A',
   civil_year: 2026,
   session: 1,
   legislature: 17,
@@ -123,15 +122,17 @@ describe('DiplomasPage', () => {
     mockList.refetch = vi.fn();
   });
 
-  it('renders facts block, counting rules, official links, and no score language', () => {
+  it('renders facts block (7 without DR excluding 34 Deliberações), official numbers, counting rules, and no score language', () => {
     const { container } = renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Do voto à lei' })).toBeInTheDocument();
     expect(screen.getByTestId('diplomas-total')).toHaveTextContent('556');
     expect(screen.getByTestId('diplomas-published-dr')).toHaveTextContent('515');
-    expect(screen.getByTestId('diplomas-not-published-dr')).toHaveTextContent('41');
+    expect(screen.getByTestId('diplomas-not-published-dr')).toHaveTextContent('7');
     expect(screen.getByTestId('diplomas-median-days')).toHaveTextContent('24 dias');
     expect(screen.getByText(/Calculada em 280 diplomas/)).toBeInTheDocument();
+    expect(screen.getByText(/Exclui 34 deliberações internas/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/aguardam promulgação/i);
 
     // Official source and counting rules
     expect(screen.getByRole('heading', { name: 'Como contamos' })).toBeInTheDocument();
@@ -142,7 +143,8 @@ describe('DiplomasPage', () => {
       'https://www.parlamento.pt/Cidadania/Paginas/DADiplomasAprovados.aspx'
     );
 
-    // Row links
+    // Row legal number includes Numero2 suffix
+    expect(screen.getByText('Lei n.º 5-A/2026')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Registo de Transparência da Representação de Interesses' })
     ).toHaveAttribute('href', '/diplomas/125303');
@@ -193,7 +195,7 @@ describe('DiplomasPage', () => {
     fireEvent.click(leiButton);
     expect(leiButton).toHaveAttribute('aria-pressed', 'true');
 
-    const unpublishedButton = screen.getByRole('button', { name: 'Ainda não publicados em DR' });
+    const unpublishedButton = screen.getByRole('button', { name: 'Sem publicação em DR' });
     fireEvent.click(unpublishedButton);
     expect(unpublishedButton).toHaveAttribute('aria-pressed', 'true');
   });

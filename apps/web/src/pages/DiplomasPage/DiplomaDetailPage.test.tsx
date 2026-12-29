@@ -36,7 +36,7 @@ const FULL_TIMELINE: DiplomaTimelineData = {
     external_id: '125303',
     type: 'Lei',
     type_code: 'L',
-    number: '5',
+    number: '5-A',
     civil_year: 2026,
     session: 1,
     legislature: 17,
@@ -79,6 +79,7 @@ const FULL_TIMELINE: DiplomaTimelineData = {
     ],
   },
   supersededBy: null,
+  lastSyncedAt: '2026-12-29T07:00:00.000Z',
   initiatives: [
     {
       id: 'ini-uuid-1',
@@ -123,7 +124,7 @@ describe('DiplomaDetailPage', () => {
     mockDetail.refetch = vi.fn();
   });
 
-  it('renders the 4-step timeline with links to initiative, vote, DAR, and DR', () => {
+  it('renders the 4-step timeline with DAR wording, sync date, official source, and links', () => {
     const { container } = renderPage();
 
     expect(
@@ -133,22 +134,97 @@ describe('DiplomaDetailPage', () => {
       })
     ).toBeInTheDocument();
 
+    expect(
+      screen.getByRole('heading', { name: 'Publicação no Diário da Assembleia da República' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('20 dias entre a votação final e o DAR')).toBeInTheDocument();
+    expect(screen.getByText('40 dias desde a votação final')).toBeInTheDocument();
+    expect(screen.getByText('Decreto da Assembleia da República n.º 34/2026')).toBeInTheDocument();
+    expect(screen.getAllByText(/29 de dezembro de 2026/).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByRole('link', { name: 'Diplomas Aprovados no parlamento.pt' }).length
+    ).toBeGreaterThanOrEqual(1);
+
     expect(screen.getByRole('link', { name: 'Projeto de Lei de transparência' })).toHaveAttribute(
       'href',
       '/initiatives/315165/details'
     );
-    expect(screen.getByRole('link', { name: /19\/12\/2025 — Aprovado/ })).toHaveAttribute(
-      'href',
-      '/votacoes/V-9001'
-    );
-    expect(screen.getByText('40 dias desde a votação final')).toBeInTheDocument();
-    expect(screen.getByText('Decreto da Assembleia da República n.º 34/2026')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '19/12/2025 — Aprovado (reunião n.º 40)' })
+    ).toHaveAttribute('href', '/votacoes/V-9001');
     expect(screen.getByRole('link', { name: 'Ver no Diário da Assembleia' })).toHaveAttribute(
       'href',
       'https://debates.parlamento.pt/dar/122'
     );
 
+    expect(container.textContent).not.toMatch(/em Parlamento/i);
     expectNoScoreLanguage(container.textContent);
+  });
+
+  it('gives distinct accessible link names when multiple votes share date and result (WCAG 2.4.4)', () => {
+    mockDetail.data = {
+      ...FULL_TIMELINE,
+      votes: [
+        {
+          external_id: 'V-9001',
+          initiative_id: 'ini-uuid-1',
+          session_number: 40,
+          voted_at: '2025-12-19',
+          result: 'approved',
+          is_unanimous: false,
+          parties_favor: ['PSD', 'PS'],
+          parties_against: [],
+          parties_abstain: [],
+        },
+        {
+          external_id: 'V-9002',
+          initiative_id: 'ini-uuid-1',
+          session_number: 40,
+          voted_at: '2025-12-19',
+          result: 'approved',
+          is_unanimous: false,
+          parties_favor: ['PSD', 'PS'],
+          parties_against: [],
+          parties_abstain: [],
+        },
+      ],
+    };
+
+    renderPage();
+
+    const first = screen.getByRole('link', {
+      name: '1.ª votação — 19/12/2025 — Aprovado (reunião n.º 40)',
+    });
+    const second = screen.getByRole('link', {
+      name: '2.ª votação — 19/12/2025 — Aprovado (reunião n.º 40)',
+    });
+    expect(first).toHaveAttribute('href', '/votacoes/V-9001');
+    expect(second).toHaveAttribute('href', '/votacoes/V-9002');
+  });
+
+  it('shows «sem dados» with an explicit note when DAR date is after DR date (never negative)', () => {
+    mockDetail.data = {
+      ...FULL_TIMELINE,
+      diploma: {
+        ...FULL_TIMELINE.diploma,
+        external_id: '105161',
+        type: 'Resolução da Assembleia da República',
+        type_code: 'A',
+        number: '172',
+        civil_year: 2025,
+        published_at: '2025-11-04',
+        dar_published_at: '2025-11-05',
+      },
+      votes: [],
+    };
+
+    renderPage('/diplomas/105161');
+
+    expect(
+      screen.getByText(
+        'Intervalo DAR → DR: sem dados (o DAR foi publicado após o Diário da República)'
+      )
+    ).toBeInTheDocument();
   });
 
   it('shows «sem dados» for missing timeline steps on an unpublished diploma', () => {
@@ -174,6 +250,7 @@ describe('DiplomaDetailPage', () => {
         diploma_initiatives: [],
       },
       supersededBy: null,
+      lastSyncedAt: null,
       initiatives: [],
       votes: [],
     };
@@ -181,10 +258,10 @@ describe('DiplomaDetailPage', () => {
     renderPage('/diplomas/125331');
 
     expect(screen.getAllByText(/sem dados/i).length).toBeGreaterThanOrEqual(4);
-    expect(screen.getByText(/Ainda não publicado em Diário da República/)).toBeInTheDocument();
+    expect(screen.getByText(/Sem publicação em Diário da República registada/)).toBeInTheDocument();
   });
 
-  it('links to the superseding Law when viewing an earlier Decreto record', () => {
+  it('links to the superseding Law and excludes later re-votes on an earlier Decreto', () => {
     mockDetail.data = {
       ...FULL_TIMELINE,
       diploma: {
@@ -195,26 +272,42 @@ describe('DiplomaDetailPage', () => {
         number: '34',
         is_published_dr: false,
         published_at: null,
+        dar_published_at: '2026-01-08',
         superseded_by_external_id: '125303',
       },
       supersededBy: {
         external_id: '125303',
         type: 'Lei',
-        number: '5',
+        number: '5-A',
         civil_year: 2026,
         title: 'Registo de Transparência da Representação de Interesses',
         is_published_dr: true,
         published_at: '2026-01-28',
         dar_published_at: '2026-01-08',
       },
+      votes: [
+        ...FULL_TIMELINE.votes,
+        {
+          external_id: 'V-LATER',
+          initiative_id: 'ini-uuid-1',
+          session_number: 80,
+          voted_at: '2026-03-15',
+          result: 'approved',
+          is_unanimous: false,
+          parties_favor: ['PSD'],
+          parties_against: [],
+          parties_abstain: [],
+        },
+      ],
     };
 
     renderPage('/diplomas/125270');
 
-    expect(screen.getByRole('link', { name: 'Lei n.º 5/2026' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Lei n.º 5-A/2026' })).toHaveAttribute(
       'href',
       '/diplomas/125303'
     );
+    expect(screen.queryByRole('link', { name: /15\/03\/2026/ })).not.toBeInTheDocument();
   });
 
   it('renders 404 when diploma is not found and error state with retry on failure', () => {

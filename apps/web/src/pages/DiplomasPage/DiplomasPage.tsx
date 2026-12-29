@@ -36,7 +36,7 @@ function Choice({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'type-narrow min-h-11 border-2 border-neutral-12 px-3 font-semibold text-left',
+        'type-narrow min-h-11 border-2 border-neutral-12 px-3 text-left font-semibold',
         active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
       )}
     >
@@ -52,7 +52,7 @@ const PUBLICATION_STATES: {
 }[] = [
   { value: null, param: '', label: 'Todos' },
   { value: 'published', param: 'publicado', label: 'Publicados em DR' },
-  { value: 'unpublished', param: 'por-publicar', label: 'Ainda não publicados em DR' },
+  { value: 'unpublished', param: 'por-publicar', label: 'Sem publicação em DR' },
 ];
 
 function publicationLine(diploma: DiplomaListItem): string {
@@ -67,12 +67,12 @@ function publicationLine(diploma: DiplomaListItem): string {
     if (diploma.dar_published_at) {
       return `Publicado em DAR II série A a ${formatDate(diploma.dar_published_at)} (decisão interna, não vai a DR)`;
     }
-    return 'Decisão interna — ainda sem publicação em DAR registada';
+    return 'Decisão interna — sem publicação em DAR registada';
   }
   if (diploma.dar_published_at) {
-    return `Ainda não publicado em DR (DAR II série A a ${formatDate(diploma.dar_published_at)})`;
+    return `Sem publicação em Diário da República registada (DAR II série A a ${formatDate(diploma.dar_published_at)})`;
   }
-  return 'Ainda não publicado em Diário da República — data: sem dados';
+  return 'Sem publicação em Diário da República registada — data: sem dados';
 }
 
 function formatFactNumber(value: number | null | undefined, hasData: boolean): string {
@@ -174,8 +174,10 @@ export function DiplomasPage() {
             note={
               <>
                 Âmbito: atos distintos aprovados na {CURRENT_LEGISLATURE_LABEL} (sem duplicar
-                decretos ou resoluções já publicados em Diário da República). Dados atualizados a{' '}
-                {syncDateLabel}. Fonte:{' '}
+                decretos ou resoluções já publicados em Diário da República). As deliberações são
+                decisões internas publicadas apenas no Diário da Assembleia da República, pelo que
+                não entram na contagem nem no filtro de atos sem publicação em Diário da República.
+                Dados atualizados a {syncDateLabel}. Fonte:{' '}
                 <a
                   href={DIPLOMAS_OPEN_DATA_URL}
                   target="_blank"
@@ -225,7 +227,7 @@ export function DiplomasPage() {
 
                   <div className="min-w-0">
                     <dt className="text-neutral-10 text-sm">
-                      Ainda não publicados em Diário da República
+                      Sem publicação em Diário da República registada
                     </dt>
                     <dd
                       data-testid="diplomas-not-published-dr"
@@ -235,9 +237,9 @@ export function DiplomasPage() {
                     </dd>
                     {hasSummaryData && summary ? (
                       <dd className="mt-1 text-neutral-10 text-sm">
-                        {summary.pending_dr_count.toLocaleString('pt-PT')} aguardam promulgação ou
-                        publicação em DR; {summary.deliberacoes_count.toLocaleString('pt-PT')} são
-                        deliberações internas (publicadas apenas em DAR).
+                        Decretos da AR e resoluções sem publicação em DR registada. Exclui{' '}
+                        {summary.deliberacoes_count.toLocaleString('pt-PT')} deliberações internas
+                        (publicadas apenas em DAR).
                       </dd>
                     ) : (
                       <dd className="mt-1 text-neutral-10 text-sm">Sem dados disponíveis.</dd>
@@ -303,7 +305,7 @@ export function DiplomasPage() {
           {/* Filtered paginated list */}
           <Section
             title="Lista de diplomas"
-            note="Cada linha mostra o ato no seu estado mais recente e liga ao texto oficial e à publicação."
+            note="Cada linha mostra o ato no seu estado mais recente e liga ao texto oficial e à publicação. O filtro «Sem publicação em DR» exclui deliberações internas."
           >
             <div className="mb-8 space-y-5">
               <div className="max-w-xl">
@@ -525,23 +527,24 @@ export function DiplomasPage() {
                 Para <strong>não contar duas vezes o mesmo ato</strong>, contamos cada diploma no
                 seu estado mais recente: quando um decreto já foi promulgado e publicado como lei
                 (ou uma resolução já foi publicada em Diário da República), contamos apenas o
-                diploma publicado e preservamos a data e o número do decreto de origem no respetivo
-                percurso. Quando um decreto é reaprovado após veto ou fiscalização constitucional,
-                contamos apenas a versão mais recente.
+                diploma publicado e preservamos a data de publicação no Diário da Assembleia da
+                República e o número do decreto de origem no respetivo percurso. Quando um decreto é
+                reaprovado após veto ou fiscalização constitucional, contamos apenas a versão mais
+                recente.
               </p>
               <p>
                 As <em>Deliberações</em> são decisões internas da Assembleia da República publicadas
                 no Diário da Assembleia da República e não seguem para o Diário da República; por
-                isso aparecem nos totais de diplomas aprovados mas fora dos publicados em Diário da
-                República.
+                isso entram no total de diplomas aprovados, mas ficam de fora da contagem e do
+                filtro de diplomas sem publicação em Diário da República.
               </p>
               <p>
                 A <strong>mediana da votação final à publicação em Diário da República</strong>{' '}
                 calcula o número de dias entre a última votação aprovada em plenário das iniciativas
                 de origem (registada nas nossas votações por grupo parlamentar) e a primeira data de
-                publicação em Diário da República. Diplomas sem votação final registada ou ainda não
-                publicados ficam de fora do cálculo; se não houver dados suficientes, mostramos «sem
-                dados».
+                publicação em Diário da República. Diplomas sem votação final registada ou sem
+                publicação em Diário da República ficam de fora do cálculo; se não houver dados
+                suficientes, mostramos «sem dados».
               </p>
               <p>
                 Fonte oficial:{' '}
