@@ -193,6 +193,10 @@ interface MockOptions {
 }
 
 async function mockAgendaBackend(page: Page, options: MockOptions = {}) {
+  // The static e2e server answers Vercel's script URLs with index.html.
+  await page.route('**/_vercel/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
+  );
   const allEvents = options.events ?? buildMockAgenda();
   const now = new Date();
   const staleFileChangedAt = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString();

@@ -429,6 +429,19 @@ test.describe('Perguntas ao Governo (/perguntas)', () => {
   }) => {
     const apiErrors = trackApiErrors(page);
     await mockCommonRoutes(page);
+    // This page also reads the biographical register; the mocked id is not a real uuid.
+    await page.route(
+      /\/rest\/v1\/(deputy_declared_profiles|deputy_declared_positions|deputy_parliamentary_organs)\b/,
+      (route) => {
+        const single = route.request().headers().accept?.includes('vnd.pgrst.object');
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'content-range': '*/0' },
+          body: single ? 'null' : '[]',
+        });
+      }
+    );
     await page.route('**/rest/v1/deputy_details*', (route) =>
       route.fulfill({
         status: 200,

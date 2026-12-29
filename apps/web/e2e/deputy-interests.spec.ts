@@ -110,6 +110,10 @@ type MockMode =
   | 'partial-error';
 
 async function mockDeputyPageApi(page: Page, mode: MockMode = 'populated') {
+  // The static e2e server answers Vercel's script URLs with index.html.
+  await page.route('**/_vercel/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
+  );
   await page.route('**/rest/v1/deputy_details*', async (route) => {
     const accept = route.request().headers().accept ?? '';
     if (accept.includes('application/vnd.pgrst.object+json')) {
