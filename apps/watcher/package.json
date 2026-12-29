@@ -20,7 +20,7 @@
     "@types/sharp": "^0.32.0"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "shared": "workspace:*",
