@@ -1,5 +1,3 @@
-# Metodologia
-
 O Debaixo d'Olho mostra factos sobre a atividade de cada deputado, um de cada vez e com a fonte ao lado. Não dá notas, não soma os números num só valor e não ordena deputados do melhor para o pior.
 
 Esta página explica o que é cada indicador, de onde vem e o que não mede.

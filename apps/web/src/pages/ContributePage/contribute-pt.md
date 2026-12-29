@@ -1,5 +1,3 @@
-# Contribuir
-
 O Debaixo d'Olho é um projeto **open source** e a tua ajuda é bem-vinda! Há várias formas de contribuir, independentemente do teu nível técnico.
 
 ## Para Todos

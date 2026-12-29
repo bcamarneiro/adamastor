@@ -19,7 +19,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible
@@ -102,7 +102,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible
@@ -200,7 +200,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible

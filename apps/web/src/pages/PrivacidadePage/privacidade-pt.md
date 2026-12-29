@@ -1,5 +1,3 @@
-# Política de Privacidade
-
 **Última atualização:** 6 de fevereiro de 2025
 
 ---

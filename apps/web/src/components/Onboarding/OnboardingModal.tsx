@@ -1,42 +1,41 @@
-import { BarChart3, Users, X } from 'lucide-react';
-import { useState } from 'react';
+import { X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DebaixoDolhoLogo from '@/components/ui/Icons/DebaixoDolhoLogo';
 import { useOnboardingDismissed } from '@/hooks/useFirstVisit';
-import { cn } from '@/utils/cn';
 
-const ONBOARDING_STEPS = [
+const ONBOARDING_STEPS: { title: string; description: string; link?: string; cta?: string }[] = [
   {
-    id: 'welcome',
-    icon: null, // Will use logo
     title: "Bem-vindo ao Debaixo d'olho!",
     description:
       'Transparência parlamentar: acompanha o trabalho dos teus deputados, com dados oficiais do Parlamento.',
-    cta: 'Começar',
   },
   {
-    id: 'deputies',
-    icon: Users,
     title: 'Descobre o Teu Deputado',
     description: 'Insere o teu código postal e vê quem te representa na Assembleia da República.',
     link: '/report-card',
     cta: 'Ver Agora',
   },
   {
-    id: 'explore',
-    icon: BarChart3,
     title: 'Explora Mais',
     description: 'A lista de todos os deputados, os partidos e os distritos, lado a lado.',
-    cta: 'Explorar',
   },
 ];
 
 export function OnboardingModal() {
   const { isDismissed, isLoading, dismiss } = useOnboardingDismissed();
   const [currentStep, setCurrentStep] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const isOpen = !isLoading && !isDismissed;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (isOpen && dialog && !dialog.open) dialog.showModal();
+  }, [isOpen]);
 
   // Don't render while loading or if dismissed
-  if (isLoading || isDismissed) {
+  if (!isOpen) {
     return null;
   }
 
@@ -58,108 +57,62 @@ export function OnboardingModal() {
     }
   };
 
-  const handleSkip = () => {
-    dismiss();
-  };
-
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-12/50 backdrop-blur-sm p-4">
-      <div className="bg-neutral-1 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 fade-in duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-neutral-4">
-          <div className="flex items-center gap-2">
-            <DebaixoDolhoLogo size="sm" className="text-accent-9" />
-            <span className="font-medium text-neutral-12">Debaixo d'olho</span>
-          </div>
-          <button
-            onClick={handleSkip}
-            className="p-1 rounded-full hover:bg-neutral-3 transition-colors"
-            aria-label="Fechar"
-          >
-            <X className="w-5 h-5 text-neutral-9" />
-          </button>
+    // Escape closes a native dialog by itself, so closing counts as dismissing.
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={dismiss}
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] border-2 border-neutral-12 bg-neutral-1 p-5 text-neutral-12 backdrop:bg-ink/60"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 font-bold">
+          <DebaixoDolhoLogo size="sm" decorative className="bg-yellow p-0.5 text-ink" />
+          Debaixo d'olho
         </div>
-
-        {/* Content */}
-        <div className="p-6 text-center">
-          {/* Icon */}
-          <div className="mb-4">
-            {step.id === 'welcome' ? (
-              <DebaixoDolhoLogo size="lg" className="mx-auto text-accent-9" />
-            ) : (
-              step.icon && (
-                <div className="w-16 h-16 mx-auto rounded-full bg-accent-3 flex items-center justify-center">
-                  <step.icon className="w-8 h-8 text-accent-9" />
-                </div>
-              )
-            )}
-          </div>
-
-          {/* Title */}
-          <h2 className="text-xl font-bold text-neutral-12 mb-2">{step.title}</h2>
-
-          {/* Description */}
-          <p className="text-neutral-11 mb-6">{step.description}</p>
-
-          {/* CTA Link for feature steps */}
-          {step.link && (
-            <Link
-              to={step.link}
-              onClick={dismiss}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 font-medium transition-colors mb-4"
-            >
-              {step.cta || 'Experimentar agora'}
-            </Link>
-          )}
-        </div>
-
-        {/* Progress Dots */}
-        <div className="flex justify-center gap-2 pb-4">
-          {ONBOARDING_STEPS.map((onboardingStep, index) => (
-            <button
-              key={onboardingStep.id}
-              onClick={() => setCurrentStep(index)}
-              className={cn(
-                'w-2 h-2 rounded-full transition-colors',
-                index === currentStep ? 'bg-accent-9' : 'bg-neutral-5 hover:bg-neutral-6'
-              )}
-              aria-label={`Passo ${index + 1}`}
-            />
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-neutral-4 bg-neutral-2 space-y-3">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={handlePrev}
-              disabled={isFirstStep}
-              className={cn(
-                'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-                isFirstStep
-                  ? 'text-neutral-8 cursor-not-allowed'
-                  : 'text-neutral-11 hover:text-neutral-12 hover:bg-neutral-3'
-              )}
-            >
-              Anterior
-            </button>
-
-            <button
-              onClick={handleNext}
-              className="px-6 py-2 text-sm font-medium bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 transition-colors"
-            >
-              {isLastStep ? 'Começar' : 'Próximo'}
-            </button>
-          </div>
-
-          <button
-            onClick={handleSkip}
-            className="w-full px-4 py-2 text-sm font-medium text-neutral-11 hover:text-neutral-12 border border-neutral-6 hover:border-neutral-7 rounded-lg transition-colors bg-neutral-1 hover:bg-neutral-2"
-          >
-            Não mostrar novamente
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Fechar"
+          className="-mr-2 inline-flex size-11 items-center justify-center hover:bg-neutral-3"
+        >
+          <X className="size-5" aria-hidden="true" />
+        </button>
       </div>
-    </div>
+
+      <div aria-live="polite" className="mt-3 min-h-48 border-neutral-12 border-t-2 pt-4">
+        <p className="type-narrow text-neutral-10 text-sm">
+          Passo {currentStep + 1} de {ONBOARDING_STEPS.length}
+        </p>
+        <h2 id={titleId} className="mt-1 text-2xl">
+          {step.title}
+        </h2>
+        <p className="mt-2">{step.description}</p>
+        {step.link && (
+          <Link to={step.link} onClick={dismiss} className="link mt-2 inline-block py-2 font-bold">
+            {step.cta}
+          </Link>
+        )}
+      </div>
+
+      <div className="mt-4 flex justify-between gap-3">
+        {/* aria-disabled, not disabled: the focus stays on it when the first step is reached. */}
+        <button
+          type="button"
+          onClick={handlePrev}
+          aria-disabled={isFirstStep}
+          className="btn-outline aria-disabled:cursor-default aria-disabled:border-neutral-5 aria-disabled:text-neutral-10 aria-disabled:hover:bg-transparent"
+        >
+          Anterior
+        </button>
+        <button type="button" onClick={handleNext} className="btn">
+          {isLastStep ? 'Começar' : 'Próximo'}
+        </button>
+      </div>
+
+      <button type="button" onClick={dismiss} className="link mt-3 min-h-11 w-full text-sm">
+        Não mostrar novamente
+      </button>
+    </dialog>
   );
 }
