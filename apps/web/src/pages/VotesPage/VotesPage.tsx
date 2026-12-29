@@ -42,7 +42,7 @@ export function VotesPage() {
         description="Como votou cada partido nas propostas do Parlamento, com ligação à fonte oficial."
         url="/votacoes"
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
         <h1 className="text-3xl font-bold text-neutral-12">Votações</h1>

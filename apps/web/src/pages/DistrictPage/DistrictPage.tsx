@@ -35,7 +35,7 @@ export function DistrictPage() {
   if (districtLoading) {
     return (
       <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
+        <MainNav />
         <main className="flex-1 flex items-center justify-center">
           <div className="animate-pulse text-neutral-9">A carregar...</div>
         </main>
@@ -46,7 +46,7 @@ export function DistrictPage() {
   if (!district) {
     return (
       <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
+        <MainNav />
         <main className="flex-1 flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold text-neutral-12 mb-4">Distrito não encontrado</h1>
           <Link to="/" className="text-accent-9 hover:underline">
@@ -65,7 +65,7 @@ export function DistrictPage() {
         description={`Lista de deputados eleitos pelo círculo eleitoral de ${district.name}. Vê as presenças e as iniciativas de cada deputado e descobre quem te representa.`}
         url={`/distrito/${districtSlug}`}
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
         <button

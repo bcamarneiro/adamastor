@@ -19,7 +19,7 @@ export function DistrictsPage() {
         description="Os círculos eleitorais portugueses: quantos deputados tem cada um, as suas iniciativas e as presenças em plenário."
         url="/distritos"
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
         <button

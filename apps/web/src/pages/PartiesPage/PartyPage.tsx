@@ -29,7 +29,7 @@ export function PartyPage() {
   if (error || !party) {
     return (
       <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
+        <MainNav />
         <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
           <button
             onClick={() => navigate(-1)}
@@ -57,7 +57,7 @@ export function PartyPage() {
         description={`O ${party.acronym} na Assembleia da República: ${party.deputy_count} deputados, ${party.total_proposals ?? 0} iniciativas. Dados oficiais do Parlamento.`}
         url={`/partidos/${partySlug}`}
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
         <button

@@ -1,172 +1,104 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { getPartyBadgeBackground } from '../../lib/colors';
-import { type DeputyListItem, formatAttendanceRate } from '../../lib/deputyIndicators';
-
-export const DEPUTY_LIST_PAGE_SIZE = 20;
+import { LetterIndex } from '@/components/LetterIndex';
+import { PartyMark } from '@/components/PartyMark';
+import { type DeputyListItem, formatAttendanceRate } from '@/lib/deputyIndicators';
+import { groupByLetter } from '@/lib/letterGroups';
 
 interface DeputyListTableProps {
   /** Already filtered and sorted. */
   deputies: DeputyListItem[];
-  page: number;
-  onPageChange: (page: number) => void;
+  /** The list is in alphabetical order, so it can be filed by letter. */
+  byName: boolean;
 }
 
-const headerCell = 'px-4 py-3 text-xs font-medium text-neutral-11 uppercase tracking-wider';
+const attendanceColumn = 'w-[4.6rem] shrink-0 text-right';
+const initiativesColumn = 'w-[4.4rem] shrink-0 text-right';
 
-export function DeputyListTable({ deputies, page, onPageChange }: DeputyListTableProps) {
-  const total = deputies.length;
-  const totalPages = Math.max(1, Math.ceil(total / DEPUTY_LIST_PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const start = (currentPage - 1) * DEPUTY_LIST_PAGE_SIZE;
-  const visible = deputies.slice(start, start + DEPUTY_LIST_PAGE_SIZE);
+const captions = (
+  <span className="type-narrow flex shrink-0 text-sm">
+    <span className={attendanceColumn}>Presenças</span>
+    <span className={initiativesColumn}>Iniciativas</span>
+  </span>
+);
+
+const nameOf = (deputy: DeputyListItem) => deputy.short_name;
+
+function DeputyRow({ deputy }: { deputy: DeputyListItem }) {
+  const rate = formatAttendanceRate(deputy);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between text-sm text-neutral-11">
-        <span data-testid="deputy-list-count">
-          {total} deputado{total !== 1 ? 's' : ''}
+    <li data-testid="deputy-list-row" className="break-inside-avoid">
+      <Link
+        to={`/deputado/${deputy.id}`}
+        className="type-narrow flex min-h-11 items-center py-1 text-lg leading-tight hover:bg-yellow hover:text-ink"
+      >
+        <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+          <span className="min-w-0 sm:flex sm:items-baseline sm:gap-2.5">
+            <span data-testid="deputy-list-name" className="block font-semibold">
+              {deputy.short_name}
+            </span>
+            <span className="flex gap-2 text-sm">
+              <PartyMark acronym={deputy.party_acronym} color={deputy.party_color} />
+              {deputy.district_name && <span>{deputy.district_name}</span>}
+            </span>
+          </span>
+          <span className="leader" />
         </span>
-        <span>
-          Página {currentPage} de {totalPages}
+        <span className="sr-only">Presenças: </span>
+        <span
+          data-testid="indicator-attendance"
+          className={`${attendanceColumn} ${rate ? 'font-semibold' : 'text-sm'}`}
+        >
+          {rate ?? 'sem dados'}
         </span>
-      </div>
+        <span className="sr-only">Iniciativas: </span>
+        <span data-testid="indicator-initiatives" className={`${initiativesColumn} font-semibold`}>
+          {deputy.proposal_count}
+        </span>
+      </Link>
+    </li>
+  );
+}
 
-      <div className="bg-neutral-1 rounded-xl shadow-sm border border-neutral-5 overflow-hidden">
-        <table className="w-full" data-testid="deputy-list">
-          <thead className="bg-neutral-2 border-b border-neutral-5">
-            <tr>
-              <th className={`${headerCell} text-left`}>Deputado</th>
-              <th className={`${headerCell} text-left hidden sm:table-cell`}>Partido</th>
-              <th className={`${headerCell} text-left hidden md:table-cell`}>Distrito</th>
-              <th className={`${headerCell} text-right`}>Presenças</th>
-              <th className={`${headerCell} text-right`}>Iniciativas</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-4">
-            {visible.map((deputy) => (
-              <tr
-                key={deputy.id}
-                data-testid="deputy-list-row"
-                className="hover:bg-neutral-2 transition-colors"
-              >
-                <td className="px-4 py-3">
-                  <Link
-                    to={`/deputado/${deputy.id}`}
-                    className="flex items-center gap-3 hover:text-accent-9"
-                  >
-                    {deputy.photo_url ? (
-                      <img
-                        src={deputy.photo_url}
-                        alt=""
-                        loading="lazy"
-                        className="w-10 h-10 rounded-full object-cover bg-neutral-4"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/placeholder-avatar.svg';
-                        }}
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-neutral-5 flex items-center justify-center">
-                        <span className="text-neutral-9 text-sm">?</span>
-                      </div>
-                    )}
-                    <span className="font-medium text-neutral-12" data-testid="deputy-list-name">
-                      {deputy.short_name}
-                    </span>
-                  </Link>
-                </td>
-                <td className="px-4 py-3 hidden sm:table-cell">
-                  {deputy.party_acronym && (
-                    <span
-                      className="px-2 py-0.5 rounded-full text-xs font-medium"
-                      style={{
-                        backgroundColor: getPartyBadgeBackground(deputy.party_color),
-                        color: deputy.party_color || 'var(--color-neutral-11)',
-                      }}
-                    >
-                      {deputy.party_acronym}
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-sm text-neutral-11 hidden md:table-cell">
-                  {deputy.district_name || '-'}
-                </td>
-                <td
-                  className="px-4 py-3 text-right text-sm text-neutral-12 whitespace-nowrap"
-                  data-testid="indicator-attendance"
-                >
-                  {formatAttendanceRate(deputy) ?? (
-                    <span className="text-neutral-11">sem dados</span>
-                  )}
-                </td>
-                <td
-                  className="px-4 py-3 text-right text-sm text-neutral-12"
-                  data-testid="indicator-initiatives"
-                >
-                  {deputy.proposal_count}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {total === 0 && (
-          <p className="p-6 text-center text-sm text-neutral-11">
-            Nenhum deputado corresponde a estes filtros.
-          </p>
-        )}
-      </div>
+export function DeputyListTable({ deputies, byName }: DeputyListTableProps) {
+  const total = deputies.length;
+  const groups = useMemo(() => groupByLetter(deputies, nameOf), [deputies]);
 
-      {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-2 pt-4" aria-label="Páginas da lista">
-          <button
-            type="button"
-            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-            disabled={currentPage === 1}
-            aria-label="Página anterior"
-            className="p-2 rounded-lg bg-neutral-3 text-neutral-11 hover:bg-neutral-4 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+  return (
+    <div>
+      <p data-testid="deputy-list-count" className="mb-2 font-semibold">
+        {total} deputado{total !== 1 ? 's' : ''}
+      </p>
 
-          <div className="flex items-center gap-1">
-            {[...Array(Math.min(5, totalPages))].map((_, i) => {
-              let pageNum: number;
-              if (totalPages <= 5 || currentPage <= 3) {
-                pageNum = i + 1;
-              } else if (currentPage >= totalPages - 2) {
-                pageNum = totalPages - 4 + i;
-              } else {
-                pageNum = currentPage - 2 + i;
-              }
+      {total === 0 && (
+        <p className="border-neutral-12 border-t-2 py-6">
+          Nenhum deputado corresponde a estes filtros.
+        </p>
+      )}
 
-              return (
-                <button
-                  type="button"
-                  key={pageNum}
-                  onClick={() => onPageChange(pageNum)}
-                  aria-current={currentPage === pageNum ? 'page' : undefined}
-                  className={`w-10 h-10 rounded-lg font-medium transition-colors ${
-                    currentPage === pageNum
-                      ? 'bg-accent-9 text-monochrome-white'
-                      : 'bg-neutral-3 text-neutral-11 hover:bg-neutral-4'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-            disabled={currentPage === totalPages}
-            aria-label="Página seguinte"
-            className="p-2 rounded-lg bg-neutral-3 text-neutral-11 hover:bg-neutral-4 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </nav>
+      {total > 0 && (
+        <div data-testid="deputy-list">
+          {byName ? (
+            <LetterIndex
+              groups={groups}
+              nameOf={nameOf}
+              captions={captions}
+              renderItem={(deputy) => <DeputyRow key={deputy.id} deputy={deputy} />}
+            />
+          ) : (
+            <div className="max-w-3xl">
+              <div className="sticky top-[var(--header-height)] z-10 flex justify-end border-neutral-12 border-b-2 bg-neutral-1 pt-3 pb-1">
+                {captions}
+              </div>
+              <ul className="pt-1">
+                {deputies.map((deputy) => (
+                  <DeputyRow key={deputy.id} deputy={deputy} />
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

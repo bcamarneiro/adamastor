@@ -23,7 +23,7 @@ export function DeputyPage() {
   if (deputyLoading) {
     return (
       <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
+        <MainNav />
         <main className="flex-1 flex items-center justify-center">
           <div className="animate-pulse text-neutral-9">A carregar...</div>
         </main>
@@ -34,7 +34,7 @@ export function DeputyPage() {
   if (deputyError || !deputy) {
     return (
       <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
+        <MainNav />
         <main className="flex-1 flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold text-neutral-12 mb-4">Deputado não encontrado</h1>
           <button onClick={() => navigate(-1)} className="text-accent-9 hover:underline">
@@ -62,7 +62,7 @@ export function DeputyPage() {
         type="profile"
         structuredData={deputySchema}
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
         <div className="flex items-center justify-between mb-6">

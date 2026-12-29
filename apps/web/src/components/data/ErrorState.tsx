@@ -1,54 +1,38 @@
-import { motion } from 'framer-motion';
-import { AlertCircle, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface ErrorStateProps {
   title?: string;
-  message?: string;
-  error?: Error | null;
+  message?: ReactNode;
   onRetry?: () => void;
   action?: ReactNode;
   className?: string;
 }
 
+/** What failed, and what the reader can do about it. */
 export function ErrorState({
-  title = 'Ocorreu um erro',
-  message,
-  error,
+  title = 'Não foi possível carregar esta página',
+  message = 'Tenta outra vez dentro de uns minutos.',
   onRetry,
   action,
   className,
 }: ErrorStateProps) {
-  const errorMessage = message || error?.message || 'Algo correu mal. Por favor tenta novamente.';
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={cn('flex flex-col items-center justify-center py-16 px-4 text-center', className)}
-    >
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-danger-2">
-        <AlertCircle className="h-8 w-8 text-danger-9" />
-      </div>
-
-      <h3 className="text-lg font-semibold text-neutral-12 mb-2">{title}</h3>
-
-      <p className="text-neutral-11 max-w-md mb-6">{errorMessage}</p>
-
-      <div className="flex items-center gap-3">
-        {onRetry && (
-          <Button onClick={onRetry} variant="default">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Tentar novamente
-          </Button>
-        )}
-        {action}
-      </div>
-    </motion.div>
+    <div role="alert" className={cn('border-neutral-12 border-t-2 py-6', className)}>
+      <h2 className="text-xl md:text-2xl">{title}</h2>
+      <p className="mt-1 max-w-[65ch]">{message}</p>
+      {(onRetry || action) && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          {onRetry && (
+            <button type="button" onClick={onRetry} className="btn">
+              Tentar novamente
+            </button>
+          )}
+          {action}
+        </div>
+      )}
+    </div>
   );
 }
 

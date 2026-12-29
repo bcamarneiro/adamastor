@@ -43,7 +43,7 @@ export function HomePage() {
   return (
     <div className="min-h-screen bg-linear-to-b from-accent-2 to-neutral-1 flex flex-col">
       <SEO {...SEO_CONFIGS.reportCard} url="/report-card" />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-16">
         <div className="max-w-2xl mx-auto text-center">

@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+
+import Footer from '@/components/Footer';
+import MainNav from '@/components/MainNav';
+import { cn } from '@/lib/utils';
+
+interface PageProps {
+  /** The yellow cover, usually a PageHeader. Runs edge to edge. */
+  cover?: ReactNode;
+  children?: ReactNode;
+  /** Applied to the white column under the cover. */
+  className?: string;
+}
+
+/** Navigation, cover, white page and footer. Every route is built on it. */
+export function Page({ cover, children, className }: PageProps) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-neutral-1 text-neutral-12">
+      <MainNav />
+      <main className="flex-1">
+        {cover}
+        {children && (
+          <div className={cn('page-width pt-8 pb-16 md:pt-10 md:pb-24', className)}>{children}</div>
+        )}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default Page;

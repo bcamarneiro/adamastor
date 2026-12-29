@@ -13,7 +13,7 @@ export function PartyComparisonPage() {
         description="Põe dois partidos lado a lado: deputados, iniciativas, intervenções e presenças em plenário."
         url="/partidos/comparar"
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
         <Link

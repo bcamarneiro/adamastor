@@ -1,20 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
-
-// Mock framer-motion
-vi.mock('framer-motion', () => ({
-  motion: {
-    div: ({ children, ...props }: React.PropsWithChildren<object>) => (
-      <div {...props}>{children}</div>
-    ),
-    nav: ({ children, ...props }: React.PropsWithChildren<object>) => (
-      <nav {...props}>{children}</nav>
-    ),
-    h1: ({ children, ...props }: React.PropsWithChildren<object>) => <h1 {...props}>{children}</h1>,
-    p: ({ children, ...props }: React.PropsWithChildren<object>) => <p {...props}>{children}</p>,
-  },
-}));
+import { describe, expect, it } from 'vitest';
 
 import { PageHeader } from './PageHeader';
 
@@ -63,15 +49,10 @@ describe('PageHeader', () => {
     expect(screen.getByRole('button', { name: 'Action' })).toBeInTheDocument();
   });
 
-  it('should apply dark variant styles', () => {
-    const { container } = renderPageHeader({ title: 'Title', variant: 'dark' });
+  it('é a capa amarela, com texto a tinta', () => {
+    const { container } = renderPageHeader({ title: 'Title' });
     const header = container.querySelector('header');
-    expect(header?.className).toContain('bg-neutral-12');
-  });
-
-  it('should apply default variant styles', () => {
-    const { container } = renderPageHeader({ title: 'Title', variant: 'default' });
-    const header = container.querySelector('header');
-    expect(header?.className).toContain('bg-neutral-1');
+    expect(header?.className).toContain('bg-yellow');
+    expect(header?.className).toContain('text-ink');
   });
 });

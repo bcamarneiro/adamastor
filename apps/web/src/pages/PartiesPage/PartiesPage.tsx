@@ -15,7 +15,7 @@ export function PartiesPage() {
   return (
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO {...SEO_CONFIGS.parties} url="/partidos" />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
         <button

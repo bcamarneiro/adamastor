@@ -35,6 +35,9 @@ let mockHookState: UseParliamentReturn = {
 };
 
 // Mock the useParliament hook (use @/ alias to match component import)
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+vi.mock('@/components/MainNav', () => ({ default: () => null }));
+vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/services/parliament/useParliament', () => ({
   useParliament: () => mockHookState,
 }));
@@ -481,7 +484,7 @@ describe('ParliamentList', () => {
       const districtSelect = screen.getByLabelText('Filtrar por círculo');
       fireEvent.change(districtSelect, { target: { value: 'Lisboa' } });
 
-      expect(screen.getByText('Filtros ativos:')).toBeTruthy();
+      expect(screen.getByText('Limpar todos')).toBeTruthy();
       // Lisboa appears multiple times (filter badge, option, deputy cards), so use getAllByText
       expect(screen.getAllByText('Lisboa').length).toBeGreaterThan(0);
     });

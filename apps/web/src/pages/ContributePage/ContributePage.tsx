@@ -15,7 +15,7 @@ const ContributePage: React.FC = () => {
         description="Como podes ajudar o projeto Debaixo d'Olho. Reportar bugs, validar correções, sugerir melhorias ou contribuir com código."
         url="/contribuir"
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
         <Link

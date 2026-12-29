@@ -11,7 +11,7 @@ const MissionPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO {...SEO_CONFIGS.mission} url="/missao" />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
         <Link

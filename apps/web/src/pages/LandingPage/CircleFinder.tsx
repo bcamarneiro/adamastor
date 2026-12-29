@@ -36,76 +36,63 @@ export function CircleFinder() {
   };
 
   return (
-    <section
-      aria-labelledby="circle-finder-title"
-      className="bg-accent-2 border-b border-accent-6 pt-24 pb-8 px-4"
-    >
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 id="circle-finder-title" className="text-2xl md:text-3xl font-bold text-neutral-12">
-          Quem te representa no Parlamento?
-        </h2>
+    <section aria-labelledby="circle-finder-title" className="max-w-md">
+      <h2 id="circle-finder-title" className="text-xl md:text-2xl">
+        Quem te representa no Parlamento?
+      </h2>
 
-        {saved ? (
-          <div className="mt-4 flex flex-col items-center gap-3">
-            <p className="text-neutral-11">
-              O teu círculo: <strong className="text-neutral-12">{saved.name}</strong>
-            </p>
-            <div className="flex items-center gap-4">
-              <Link
-                to={`/distrito/${saved.slug}`}
-                className="px-6 py-3 bg-accent-9 text-monochrome-white font-medium rounded-lg hover:bg-accent-10 transition-colors"
-              >
-                Ver os deputados eleitos
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  clearSavedDistrict();
-                  setSaved(null);
-                }}
-                className="text-sm text-accent-11 underline hover:text-accent-12"
-              >
-                mudar
-              </button>
-            </div>
+      {saved ? (
+        <div className="mt-2">
+          <p className="text-lg">
+            O teu círculo: <strong>{saved.name}</strong>
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-5">
+            <Link to={`/distrito/${saved.slug}`} className="btn">
+              Ver os deputados eleitos
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                clearSavedDistrict();
+                setSaved(null);
+              }}
+              className="link min-h-11"
+            >
+              mudar
+            </button>
           </div>
-        ) : (
-          <>
-            <p className="mt-2 mb-4 text-neutral-11">
-              Escreve o teu código postal e vê os deputados eleitos pelo teu círculo.
-            </p>
-            <PostalCodeInput
-              onSubmit={setPostalCode}
-              isLoading={isLoading}
-              error={data?.error || (error ? 'Erro ao procurar distrito' : null)}
+        </div>
+      ) : (
+        <>
+          <p className="mt-1 mb-4">
+            Vê os deputados eleitos pelo teu círculo, ou{' '}
+            <Link to="/distritos" className="link font-semibold">
+              escolhe o distrito
+            </Link>
+            .
+          </p>
+          <PostalCodeInput
+            onSubmit={setPostalCode}
+            isLoading={isLoading}
+            error={data?.error || (error ? 'Erro ao procurar distrito' : null)}
+          />
+          {data?.ambiguous && data.district && data.alternativeDistrict && (
+            <AmbiguousPostalChoice
+              postalCode={postalCode || ''}
+              districtA={data.district}
+              alternativeDistrictName={data.alternativeDistrict}
+              onChoice={(slug) =>
+                handleChoice(
+                  slug,
+                  slug === data.district?.slug
+                    ? data.district.name
+                    : (data.alternativeDistrict ?? '')
+                )
+              }
             />
-            <p className="mt-3 text-sm text-neutral-11">
-              ou{' '}
-              <Link
-                to="/distritos"
-                className="text-accent-11 underline hover:text-accent-12 font-medium"
-              >
-                escolhe o distrito
-              </Link>
-            </p>
-            {data?.ambiguous && data.district && data.alternativeDistrict && (
-              <AmbiguousPostalChoice
-                postalCode={postalCode || ''}
-                districtA={data.district}
-                alternativeDistrictName={data.alternativeDistrict}
-                onChoice={(slug) =>
-                  handleChoice(
-                    slug,
-                    slug === data.district?.slug
-                      ? data.district.name
-                      : (data.alternativeDistrict ?? '')
-                  )
-                }
-              />
-            )}
-          </>
-        )}
-      </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

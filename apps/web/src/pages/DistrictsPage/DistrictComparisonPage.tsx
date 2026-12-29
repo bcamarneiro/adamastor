@@ -13,7 +13,7 @@ export function DistrictComparisonPage() {
         description="Põe dois círculos eleitorais lado a lado: deputados, iniciativas e presenças em plenário."
         url="/distritos/comparar"
       />
-      <MainNav scrollY={0} />
+      <MainNav />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
         <Link

@@ -1,13 +1,10 @@
 import { Menu, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { type FeatureFlags, useFeatureFlags } from '../store/useFeatureFlags';
 import { GlobalSearch } from './Search';
 import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
-
-interface MainNavProps {
-  scrollY: number;
-}
 
 interface NavItem {
   path: string;
@@ -25,13 +22,14 @@ const allNavItems: NavItem[] = [
   { path: '/about', label: 'Sobre' },
 ];
 
-const MainNav: React.FC<MainNavProps> = ({ scrollY }) => {
+const MainNav = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { flags } = useFeatureFlags();
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   // Close mobile menu on route change
   // biome-ignore lint/correctness/useExhaustiveDependencies: location.pathname is the trigger; the effect must re-run on navigation
@@ -74,108 +72,92 @@ const MainNav: React.FC<MainNavProps> = ({ scrollY }) => {
   }, [flags]);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrollY > 0
-          ? 'bg-neutral-1 md:bg-neutral-1/80 backdrop-blur-sm shadow-sm'
-          : 'bg-neutral-1 md:bg-transparent'
-      }`}
-    >
-      <div className="container px-6 md:px-8">
-        <div
-          className="flex items-center justify-between"
-          style={{ height: 'var(--header-height, 4rem)' }}
-        >
-          <Link to="/" className="flex items-center gap-2">
-            <DebaixoDolhoLogo size="md" className="text-neutral-12" />
-            <span className="text-lg font-medium text-neutral-12">Debaixo d'olho</span>
-          </Link>
+    <header className="sticky top-0 z-40 bg-yellow text-ink">
+      <div className="page-width flex h-(--header-height) items-stretch justify-between gap-4">
+        <Link to="/" className="flex items-center gap-2 font-bold text-lg tracking-tight">
+          <DebaixoDolhoLogo size="md" decorative />
+          Debaixo d'olho
+        </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
+        <div className="hidden items-stretch gap-2 md:flex">
+          {/* The active page is a thumb-index tab: black, cut into the yellow. */}
+          <nav className="flex items-stretch">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`text-sm font-medium transition-colors ${
-                  isActive(item.path) ? 'text-accent-9' : 'text-neutral-11 hover:text-neutral-12'
-                }`}
+                aria-current={isActive(item.path) ? 'page' : undefined}
+                className={cn(
+                  'type-narrow flex items-center px-2.5 font-semibold lg:px-3.5',
+                  isActive(item.path) ? 'bg-ink text-yellow' : 'hover:bg-yellow-deep'
+                )}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          {/* Desktop Search - Only render on desktop */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="flex items-center">
             {searchOpen ? (
-              <GlobalSearch className="w-64" onClose={() => setSearchOpen(false)} />
+              <GlobalSearch className="w-56 lg:w-64" onClose={() => setSearchOpen(false)} />
             ) : (
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="p-2 text-neutral-11 hover:text-neutral-12 hover:bg-neutral-3 rounded-lg transition-colors"
+                className="grid h-full w-11 place-items-center hover:bg-yellow-deep"
                 aria-label="Pesquisar"
                 data-testid="search-toggle"
               >
-                <Search className="w-5 h-5" />
+                <Search className="size-5" aria-hidden="true" />
               </button>
             )}
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            className="md:hidden p-2 text-neutral-11 hover:text-neutral-12 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-7 rounded"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
         </div>
+
+        <button
+          type="button"
+          className="-mr-2.5 grid w-11 place-items-center md:hidden"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
+        >
+          {mobileMenuOpen ? (
+            <X className="size-6" aria-hidden="true" />
+          ) : (
+            <Menu className="size-6" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      {/* Mobile Navigation Backdrop */}
-      <div
-        className={`md:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-200 ${
-          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={() => setMobileMenuOpen(false)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setMobileMenuOpen(false);
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Mobile Navigation - Only render on mobile when menu is open */}
       <div
         id="mobile-navigation"
-        className={`md:hidden fixed left-0 right-0 bottom-0 z-50 bg-neutral-1 transition-transform duration-300 ease-in-out overflow-y-auto ${
-          mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-        style={{ top: 'var(--header-height, 4rem)' }}
-        aria-hidden={!mobileMenuOpen}
+        className={cn(
+          'fixed inset-x-0 top-(--header-height) bottom-0 overflow-y-auto bg-yellow md:hidden',
+          !mobileMenuOpen && 'hidden'
+        )}
       >
-        <div className="container px-6 py-4">
-          {/* Mobile Search - Only visible on mobile */}
-          <GlobalSearch className="mb-4" onClose={() => setMobileMenuOpen(false)} />
-          <nav className="flex flex-col gap-3">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`text-base font-medium py-2 transition-colors ${
-                  isActive(item.path) ? 'text-accent-9' : 'text-neutral-11 hover:text-neutral-12'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
+        {mobileMenuOpen && (
+          <div className="px-4 pt-2 pb-8">
+            <GlobalSearch className="mb-4" onClose={() => setMobileMenuOpen(false)} />
+            <nav className="flex flex-col">
+              {navItems.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={isActive(item.path) ? 'page' : undefined}
+                  className={cn(
+                    '-mx-4 border-ink border-t px-4 py-3 font-bold text-2xl tracking-tight',
+                    isActive(item.path) && 'bg-ink text-yellow'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
       </div>
     </header>
   );
