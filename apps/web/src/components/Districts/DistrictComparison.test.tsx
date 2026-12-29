@@ -1,25 +1,26 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { DistrictStats } from '@/lib/supabase';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { DistrictComparison } from './DistrictComparison';
 
-const lisboa = {
+const lisboa: DistrictStats = {
   id: 'lisboa',
   name: 'Lisboa',
-  avg_work_score: 72.3,
   avg_attendance_rate: 85,
   active_deputies: 10,
   seat_count: 48,
-} as unknown as DistrictStats;
+  total_proposals: 120,
+};
 
-const porto = {
+const porto: DistrictStats = {
   id: 'porto',
   name: 'Porto',
-  avg_work_score: 60.1,
-  avg_attendance_rate: 70,
+  avg_attendance_rate: 70.25,
   active_deputies: 8,
   seat_count: 40,
-} as unknown as DistrictStats;
+  total_proposals: 95,
+};
 
 const distritos: Record<string, DistrictStats> = {
   'Distrito 1': lisboa,
@@ -41,39 +42,43 @@ vi.mock('./DistrictSelector', () => ({
 }));
 
 function renderComparison() {
-  render(<DistrictComparison />);
+  const view = render(<DistrictComparison />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Distrito 1' }));
   fireEvent.click(screen.getByRole('button', { name: 'Distrito 2' }));
   fireEvent.click(screen.getByRole('button', { name: /Comparar Distritos/ }));
+  return view;
 }
 
 describe('DistrictComparison — textos em português', () => {
   it('escreve os títulos com acentos', () => {
     renderComparison();
 
-    expect(screen.getByText('Comparação Detalhada')).toBeTruthy();
+    expect(screen.getByText('Indicadores lado a lado')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Nova Comparação/ })).toBeTruthy();
-    expect(screen.queryByText('Comparacao Detalhada')).toBeNull();
     expect(screen.queryByText(/Nova Comparacao/)).toBeNull();
   });
 
-  it('escreve as métricas com acentos e com uma casa decimal', () => {
+  it('põe os indicadores dos dois distritos lado a lado', () => {
     renderComparison();
 
-    expect(screen.getByText('Pontuação Média')).toBeTruthy();
-    expect(screen.getByText('Assiduidade Média')).toBeTruthy();
-    expect(screen.queryByText('Pontuacao Media')).toBeNull();
-    expect(screen.queryByText('Assiduidade Media')).toBeNull();
+    expect(screen.getByText('Deputados ativos')).toBeTruthy();
+    expect(screen.getByText('Iniciativas (total)')).toBeTruthy();
+    expect(screen.getByText('Presenças (média)')).toBeTruthy();
+    expect(screen.queryByText('Presencas (media)')).toBeNull();
+    expect(screen.getAllByTestId('chart-item')).toHaveLength(3);
 
-    expect(screen.getAllByText('72.3').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('85.0%').length).toBeGreaterThan(0);
+    expect(screen.getByText('120')).toBeTruthy();
+    expect(screen.getByText('95')).toBeTruthy();
+    expect(screen.getByText('85,0 %')).toBeTruthy();
+    expect(screen.getByText('70,3 %')).toBeTruthy();
   });
 
-  it('escreve «vitória» com acento no resumo final', () => {
-    renderComparison();
+  it('não declara vencedor nem conta vitórias', () => {
+    const { container } = renderComparison();
 
-    expect(screen.getByText(/vitória/)).toBeTruthy();
-    expect(screen.queryByText(/vitoria/)).toBeNull();
+    expectNoScoreLanguage(container.textContent);
+    expect(screen.getByTestId('comparison-note').textContent).toContain('sem vencedor');
+    expect(screen.queryByText(/Resultado final/)).toBeNull();
   });
 });

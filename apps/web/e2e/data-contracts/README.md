@@ -29,7 +29,7 @@ test('page renders API data correctly', async ({ page }) => {
   });
 
   // 2. Navigate to page
-  await page.goto('/ranking');
+  await page.goto('/lista');
   await page.waitForLoadState('networkidle');
 
   // 3. Validate API response schema
@@ -141,7 +141,7 @@ test('homepage featured deputies', async ({ page }) => {
 
 Tests are organized by page:
 - `homepage.spec.ts` - Homepage featured content
-- `leaderboard.spec.ts` - Rankings page
+- `deputy-list.spec.ts` - Deputy list page (`/lista`)
 - `deputy-profile.spec.ts` - Individual deputy pages
 - `parties.spec.ts` - Party pages
 - `districts.spec.ts` - District pages
@@ -156,13 +156,13 @@ cd apps/web
 npx playwright test data-contracts/
 
 # Run specific page tests
-npx playwright test data-contracts/leaderboard.spec.ts
+npx playwright test data-contracts/deputy-list.spec.ts
 
 # Run in UI mode for debugging
 npx playwright test --ui data-contracts/
 
 # Show browser during test
-npx playwright test --headed data-contracts/leaderboard.spec.ts
+npx playwright test --headed data-contracts/deputy-list.spec.ts
 ```
 
 ## Debugging
@@ -181,7 +181,7 @@ console.log('API returned:', JSON.stringify(apiData, null, 2));
 
 ### Slow down test
 ```typescript
-await page.goto('/ranking', { waitUntil: 'networkidle' });
+await page.goto('/lista', { waitUntil: 'networkidle' });
 await page.pause(); // Opens Playwright Inspector
 ```
 
@@ -190,11 +190,11 @@ await page.pause(); // Opens Playwright Inspector
 ### 1. Forgetting `waitForLoadState`
 ```typescript
 // ❌ Bad - may not be fully loaded
-await page.goto('/ranking');
+await page.goto('/lista');
 const card = page.locator('[data-testid="deputy-card"]').first();
 
 // ✅ Good - wait for network idle
-await page.goto('/ranking');
+await page.goto('/lista');
 await page.waitForLoadState('networkidle');
 const card = page.locator('[data-testid="deputy-card"]').first();
 ```

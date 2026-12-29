@@ -1,9 +1,9 @@
-import type { DeputyDetail } from '../../lib/supabase';
+import type { DeputyListItem } from '../../lib/deputyIndicators';
 import { DeputyCard } from './DeputyCard';
 
 interface PartyDeputyListProps {
   partyAcronym: string;
-  deputies: DeputyDetail[];
+  deputies: DeputyListItem[];
   isLoading: boolean;
 }
 
@@ -28,7 +28,7 @@ export function PartyDeputyList({ partyAcronym, deputies, isLoading }: PartyDepu
               <div className="h-4 bg-neutral-4 rounded w-1/3" />
               <div className="h-3 bg-neutral-4 rounded w-1/4" />
             </div>
-            <div className="w-12 h-12 rounded-full bg-neutral-4" />
+            <div className="w-24 h-9 rounded bg-neutral-4" />
           </div>
         ))}
       </div>
@@ -52,7 +52,7 @@ export function PartyDeputyList({ partyAcronym, deputies, isLoading }: PartyDepu
         <h2 className="text-xl font-semibold text-neutral-12 mb-2">Deputados do {partyAcronym}</h2>
         <p className="text-neutral-9">
           {deputies.length} deputado{deputies.length !== 1 ? 's' : ''} ativo
-          {deputies.length !== 1 ? 's' : ''} • Ordenados por pontuação
+          {deputies.length !== 1 ? 's' : ''} • Por ordem alfabética
         </p>
       </div>
       <div className="space-y-3">

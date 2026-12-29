@@ -233,8 +233,8 @@ export async function clickCompareButton(page: Page, config: SelectorConfig): Pr
   const compareButton = page.getByRole('button', { name: config.compareButtonText });
   await compareButton.click();
 
-  // Wait for results to render by checking for winner/tie section
-  await page.locator('text=/venceu|Empate/i').first().waitFor({ state: 'visible', timeout: 5000 });
+  // Wait for the side-by-side indicators to render
+  await page.getByTestId('comparison-note').waitFor({ state: 'visible', timeout: 5000 });
 }
 
 /**
@@ -255,9 +255,12 @@ export async function clickResetButton(page: Page): Promise<void> {
  */
 export async function checkComparisonResults(page: Page) {
   return {
-    hasWinnerSection: await page.locator('text=/venceu|Empate/i').first().isVisible(),
+    hasWinnerSection: await page
+      .locator('text=/venceu|Empate|Resultado final/i')
+      .first()
+      .isVisible(),
     hasComparisonHeading: await page
-      .getByRole('heading', { name: /comparação detalhada/i })
+      .getByRole('heading', { name: /indicadores lado a lado/i })
       .isVisible(),
     hasResetButton: await page.getByRole('button', { name: /nova comparação/i }).isVisible(),
   };

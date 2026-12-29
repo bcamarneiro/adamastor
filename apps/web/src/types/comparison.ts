@@ -1,13 +1,14 @@
 /**
- * Shared comparison metric interface used by district and party comparison components.
- * Represents a single metric being compared between two entities (A vs B).
+ * One indicator shown side by side for two entities (A and B).
+ * There is no winner: the reader compares the figures.
  */
 export interface ComparisonMetric {
   label: string;
-  valueA: number;
-  valueB: number;
-  winnerA: boolean;
-  winnerB: boolean;
-  tie: boolean;
-  higherIsBetter: boolean;
+  /** null means there is no data for this entity */
+  valueA: number | null;
+  valueB: number | null;
+  /** Decimal places to show (default 0) */
+  decimals?: number;
+  /** Suffix shown after the value, e.g. ' %' */
+  suffix?: string;
 }

@@ -1,47 +1,18 @@
-import { FileText, HelpCircle, MessageSquare, Users } from 'lucide-react';
+import { FileText, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { initiativesLabel } from '@/lib/deputyIndicators';
 import type { PartyStats } from '@/lib/supabase';
 
 interface PartyCardProps {
   party: PartyStats;
-  rank?: number;
   onClick?: () => void;
   isSelected?: boolean;
 }
 
-function getGradeFromScore(score: number | null): string {
-  if (score === null) return 'sem nota';
-  if (score >= 85) return 'A';
-  if (score >= 70) return 'B';
-  if (score >= 55) return 'C';
-  if (score >= 40) return 'D';
-  return 'F';
-}
-
-function getGradeColor(grade: string): string {
-  switch (grade) {
-    case 'A':
-      return 'bg-success-3 text-success-11';
-    case 'B':
-      return 'bg-accent-3 text-accent-11';
-    case 'C':
-      return 'bg-warning-3 text-warning-11';
-    case 'D':
-      return 'bg-danger-3 text-danger-11';
-    case 'F':
-      return 'bg-danger-4 text-danger-12';
-    default:
-      return 'bg-neutral-3 text-neutral-11';
-  }
-}
-
-export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) {
-  const score = party.avg_work_score ?? null;
-  const grade = getGradeFromScore(score);
-  const gradeColor = getGradeColor(grade);
-
+export function PartyCard({ party, onClick, isSelected }: PartyCardProps) {
   const partySlug = party.acronym.toLowerCase();
   const partyUrl = `/partidos/${partySlug}`;
+  const totalProposals = party.total_proposals ?? 0;
 
   const cardClassName = `
     block bg-neutral-1 rounded-xl p-4 border transition-all
@@ -51,13 +22,6 @@ export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) 
 
   const cardContent = (
     <div className="flex items-start gap-4">
-      {/* Rank Badge */}
-      {rank !== undefined && (
-        <div className="shrink-0 w-8 h-8 rounded-full bg-neutral-3 flex items-center justify-center text-sm font-bold text-neutral-11">
-          {rank}
-        </div>
-      )}
-
       {/* Party Color Indicator */}
       <div
         className="shrink-0 w-2 h-16 rounded-full"
@@ -66,41 +30,27 @@ export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) 
 
       {/* Party Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
+        <div className="mb-1">
           <span className="font-bold text-lg text-neutral-12">{party.acronym}</span>
-          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${gradeColor}`}>
-            {grade}
-          </span>
         </div>
         <p className="text-sm text-neutral-11 truncate mb-2">{party.name}</p>
 
         {/* Stats Row */}
         <div className="flex flex-wrap gap-3 text-xs text-neutral-10">
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-1" data-testid="deputy-count">
             <Users className="w-3 h-3" />
-            {party.deputy_count} deputados
+            {party.deputy_count} {party.deputy_count === 1 ? 'deputado' : 'deputados'}
           </span>
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-1" data-testid="total-initiatives">
             <FileText className="w-3 h-3" />
-            {party.total_proposals ?? 0} propostas
+            {totalProposals} {initiativesLabel(totalProposals)}
           </span>
-          <span className="flex items-center gap-1">
-            <MessageSquare className="w-3 h-3" />
-            {party.total_interventions ?? 0} intervenções
-          </span>
-          <span className="flex items-center gap-1">
-            <HelpCircle className="w-3 h-3" />
-            {party.total_questions ?? 0} perguntas
-          </span>
+          {typeof party.avg_attendance_rate === 'number' && (
+            <span data-testid="avg-attendance">
+              Presenças (média): {party.avg_attendance_rate.toFixed(0)} %
+            </span>
+          )}
         </div>
-      </div>
-
-      {/* Score */}
-      <div className="text-right shrink-0">
-        <div className="text-2xl font-bold text-neutral-12">
-          {score?.toFixed(1) ?? 'sem pontuação'}
-        </div>
-        {score !== null && <div className="text-xs text-neutral-10">pontos</div>}
       </div>
     </div>
   );
@@ -108,7 +58,7 @@ export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) 
   // If onClick is provided (comparison page), use button with onClick
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={cardClassName}>
+      <button type="button" onClick={onClick} className={cardClassName} data-testid="party-card">
         {cardContent}
       </button>
     );
@@ -116,7 +66,7 @@ export function PartyCard({ party, rank, onClick, isSelected }: PartyCardProps) 
 
   // Otherwise, use Link to party details page
   return (
-    <Link to={partyUrl} className={cardClassName}>
+    <Link to={partyUrl} className={cardClassName} data-testid="party-card">
       {cardContent}
     </Link>
   );

@@ -20,7 +20,7 @@ interface SEOProps {
  * SEO Component for managing meta tags across all pages
  *
  * @example Basic usage
- * <SEO title="Ranking" description="Ver ranking de deputados" />
+ * <SEO title="Lista" description="Lista dos deputados em funções" />
  *
  * @example With structured data
  * <SEO
@@ -93,20 +93,20 @@ export const SEO_CONFIGS = {
     description:
       'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.',
   },
-  leaderboard: {
-    title: 'Ranking de Atividade',
+  deputyList: {
+    title: 'Lista de Deputados',
     description:
-      'Ranking completo dos deputados portugueses da legislatura atual, ordenados por atividade parlamentar registada.',
+      'Todos os deputados em funções, por ordem alfabética, com as presenças em plenário e as iniciativas de cada um. Filtra por partido ou distrito.',
   },
   parties: {
     title: 'Partidos',
     description:
-      'Compara o desempenho dos partidos políticos portugueses. Analisa a atividade média de cada grupo parlamentar.',
+      'Os partidos com assento parlamentar: número de deputados, iniciativas e presenças em plenário, com dados oficiais do Parlamento.',
   },
   districts: {
     title: 'Círculos Eleitorais',
     description:
-      'Analisa a atividade dos deputados do teu círculo eleitoral. Compara o desempenho entre distritos.',
+      'Os deputados de cada círculo eleitoral, com as suas presenças em plenário e iniciativas.',
   },
   about: {
     title: 'Sobre',
@@ -121,12 +121,12 @@ export const SEO_CONFIGS = {
   reportCard: {
     title: 'Descobre o Teu Deputado',
     description:
-      'Introduz o teu código postal e descobre quem são os deputados eleitos pelo teu círculo eleitoral. Avalia o trabalho de quem te representa.',
+      'Introduz o teu código postal e descobre quem são os deputados eleitos pelo teu círculo eleitoral. Vê as presenças e as iniciativas de quem te representa.',
   },
   methodology: {
     title: 'Metodologia',
     description:
-      'Como calculamos as pontuações, notas e rankings dos deputados. Explicação da metodologia e fontes de dados.',
+      'O que mostra cada indicador, de onde vêm os dados e o que eles não medem. O site não dá notas nem ordena deputados.',
   },
   privacidade: {
     title: 'Política de Privacidade',

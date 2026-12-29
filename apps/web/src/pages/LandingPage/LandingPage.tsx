@@ -6,8 +6,8 @@ import {
   Eye,
   FileText,
   Github,
+  List,
   Radio,
-  Trophy,
   Users,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -26,15 +26,16 @@ const featureCards = [
     description: 'Consulta a atividade parlamentar dos deputados eleitos pelo teu círculo.',
     link: '/report-card',
     color: 'accent',
-    preview: 'Presenças, perguntas e iniciativas de cada deputado',
+    preview: 'Presenças e iniciativas de cada deputado',
   },
   {
-    icon: Trophy,
-    title: 'Ranking',
-    description: 'Compara a atividade parlamentar dos deputados, com dados oficiais do Parlamento.',
-    link: '/ranking',
-    color: 'success',
-    preview: 'Dados oficiais, atualizados diariamente',
+    icon: List,
+    title: 'Lista',
+    description:
+      'Todos os deputados em funções, por ordem alfabética, com as presenças e as iniciativas de cada um.',
+    link: '/lista',
+    color: 'accent',
+    preview: 'Filtra por partido ou distrito',
   },
   {
     icon: Users,

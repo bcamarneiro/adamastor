@@ -1,11 +1,10 @@
-import { ArrowLeft, Flag, Scale, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, Flag, Scale, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Footer from '@/components/Footer';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import MainNav from '@/components/MainNav';
 import { PartyCard } from '@/components/Parties';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
-import { HELP_TEXTS, HelpTooltip } from '@/components/ui/HelpTooltip';
 import { usePartyStats } from '@/services/parties';
 
 export function PartiesPage() {
@@ -13,11 +12,6 @@ export function PartiesPage() {
   const { data: parties, isLoading, error } = usePartyStats();
 
   const totalDeputies = parties?.reduce((sum, p) => sum + p.deputy_count, 0) ?? 0;
-  const avgScore =
-    parties && parties.length > 0
-      ? parties.reduce((sum, p) => sum + (p.avg_work_score ?? 0), 0) / parties.length
-      : 0;
-
   return (
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO {...SEO_CONFIGS.parties} url="/partidos" />
@@ -37,7 +31,9 @@ export function PartiesPage() {
             <h1 className="text-3xl font-bold text-neutral-12">Partidos</h1>
             <LegislatureBadge />
           </div>
-          <p className="text-neutral-11">Compara o desempenho dos partidos políticos portugueses</p>
+          <p className="text-neutral-11">
+            Deputados, iniciativas e presenças de cada partido com assento parlamentar
+          </p>
         </div>
 
         {/* Quick Actions */}
@@ -52,7 +48,7 @@ export function PartiesPage() {
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-2 gap-4 mb-8">
           <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
             <Flag className="w-5 h-5 mx-auto mb-1 text-accent-9" />
             <div className="text-2xl font-bold text-neutral-12">{parties?.length ?? 0}</div>
@@ -62,11 +58,6 @@ export function PartiesPage() {
             <Users className="w-5 h-5 mx-auto mb-1 text-accent-9" />
             <div className="text-2xl font-bold text-neutral-12">{totalDeputies}</div>
             <div className="text-sm text-neutral-11">Deputados</div>
-          </div>
-          <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center col-span-2 md:col-span-1">
-            <Trophy className="w-5 h-5 mx-auto mb-1 text-warning-9" />
-            <div className="text-2xl font-bold text-neutral-12">{avgScore.toFixed(1)}</div>
-            <div className="text-sm text-neutral-11">Média Global</div>
           </div>
         </div>
 
@@ -85,12 +76,12 @@ export function PartiesPage() {
 
         {parties && (
           <div className="space-y-3">
-            <h2 className="text-lg font-semibold text-neutral-12 mb-4 flex items-center gap-1">
-              Ranking por Pontuação Média
-              <HelpTooltip content={HELP_TEXTS.partyRanking} />
-            </h2>
-            {parties.map((party, index) => (
-              <PartyCard key={party.id} party={party} rank={index + 1} />
+            <h2 className="text-lg font-semibold text-neutral-12 mb-1">Partidos</h2>
+            <p className="text-sm text-neutral-10 mb-4" data-testid="list-order">
+              Por número de deputados; em caso de igualdade, por ordem alfabética.
+            </p>
+            {parties.map((party) => (
+              <PartyCard key={party.id} party={party} />
             ))}
           </div>
         )}

@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { HELP_TEXTS } from './HelpTooltip';
 
 describe('HELP_TEXTS', () => {
-  it('should explain the work score with Portuguese accents', () => {
-    expect(HELP_TEXTS.workScore).toBe(
-      'Pontuação calculada com base em propostas (50%), intervenções (35%) e perguntas (15%). Quanto maior, melhor o desempenho.'
-    );
+  it('explica cada indicador que o site mostra', () => {
+    expect(Object.keys(HELP_TEXTS).sort()).toEqual(['attendance', 'partyVotes', 'proposals']);
+    expect(HELP_TEXTS.attendance).toContain('reuniões plenárias');
+    expect(HELP_TEXTS.proposals).toContain('autor ou coautor');
+    expect(HELP_TEXTS.partyVotes).toContain('Não é o voto individual');
   });
 
-  it('should write the grade and district help with Portuguese accents', () => {
-    expect(HELP_TEXTS.grade).toContain('Nota atribuída');
-    expect(HELP_TEXTS.grade).toContain('A média nacional é 100.');
-    expect(HELP_TEXTS.districtRanking).toContain('média de pontuação');
-    expect(HELP_TEXTS.districtRanking).toContain('círculo eleitoral');
+  it('não fala de notas, pontos nem posições', () => {
+    const texts = Object.values(HELP_TEXTS).join(' ');
+    expectNoScoreLanguage(texts);
+    expect(texts).not.toMatch(/posição/i);
   });
 
   it('should not keep the unaccented forms in any help text', () => {
     const texts = Object.values(HELP_TEXTS).join(' ');
-    expect(texts).not.toMatch(/\b(atribuida|pontuacao|media|circulo|intervencoes|nao)\b/i);
+    expect(texts).not.toMatch(/\b(atribuida|pontuacao|media|circulo|intervencoes|nao|reunioes)\b/i);
   });
 });

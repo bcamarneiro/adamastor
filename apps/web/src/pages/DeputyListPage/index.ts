@@ -1,0 +1,1 @@
+export { DeputyListPage } from './DeputyListPage';

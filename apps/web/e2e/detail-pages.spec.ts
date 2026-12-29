@@ -101,10 +101,10 @@ test.describe('Direct-URL detail routes (ADA-211)', () => {
 
     test.beforeAll(async () => {
       // The page resolves the slug as a case-insensitive acronym match
-      // against `party_stats`. We pick the highest-scoring party so the
+      // against `party_stats`. We pick the party with most deputies so the
       // page has something meaningful to render.
       const rows = await supabaseRest<Array<{ acronym: string }>>(
-        'party_stats?select=acronym&order=avg_work_score.desc.nullslast&limit=1'
+        'party_stats?select=acronym&order=deputy_count.desc,acronym.asc&limit=1'
       );
       expect(rows.length, 'Expected at least one party in party_stats').toBeGreaterThan(0);
       partyAcronym = rows[0].acronym;
@@ -124,7 +124,7 @@ test.describe('Direct-URL detail routes (ADA-211)', () => {
 
       // Core stat labels are present (structural, not value-dependent).
       await expect(page.getByText('Deputados', { exact: true }).first()).toBeVisible();
-      await expect(page.getByText('Pontuação Média', { exact: true }).first()).toBeVisible();
+      await expect(page.getByText('Presenças em plenário (média)', { exact: true })).toBeVisible();
 
       // The "not found" fallback must NOT be visible.
       await expect(page.getByText(/Partido n[ãa]o encontrado/i)).toHaveCount(0);
