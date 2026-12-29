@@ -178,19 +178,7 @@ Contributions are made by individuals, not by the organizations they may be asso
 
 ## 📜 License & Usage
 
-This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** license. This means:
-
-- ✅ **You are free to:**
-
-  - Share - Copy and redistribute the material in any medium or format.
-  - Adapt - Remix, transform, and build upon the material.
-
-- ❗ **Under the following conditions:**
-  - **Attribution** - You must give appropriate credit to all contributors, provide a link to the license, and indicate if changes were made.
-  - **NonCommercial** - You may not use the material for commercial purposes.
-  - **ShareAlike** - If you remix, transform, or build upon the material, you must distribute your contributions under the same license.
-
-For full details, see the [official CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The code is licensed under the [MIT License](../../LICENSE). The parliamentary data comes from the Assembleia da República and is not covered by it.
 
 ## 🏛 Political Neutrality
 

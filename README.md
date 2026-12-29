@@ -88,4 +88,4 @@ Bug reports and suggestions are welcome in [Issues](https://github.com/bcamarnei
 
 Data: [Assembleia da República, open data](https://www.parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx) and parlamento.pt.
 
-Code: MIT.
+Code: [MIT](LICENSE).
