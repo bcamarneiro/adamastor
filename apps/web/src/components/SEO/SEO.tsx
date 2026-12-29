@@ -130,6 +130,11 @@ export const SEO_CONFIGS = {
     description:
       'O que mostra cada indicador, de onde vêm os dados e o que eles não medem. O site não dá notas nem ordena deputados.',
   },
+  dataStatus: {
+    title: 'Estado dos dados',
+    description:
+      'De onde vem cada conjunto de dados do Parlamento, quando foi atualizado, o que falta nos registos, descarregamento em CSV e registo público de correções.',
+  },
   privacidade: {
     title: 'Política de privacidade',
     description:

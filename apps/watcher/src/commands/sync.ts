@@ -19,6 +19,7 @@ import { supabase } from '../supabase.js';
 import { checkAllDatasetsChanged, updateAllSyncStates } from '../sync-state.js';
 import { runTransformPipeline } from '../transform/index.js';
 import { assertInitiativesNotTruncated } from '../transform/snapshot-guard.js';
+import { pipelineResult } from '../utils/pipeline-result.js';
 import { flushSentry, initSentry, reportError } from '../utils/sentry.js';
 import { runFetch } from './fetch.js';
 
@@ -75,7 +76,15 @@ async function runSync(options: SyncOptions = {}): Promise<number> {
     changeResults = await checkAllDatasetsChanged(snapshotPath, datasetNames);
 
     // Check if any core datasets changed (that require transform)
-    const coreDatasets = ['informacao_base', 'iniciativas', 'atividades', 'requerimentos'];
+    const coreDatasets = [
+      'informacao_base',
+      'iniciativas',
+      'atividades',
+      'agenda',
+      'requerimentos',
+      'peticoes',
+      'diplomas',
+    ];
     const coreChanges = coreDatasets.filter((name) => changeResults?.get(name)?.hasChanged);
 
     if (coreChanges.length > 0) {
@@ -89,8 +98,18 @@ async function runSync(options: SyncOptions = {}): Promise<number> {
   // Step 3: Transform to database (always run - it handles its own optimizations)
   const exitCode = await runTransformPipeline(timestamp);
 
-  // Step 4: Update sync state with new hashes
+  // Step 4: Update sync state with new hashes (never stamp diplomas if its step failed/warned)
   if (changeResults) {
+    if (
+      changeResults.has('diplomas') &&
+      pipelineResult.getStepStatus('Approved Diplomas') !== 'success'
+    ) {
+      console.warn(
+        '  ⚠️  Approved Diplomas did not succeed — skipping sync_state update for diplomas'
+      );
+      changeResults.delete('diplomas');
+    }
+
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('UPDATING SYNC STATE');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');

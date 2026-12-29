@@ -7,6 +7,7 @@ import { CircleFinder } from './CircleFinder';
 import { CircleList } from './CircleList';
 import { HeroEye } from './HeroEye';
 import { SinceLastVisit } from './SinceLastVisit';
+import { ThisWeekInParliament } from './ThisWeekInParliament';
 
 const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
 
@@ -79,6 +80,7 @@ const LandingPage = () => {
       >
         <SinceLastVisit />
         <CircleList />
+        <ThisWeekInParliament />
 
         <section aria-labelledby="ferramentas" className="mt-16 md:mt-24">
           <h2 id="ferramentas" className="mb-4 text-xl md:text-2xl">

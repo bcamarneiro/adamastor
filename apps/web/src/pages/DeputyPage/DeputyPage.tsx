@@ -12,12 +12,18 @@ import { PartyVotesList } from '@/components/Votes/PartyVotesList';
 import { slugify } from '@/lib/slug';
 import { useDeputyDetail } from '@/services/reportCard/useDeputyDetail';
 import { useDeputyExtendedInfo } from '@/services/reportCard/useDeputyExtendedInfo';
+import { useDeputyInterests } from '@/services/reportCard/useDeputyInterests';
 
 export function DeputyPage() {
   const { deputyId } = useParams<{ deputyId: string }>();
 
   const { data: deputy, isError, isFetching, refetch } = useDeputyDetail(deputyId || null);
   const { data: extendedInfo } = useDeputyExtendedInfo(deputy?.id || null);
+  const {
+    data: interests,
+    isPending: isInterestsPending,
+    refetch: refetchInterests,
+  } = useDeputyInterests(deputy?.id || null);
 
   if (!deputy && isFetching) {
     return (
@@ -101,6 +107,11 @@ export function DeputyPage() {
           <ReportCardDetail
             deputy={deputy}
             extendedInfo={extendedInfo}
+            interests={interests}
+            interestsLoading={isInterestsPending && !interests}
+            onRetryInterests={() => {
+              void refetchInterests();
+            }}
             toolbar={
               <>
                 <BackButton />

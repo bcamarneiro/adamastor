@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { DiplomaBrief } from '@/services/diplomas';
 import type { InitiativeRecord } from '@/services/initiatives';
 import {
   createInitiativeWithVotes,
@@ -18,6 +19,7 @@ type DetailHookState = {
 };
 
 let mockHookState: DetailHookState;
+const mockDiplomas = vi.hoisted(() => ({ current: [] as DiplomaBrief[] }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/services/initiatives', async (importOriginal) => {
@@ -25,6 +27,13 @@ vi.mock('@/services/initiatives', async (importOriginal) => {
   return {
     ...actual,
     useInitiativeDetail: () => mockHookState,
+  };
+});
+vi.mock('@/services/diplomas', async () => {
+  const helpers = await import('@/services/diplomas/diplomas');
+  return {
+    ...helpers,
+    useDiplomasByInitiative: () => ({ data: mockDiplomas.current }),
   };
 });
 
@@ -44,6 +53,7 @@ function renderDetails(id = '314501') {
 
 describe('InitiativeDetails', () => {
   beforeEach(() => {
+    mockDiplomas.current = [];
     mockHookState = {
       data: null,
       isLoading: false,
@@ -135,5 +145,47 @@ describe('InitiativeDetails', () => {
     expect(screen.getAllByText('sem dados')).toHaveLength(3);
     expect(screen.getByText(/Sem votações registadas nos dados disponíveis/)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Autores' })).toBeNull();
+  });
+
+  it('mostra o bloco «Deu origem a» com ligação ao diploma quando existe', () => {
+    mockHookState = {
+      data: createMockInitiative({ external_id: '315165' }),
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    };
+    mockDiplomas.current = [
+      {
+        external_id: '125303',
+        type: 'Lei',
+        number: '5-A',
+        civil_year: 2026,
+        title: 'Registo de Transparência da Representação de Interesses',
+        is_published_dr: true,
+        published_at: '2026-01-28',
+        dar_published_at: '2026-01-08',
+      },
+    ];
+
+    renderDetails('315165');
+
+    expect(screen.getByRole('heading', { name: 'Deu origem a' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lei n.º 5-A/2026' })).toHaveAttribute(
+      'href',
+      '/diplomas/125303'
+    );
+  });
+
+  it('omite o bloco «Deu origem a» quando a iniciativa não tem diplomas associados', () => {
+    mockHookState = {
+      data: createMockInitiative({ external_id: '315165' }),
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    };
+
+    renderDetails('315165');
+
+    expect(screen.queryByRole('heading', { name: 'Deu origem a' })).not.toBeInTheDocument();
   });
 });

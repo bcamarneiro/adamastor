@@ -5,6 +5,7 @@ import { formatAttendanceRate } from '../../lib/deputyIndicators';
 import { HELP_TEXTS } from '../../lib/helpTexts';
 import type {
   DeputyDetail,
+  DeputyInterestsData,
   DeputyPartyHistory,
   DeputyRole,
   DeputyStatusHistory,
@@ -13,6 +14,7 @@ import { DataSourceBadge } from '../DataSource';
 import { Section } from '../layout/Section';
 import { PartyMark } from '../PartyMark';
 import { AttendanceBreakdown } from './AttendanceBreakdown';
+import { DeputyInterestsSection } from './DeputyInterestsSection';
 
 interface ReportCardDetailProps {
   deputy: DeputyDetail;
@@ -21,6 +23,9 @@ interface ReportCardDetailProps {
     partyHistory: DeputyPartyHistory[];
     statusHistory: DeputyStatusHistory[];
   } | null;
+  interests?: DeputyInterestsData | null;
+  interestsLoading?: boolean;
+  onRetryInterests?: () => void;
   /** Sits above the name, on the yellow cover. */
   toolbar?: ReactNode;
   /** Follows the indicators, in the main column. */
@@ -105,15 +110,22 @@ function Periods({
 export function ReportCardDetail({
   deputy,
   extendedInfo,
+  interests,
+  interestsLoading,
+  onRetryInterests,
   toolbar,
   votes,
   questions,
   related,
 }: ReportCardDetailProps) {
   const attendanceRate = formatAttendanceRate(deputy);
-  const officialUrl = deputy.biography_id
-    ? `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${deputy.biography_id}`
+  const officialBid = deputy.biography_id ?? interests?.profile?.cadastro_id ?? null;
+  const officialUrl = officialBid
+    ? `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${officialBid}`
     : null;
+  const hasStructuredPositions = Boolean(
+    interests && !interests.positionsError && interests.positions.length > 0
+  );
 
   return (
     <>
@@ -242,6 +254,12 @@ export function ReportCardDetail({
               />
             </div>
           </Section>
+          <DeputyInterestsSection
+            interests={interests}
+            isLoading={interestsLoading}
+            onRetry={onRetryInterests}
+            biographyId={officialBid}
+          />
           {votes}
           {questions}
         </div>
@@ -286,7 +304,7 @@ export function ReportCardDetail({
             </Section>
           )}
 
-          {deputy.bio_narrative && (
+          {!hasStructuredPositions && deputy.bio_narrative && (
             <Section title="Biografia">
               <p className="max-w-[70ch]">{deputy.bio_narrative}</p>
               {deputy.biography_source_url && (
