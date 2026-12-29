@@ -7,8 +7,10 @@ export const VISIT_KEY = 'dolho:visita';
 const NEW_VISIT_AFTER_MS = 30 * 60 * 1000;
 
 interface SavedVisit {
-  /** When the previous visit ended. Null on the very first one. */
+  /** When the previous visit started. Null on the very first one. */
   since: string | null;
+  /** When this visit started. */
+  startedAt: string;
   /** The last time this browser was seen here. */
   seenAt: string;
 }
@@ -20,7 +22,11 @@ function read(): SavedVisit | null {
   try {
     const saved = JSON.parse(localStorage.getItem(VISIT_KEY) ?? 'null') as SavedVisit | null;
     if (!saved || !isDate(saved.seenAt)) return null;
-    return { since: isDate(saved.since) ? saved.since : null, seenAt: saved.seenAt };
+    return {
+      since: isDate(saved.since) ? saved.since : null,
+      startedAt: isDate(saved.startedAt) ? saved.startedAt : saved.seenAt,
+      seenAt: saved.seenAt,
+    };
   } catch {
     return null;
   }
@@ -39,19 +45,23 @@ function toMinute(date: Date): string {
   return new Date(Math.floor(date.getTime() / 60_000) * 60_000).toISOString();
 }
 
-/** The page opened, or its tab was picked up again. Returns when the previous visit ended. */
+/**
+ * The page opened, or its tab was picked up again. Returns when the previous visit started:
+ * votes can reach the site while someone reads, and counting from the end would skip them.
+ */
 export function arrive(now = new Date()): string | null {
   const saved = read();
   const isNewVisit = saved && now.getTime() - Date.parse(saved.seenAt) > NEW_VISIT_AFTER_MS;
-  const since = (isNewVisit ? saved.seenAt : saved?.since) ?? null;
-  write({ since, seenAt: toMinute(now) });
+  const since = (isNewVisit ? saved.startedAt : saved?.since) ?? null;
+  const seenAt = toMinute(now);
+  write({ since, startedAt: saved && !isNewVisit ? saved.startedAt : seenAt, seenAt });
   return since;
 }
 
 /** The tab was put away: the visit lasted until now, however long the reading took. */
 export function leave(now = new Date()) {
   const saved = read();
-  if (saved) write({ since: saved.since, seenAt: toMinute(now) });
+  if (saved) write({ ...saved, seenAt: toMinute(now) });
 }
 
 export const useVisitStore = create<{ since: string | null }>(() => ({ since: arrive() }));

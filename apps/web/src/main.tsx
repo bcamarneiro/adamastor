@@ -9,6 +9,13 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from '@/App.tsx';
 import { initSentry } from '@/lib/sentry';
+import { withoutQuery } from '@/lib/withoutQuery';
+
+/** Vercel learns which page was opened, not what was searched for in it. */
+const onlyThePage = <T extends { url: string }>(event: T): T => ({
+  ...event,
+  url: withoutQuery(event.url),
+});
 
 // Initialize Sentry before rendering
 initSentry();
@@ -28,8 +35,8 @@ if (root) {
           </BrowserRouter>
           {/* </AuthProvider> */}
         </QueryClientProvider>
-        <Analytics />
-        <SpeedInsights />
+        <Analytics beforeSend={onlyThePage} />
+        <SpeedInsights beforeSend={onlyThePage} />
       </HelmetProvider>
     </StrictMode>
   );

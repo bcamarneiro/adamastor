@@ -19,7 +19,7 @@ Quando visitas o nosso site, recolhemos automaticamente:
 - **Páginas visitadas** e tempo de permanência
 - **Fonte de referência** (de onde vieste)
 
-Estes dados são recolhidos através do Vercel Analytics e do Vercel Speed Insights e são agregados: não identificamos utilizadores individuais. Quando o site dá um erro, o Sentry recebe os detalhes técnicos desse erro e uma gravação do que se passou na página, com o texto e as imagens tapados.
+Estes dados são recolhidos através do Vercel Analytics e do Vercel Speed Insights e são agregados: não identificamos utilizadores individuais. Quando o site dá um erro, o Sentry recebe os detalhes técnicos desse erro; de algumas visitas recebe também os tempos de carregamento. Estas ferramentas ficam a saber que página abriste, mas não o que pesquisaste nela: essa parte do endereço é cortada antes do envio.
 
 ### Dados que não recolhemos
 
@@ -61,10 +61,10 @@ O site não usa cookies de publicidade nem de rastreamento. Guarda no teu navega
 
 - **O teu círculo eleitoral**, se o escolheres, para não teres de o procurar outra vez
 - **O aspeto do site** (claro, escuro ou como no aparelho)
-- **A data da tua última visita**, para te mostrar o que chegou desde então
+- **As datas da tua última visita e da atual**, para te mostrar o que chegou desde então
 - **Os temas que segues**, se escolheres algum
 
-Não há conta nem perfil, e a lista de temas não é enviada a ninguém: a contagem é feita no teu navegador. Para saber o que é novo, o site pergunta à base de dados o que chegou depois da data da tua última visita, e esse pedido não leva nome, conta nem número que te identifique. Quando pesquisas ou abres um tema, essas palavras vão no pedido, como em qualquer pesquisa.
+Não há conta nem perfil, e a lista de temas não é enviada a ninguém: a contagem é feita no teu navegador. Para saber o que é novo, o site pergunta à base de dados o que chegou depois da data da tua última visita, e esse pedido não leva nome, conta nem número que te identifique. Quando pesquisas ou abres um tema, essas palavras vão no pedido à base de dados e ficam no endereço da página, para o poderes guardar ou partilhar. Se abrires ou recarregares um endereço desses, o servidor do site recebe-o por inteiro.
 
 Podes apagar estes dados nas definições do teu navegador, e o site continua a funcionar.
 
@@ -76,7 +76,7 @@ O site usa:
 
 - **Vercel**, que aloja o site e conta as visitas (Analytics) e a velocidade das páginas (Speed Insights)
 - **Supabase**, onde estão os dados parlamentares que o site lê
-- **Sentry**, que recebe os erros técnicos
+- **Sentry**, que recebe os erros técnicos e os tempos de carregamento
 
 Cada um tem a sua própria política de privacidade.
 

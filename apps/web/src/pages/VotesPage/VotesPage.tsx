@@ -45,7 +45,9 @@ export function VotesPage() {
   const { input, setInput, value: search } = useUrlText('q');
   const party = get('partido') || null;
   const result = RESULTS.find(({ param }) => param === get('resultado'))?.value ?? null;
-  const since = Number.isFinite(Date.parse(get('desde'))) ? get('desde') : null;
+  // Rewritten in full: the browser reads dates that the database would refuse.
+  const sinceMs = Date.parse(get('desde'));
+  const since = Number.isFinite(sinceMs) ? new Date(sinceMs).toISOString() : null;
   const hasFilters = Boolean(party || result || search || since);
 
   const { data: parties } = useVoteParties();
