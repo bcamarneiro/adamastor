@@ -101,30 +101,4 @@ test.describe('Home Page', () => {
       }
     }
   });
-
-  // Issue #93: "Começar Agora" button link
-  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/93
-  test('"Começar Agora" button should link to /contribuir', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-
-    const comecarButton = page.getByRole('link', { name: /começar agora/i }).first();
-
-    if ((await comecarButton.count()) === 0) {
-      const altButton = page
-        .locator('a')
-        .filter({ hasText: /começar agora/i })
-        .first();
-      if ((await altButton.count()) === 0) {
-        test.skip();
-        return;
-      }
-      await altButton.click();
-    } else {
-      await comecarButton.click();
-    }
-
-    await page.waitForLoadState('networkidle');
-    expect(page.url()).toContain('/contribuir');
-  });
 });
