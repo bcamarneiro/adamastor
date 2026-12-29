@@ -226,7 +226,7 @@ export function PetitionsPage() {
                 <h2 tabIndex={-1} className="mt-1 max-w-[65ch] text-lg leading-snug">
                   <Link
                     to={`/peticoes/${petition.external_id}`}
-                    className="link inline-block break-words py-1"
+                    className="link inline-block max-w-full py-1 [overflow-wrap:anywhere]"
                   >
                     {petition.subject}
                   </Link>
