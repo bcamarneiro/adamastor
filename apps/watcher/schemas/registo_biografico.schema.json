@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RegistoBiograficoXVII",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["CadId"],
+    "properties": {
+      "CadId": { "type": "number" },
+      "CadNomeCompleto": { "type": ["string", "null"] },
+      "CadProfissao": { "type": ["string", "null"] },
+      "CadCargosFuncoes": {
+        "type": ["array", "object", "null"],
+        "items": {
+          "type": "object",
+          "properties": {
+            "FunId": { "type": "number" },
+            "FunDes": { "type": ["string", "null"] },
+            "FunAntiga": { "type": ["string", "null"] },
+            "FunOrdem": { "type": ["number", "null"] }
+          }
+        }
+      },
+      "CadActividadeOrgaos": {
+        "type": ["object", "null"],
+        "properties": {
+          "actividadeCom": { "type": ["array", "object", "null"] },
+          "actividadeGT": { "type": ["array", "object", "null"] },
+          "actividadeSCom": { "type": ["array", "object", "null"] }
+        }
+      }
+    }
+  }
+}

@@ -9,6 +9,8 @@ import { transformBiographies } from './biography.js';
 import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './deputies/index.js';
 import { transformDistricts } from './districts.js';
 import { transformInitiatives, upsertPartyVotes } from './initiatives.js';
+import { transformDeputyInterests } from './interests.js';
+import { parseRegistoBiografico } from './interests-helpers.js';
 import { detectLegislatureFromData } from './legislature-detection.js';
 import { transformParties } from './parties.js';
 import {
@@ -32,17 +34,24 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log('📂 Loading data files...\n');
   const loadStart = Date.now();
 
-  const [infoBase, iniciativas, atividades] = await Promise.all([
+  const [infoBase, iniciativas, atividades, registoBiograficoRaw] = await Promise.all([
     readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
+    readFile(`${snapshotPath}/registo_biografico.json`, 'utf8').catch(() => null),
   ]);
+  const registoBiografico = registoBiograficoRaw
+    ? parseRegistoBiografico(registoBiograficoRaw)
+    : null;
 
   console.log(
     `  informacao_base: ${infoBase.Deputados.length} deputados, ${infoBase.GruposParlamentares.length} parties, ${infoBase.CirculosEleitorais.length} districts`
   );
   console.log(`  iniciativas: ${iniciativas.length} initiatives`);
   console.log(`  atividades: ${atividades.Debates?.length || 0} debates`);
+  console.log(
+    `  registo_biografico: ${registoBiografico ? `${registoBiografico.length} records` : 'not present in snapshot'}`
+  );
   console.log(`  ⏱️  Files loaded in ${((Date.now() - loadStart) / 1000).toFixed(1)}s\n`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -181,6 +190,20 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
           `  ✅ Biographies complete (${result.scraped} scraped, ${result.skipped} skipped)`
         );
         return { processed: result.scraped, failed: 0 };
+      },
+      { critical: false }
+    ),
+
+    // Task 5: Declared Positions & Parliamentary Organs (Registo Biográfico open data)
+    runStep(
+      'Deputy Interests',
+      async () => {
+        if (!registoBiografico) {
+          console.log('  ⊘ Skipping deputy interests (registo_biografico.json not in snapshot)');
+          return { processed: 0, failed: 0 };
+        }
+        const result = await transformDeputyInterests(registoBiografico, deputyMaps.byCadastroId);
+        return { processed: result.matchedDeputies, failed: result.failed };
       },
       { critical: false }
     ),

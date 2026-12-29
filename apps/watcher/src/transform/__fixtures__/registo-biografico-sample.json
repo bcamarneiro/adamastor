@@ -1,0 +1,202 @@
+[
+  {
+    "CadActividadeOrgaos": {
+      "actividadeCom": [
+        {
+          "cargoDes": [{ "tiaDes": "CGP" }],
+          "legDes": "XVII",
+          "orgDes": "Comissão de Educação e Ciência",
+          "orgId": 8454.0,
+          "orgSigla": "CEC",
+          "timDes": "Efetivo"
+        },
+        {
+          "cargoDes": null,
+          "legDes": "XVII",
+          "orgDes": "Comissão de Cultura, Comunicação, Juventude e Desporto ",
+          "orgId": 8458.0,
+          "orgSigla": "CCCJD",
+          "timDes": "Suplente"
+        },
+        {
+          "cargoDes": [{ "tiaDes": "CGP" }],
+          "legDes": "XVII",
+          "orgDes": "Comissão de Infraestruturas, Mobilidade e Habitação",
+          "orgId": 8460.0,
+          "orgSigla": "CIMH",
+          "timDes": "Efetivo"
+        }
+      ],
+      "actividadeGT": [
+        {
+          "cargoDes": null,
+          "legDes": "XVII",
+          "orgDes": "Grupo de Trabalho - Parlamento dos Jovens",
+          "orgId": 8470.0,
+          "orgSigla": "GT-PJ",
+          "timDes": "Efetivo"
+        },
+        {
+          "cargoDes": [{ "tiaDes": "Coordenador " }],
+          "legDes": "XVII",
+          "orgDes": "Grupo de Trabalho - Revisão do Estatuto da Carreira Docente ",
+          "orgId": 8471.0,
+          "orgSigla": "GT-RECD",
+          "timDes": "Efetivo"
+        }
+      ],
+      "actividadeSCom": [
+        {
+          "cargoDes": null,
+          "legDes": "XVII",
+          "orgDes": "Subcomissão para a Igualdade e Não Discriminação",
+          "orgId": 8475.0,
+          "orgSigla": "SIND",
+          "timDes": "Efetivo"
+        }
+      ]
+    },
+    "CadCargosFuncoes": [
+      {
+        "FunAntiga": "N",
+        "FunDes": "Deputada Municipal na Assembleia Municipal de Lisboa\nMembro da Comissão Executiva da Iniciativa Liberal",
+        "FunId": 44667.0,
+        "FunOrdem": 1
+      },
+      {
+        "FunAntiga": "S",
+        "FunDes": "Responsável de Comunicação e Marketing em empresas do setor imobiliário.",
+        "FunId": 44668.0,
+        "FunOrdem": 1
+      }
+    ],
+    "CadCondecoracoes": null,
+    "CadDeputadoLegis": [
+      {
+        "CeDes": "Lisboa",
+        "DepNomeParlamentar": "Angélique Da Teresa",
+        "GpDes": "Iniciativa Liberal",
+        "GpSigla": "IL",
+        "IndData": null,
+        "IndDes": null,
+        "LegDes": "XVII",
+        "ParDes": "Iniciativa Liberal",
+        "ParSigla": "IL"
+      }
+    ],
+    "CadDtNascimento": "1900-01-01",
+    "CadHabilitacoes": [
+      {
+        "HabDes": "Ciências do Desenvolvimento e Cooperação",
+        "HabEstado": "C",
+        "HabId": 36849.0,
+        "HabTipoId": 13.0
+      }
+    ],
+    "CadId": 8246.0,
+    "CadNomeCompleto": "Angélique Inês Da Teresa",
+    "CadObrasPublicadas": null,
+    "CadProfissao": "Gestora de MKT e Comunicação",
+    "CadSexo": "F",
+    "CadTitulos": null
+  },
+  {
+    "CadActividadeOrgaos": {
+      "actividadeCom": [
+        {
+          "cargoDes": null,
+          "legDes": "XVII",
+          "orgDes": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+          "orgId": 8447.0,
+          "orgSigla": "CACDLG",
+          "timDes": "Efetivo"
+        },
+        {
+          "cargoDes": [{ "tiaDes": "Vice-Presidente" }, { "tiaDes": "Vice-Presidente" }],
+          "legDes": "XVII",
+          "orgDes": "Comissão de Defesa Nacional ",
+          "orgId": 8449.0,
+          "orgSigla": "CDN",
+          "timDes": "Efetivo"
+        },
+        {
+          "cargoDes": null,
+          "legDes": "XVI",
+          "orgDes": "Comissão de legislatura anterior",
+          "orgId": 7001.0,
+          "orgSigla": "OLD",
+          "timDes": "Efetivo"
+        }
+      ],
+      "actividadeGT": [
+        {
+          "cargoDes": null,
+          "legDes": "XVII",
+          "orgDes": "Grupo de Trabalho - Inclusão e Direitos das Pessoas com Deficiência ",
+          "orgId": 8465.0,
+          "orgSigla": "GT-IDPD",
+          "timDes": "Efetivo"
+        }
+      ],
+      "actividadeSCom": [
+        {
+          "cargoDes": null,
+          "legDes": "XVII",
+          "orgDes": "Subcomissão para a Igualdade e Não Discriminação",
+          "orgId": 8475.0,
+          "orgSigla": "SIND",
+          "timDes": "Efetivo"
+        }
+      ]
+    },
+    "CadCargosFuncoes": [
+      {
+        "FunAntiga": "N",
+        "FunDes": "Diretora executiva da Cruz Vermelha Portuguesa ( DL VNGaia)",
+        "FunId": 44320.0,
+        "FunOrdem": 0
+      },
+      {
+        "FunAntiga": "S",
+        "FunDes": "Gabinete secretaria de estado cidadania e igualdade (técnica especialista)",
+        "FunId": 44321.0,
+        "FunOrdem": 0
+      },
+      {
+        "FunAntiga": "S",
+        "FunDes": "Diretora técnica casa de abrigo para vitimas de violência doméstica",
+        "FunId": 44322.0,
+        "FunOrdem": 1
+      }
+    ],
+    "CadCondecoracoes": null,
+    "CadDeputadoLegis": [
+      {
+        "CeDes": "Porto",
+        "DepNomeParlamentar": "Patrícia Faro",
+        "GpDes": "Partido Socialista",
+        "GpSigla": "PS",
+        "IndData": null,
+        "IndDes": null,
+        "LegDes": "XVII",
+        "ParDes": "Partido Socialista",
+        "ParSigla": "PS"
+      }
+    ],
+    "CadDtNascimento": "1900-01-02",
+    "CadHabilitacoes": [
+      {
+        "HabDes": "psicologia jurídica",
+        "HabEstado": "C",
+        "HabId": 36641.0,
+        "HabTipoId": 14.0
+      }
+    ],
+    "CadId": 6371.0,
+    "CadNomeCompleto": "Patrícia Monte Pinto Ribeiro Faro",
+    "CadObrasPublicadas": null,
+    "CadProfissao": "Assistente Social/Diretora técnica",
+    "CadSexo": "F",
+    "CadTitulos": null
+  }
+]

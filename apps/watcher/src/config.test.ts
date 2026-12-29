@@ -19,6 +19,7 @@ describe('config', () => {
       expect(datasetNames).toContain('iniciativas');
       expect(datasetNames).toContain('atividades');
       expect(datasetNames).toContain('agenda');
+      expect(datasetNames).toContain('registo_biografico');
     });
 
     it('should have valid URLs', () => {
