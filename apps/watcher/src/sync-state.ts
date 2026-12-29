@@ -136,16 +136,31 @@ export async function checkAllDatasetsChanged(
 
   const results = new Map<string, { hasChanged: boolean; hash: string; fileSize: number }>();
 
-  // Check all datasets in parallel
+  // Check all datasets in parallel (skip optional datasets that were not downloaded)
   const checks = await Promise.all(
     datasetNames.map(async (name) => {
       const filePath = `${snapshotPath}/${name}.json`;
-      const result = await checkDatasetChanged(filePath, name);
-      return { name, result };
+      try {
+        const result = await checkDatasetChanged(filePath, name);
+        return { name, result };
+      } catch (err) {
+        if (
+          err &&
+          typeof err === 'object' &&
+          'code' in err &&
+          (err as { code?: string }).code === 'ENOENT'
+        ) {
+          console.warn(`  ⊘ ${name}: file not present in snapshot, skipping sync state check`);
+          return null;
+        }
+        throw err;
+      }
     })
   );
 
-  for (const { name, result } of checks) {
+  for (const entry of checks) {
+    if (!entry) continue;
+    const { name, result } = entry;
     results.set(name, {
       hasChanged: result.hasChanged,
       hash: result.currentHash,

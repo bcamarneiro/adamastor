@@ -10,6 +10,7 @@
  * double-count the same act.
  */
 
+import { readFile } from 'node:fs/promises';
 import { parseLegislature } from './deputies/helpers.js';
 
 export interface ParliamentDiplomaInitiative {
@@ -101,6 +102,8 @@ export interface DbDiplomaInitiativeInput {
 }
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const RECTIFICATION_TITLE_RE = /^declara[çc][aã]o\s+de\s+retifica[çc][aã]o\b/i;
+const RECTIFICATION_OBS_RE = /retifica[çc][aã]o/i;
 
 /** Normalises null, a single object, or an array into a plain array. */
 export function normalizeList<T>(value: T | T[] | null | undefined): T[] {
@@ -118,13 +121,60 @@ export function parseDiplomasJson(rawText: string): ParliamentDiploma[] {
     const firstArray = Object.values(parsed).find(Array.isArray);
     if (firstArray) return firstArray as ParliamentDiploma[];
   }
-  return [];
+  throw new Error('Unexpected diplomas JSON shape: expected an array of records');
+}
+
+/**
+ * Loads and parses a diplomas snapshot file.
+ * Returns `null` ONLY when the file does not exist (`ENOENT`); I/O and JSON
+ * parse errors are propagated so a corrupt file is reported as an error.
+ */
+export async function loadDiplomasFile(filePath: string): Promise<ParliamentDiploma[] | null> {
+  let rawText: string;
+  try {
+    rawText = await readFile(filePath, 'utf8');
+  } catch (err) {
+    if (
+      err &&
+      typeof err === 'object' &&
+      'code' in err &&
+      (err as { code?: string }).code === 'ENOENT'
+    ) {
+      return null;
+    }
+    throw err;
+  }
+  return parseDiplomasJson(rawText);
 }
 
 function cleanText(value: string | number | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   const trimmed = String(value).trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+/**
+ * Combines `Numero` and `Numero2` exactly as printed in the official journal
+ * (e.g. `"73"` + `"A"` -> `"73-A"`, `"19"` + `"B"` -> `"19-B"`, `"4"` + `"PL"` -> `"4-PL"`).
+ */
+export function formatOfficialNumber(
+  numero: string | null | undefined,
+  numero2: string | null | undefined
+): string | null {
+  const base = cleanText(numero);
+  const suffix = cleanText(numero2);
+  if (!base && !suffix) return null;
+  if (!base) return suffix;
+  if (!suffix) return base;
+  return suffix.startsWith('-') ? `${base}${suffix}` : `${base}-${suffix}`;
+}
+
+export function isRectificationTitle(title: string): boolean {
+  return RECTIFICATION_TITLE_RE.test(title.trim());
+}
+
+function isRectificationObs(observations: string | null): boolean {
+  return Boolean(observations && RECTIFICATION_OBS_RE.test(observations));
 }
 
 function normalizeParlamentoUrl(value: string | null | undefined): string | null {
@@ -274,24 +324,27 @@ export function normalizeDiplomaRecords(rawRecords: ParliamentDiploma[]): {
     if (!externalId || seenDiplomaIds.has(externalId)) continue;
     seenDiplomaIds.add(externalId);
 
+    const title = cleanText(raw.Titulo) ?? 'Sem título';
+    const type = cleanText(raw.Tipo) ?? 'Outro';
+    const typeCode = cleanText(raw.Tp);
+    const isRect = isRectificationTitle(title);
+
     const publications = normalizePublications(raw);
     const firstDr = publications.find((p) => p.is_dr) ?? null;
-    const firstDar = publications.find((p) => p.is_dar) ?? null;
+    // Skip rectification entries when selecting the primary DAR publication of a non-rectification act.
+    const firstDar =
+      publications.find((p) => p.is_dar && (isRect || !isRectificationObs(p.observations))) ?? null;
 
     const explicitYear = parseIntOrNull(raw.AnoCivil);
     const fallbackDate = firstDr?.date ?? firstDar?.date ?? null;
     const civilYear =
       explicitYear ?? (fallbackDate ? Number.parseInt(fallbackDate.slice(0, 4), 10) : null);
 
-    const title = cleanText(raw.Titulo) ?? 'Sem título';
-    const type = cleanText(raw.Tipo) ?? 'Outro';
-    const typeCode = cleanText(raw.Tp);
-
     const record: DbDiplomaRecord = {
       external_id: externalId,
       type,
       type_code: typeCode,
-      number: cleanText(raw.Numero),
+      number: formatOfficialNumber(raw.Numero, raw.Numero2),
       civil_year: civilYear,
       session: parseIntOrNull(raw.Sessao),
       legislature: parseLegislature(raw.Legislatura ?? ''),
@@ -355,7 +408,7 @@ export function normalizeDiplomaRecords(rawRecords: ParliamentDiploma[]): {
   const resDrafts = metas.filter((m) => isResolutionDraftType(m.record));
 
   // Track paired parliamentary records per DR act so we can attach the latest
-  // parliamentary approval (DAR) metadata onto the canonical DR record.
+  // non-rectification parliamentary (DAR) metadata onto the canonical DR record.
   const pairedDraftsByTarget = new Map<string, InternalMeta[]>();
   const addPair = (draft: InternalMeta, targetId: string) => {
     draft.record.superseded_by_external_id = targetId;
@@ -448,32 +501,30 @@ export function normalizeDiplomaRecords(rawRecords: ParliamentDiploma[]): {
     }
   }
 
-  // 4. Propagate parliamentary approval (DAR / Decreto) info onto the canonical DR act.
+  // 4. Propagate parliamentary DAR / Decreto metadata onto the canonical DR act,
+  // skipping rectification drafts (e.g. RAR 140/2025 rectification published after DR).
   for (const [targetId, drafts] of pairedDraftsByTarget.entries()) {
     const target = byExternalId.get(targetId);
     if (!target) continue;
 
-    // Prefer the latest non-rectification draft (e.g. re-approved Decreto before promulgation)
-    const sorted = [...drafts].sort((a, b) => {
-      const aRect = a.record.title.toLowerCase().startsWith('declaração de retificação') ? 1 : 0;
-      const bRect = b.record.title.toLowerCase().startsWith('declaração de retificação') ? 1 : 0;
-      if (aRect !== bRect) return aRect - bRect;
-      const dateA = a.record.dar_published_at ?? '';
-      const dateB = b.record.dar_published_at ?? '';
-      if (dateA !== dateB) return dateB.localeCompare(dateA);
-      return Number(b.record.external_id) - Number(a.record.external_id);
-    });
+    const nonRectDrafts = drafts
+      .filter((d) => !isRectificationTitle(d.record.title))
+      .sort((a, b) => {
+        const dateA = a.record.dar_published_at ?? '';
+        const dateB = b.record.dar_published_at ?? '';
+        if (dateA !== dateB) return dateB.localeCompare(dateA);
+        return Number(b.record.external_id) - Number(a.record.external_id);
+      });
 
-    const primaryDraft = sorted[0];
+    const primaryDraft = nonRectDrafts[0];
     if (!primaryDraft) continue;
 
     target.record.decree_external_id = primaryDraft.record.external_id;
     target.record.decree_number = primaryDraft.record.number;
     target.record.decree_year = primaryDraft.record.civil_year;
 
-    // Use DAR publication from the primary draft, or fall back to any paired draft with a DAR date
-    const withDar = sorted.find((d) => d.record.dar_published_at !== null) ?? primaryDraft;
-    if (!target.record.dar_published_at && withDar.record.dar_published_at) {
+    const withDar = nonRectDrafts.find((d) => d.record.dar_published_at !== null);
+    if (!target.record.dar_published_at && withDar?.record.dar_published_at) {
       target.record.dar_published_at = withDar.record.dar_published_at;
       target.record.dar_number = withDar.record.dar_number;
       target.record.dar_url = withDar.record.dar_url;

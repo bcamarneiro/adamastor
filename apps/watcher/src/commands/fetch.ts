@@ -47,14 +47,16 @@ export async function runFetch(): Promise<string> {
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('STEP 1: DOWNLOAD');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
-  await fetchDatasets(timestamp);
+  const { downloaded } = await fetchDatasets(timestamp);
+  const downloadedSet = new Set(downloaded);
+  const activeDatasets = DATASETS.filter((d) => downloadedSet.has(d.name));
 
   // Step 2: Validate and hash
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('STEP 2: VALIDATE');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
-  for (const dataset of DATASETS) {
+  for (const dataset of activeDatasets) {
     const filePath = `${SNAPSHOT_PATH}/${timestamp}/${dataset.name}.json`;
     const schema = SCHEMAS[dataset.name];
 
@@ -74,7 +76,7 @@ export async function runFetch(): Promise<string> {
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
   if (isB2Enabled()) {
-    for (const dataset of DATASETS) {
+    for (const dataset of activeDatasets) {
       const local = `${SNAPSHOT_PATH}/${timestamp}/${dataset.name}.json`;
       const remote = `${timestamp}/${dataset.name}.json`;
       // The archive is optional: a B2 failure (quota, credentials) must not
@@ -97,7 +99,7 @@ export async function runFetch(): Promise<string> {
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 
   if (isBlobEnabled()) {
-    for (const dataset of DATASETS) {
+    for (const dataset of activeDatasets) {
       const local = `${SNAPSHOT_PATH}/${timestamp}/${dataset.name}.json`;
       await makeLatest(local, dataset.name);
       console.log(`  ✓ ${dataset.name} → latest`);

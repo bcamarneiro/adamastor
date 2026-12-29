@@ -11,6 +11,7 @@ export interface DiplomasTransformResult {
   supersededCount: number;
   upsertedDiplomas: number;
   upsertedLinks: number;
+  deletedLinks: number;
   failedBatches: number;
 }
 
@@ -33,6 +34,7 @@ export async function transformDiplomas(
   const diplomaIdMap = new Map<string, string>(); // external_id -> uuid
   let upsertedDiplomas = 0;
   let upsertedLinks = 0;
+  let deletedLinks = 0;
   let failedBatches = 0;
 
   for (let i = 0; i < diplomas.length; i += BATCH_SIZE) {
@@ -85,11 +87,71 @@ export async function transformDiplomas(
     upsertedLinks += batch.length;
   }
 
+  // Reconcile removed initiative links only for a valid non-empty source file
+  // after all upserts succeeded.
+  if (diplomas.length > 0 && failedBatches === 0) {
+    const expectedByDiploma = new Map<string, Set<string>>();
+    for (const id of diplomaIdMap.values()) {
+      expectedByDiploma.set(id, new Set());
+    }
+    for (const row of linkRows) {
+      expectedByDiploma.get(row.diploma_id)?.add(row.initiative_external_id);
+    }
+
+    const diplomaIds = [...diplomaIdMap.values()];
+    for (let i = 0; i < diplomaIds.length; i += BATCH_SIZE) {
+      const batchIds = diplomaIds.slice(i, i + BATCH_SIZE);
+      const { data: existingRows, error: selectError } = await client
+        .from('diploma_initiatives')
+        .select('diploma_id, initiative_external_id')
+        .in('diploma_id', batchIds);
+
+      if (selectError) {
+        console.error(
+          `  ❌ Error reading existing diploma_initiatives batch ${i}:`,
+          selectError.message
+        );
+        failedBatches++;
+        continue;
+      }
+
+      const staleByDiploma = new Map<string, string[]>();
+      for (const row of existingRows || []) {
+        const dipId = String(row.diploma_id);
+        const iniExt = String(row.initiative_external_id);
+        if (!expectedByDiploma.get(dipId)?.has(iniExt)) {
+          const list = staleByDiploma.get(dipId) ?? [];
+          list.push(iniExt);
+          staleByDiploma.set(dipId, list);
+        }
+      }
+
+      for (const [dipId, staleIniIds] of staleByDiploma.entries()) {
+        const { error: deleteError } = await client
+          .from('diploma_initiatives')
+          .delete()
+          .eq('diploma_id', dipId)
+          .in('initiative_external_id', staleIniIds);
+
+        if (deleteError) {
+          console.error(
+            `  ❌ Error deleting stale diploma_initiatives for ${dipId}:`,
+            deleteError.message
+          );
+          failedBatches++;
+          continue;
+        }
+
+        deletedLinks += staleIniIds.length;
+      }
+    }
+  }
+
   const totalCanonical = diplomas.filter((d) => d.superseded_by_external_id === null).length;
   const supersededCount = diplomas.length - totalCanonical;
 
   console.log(
-    `✅ Diplomas: ${upsertedDiplomas} upserted (${totalCanonical} canonical, ${supersededCount} superseded), ${upsertedLinks} initiative links\n`
+    `✅ Diplomas: ${upsertedDiplomas} upserted (${totalCanonical} canonical, ${supersededCount} superseded), ${upsertedLinks} initiative links (${deletedLinks} stale removed)\n`
   );
 
   return {
@@ -98,6 +160,7 @@ export async function transformDiplomas(
     supersededCount,
     upsertedDiplomas,
     upsertedLinks,
+    deletedLinks,
     failedBatches,
   };
 }

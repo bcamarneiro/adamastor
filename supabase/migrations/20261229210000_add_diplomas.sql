@@ -23,11 +23,12 @@
 -- TABLES
 -- =============================================================================
 
-CREATE TABLE diplomas (
+CREATE TABLE IF NOT EXISTS diplomas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   external_id TEXT UNIQUE NOT NULL,
   type TEXT NOT NULL,
   type_code TEXT,
+  -- Full official number including suffix (e.g. "73-A", "19-B", "4-PL")
   number TEXT,
   civil_year INTEGER,
   session INTEGER,
@@ -42,7 +43,7 @@ CREATE TABLE diplomas (
   dr_type TEXT,
   dr_url TEXT,
   -- Diário da Assembleia da República (DAR II série A) publication
-  -- On a DR-published act, propagated from its paired Decreto/Resolução when available
+  -- On a DR-published act, propagated from its paired non-rectification Decreto/Resolução
   dar_published_at DATE,
   dar_number TEXT,
   dar_url TEXT,
@@ -61,25 +62,30 @@ CREATE TABLE diplomas (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_diplomas_canonical_order
+CREATE INDEX IF NOT EXISTS idx_diplomas_canonical_order
   ON diplomas(legislature, activity_date DESC NULLS LAST, external_id DESC)
   WHERE superseded_by_external_id IS NULL;
 
-CREATE INDEX idx_diplomas_canonical_filters
+CREATE INDEX IF NOT EXISTS idx_diplomas_canonical_filters
   ON diplomas(legislature, type, is_published_dr, civil_year)
   WHERE superseded_by_external_id IS NULL;
 
-CREATE INDEX idx_diplomas_superseded_by
+CREATE INDEX IF NOT EXISTS idx_diplomas_official_number
+  ON diplomas(legislature, type, number, civil_year)
+  WHERE number IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_diplomas_superseded_by
   ON diplomas(superseded_by_external_id)
   WHERE superseded_by_external_id IS NOT NULL;
 
-CREATE INDEX idx_diplomas_title_search
+CREATE INDEX IF NOT EXISTS idx_diplomas_title_search
   ON diplomas USING GIN(title gin_trgm_ops);
 
 COMMENT ON TABLE diplomas IS 'Approved parliamentary diplomas from parlamento.pt (DiplomasXVII_json.txt)';
+COMMENT ON COLUMN diplomas.number IS 'Official diploma number including any Numero2 suffix (e.g. 73-A, 19-B, 4-PL)';
 COMMENT ON COLUMN diplomas.superseded_by_external_id IS 'External ID of the promulgated/published diploma (or re-approved decree) that superseded this parliamentary-stage record';
 
-CREATE TABLE diploma_initiatives (
+CREATE TABLE IF NOT EXISTS diploma_initiatives (
   diploma_id UUID NOT NULL REFERENCES diplomas(id) ON DELETE CASCADE,
   initiative_external_id TEXT NOT NULL,
   initiative_number TEXT,
@@ -88,7 +94,7 @@ CREATE TABLE diploma_initiatives (
   PRIMARY KEY (diploma_id, initiative_external_id)
 );
 
-CREATE INDEX idx_diploma_initiatives_external_id
+CREATE INDEX IF NOT EXISTS idx_diploma_initiatives_external_id
   ON diploma_initiatives(initiative_external_id);
 
 COMMENT ON TABLE diploma_initiatives IS 'Links diplomas to originating initiatives by Parliament external_id (IniId), even when the initiative is not yet in the initiatives table';
@@ -100,22 +106,26 @@ COMMENT ON TABLE diploma_initiatives IS 'Links diplomas to originating initiativ
 ALTER TABLE diplomas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE diploma_initiatives ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Public read diplomas" ON diplomas;
 CREATE POLICY "Public read diplomas"
   ON diplomas FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Service role full access diplomas" ON diplomas;
 CREATE POLICY "Service role full access diplomas"
   ON diplomas FOR ALL
   TO service_role
   USING (true)
   WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Public read diploma_initiatives" ON diploma_initiatives;
 CREATE POLICY "Public read diploma_initiatives"
   ON diploma_initiatives FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Service role full access diploma_initiatives" ON diploma_initiatives;
 CREATE POLICY "Service role full access diploma_initiatives"
   ON diploma_initiatives FOR ALL
   TO service_role
@@ -141,7 +151,10 @@ WITH canonical AS (
     d.type_code,
     d.civil_year,
     d.is_published_dr,
-    d.published_at
+    d.published_at,
+    -- Deliberações are internal parliamentary decisions published only in DAR II série A;
+    -- they never go to Diário da República and are excluded from DR-pending counts.
+    (COALESCE(d.type_code, '') <> 'B' AND d.type <> 'Deliberação') AS goes_to_dr
   FROM diplomas d
   WHERE d.legislature = p_legislature
     AND d.superseded_by_external_id IS NULL
@@ -205,9 +218,8 @@ SELECT json_build_object(
   'total_raw', (SELECT total_raw FROM raw_counts),
   'superseded_count', (SELECT superseded_count FROM raw_counts),
   'published_dr_count', (SELECT COUNT(*)::INTEGER FROM canonical WHERE is_published_dr),
-  'not_published_dr_count', (SELECT COUNT(*)::INTEGER FROM canonical WHERE NOT is_published_dr),
-  'pending_dr_count', (SELECT COUNT(*)::INTEGER FROM canonical WHERE NOT is_published_dr AND COALESCE(type_code, '') <> 'B' AND type <> 'Deliberação'),
-  'deliberacoes_count', (SELECT COUNT(*)::INTEGER FROM canonical WHERE type_code = 'B' OR type = 'Deliberação'),
+  'not_published_dr_count', (SELECT COUNT(*)::INTEGER FROM canonical WHERE NOT is_published_dr AND goes_to_dr),
+  'deliberacoes_count', (SELECT COUNT(*)::INTEGER FROM canonical WHERE NOT goes_to_dr),
   'by_type', COALESCE(
     (SELECT json_agg(json_build_object('type', type, 'count', count, 'published_dr', published_dr)) FROM type_breakdown),
     '[]'::json
@@ -225,4 +237,4 @@ $$;
 GRANT EXECUTE ON FUNCTION get_diplomas_summary(INTEGER) TO anon, authenticated;
 
 COMMENT ON FUNCTION get_diplomas_summary(INTEGER) IS
-  'Returns deduplicated counts by type, DR publication totals, available years, and median days from final approved plenary vote to DR publication for a legislature.';
+  'Returns deduplicated counts by type, DR publication totals (excluding internal DAR-only Deliberações from not_published_dr_count), available years, and median days from final approved plenary vote to DR publication for a legislature.';

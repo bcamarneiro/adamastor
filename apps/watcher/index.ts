@@ -26,11 +26,12 @@ let errorCount = 0;
     console.log('[DEBUG] Script started');
     const ts = formatISO(new Date(), { representation: 'complete' }).replace(/[:]/g, '-');
     console.log(`[DEBUG] Timestamp generated: ${ts}`);
-    await fetchDatasets(ts);
+    const { downloaded } = await fetchDatasets(ts);
+    const activeDatasets = DATASETS.filter((d) => downloaded.includes(d.name));
     console.log(`[DEBUG] Datasets fetched for timestamp: ${ts}`);
 
     // validate & hash
-    for (const d of DATASETS) {
+    for (const d of activeDatasets) {
       try {
         const p = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
         // biome-ignore lint/suspicious/noExplicitAny: Schema types from JSON don't match Ajv's strict typing
@@ -53,7 +54,7 @@ let errorCount = 0;
     // upload raw files to B2 (optional - for audit trail)
     if (isB2Enabled()) {
       console.log('[DEBUG] B2 archiving enabled, uploading snapshots...');
-      for (const d of DATASETS) {
+      for (const d of activeDatasets) {
         try {
           const local = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
           const remote = `${ts}/${d.name}.json`;
@@ -71,7 +72,7 @@ let errorCount = 0;
     // make "latest" (optional - requires BLOB_READ_WRITE_TOKEN)
     if (isBlobEnabled()) {
       console.log('[DEBUG] Blob storage enabled, updating latest...');
-      for (const d of DATASETS) {
+      for (const d of activeDatasets) {
         try {
           const local = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
           console.log(`[DEBUG] Making latest for ${d.name}`);

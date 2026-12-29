@@ -16,8 +16,15 @@ export { CURRENT_LEGISLATURE, CURRENT_LEGISLATURE_ROMAN } from 'shared';
 // DATA SOURCES
 // =============================================================================
 
+export interface DatasetConfig {
+  name: string;
+  url: string;
+  /** Optional datasets log a warning on download failure without aborting the daily sync. */
+  optional?: boolean;
+}
+
 // XVII Legislature (current) - URLs obtained from parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx
-export const DATASETS = [
+export const DATASETS: DatasetConfig[] = [
   {
     name: 'informacao_base',
     url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=a4zfhVMRlkdx8PM4w%2fg1C1Vt1TLL3nxEyDWBwgqjBdJ7w%2f%2bbRwjvq2lIPr1xRzJ6DBy%2fOxQCKfWDla%2fScSjS6%2f0N3a%2b%2b%2bTVRcUvCJTkFrTAUT%2bpzIFRAScSKhiWv2HGWkAHIxlwTIeOsSOOsrXmbVE%2bHE%2fHLJ6RWbSsJBaLWq70lF4rBy8G6GbdPHdrrdiatO%2fCimTiuyO8Wki6C7zu5Klq5f53YZ%2b4MtX8FF5lC1pyiQrC%2bwSVBcu%2brHigPkI56fz8xBGvxVgoQ0nQdAuby1qmhEyYT6RCxaQAqbqv0m70pJF19SyzE62kUF%2fYRio8PiC5DjRA4%2b2eF1X7FfO4s7Bfcq7lsR9LR2PCbXn9zBNQ9mqEnp0H%2brT%2f5vD%2fgcT%2bzF3SPcKfuZKhhDvK1cBgse9ktAzWSZxzzqgCqsUeQ760%3d&fich=InformacaoBaseXVII_json.txt&Inline=true',
@@ -37,6 +44,7 @@ export const DATASETS = [
   {
     name: 'diplomas',
     url: 'https://app.parlamento.pt/webutils/docs/doc.txt?path=35aca939-4ebc-4c57-9c42-dfd5d37be52b&fich=DiplomasXVII_json.txt&Inline=true',
+    optional: true,
   },
 ];
 
