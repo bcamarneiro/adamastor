@@ -16,8 +16,8 @@ export interface CorrectionEntry {
 const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
 
 /**
- * Public errata log of verified data fixes from the repository history.
- * Add new entries as real data issues are found and corrected.
+ * Public errata log of verified fixes to data or figures that readers could have seen.
+ * Add new entries as real public data issues are found and corrected.
  */
 export const CORRECTIONS: readonly CorrectionEntry[] = [
   {
@@ -61,24 +61,24 @@ export const CORRECTIONS: readonly CorrectionEntry[] = [
     referenceLabel: 'PR #367',
   },
   {
-    date: '2026-12-28',
-    title: 'Códigos postais 3700, 3720 e 3730 atribuídos ao círculo de Aveiro',
-    whatWasWrong:
-      'Os dados iniciais ainda colocavam os prefixos 3700, 3720 e 3730 em Viseu, anulando uma correção anterior sempre que a base de dados era inicializada de raiz.',
-    whatChanged:
-      'Corrigimos os dados iniciais para associar os três prefixos ao círculo eleitoral de Aveiro.',
-    referenceUrl: `${REPO}/pull/366`,
-    referenceLabel: 'PR #366',
-  },
-  {
     date: '2026-12-06',
-    title: 'Recálculo automático de presenças e contagem de missão parlamentar',
+    title: 'Recálculo automático de presenças bloqueado por erro de SQL',
     whatWasWrong:
-      'Um erro na instrução SQL de recálculo bloqueava a atualização das taxas de presença desde 30 de dezembro de 2025, deixando deputados recentes a 0 %. Além disso, a «missão parlamentar» não entrava como presença.',
+      'Um erro na instrução SQL de recálculo bloqueava a atualização automática das presenças desde 30 de dezembro de 2025, deixando deputados entrados em funções a 29 de dezembro de 2025 com 0 % de presença.',
     whatChanged:
-      'Corrigimos a instrução SQL de recálculo e passámos a contar a «missão parlamentar» (trabalho em nome da Assembleia fora do plenário) como presença.',
+      'Corrigimos a instrução SQL de recálculo e voltámos a calcular as presenças em plenário de todos os deputados.',
     referenceUrl: `${REPO}/commit/d31f45356b10a92036d3eb610ba04298abefc611`,
     referenceLabel: 'commit d31f453',
+  },
+  {
+    date: '2026-12-05',
+    title: 'Missão parlamentar passa a contar como presença em plenário',
+    whatWasWrong:
+      'As ausências em «missão parlamentar» (trabalho em nome da Assembleia fora do plenário) não contavam como presença na taxa de presenças em plenário.',
+    whatChanged:
+      'Passámos a contar a missão parlamentar como presença e recalculámos as estatísticas (125 deputados mudaram; a média passou de 91,5 % para 94,6 %).',
+    referenceUrl: `${REPO}/commit/b004618648037f5c29f546380507f3b4269a61a9`,
+    referenceLabel: 'commit b004618',
   },
   {
     date: '2026-12-05',

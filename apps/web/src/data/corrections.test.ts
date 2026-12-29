@@ -29,6 +29,16 @@ describe('CORRECTIONS errata log', () => {
     expect(sample.map((e) => e.date)).toEqual(['2026-12-01', '2026-12-29', '2026-12-15']);
   });
 
+  it('only records public-facing fixes with accurate commit references', () => {
+    // PR #366 only fixed local/CI seed.sql and must not appear in public errata
+    expect(CORRECTIONS.some((e) => e.referenceUrl.endsWith('/pull/366'))).toBe(false);
+
+    // Parliamentary mission counted as attendance is commit b004618 (2026-12-05)
+    const missionEntry = CORRECTIONS.find((e) => e.title.includes('Missão parlamentar'));
+    expect(missionEntry?.date).toBe('2026-12-05');
+    expect(missionEntry?.referenceUrl).toContain('b004618');
+  });
+
   it('handles an empty list', () => {
     expect(sortCorrectionsNewestFirst([])).toEqual([]);
   });
