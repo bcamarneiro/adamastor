@@ -45,16 +45,17 @@ function addDays(isoDate: string, days: number): string {
   return `${String(dt.getUTCFullYear()).padStart(4, '0')}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
-function currentWeekSunday(todayIso: string): string {
+function currentWeekBounds(todayIso: string): { monday: string; sunday: string } {
   const [y, m, d] = todayIso.split('-').map(Number);
   const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   const daysSinceMonday = (weekday + 6) % 7;
-  return addDays(todayIso, 6 - daysSinceMonday);
+  const monday = addDays(todayIso, -daysSinceMonday);
+  return { monday, sunday: addDays(monday, 6) };
 }
 
 function buildMockAgenda(): MockAgendaEvent[] {
   const today = todayLisbonIso();
-  const sunday = currentWeekSunday(today);
+  const { sunday } = currentWeekBounds(today);
   // Keep day1 inside the current Mon-Sun week (today itself)
   const day1 = today;
   const nextWeekDay = addDays(sunday, 3);
@@ -272,13 +273,34 @@ async function mockAgendaBackend(page: Page, options: MockOptions = {}) {
 
       const selectParam = url.searchParams.get('select') ?? '';
       const preferHeader = route.request().headers().prefer ?? '';
+      const method = route.request().method();
 
-      // Simulate week export failure when requested
-      if (options.failWeekExport && preferHeader.includes('count=exact')) {
+      // Simulate week export failure when requested (GET with count=exact, not HEAD existence check)
+      if (options.failWeekExport && method === 'GET' && preferHeader.includes('count=exact')) {
         await route.fulfill({
           status: 500,
           contentType: 'application/json',
           body: JSON.stringify({ message: 'Simulated export failure' }),
+        });
+        return;
+      }
+
+      // Cheap HEAD count query (used by ThisWeekInParliament for current-legislature existence check)
+      if (method === 'HEAD') {
+        let matched = [...allEvents];
+        const legParam = url.searchParams.get('legislature');
+        if (legParam?.startsWith('eq.')) {
+          matched = matched.filter((e) => e.legislature === legParam.slice(3));
+        }
+        await route.fulfill({
+          status: 200,
+          headers: {
+            'access-control-allow-origin': '*',
+            'access-control-expose-headers': 'content-range',
+            'content-range':
+              matched.length > 0 ? `0-${matched.length - 1}/${matched.length}` : '*/0',
+          },
+          body: '',
         });
         return;
       }
@@ -346,8 +368,11 @@ async function mockAgendaBackend(page: Page, options: MockOptions = {}) {
         return listRow;
       });
 
-      const headers: Record<string, string> = {};
+      const headers: Record<string, string> = {
+        'access-control-allow-origin': '*',
+      };
       if (preferHeader.includes('count=exact')) {
+        headers['access-control-expose-headers'] = 'content-range';
         headers['content-range'] =
           sliced.length > 0 ? `0-${sliced.length - 1}/${filtered.length}` : `*/0`;
       }
@@ -538,10 +563,13 @@ test.describe('Agenda (/agenda)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('landing page "Esta semana no Parlamento" bounds to current week, shows recess fallback + stale notice, and hides when empty', async ({
+  test('landing page "Esta semana no Parlamento" bounds to Mon–Sun week, shows held/past & recess states, and stays hidden on empty table even WITH sync_state row', async ({
     page,
   }) => {
-    // 1) Current week has a plenary -> shows ONLY this week's plenary (not next week's!)
+    const today = todayLisbonIso();
+    const { monday, sunday } = currentWeekBounds(today);
+
+    // 1) Current week has an upcoming plenary -> shows ONLY this week's plenary (not next week's!)
     await mockAgendaBackend(page);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -555,22 +583,46 @@ test.describe('Agenda (/agenda)', () => {
     // Next week's plenary (Reunião n.º 33) must NOT leak into "Esta semana no Parlamento"
     await expect(page.getByText('Plenário — Reunião n.º 33')).toHaveCount(0);
 
-    // 2) Recess week (no plenary this week, next plenary is next week) + stale sync (>3 days)
-    const nextWeekOnly = buildMockAgenda().filter((e) => e.external_id === 49026);
+    // 2) All plenaries of the current Mon–Sun week have ALREADY passed -> shows held plenary + "Não há mais reuniões plenárias esta semana."
+    const heldThisWeekDate = monday < today ? monday : today;
+    const heldPlenary: MockAgendaEvent = {
+      ...buildMockAgenda()[2],
+      external_id: 49021,
+      event_date: heldThisWeekDate,
+      end_date: heldThisWeekDate,
+      start_time: '00:01:00',
+      end_time: '00:02:00', // Already passed even if today is Monday
+      subtitle: 'Reunião n.º 31',
+    };
+    const nextWeekPlenary: MockAgendaEvent = {
+      ...buildMockAgenda()[3],
+      event_date: addDays(sunday, 3),
+      end_date: addDays(sunday, 3),
+    };
     await page.unroute('**/rest/v1/**');
-    await mockAgendaBackend(page, { events: nextWeekOnly, staleAgendaSync: true });
+    await mockAgendaBackend(page, { events: [heldPlenary, nextWeekPlenary] });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await expect(
-      page.getByText(/Não há sessões plenárias agendadas para esta semana/)
-    ).toBeVisible();
+    await expect(page.getByText('Não há mais reuniões plenárias esta semana.')).toBeVisible();
+    await expect(page.getByText('Plenário — Reunião n.º 31')).toBeVisible();
+    await expect(page.getByText('Já realizada')).toBeVisible();
+    await expect(page.getByText(/Próximo plenário:/)).toBeVisible();
+    await expect(page.getByText('Sem reuniões plenárias marcadas esta semana.')).toHaveCount(0);
+
+    // 3) Recess week (truly NO plenary Mon–Sun, next plenary is next week) + stale sync (>3 days)
+    await page.unroute('**/rest/v1/**');
+    await mockAgendaBackend(page, { events: [nextWeekPlenary], staleAgendaSync: true });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.getByText('Sem reuniões plenárias marcadas esta semana.')).toBeVisible();
     await expect(page.getByText(/Próximo plenário:/)).toBeVisible();
     await expect(page.getByTestId('landing-agenda-stale-notice')).toBeVisible();
 
-    // 3) Empty agenda table -> block hidden completely
+    // 4) Empty agenda_events table WITH a live sync_state row for dataset=agenda -> block MUST stay hidden!
     await page.unroute('**/rest/v1/**');
-    await mockAgendaBackend(page, { events: [], noAgendaSyncRow: true });
+    await mockAgendaBackend(page, { events: [], noAgendaSyncRow: false });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
