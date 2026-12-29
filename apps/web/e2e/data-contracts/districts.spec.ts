@@ -67,23 +67,14 @@ test('districts page aggregated metrics match API', async ({ page }) => {
   const firstDistrict = apiDistricts[0];
   const firstCard = page.locator('[data-testid="district-card"]').first();
 
-  // Validate average attendance if present (API field: avg_attendance_rate)
-  if (
-    firstDistrict.avg_attendance_rate !== undefined &&
-    firstDistrict.avg_attendance_rate !== null
-  ) {
-    await expect(firstCard.locator('[data-testid="avg-attendance"]')).toContainText(
-      String(Math.round(firstDistrict.avg_attendance_rate))
-    );
-  }
-
-  // Validate average grade/score if present (API field: avg_work_score)
-  if (firstDistrict.avg_work_score !== undefined && firstDistrict.avg_work_score !== null) {
-    const gradeText = await firstCard.locator('[data-testid="avg-grade"]').textContent();
-    const gradeValue = Number.parseFloat(gradeText || '0');
-    const expectedGrade = Math.round(firstDistrict.avg_work_score * 10) / 10;
-    expect(Math.abs(gradeValue - expectedGrade)).toBeLessThan(0.2);
-  }
+  // The card shows deputies and initiatives, never an average score
+  await expect(firstCard.locator('[data-testid="deputy-count"]')).toContainText(
+    String(firstDistrict.active_deputies)
+  );
+  await expect(firstCard.locator('[data-testid="total-initiatives"]')).toContainText(
+    /\d+ iniciativas?/
+  );
+  await expect(firstCard.locator('[data-testid="avg-grade"]')).toHaveCount(0);
 });
 
 test('districts page comparison chart matches API', async ({ page }) => {

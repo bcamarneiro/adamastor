@@ -34,13 +34,24 @@ const districtPaths: Record<string, string> = {
   europa: 'M 15,180 L 45,180 L 45,210 L 15,210 Z',
 };
 
-function getScoreColorHex(score: number | null): string {
-  if (score === null) return 'var(--map-score-null)';
-  if (score >= 85) return 'var(--map-score-a)';
-  if (score >= 70) return 'var(--map-score-b)';
-  if (score >= 55) return 'var(--map-score-c)';
-  if (score >= 40) return 'var(--map-score-d)';
-  return 'var(--map-score-f)';
+// Escalões do número de deputados em funções. Uma só cor, do claro para o
+// escuro: o mapa mostra uma quantidade, não uma avaliação.
+const DEPUTY_BANDS = [
+  { min: 20, label: '20 ou mais', color: 'var(--map-deputies-4)' },
+  { min: 10, label: '10 a 19', color: 'var(--map-deputies-3)' },
+  { min: 4, label: '4 a 9', color: 'var(--map-deputies-2)' },
+  { min: 1, label: '1 a 3', color: 'var(--map-deputies-1)' },
+] as const;
+
+const NO_DATA_COLOR = 'var(--map-deputies-null)';
+
+export function getDeputyCountColor(count: number | null | undefined): string {
+  if (typeof count !== 'number') return NO_DATA_COLOR;
+  return DEPUTY_BANDS.find((band) => count >= band.min)?.color ?? NO_DATA_COLOR;
+}
+
+function deputiesLabel(count: number): string {
+  return count === 1 ? '1 deputado' : `${count} deputados`;
 }
 
 export function PortugalMap({ districts, className }: PortugalMapProps) {
@@ -68,34 +79,33 @@ export function PortugalMap({ districts, className }: PortugalMapProps) {
 
   return (
     <div className={cn('relative', className)}>
-      <svg viewBox="0 0 230 320" className="w-full h-auto" role="img" aria-label="Mapa de Portugal">
-        <title>Mapa de Portugal por Distritos</title>
+      <svg
+        viewBox="0 0 230 310"
+        className="w-full h-auto"
+        role="img"
+        aria-label="Mapa de Portugal por número de deputados"
+      >
+        <title>Mapa de Portugal: número de deputados por círculo</title>
 
         {/* Legend */}
-        <g transform="translate(170, 10)">
+        <g transform="translate(165, 215)" data-testid="map-legend">
           <text x="0" y="0" className="text-[8px] fill-neutral-11" fontWeight="600">
-            Pontuação
+            N.º de deputados
           </text>
-          <rect x="0" y="5" width="12" height="8" fill="var(--map-score-a)" rx="1" />
-          <text x="16" y="12" className="text-[6px] fill-neutral-10">
-            A (85+)
-          </text>
-          <rect x="0" y="16" width="12" height="8" fill="var(--map-score-b)" rx="1" />
-          <text x="16" y="23" className="text-[6px] fill-neutral-10">
-            B (70+)
-          </text>
-          <rect x="0" y="27" width="12" height="8" fill="var(--map-score-c)" rx="1" />
-          <text x="16" y="34" className="text-[6px] fill-neutral-10">
-            C (55+)
-          </text>
-          <rect x="0" y="38" width="12" height="8" fill="var(--map-score-d)" rx="1" />
-          <text x="16" y="45" className="text-[6px] fill-neutral-10">
-            D (40+)
-          </text>
-          <rect x="0" y="49" width="12" height="8" fill="var(--map-score-f)" rx="1" />
-          <text x="16" y="56" className="text-[6px] fill-neutral-10">
-            F (&lt;40)
-          </text>
+          {DEPUTY_BANDS.map((band, index) => (
+            <g key={band.label} transform={`translate(0, ${5 + index * 11})`}>
+              <rect x="0" y="0" width="12" height="8" fill={band.color} rx="1" />
+              <text x="16" y="7" className="text-[6px] fill-neutral-10">
+                {band.label}
+              </text>
+            </g>
+          ))}
+          <g transform={`translate(0, ${5 + DEPUTY_BANDS.length * 11})`}>
+            <rect x="0" y="0" width="12" height="8" fill={NO_DATA_COLOR} rx="1" />
+            <text x="16" y="7" className="text-[6px] fill-neutral-10">
+              sem dados
+            </text>
+          </g>
         </g>
 
         {/* Islands labels */}
@@ -112,15 +122,14 @@ export function PortugalMap({ districts, className }: PortugalMapProps) {
         {/* District paths */}
         {Object.entries(districtPaths).map(([slug, path]) => {
           const district = districtBySlug[slug];
-          const score = district?.avg_work_score ?? null;
 
           return (
             <Link key={slug} to={`/distrito/${slug}`}>
               {/* biome-ignore lint/a11y/noStaticElementInteractions: mouse handlers only drive the hover tooltip; the Link is the interactive element */}
               <path
                 d={path}
-                fill={getScoreColorHex(score)}
-                stroke="#ffffff"
+                fill={getDeputyCountColor(district?.active_deputies)}
+                stroke="var(--map-stroke)"
                 strokeWidth="1.5"
                 className="cursor-pointer transition-all duration-200 hover:opacity-80 hover:stroke-2"
                 onMouseEnter={() => district && setHoveredDistrict(district)}
@@ -143,10 +152,7 @@ export function PortugalMap({ districts, className }: PortugalMapProps) {
         >
           <div className="font-semibold">{hoveredDistrict.name}</div>
           <div className="text-neutral-4 text-xs">
-            {hoveredDistrict.active_deputies} deputados •{' '}
-            {typeof hoveredDistrict.avg_work_score === 'number'
-              ? `${hoveredDistrict.avg_work_score.toFixed(1)} pts`
-              : 'sem pontuação'}
+            {deputiesLabel(hoveredDistrict.active_deputies)}
           </div>
         </div>
       )}

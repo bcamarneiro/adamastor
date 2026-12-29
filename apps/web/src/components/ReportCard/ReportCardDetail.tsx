@@ -9,22 +9,19 @@ import {
   GraduationCap,
   Info,
   User,
-  Users,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { formatAttendanceRate } from '../../lib/deputyIndicators';
 import type {
   DeputyDetail,
   DeputyPartyHistory,
   DeputyRole,
   DeputyStatusHistory,
-  NationalAverages,
 } from '../../lib/supabase';
-import { useFeatureFlags } from '../../store/useFeatureFlags';
+import { DataSourceBadge } from '../DataSource';
 import { HELP_TEXTS, HelpTooltip } from '../ui/HelpTooltip';
 import { AttendanceBreakdown } from './AttendanceBreakdown';
-import { ClassificationPanel } from './ClassificationPanel';
-import { GradeCircle, hasAttendanceData } from './GradeCircle';
-import { MetricBar } from './MetricBar';
 
 function SourceIndicator({
   sourceType,
@@ -57,7 +54,6 @@ function SourceIndicator({
 
 interface ReportCardDetailProps {
   deputy: DeputyDetail;
-  averages: NationalAverages | null;
   extendedInfo?: {
     roles: DeputyRole[];
     partyHistory: DeputyPartyHistory[];
@@ -71,12 +67,40 @@ function formatDate(dateStr: string | null): string {
   return date.toLocaleDateString('pt-PT', { month: 'short', year: 'numeric' });
 }
 
-export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardDetailProps) {
-  const { flags } = useFeatureFlags();
-  const avgProposals = averages?.avg_proposal_count || 0;
-  const avgInterventions = averages?.avg_intervention_count || 0;
-  const avgQuestions = averages?.avg_question_count || 0;
-  const avgAttendance = averages?.avg_attendance_rate || 0;
+/** One indicator of the deputy page: a title, a figure, what it means and where it comes from. */
+function IndicatorBlock({
+  testId,
+  title,
+  help,
+  value,
+  detail,
+  source,
+  children,
+}: {
+  testId: string;
+  title: string;
+  help?: string;
+  value: string;
+  detail?: string;
+  source: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section data-testid={testId} className="p-4 bg-neutral-2 rounded-lg border border-neutral-4">
+      <h3 className="flex items-center gap-1 text-sm font-medium text-neutral-11 mb-1">
+        {title}
+        {help && <HelpTooltip content={help} />}
+      </h3>
+      <div className="text-3xl font-bold text-neutral-12">{value}</div>
+      {detail && <p className="text-sm text-neutral-11 mt-1">{detail}</p>}
+      {children}
+      <div className="mt-3">{source}</div>
+    </section>
+  );
+}
+
+export function ReportCardDetail({ deputy, extendedInfo }: ReportCardDetailProps) {
+  const attendanceRate = formatAttendanceRate(deputy);
   const officialUrl = deputy.biography_id
     ? `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${deputy.biography_id}`
     : null;
@@ -151,97 +175,63 @@ export function ReportCardDetail({ deputy, averages, extendedInfo }: ReportCardD
         </div>
       </div>
 
-      {/* Grade Section */}
-      <div className="p-6 border-b border-neutral-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-neutral-12">Classificação</h2>
-            <div className="flex items-center gap-4 mt-2 text-sm text-neutral-11">
-              <span className="flex items-center gap-1" data-testid="national-rank">
-                <span className="font-medium">#{deputy.national_rank}</span> nacional
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="font-medium">#{deputy.district_rank}</span> no distrito
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-col items-center">
-            <GradeCircle
-              grade={deputy.grade}
-              score={deputy.work_score}
-              hasData={hasAttendanceData(deputy)}
-              size="lg"
+      {/* Indicators: separate facts, each with its source. No grade, no position. */}
+      <div className="p-6 space-y-4">
+        <h2 className="text-lg font-semibold text-neutral-12">Atividade parlamentar</h2>
+
+        <IndicatorBlock
+          testId="attendance-metric"
+          title="Presenças em plenário"
+          help={HELP_TEXTS.attendance}
+          value={attendanceRate ?? 'sem dados'}
+          detail={
+            attendanceRate
+              ? `Presente em ${deputy.meetings_attended ?? 0} de ${deputy.meetings_total} reuniões plenárias`
+              : 'Ainda não há registos de presenças para este deputado.'
+          }
+          source={
+            <DataSourceBadge
+              sourceType="scraper"
+              label="Fonte: parlamento.pt, registo de presenças nas reuniões plenárias"
+              sourceUrl={officialUrl}
             />
-            <span className="text-xs text-neutral-9 mt-1">Pontuação</span>
-          </div>
-        </div>
-        <ClassificationPanel
-          grade={deputy.grade}
-          score={deputy.work_score}
-          proposalCount={deputy.proposal_count}
-          interventionCount={deputy.intervention_count}
-          questionCount={deputy.question_count}
-          attendanceRate={deputy.attendance_rate}
-          nationalRank={deputy.national_rank}
-          districtRank={deputy.district_rank}
+          }
+        >
+          {attendanceRate && <AttendanceBreakdown deputyId={deputy.id} />}
+        </IndicatorBlock>
+
+        <IndicatorBlock
+          testId="proposals-metric"
+          title="Iniciativas"
+          help={HELP_TEXTS.proposals}
+          value={String(deputy.proposal_count)}
+          detail="Iniciativas legislativas em que é autor ou coautor."
+          source={
+            <DataSourceBadge
+              sourceType="api"
+              label="Fonte: parlamento.pt, dados abertos das iniciativas"
+              sourceUrl={officialUrl}
+            />
+          }
         />
-      </div>
 
-      {/* Metrics Section */}
-      <div className="p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-neutral-12 flex items-center">
-          Atividade Parlamentar
-          <SourceIndicator sourceType="api" sourceUrl={officialUrl} />
-        </h2>
-
-        <div data-testid="proposals-metric">
-          <div className="flex items-center gap-1 mb-2">
-            <span className="text-sm font-medium text-neutral-11">Propostas apresentadas</span>
-            <HelpTooltip content={HELP_TEXTS.proposals} />
-          </div>
-          <MetricBar label="" value={deputy.proposal_count} average={avgProposals} />
-        </div>
-
-        <div>
-          <div className="flex items-center gap-1 mb-2">
-            <span className="text-sm font-medium text-neutral-11">Intervenções em debates</span>
-            <HelpTooltip content={HELP_TEXTS.interventions} />
-          </div>
-          <MetricBar label="" value={deputy.intervention_count} average={avgInterventions} />
-        </div>
-
-        {flags.questionCount && (
-          <div>
-            <div className="flex items-center gap-1 mb-2">
-              <span className="text-sm font-medium text-neutral-11">Perguntas ao Governo</span>
-              <HelpTooltip content={HELP_TEXTS.questions} />
-            </div>
-            <MetricBar label="" value={deputy.question_count} average={avgQuestions} />
-          </div>
-        )}
-
-        {/* Attendance Section */}
-        {deputy.attendance_rate !== null &&
-          deputy.meetings_total !== null &&
-          deputy.meetings_total > 0 && (
-            <div className="pt-4 border-t border-neutral-5" data-testid="attendance-metric">
-              <div className="flex items-center gap-2 mb-4">
-                <Users className="w-5 h-5 text-accent-9" />
-                <h3 className="text-base font-medium text-neutral-12 flex items-center gap-1">
-                  Presença em Plenário
-                  <HelpTooltip content={HELP_TEXTS.attendance} />
-                  <SourceIndicator sourceType="scraper" sourceUrl={officialUrl} />
-                </h3>
-              </div>
-              <MetricBar
-                label={`Presente em ${deputy.meetings_attended ?? 0} de ${deputy.meetings_total} sessões`}
-                value={deputy.attendance_rate}
-                average={avgAttendance}
-                isPercentage={true}
-              />
-              <AttendanceBreakdown deputyId={deputy.id} />
-            </div>
-          )}
+        <IndicatorBlock
+          testId="party-votes-metric"
+          title={`Votações do partido${deputy.party_acronym ? ` (${deputy.party_acronym})` : ''}`}
+          help={HELP_TEXTS.partyVotes}
+          value={deputy.party_total_votes > 0 ? String(deputy.party_total_votes) : 'sem dados'}
+          detail={
+            deputy.party_total_votes > 0
+              ? `A favor: ${deputy.party_votes_favor} · Contra: ${deputy.party_votes_against} · Abstenção: ${deputy.party_votes_abstain}`
+              : 'Ainda não há votações registadas para este partido.'
+          }
+          source={
+            <DataSourceBadge
+              sourceType="api"
+              label="Fonte: parlamento.pt, votações por grupo parlamentar"
+            />
+          }
+        />
       </div>
 
       {/* Extended Info Section */}

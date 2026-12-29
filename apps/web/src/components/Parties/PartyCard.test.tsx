@@ -2,52 +2,64 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { PartyStats } from '@/lib/supabase';
+import { expectNoGradeLetter, expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { PartyCard } from './PartyCard';
 
-const party = {
-  id: 1,
+const party: PartyStats = {
+  id: 'party-1',
   name: 'Partido Teste',
   acronym: 'PT',
+  color: '#336699',
+  deputy_count: 5,
+  avg_attendance_rate: 87.6,
+  total_proposals: 3,
   total_interventions: 12,
-  total_initiatives: 3,
-  total_votes: 40,
-  total_deputies: 5,
-  score: 72,
-  rank: 1,
-} as unknown as PartyStats;
+};
 
-function renderCard() {
+function renderCard(data: PartyStats = party) {
   return render(
     <MemoryRouter>
-      <PartyCard party={party} rank={1} />
+      <PartyCard party={data} />
     </MemoryRouter>
   );
 }
 
-describe('PartyCard — texto em português', () => {
-  it('escreve «intervenções» com acento', () => {
+describe('PartyCard', () => {
+  it('mostra deputados, iniciativas e presenças médias', () => {
     renderCard();
 
-    expect(screen.getByText(/intervenções/)).toBeTruthy();
+    expect(screen.getByText('PT')).toBeTruthy();
+    expect(screen.getByTestId('deputy-count').textContent).toBe('5 deputados');
+    expect(screen.getByTestId('total-initiatives').textContent).toBe('3 iniciativas');
+    expect(screen.getByTestId('avg-attendance').textContent).toBe('Presenças (média): 88 %');
   });
 
-  it('não mostra a forma sem acento', () => {
+  it('escreve «Presenças» com acentos', () => {
     renderCard();
 
-    expect(screen.queryByText(/intervencoes/)).toBeNull();
+    expect(screen.getByText(/Presenças/)).toBeTruthy();
+    expect(screen.queryByText(/Presencas/)).toBeNull();
   });
 
-  it('diz «sem nota» e «sem pontuação» quando o partido não tem pontuação', () => {
-    const semNota = { ...party, avg_work_score: null } as unknown as PartyStats;
-    render(
-      <MemoryRouter>
-        <PartyCard party={semNota} />
-      </MemoryRouter>
-    );
+  it('não mostra nota, pontos nem posição', () => {
+    const { container } = renderCard();
 
-    expect(screen.getByText('sem nota')).toBeTruthy();
-    expect(screen.getByText('sem pontuação')).toBeTruthy();
-    expect(screen.queryByText('N/A')).toBeNull();
-    expect(screen.queryByText('pontos')).toBeNull();
+    expectNoScoreLanguage(container.textContent);
+    expectNoGradeLetter(container);
+    expect(container.textContent).not.toMatch(/perguntas|intervenções/);
+  });
+
+  it('omite as presenças quando a vista não dá a média, em vez de mostrar zero', () => {
+    const { container } = renderCard({ ...party, avg_attendance_rate: null, total_proposals: 1 });
+
+    expect(screen.queryByTestId('avg-attendance')).toBeNull();
+    expect(screen.getByTestId('total-initiatives').textContent).toBe('1 iniciativa');
+    expect(container.textContent).not.toMatch(/0 %|N\/A/);
+  });
+
+  it('leva à página do partido', () => {
+    renderCard();
+
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/partidos/pt');
   });
 });

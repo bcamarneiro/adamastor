@@ -110,7 +110,7 @@ export function HomePage() {
               <div className="text-4xl mb-2">3</div>
               <h3 className="font-semibold text-neutral-12 mb-2">Report Card</h3>
               <p className="text-sm text-neutral-11">
-                Consulta o desempenho de cada deputado e partilha
+                Consulta as presenças e as iniciativas de cada deputado e partilha
               </p>
             </div>
           </div>
@@ -121,7 +121,7 @@ export function HomePage() {
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-neutral-1 border border-neutral-6 text-neutral-11 hover:text-neutral-12 hover:border-neutral-8 transition-colors shadow-sm"
             >
               <Info className="w-4 h-4" />
-              <span className="font-medium">Como são calculados os pontos?</span>
+              <span className="font-medium">O que mostram os indicadores?</span>
             </Link>
           </div>
         </div>

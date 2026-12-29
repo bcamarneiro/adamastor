@@ -17,6 +17,7 @@ vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 
 import { useDistrictStats } from '@/services/districts';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { DistrictsPage } from './DistrictsPage';
 
 describe('DistrictsPage', () => {
@@ -28,25 +29,26 @@ describe('DistrictsPage', () => {
     } as unknown as ReturnType<typeof useDistrictStats>);
   });
 
-  it('mostra o título do ranking com acentos', () => {
+  it('diz que a lista está por ordem alfabética', () => {
     render(
       <MemoryRouter>
         <DistrictsPage />
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: /Ranking por Pontuação Média/ })).toBeTruthy();
-    expect(screen.queryByText(/Pontuacao Media/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Círculos eleitorais' })).toBeTruthy();
+    expect(screen.getByTestId('list-order').textContent).toBe('Por ordem alfabética.');
+    expect(screen.queryByText(/Circulos eleitorais/)).toBeNull();
   });
 
-  it('mostra «Média Global» com acento no cartão de estatísticas', () => {
-    render(
+  it('não mostra médias de pontos nem a palavra ranking', () => {
+    const { container } = render(
       <MemoryRouter>
         <DistrictsPage />
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Média Global')).toBeTruthy();
-    expect(screen.queryByText('Media Global')).toBeNull();
+    expectNoScoreLanguage(container.textContent);
+    expect(screen.queryByText('Média Global')).toBeNull();
   });
 });

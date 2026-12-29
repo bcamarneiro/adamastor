@@ -60,6 +60,7 @@ export function DataSourceBadge({
           target="_blank"
           rel="noopener noreferrer"
           className="text-accent-11 hover:text-accent-10"
+          aria-label="Abrir a fonte"
           onClick={(e) => e.stopPropagation()}
         >
           <ExternalLink className="w-3 h-3" />

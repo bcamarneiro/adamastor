@@ -1,20 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { type DeputyDetail, supabase } from '../../lib/supabase';
+import { byShortName, DEPUTY_LIST_COLUMNS, type DeputyListItem } from '../../lib/deputyIndicators';
+import { supabase } from '../../lib/supabase';
 
-async function fetchDeputiesByDistrict(districtId: string): Promise<DeputyDetail[]> {
+async function fetchDeputiesByDistrict(districtId: string): Promise<DeputyListItem[]> {
   const { data, error } = await supabase
     .from('deputy_details')
-    .select('*')
+    .select(DEPUTY_LIST_COLUMNS)
     .eq('district_id', districtId)
     .eq('is_active', true)
-    .order('work_score', { ascending: false });
+    .order('short_name', { ascending: true });
 
   if (error) {
     console.error('Error fetching deputies:', error);
     throw new Error('Erro ao carregar deputados');
   }
 
-  return data || [];
+  // Sorted again here so that accented names fall in their alphabetical place.
+  return ((data as DeputyListItem[] | null) ?? []).sort(byShortName);
 }
 
 export function useDeputiesByDistrict(districtId: string | null) {

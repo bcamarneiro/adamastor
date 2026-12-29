@@ -14,9 +14,9 @@
     <priority>0.9</priority>
   </url>
 
-  <!-- Leaderboard / Ranking -->
+  <!-- List of all active deputies -->
   <url>
-    <loc>https://adamastor-prod.vercel.app/ranking</loc>
+    <loc>https://adamastor-prod.vercel.app/lista</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>

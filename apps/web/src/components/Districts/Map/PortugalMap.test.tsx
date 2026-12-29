@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { DistrictStats } from '@/lib/supabase';
-import { PortugalMap } from './PortugalMap';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
+import { getDeputyCountColor, PortugalMap } from './PortugalMap';
 
 const districts: DistrictStats[] = [
   {
@@ -10,16 +11,16 @@ const districts: DistrictStats[] = [
     name: 'Lisboa',
     seat_count: 48,
     active_deputies: 46,
-    avg_work_score: 71.24,
     avg_attendance_rate: 88.4,
+    total_proposals: 120,
   },
   {
     id: '2',
     name: 'Açores',
     seat_count: 5,
     active_deputies: 5,
-    avg_work_score: null,
     avg_attendance_rate: null,
+    total_proposals: 0,
   },
 ];
 
@@ -38,11 +39,32 @@ function districtPath(container: HTMLElement, slug: string): Element {
 }
 
 describe('PortugalMap', () => {
-  it('escreve «Pontuação» com cedilha na legenda do mapa', () => {
+  it('diz na legenda que a cor é o número de deputados', () => {
     renderMap();
 
-    expect(screen.getByText('Pontuação')).toBeTruthy();
-    expect(screen.queryByText('Pontuacao')).toBeNull();
+    const legend = screen.getByTestId('map-legend');
+    expect(legend.textContent).toContain('N.º de deputados');
+    expect(legend.textContent).toContain('20 ou mais');
+    expect(legend.textContent).toContain('1 a 3');
+    expect(legend.textContent).toContain('sem dados');
+    expect(legend.textContent).not.toMatch(/Pontuação|A \(85\+\)/);
+  });
+
+  it('pinta cada distrito pelo número de deputados', () => {
+    const { container } = renderMap();
+
+    expect(districtPath(container, 'lisboa').getAttribute('fill')).toBe('var(--map-deputies-4)');
+    expect(districtPath(container, 'acores').getAttribute('fill')).toBe('var(--map-deputies-2)');
+    expect(districtPath(container, 'porto').getAttribute('fill')).toBe('var(--map-deputies-null)');
+  });
+
+  it('escolhe o escalão certo nos limites', () => {
+    expect(getDeputyCountColor(3)).toBe('var(--map-deputies-1)');
+    expect(getDeputyCountColor(4)).toBe('var(--map-deputies-2)');
+    expect(getDeputyCountColor(19)).toBe('var(--map-deputies-3)');
+    expect(getDeputyCountColor(20)).toBe('var(--map-deputies-4)');
+    expect(getDeputyCountColor(0)).toBe('var(--map-deputies-null)');
+    expect(getDeputyCountColor(null)).toBe('var(--map-deputies-null)');
   });
 
   it('escreve «Açores» com cedilha no mapa das ilhas', () => {
@@ -52,27 +74,19 @@ describe('PortugalMap', () => {
     expect(screen.queryByText('Acores')).toBeNull();
   });
 
-  it('mostra o nome e a pontuação do distrito no balão', () => {
+  it('mostra o nome e o número de deputados do distrito no balão, sem pontos', () => {
     const { container } = renderMap();
 
     fireEvent.mouseEnter(districtPath(container, 'lisboa'));
 
     expect(screen.getByText('Lisboa')).toBeTruthy();
-    expect(screen.getByText('46 deputados • 71.2 pts')).toBeTruthy();
-  });
-
-  it('diz «sem pontuação» no balão quando o distrito não tem nota', () => {
-    const { container } = renderMap();
-
-    fireEvent.mouseEnter(districtPath(container, 'acores'));
-
-    expect(screen.getByText('5 deputados • sem pontuação')).toBeTruthy();
-    expect(screen.queryByText(/N\/A/)).toBeNull();
+    expect(screen.getByText('46 deputados')).toBeTruthy();
+    expectNoScoreLanguage(screen.getByText('46 deputados').parentElement?.textContent);
   });
 
   it('não mostra balão enquanto não se passa por nenhum distrito', () => {
     renderMap();
 
-    expect(screen.queryByText(/deputados •/)).toBeNull();
+    expect(screen.queryByText(/\d+ deputados$/)).toBeNull();
   });
 });

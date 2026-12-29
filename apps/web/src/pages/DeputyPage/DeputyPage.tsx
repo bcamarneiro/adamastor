@@ -8,7 +8,6 @@ import { getDeputySchema, SEO } from '@/components/SEO';
 import { PartyVotesList } from '@/components/Votes/PartyVotesList';
 import { useDeputyDetail } from '@/services/reportCard/useDeputyDetail';
 import { useDeputyExtendedInfo } from '@/services/reportCard/useDeputyExtendedInfo';
-import { useNationalAverages } from '@/services/reportCard/useNationalAverages';
 
 export function DeputyPage() {
   const { deputyId } = useParams<{ deputyId: string }>();
@@ -19,7 +18,6 @@ export function DeputyPage() {
     isLoading: deputyLoading,
     error: deputyError,
   } = useDeputyDetail(deputyId || null);
-  const { data: averages } = useNationalAverages();
   const { data: extendedInfo } = useDeputyExtendedInfo(deputy?.id || null);
 
   if (deputyLoading) {
@@ -59,7 +57,7 @@ export function DeputyPage() {
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title={deputy.name}
-        description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}). Presenças, votações do partido, propostas e intervenções, com dados oficiais do Parlamento.`}
+        description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}). Presenças, iniciativas e votações do partido, com dados oficiais do Parlamento.`}
         url={`/deputado/${deputyId}`}
         type="profile"
         structuredData={deputySchema}
@@ -79,7 +77,7 @@ export function DeputyPage() {
           <ShareButton deputy={deputy} />
         </div>
 
-        <ReportCardDetail deputy={deputy} averages={averages || null} extendedInfo={extendedInfo} />
+        <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
         {deputy.party_acronym && (
           <div className="mt-6">
             <PartyVotesList partyAcronym={deputy.party_acronym} />

@@ -2,37 +2,48 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PartyStats } from '@/lib/supabase';
 import { usePartyStats } from '@/services/parties';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { PartySelector } from './PartySelector';
 
 vi.mock('@/services/parties', () => ({
   usePartyStats: vi.fn(() => ({ data: [], isLoading: false })),
 }));
 
-const partido = {
-  id: 'ps',
-  acronym: 'PS',
-  name: 'Partido Socialista',
+const partido: PartyStats = {
+  id: 'pa',
+  acronym: 'PA',
+  name: 'Partido Alfa',
   color: '#ff0000',
-  avg_work_score: 88.46,
-} as unknown as PartyStats;
+  deputy_count: 78,
+  avg_attendance_rate: 88.4,
+  total_proposals: 210,
+  total_interventions: 540,
+};
 
-const semNota = {
-  id: 'pn',
-  acronym: 'PN',
-  name: 'Partido Novo',
+const pequeno: PartyStats = {
+  id: 'pb',
+  acronym: 'PB',
+  name: 'Partido Beta',
   color: '#000000',
-  avg_work_score: null,
-} as unknown as PartyStats;
+  deputy_count: 2,
+  avg_attendance_rate: null,
+  total_proposals: 4,
+  total_interventions: 9,
+};
 
 describe('PartySelector', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('should label the average score in Portuguese with accents', () => {
-    render(<PartySelector label="Partido" selected={partido} onSelect={() => {}} />);
-    expect(screen.getByText('Pontuação média:')).toBeTruthy();
-    expect(screen.getByText('88.5')).toBeTruthy();
+  it('mostra o número de deputados do partido escolhido, sem pontos', () => {
+    const { container } = render(
+      <PartySelector label="Partido" selected={partido} onSelect={() => {}} />
+    );
+
+    expect(screen.getByText('Deputados:')).toBeTruthy();
+    expect(screen.getByText('78')).toBeTruthy();
+    expectNoScoreLanguage(container.textContent);
   });
 
   it('should label the clear button in Portuguese with accents', () => {
@@ -41,24 +52,21 @@ describe('PartySelector', () => {
     expect(screen.queryByLabelText('Limpar selecao')).toBeNull();
   });
 
-  it('diz «sem pontuação» quando o partido escolhido não tem pontuação', () => {
-    render(<PartySelector label="Partido" selected={semNota} onSelect={() => {}} />);
-
-    expect(screen.getByText('sem pontuação')).toBeTruthy();
-    expect(screen.queryByText('N/A')).toBeNull();
-  });
-
-  it('diz «sem pontuação» na lista quando um partido não tem pontuação', () => {
+  it('lista os partidos com o número de deputados, sem pontos', () => {
     vi.mocked(usePartyStats).mockReturnValue({
-      data: [semNota],
+      data: [partido, pequeno],
       isLoading: false,
     } as unknown as ReturnType<typeof usePartyStats>);
 
-    render(<PartySelector label="Partido" selected={null} onSelect={() => {}} />);
+    const { container } = render(
+      <PartySelector label="Partido" selected={null} onSelect={() => {}} />
+    );
 
     fireEvent.focus(screen.getByPlaceholderText('Procurar partido...'));
 
-    expect(screen.getByText('sem pontuação')).toBeTruthy();
+    expect(screen.getByText('78 deputados')).toBeTruthy();
+    expect(screen.getByText('2 deputados')).toBeTruthy();
+    expectNoScoreLanguage(container.textContent);
     expect(screen.queryByText('N/A')).toBeNull();
   });
 });

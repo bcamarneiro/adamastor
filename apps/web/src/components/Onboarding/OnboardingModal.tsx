@@ -26,7 +26,7 @@ const ONBOARDING_STEPS = [
     id: 'explore',
     icon: BarChart3,
     title: 'Explora Mais',
-    description: 'Rankings, comparações entre partidos e distritos.',
+    description: 'A lista de todos os deputados, os partidos e os distritos, lado a lado.',
     cta: 'Explorar',
   },
 ];

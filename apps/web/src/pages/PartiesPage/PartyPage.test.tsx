@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Deputy, PartyStats } from '@/lib/supabase';
+import type { PartyStats } from '@/lib/supabase';
 import { usePartyStats } from '@/services/parties';
 import { useDeputiesByParty } from '@/services/reportCard';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { PartyPage } from './PartyPage';
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
@@ -14,21 +15,20 @@ vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 vi.mock('@/services/parties', () => ({ usePartyStats: vi.fn() }));
 vi.mock('@/services/reportCard', () => ({ useDeputiesByParty: vi.fn() }));
 
-const partido = {
-  id: 'psd',
-  acronym: 'PSD',
-  name: 'Partido Social Democrata',
+const partido: PartyStats = {
+  id: 'pa',
+  acronym: 'PA',
+  name: 'Partido Alfa',
   color: '#ff8800',
   deputy_count: 78,
-  avg_work_score: 72.3,
+  avg_attendance_rate: 85.04,
   total_proposals: 120,
   total_interventions: 340,
-  total_questions: 56,
-} as unknown as PartyStats;
+};
 
 function renderPage() {
   return render(
-    <MemoryRouter initialEntries={['/partidos/psd']}>
+    <MemoryRouter initialEntries={['/partidos/pa']}>
       <Routes>
         <Route path="/partidos/:partySlug" element={<PartyPage />} />
       </Routes>
@@ -36,7 +36,7 @@ function renderPage() {
   );
 }
 
-describe('PartyPage — pontuação e assiduidade em português', () => {
+describe('PartyPage — indicadores do partido', () => {
   beforeEach(() => {
     vi.mocked(useDeputiesByParty).mockReturnValue({
       data: [],
@@ -44,38 +44,43 @@ describe('PartyPage — pontuação e assiduidade em português', () => {
     } as unknown as ReturnType<typeof useDeputiesByParty>);
   });
 
-  it('diz «sem pontuação» e «sem dados» quando o partido não tem nota', () => {
+  function mockParties(parties: PartyStats[]) {
     vi.mocked(usePartyStats).mockReturnValue({
-      data: [{ ...partido, avg_work_score: null } as unknown as PartyStats],
+      data: parties,
       isLoading: false,
       error: null,
     } as ReturnType<typeof usePartyStats>);
+  }
+
+  it('mostra deputados, iniciativas, intervenções e presenças médias', () => {
+    mockParties([partido]);
 
     renderPage();
 
-    expect(screen.getAllByText('sem pontuação').length).toBeGreaterThan(0);
-    expect(screen.getByText('sem dados')).toBeTruthy();
+    expect(screen.getByText('78')).toBeTruthy();
+    expect(screen.getByText('120')).toBeTruthy();
+    expect(screen.getByText('340')).toBeTruthy();
+    expect(screen.getByTestId('party-attendance').textContent).toBe(
+      '85.0 %Presenças em plenário (média)'
+    );
     expect(screen.queryByText('N/A')).toBeNull();
   });
 
-  it('mostra a nota e a presença média dos deputados', () => {
-    vi.mocked(usePartyStats).mockReturnValue({
-      data: [partido],
-      isLoading: false,
-      error: null,
-    } as ReturnType<typeof usePartyStats>);
-    vi.mocked(useDeputiesByParty).mockReturnValue({
-      data: [
-        { id: 'a', attendance_rate: 90 },
-        { id: 'b', attendance_rate: 80 },
-      ] as unknown as Deputy[],
-      isLoading: false,
-    } as ReturnType<typeof useDeputiesByParty>);
+  it('diz «sem dados» quando a vista não dá a média das presenças', () => {
+    mockParties([{ ...partido, avg_attendance_rate: null }]);
 
     renderPage();
 
-    expect(screen.getByText('72.3')).toBeTruthy();
-    expect(screen.getByText('85.0%')).toBeTruthy();
-    expect(screen.queryByText('N/A')).toBeNull();
+    expect(screen.getByTestId('party-attendance').textContent).toContain('sem dados');
+    expect(screen.getByTestId('party-attendance').textContent).not.toContain('0');
+  });
+
+  it('não mostra pontos, posição entre partidos nem perguntas', () => {
+    mockParties([{ ...partido, id: 'pb', acronym: 'PB', name: 'Partido Beta' }, partido]);
+
+    const { container } = renderPage();
+
+    expectNoScoreLanguage(container.textContent);
+    expect(container.textContent).not.toMatch(/Perguntas/i);
   });
 });

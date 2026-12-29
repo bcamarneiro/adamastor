@@ -87,13 +87,13 @@
   --color-monochrome-black: #000000;
   --color-other-component-fill: var(--monochrome-white);
 
-  /* map score colors */
-  --map-score-null: #e5e5e5;
-  --map-score-a: #22c55e;
-  --map-score-b: #4ade80;
-  --map-score-c: #f59e0b;
-  --map-score-d: #fbbf24;
-  --map-score-f: #ef4444;
+  /* map: number of deputies, one hue from light to dark */
+  --map-deputies-null: #e0e0e0;
+  --map-deputies-1: #c2e5ff;
+  --map-deputies-2: #5eb1ef;
+  --map-deputies-3: #0d74ce;
+  --map-deputies-4: #113264;
+  --map-stroke: #ffffff;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -208,13 +208,13 @@
   --color-monochrome-black: #000000;
   --color-other-component-fill: var(--neutral-2);
 
-  /* map score colors */
-  --map-score-null: #e5e5e5;
-  --map-score-a: #22c55e;
-  --map-score-b: #4ade80;
-  --map-score-c: #f59e0b;
-  --map-score-d: #fbbf24;
-  --map-score-f: #ef4444;
+  /* map: number of deputies, one hue from light to dark */
+  --map-deputies-null: #3a3a3a;
+  --map-deputies-1: #004074;
+  --map-deputies-2: #2870bd;
+  --map-deputies-3: #3b9eff;
+  --map-deputies-4: #c2e6ff;
+  --map-stroke: #111111;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

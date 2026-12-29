@@ -8,10 +8,6 @@ import { persist } from 'zustand/middleware';
 export interface FeatureFlags {
   /** Issue #37 - Download image functionality */
   downloadImage: boolean;
-  /** Issue #39 - Average display shows 0 incorrectly */
-  averageDisplay: boolean;
-  /** Issue #5 - Question count is always 0 */
-  questionCount: boolean;
 }
 
 interface FeatureFlagsStore {
@@ -23,8 +19,6 @@ interface FeatureFlagsStore {
 // Default flags - set to false to hide broken features
 const DEFAULT_FLAGS: FeatureFlags = {
   downloadImage: false, // Hide until download is fixed
-  averageDisplay: false, // Hide until average calculation is correct
-  questionCount: false, // Hide until question count data is populated
 };
 
 export const useFeatureFlags = create<FeatureFlagsStore>()(

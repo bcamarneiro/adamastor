@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { getPartyBadgeBackground } from '../../lib/colors';
-import type { DeputyDetail } from '../../lib/supabase';
-import { GradeCircle, hasAttendanceData } from './GradeCircle';
+import type { DeputyListItem } from '../../lib/deputyIndicators';
+import { DeputyIndicators } from './DeputyIndicators';
 
 interface DeputyCardProps {
-  deputy: DeputyDetail;
+  deputy: DeputyListItem;
 }
 
 export const DeputyCard = memo(function DeputyCard({ deputy }: DeputyCardProps) {
@@ -51,21 +51,9 @@ export const DeputyCard = memo(function DeputyCard({ deputy }: DeputyCardProps) 
           )}
           {deputy.district_name && <span className="text-neutral-11">{deputy.district_name}</span>}
         </div>
-        <div className="flex items-center gap-3 mt-1 text-xs text-neutral-11">
-          <span>#{deputy.national_rank} nacional</span>
-          <span>#{deputy.district_rank} distrito</span>
-        </div>
       </div>
 
-      {/* Grade */}
-      <div className="flex-shrink-0">
-        <GradeCircle
-          grade={deputy.grade}
-          score={deputy.work_score}
-          hasData={hasAttendanceData(deputy)}
-          size="sm"
-        />
-      </div>
+      <DeputyIndicators deputy={deputy} className="flex-shrink-0" />
     </Link>
   );
 });
