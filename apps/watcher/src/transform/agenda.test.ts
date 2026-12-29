@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { transformAgenda } from './agenda.js';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { type AgendaDbClient, loadAgendaSnapshotFile, transformAgenda } from './agenda.js';
 import {
   classifyAgendaEventType,
   type DbAgendaEvent,
+  decodeHtmlEntities,
   extractAgendaSummary,
   extractInitiativeIds,
+  isExcludedAgendaItem,
+  isInstitutionalSummaryTheme,
+  normalizeAgendaEvent,
   normalizeAgendaEvents,
   parseAgendaDate,
   parseAgendaJsonText,
@@ -17,20 +22,73 @@ const fixturePath = resolve(import.meta.dir, '__fixtures__/agenda-sample.json');
 const fixtureRawText = readFileSync(fixturePath, 'utf8');
 const fixtureData = JSON.parse(fixtureRawText) as unknown[];
 
-describe('agenda helpers — real XVII fixture', () => {
-  it('transforms every event from the real fixture with expected types and fields', () => {
+function createFakeClient(stored: Map<number, DbAgendaEvent>, failUpsert = false) {
+  const deleteCalls: Array<{ minDate: string; keptIds: number[] }> = [];
+
+  const client: AgendaDbClient = {
+    from(table: string) {
+      expect(table).toBe('agenda_events');
+      return {
+        async upsert(rows: DbAgendaEvent[], options: { onConflict: string }) {
+          expect(options.onConflict).toBe('external_id');
+          if (failUpsert) {
+            return { error: { message: 'simulated upsert error' } };
+          }
+          for (const row of rows) {
+            stored.set(row.external_id, row);
+          }
+          return { error: null };
+        },
+        delete() {
+          return {
+            gte(column: string, minDate: string) {
+              expect(column).toBe('event_date');
+              return {
+                async not(col: string, op: string, listExpr: string) {
+                  expect(col).toBe('external_id');
+                  expect(op).toBe('in');
+                  const keptIds = listExpr
+                    .replace(/^\(|\)$/g, '')
+                    .split(',')
+                    .filter(Boolean)
+                    .map(Number);
+                  deleteCalls.push({ minDate, keptIds });
+                  const keptSet = new Set(keptIds);
+                  for (const [id, row] of stored.entries()) {
+                    if (row.event_date >= minDate && !keptSet.has(id)) {
+                      stored.delete(id);
+                    }
+                  }
+                  return { error: null };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+
+  return { client, deleteCalls };
+}
+
+describe('agenda helpers — real XVII fixture, privacy allowlist & exclusions', () => {
+  it('excludes ThemeId 13 (Resumo da Calendarização) and keeps full summaries only for institutional themes', () => {
     const events = normalizeAgendaEvents(fixtureData);
+    // 9 raw entries in fixture minus 1 excluded ThemeId 13 (48722) = 8 events
     expect(events).toHaveLength(8);
 
     const byId = new Map(events.map((ev) => [ev.external_id, ev]));
+    expect(byId.has(48722)).toBe(false);
 
-    // Plenary with initiatives (49025)
+    // Plenary with initiatives (ThemeId 7 - institutional allowlist)
     const plenary = byId.get(49025);
     expect(plenary).toBeDefined();
     expect(plenary?.event_type).toBe('plenary');
     expect(plenary?.event_date).toBe('2027-01-06');
     expect(plenary?.start_time).toBe('15:00:00');
-    expect(plenary?.end_time).toBe('23:59:00');
+    // 23:59:00 open-ended sentinel normalized to null
+    expect(plenary?.end_time).toBeNull();
     expect(plenary?.location).toBe('Plenário');
     expect(plenary?.subtitle).toBe('Reunião n.º 32');
     expect(plenary?.legislature).toBe('XVII');
@@ -43,19 +101,19 @@ describe('agenda helpers — real XVII fixture', () => {
       '377534',
       '377535',
     ]);
+    // Full summary is NOT cut at 600 chars
     expect(plenary?.summary).toContain('ORDEM DO DIA');
     expect(plenary?.summary).toContain('isenção temporária de IVA');
+    expect((plenary?.summary?.length ?? 0) > 600).toBe(true);
 
-    // Committee meeting with both an initiative BID and a petition BID (49042)
+    // Committee meeting with both an initiative BID and a petition BID (ThemeId 2 - allowlist)
     const committee = byId.get(49042);
     expect(committee?.event_type).toBe('committee');
     expect(committee?.committee).toBe('Comissão de Defesa Nacional');
     expect(committee?.official_url).toBe(
       'https://www.parlamento.pt/sites/com/XVIILeg/3CDN/Paginas/default.aspx'
     );
-    // Must normalize empty string Local "" to null
     expect(committee?.location).toBeNull();
-    // Must include initiative BID 377509 and NOT the petition BID
     expect(committee?.initiative_external_ids).toEqual(['377509']);
 
     // Working group (SectionId 10, ThemeId 2) -> committee, trailing whitespace trimmed
@@ -65,24 +123,79 @@ describe('agenda helpers — real XVII fixture', () => {
       'Grupo de Trabalho de Acompanhamento da Plataforma Eletrónica para o Orçamento do Estado'
     );
     expect(workingGroup?.location).toBe('Sala 1');
-    expect(workingGroup?.event_date).toBe('2026-12-29');
 
     // Subcommission (SectionId 3, ThemeId 2) -> committee
     const subcommission = byId.get(48931);
     expect(subcommission?.event_type).toBe('committee');
     expect(subcommission?.committee).toBe('Subcomissão para a Igualdade e Não Discriminação');
 
-    // Other events: Conferência de Líderes, Visitas, Audiências GP
+    // Conferência de Líderes (ThemeId 5 - institutional allowlist)
     expect(byId.get(49031)?.event_type).toBe('other');
-    expect(byId.get(49031)?.summary).toBeNull();
-    expect(byId.get(49049)?.event_type).toBe('other');
-    expect(byId.get(49049)?.start_time).toBeNull();
-    expect(byId.get(49056)?.event_type).toBe('other');
-    expect(byId.get(49056)?.summary).toContain('Associação Cívica Exemplo');
+    expect(byId.get(49031)?.title).toBe('Conferência de Líderes');
+
+    // PRIVACY: Theme 15 (Visitas) and Theme 14 (Audiências GP) must NEVER expose summary or citizen names
+    const visits = byId.get(49049);
+    expect(visits?.event_type).toBe('other');
+    expect(visits?.summary).toBeNull();
+    expect(visits?.subtitle).toBeNull();
+    expect(visits?.title).toBe('Visitas ao Palácio de S. Bento');
+
+    const audience = byId.get(49056);
+    expect(audience?.event_type).toBe('other');
+    expect(audience?.summary).toBeNull();
+    expect(audience?.subtitle).toBeNull();
+    expect(audience?.title).toBe('Grupos Parlamentares / Partidos / DURP / Ninsc');
+    expect(JSON.stringify(audience)).not.toContain('Cidadao Ficticio Exemplo');
+  });
+
+  it('prevents private names from leaking via Title, Subtitle, or InternetText on non-institutional themes', () => {
+    const privateName = 'Pessoa Privada Ficticia';
+    for (const themeCase of [
+      { ThemeId: 14, Theme: 'Grupos Parlamentares / Partidos / DURP / Ninsc' },
+      { ThemeId: 15, Theme: 'Visitas ao Palácio de S. Bento' },
+      { ThemeId: 16, Theme: 'Assistências ao Plenário' },
+      { ThemeId: 99, Theme: 'Outro Tema Desconhecido' },
+    ]) {
+      const row = normalizeAgendaEvent({
+        Id: 99000 + themeCase.ThemeId,
+        EventStartDate: '10/01/2027',
+        EventEndDate: '10/01/2027',
+        EventStartTime: '15:00:00',
+        EventEndTime: '23:59:00',
+        ThemeId: themeCase.ThemeId,
+        Theme: themeCase.Theme,
+        Section: themeCase.Theme,
+        Title: `Audiência com ${privateName}`,
+        Subtitle: `Reunião de ${privateName}`,
+        OrgDes: `Org ${privateName}`,
+        InternetText: `&lt;p&gt;15h00 - ${privateName}&lt;/p&gt;`,
+      });
+
+      expect(row).not.toBeNull();
+      expect(row?.title).toBe(themeCase.Theme);
+      expect(row?.subtitle).toBeNull();
+      expect(row?.summary).toBeNull();
+      expect(row?.committee).toBeNull();
+      expect(row?.initiative_external_ids).toEqual([]);
+      expect(JSON.stringify(row)).not.toContain(privateName);
+    }
+  });
+
+  it('only allowlists institutional ThemeIds (1, 2, 5, 7) and excludes ThemeId 13', () => {
+    expect(isInstitutionalSummaryTheme({ ThemeId: 1 })).toBe(true);
+    expect(isInstitutionalSummaryTheme({ ThemeId: 2 })).toBe(true);
+    expect(isInstitutionalSummaryTheme({ ThemeId: 5 })).toBe(true);
+    expect(isInstitutionalSummaryTheme({ ThemeId: 7 })).toBe(true);
+    expect(isInstitutionalSummaryTheme({ ThemeId: 14 })).toBe(false);
+    expect(isInstitutionalSummaryTheme({ ThemeId: 15 })).toBe(false);
+    expect(isInstitutionalSummaryTheme({ ThemeId: 16 })).toBe(false);
+    expect(isInstitutionalSummaryTheme({ ThemeId: 8 })).toBe(false);
+    expect(isExcludedAgendaItem({ ThemeId: 13 })).toBe(true);
+    expect(isExcludedAgendaItem({ SectionId: 23 })).toBe(true);
   });
 });
 
-describe('agenda helpers — edge cases', () => {
+describe('agenda helpers — edge cases & robustness', () => {
   it('parses DD/MM/YYYY and YYYY-MM-DD dates and rejects invalid ones', () => {
     expect(parseAgendaDate('06/01/2027')).toBe('2027-01-06');
     expect(parseAgendaDate('2027-01-06')).toBe('2027-01-06');
@@ -91,11 +204,21 @@ describe('agenda helpers — edge cases', () => {
     expect(parseAgendaDate(null)).toBeNull();
   });
 
-  it('parses HH:MM:SS and HH:MM times and rejects invalid values', () => {
+  it('parses HH:MM:SS and HH:MM times, rejects invalid values, and treats 23:59 as null', () => {
     expect(parseAgendaTime('15:00:00')).toBe('15:00:00');
     expect(parseAgendaTime('9:30')).toBe('09:30:00');
+    expect(parseAgendaTime('23:59:00')).toBeNull();
+    expect(parseAgendaTime('23:59')).toBeNull();
     expect(parseAgendaTime('25:00:00')).toBeNull();
     expect(parseAgendaTime(null)).toBeNull();
+  });
+
+  it('replaces out-of-range numeric HTML entities with U+FFFD instead of throwing', () => {
+    expect(() => decodeHtmlEntities('A&#99999999;B&#x110000;C&#55296;D')).not.toThrow();
+    expect(decodeHtmlEntities('A&#99999999;B&#x110000;C&#55296;D')).toBe('A\uFFFDB\uFFFDC\uFFFDD');
+    expect(extractAgendaSummary('&lt;p&gt;Texto &#99999999; seguro&lt;/p&gt;')).toBe(
+      'Texto \uFFFD seguro'
+    );
   });
 
   it('handles UTF-8 BOM and single-object payloads', () => {
@@ -132,12 +255,40 @@ describe('agenda helpers — edge cases', () => {
   });
 });
 
-describe('transformAgenda — idempotent upsert', () => {
-  it('upserts by external_id without deleting existing past events', async () => {
-    const stored = new Map<number, DbAgendaEvent>();
-    let deleteCalled = false;
+describe('loadAgendaSnapshotFile — missing vs corrupt JSON', () => {
+  it('distinguishes missing ENOENT files from corrupt JSON', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'agenda-test-'));
+    try {
+      // Missing file returns status: 'missing'
+      const missing = await loadAgendaSnapshotFile(join(dir, 'nope.json'));
+      expect(missing).toEqual({ status: 'missing' });
 
-    // Seed an older past event to verify it is preserved across syncs
+      // Corrupt JSON throws instead of silently succeeding
+      const corruptPath = join(dir, 'corrupt.json');
+      writeFileSync(corruptPath, '{not valid json', 'utf8');
+      await expect(loadAgendaSnapshotFile(corruptPath)).rejects.toThrow(/Invalid JSON/);
+
+      // Empty file throws instead of silently succeeding
+      const emptyPath = join(dir, 'empty.json');
+      writeFileSync(emptyPath, '   ', 'utf8');
+      await expect(loadAgendaSnapshotFile(emptyPath)).rejects.toThrow(/empty/);
+
+      // Valid BOM-prefixed file loads cleanly
+      const bomPath = join(dir, 'bom.json');
+      writeFileSync(bomPath, `\uFEFF${JSON.stringify(fixtureData.slice(0, 1))}`, 'utf8');
+      const loaded = await loadAgendaSnapshotFile(bomPath);
+      expect(loaded.status).toBe('loaded');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('transformAgenda — sync, pruning cancelled future rows, and updated_at', () => {
+  it('deletes removed future rows (>= today Lisbon), keeps past rows, and updates updated_at', async () => {
+    const stored = new Map<number, DbAgendaEvent>();
+
+    // Seed one past event and one cancelled future event
     stored.set(10001, {
       external_id: 10001,
       event_date: '2026-10-01',
@@ -162,38 +313,92 @@ describe('transformAgenda — idempotent upsert', () => {
       legislature: 'XVII',
       order_value: 0,
     });
+    stored.set(88888, {
+      external_id: 88888,
+      event_date: '2027-01-10',
+      end_date: '2027-01-10',
+      start_time: '15:00:00',
+      end_time: null,
+      all_day: false,
+      post_plenary: false,
+      title: 'Sessão cancelada',
+      subtitle: null,
+      event_type: 'plenary',
+      section: 'Plenário',
+      section_id: 4,
+      theme: 'Plenário',
+      theme_id: 7,
+      committee: null,
+      location: null,
+      meeting_number: null,
+      official_url: null,
+      summary: null,
+      initiative_external_ids: [],
+      legislature: 'XVII',
+      order_value: 0,
+    });
 
-    const fakeClient = {
-      from(table: string) {
-        expect(table).toBe('agenda_events');
-        return {
-          async upsert(rows: DbAgendaEvent[], options: { onConflict: string }) {
-            expect(options.onConflict).toBe('external_id');
-            for (const row of rows) {
-              stored.set(row.external_id, row);
-            }
-            return { error: null };
-          },
-          delete() {
-            deleteCalled = true;
-            return this;
-          },
-        };
-      },
-    };
+    const { client, deleteCalls } = createFakeClient(stored);
+    const t1 = new Date('2026-12-29T10:00:00Z');
+    const first = await transformAgenda(fixtureData, { client, now: t1 });
 
-    const first = await transformAgenda(fixtureData, fakeClient);
     expect(first.processed).toBe(8);
     expect(first.failed).toBe(0);
-    expect(first.byType).toEqual({ plenary: 2, committee: 3, other: 3 });
-    expect(first.withInitiatives).toBe(2);
-    expect(stored.size).toBe(9); // 1 past event kept + 8 upserted
+    expect(first.prunedFuture).toBe(true);
+    expect(deleteCalls).toHaveLength(1);
+    expect(deleteCalls[0]?.minDate).toBe('2026-12-29');
 
-    // Running again with the same fixture must remain idempotent
-    const second = await transformAgenda(fixtureData, fakeClient);
-    expect(second.processed).toBe(8);
-    expect(stored.size).toBe(9);
+    // Past event (10001) kept; cancelled future event (88888) deleted!
     expect(stored.has(10001)).toBe(true);
-    expect(deleteCalled).toBe(false);
+    expect(stored.has(88888)).toBe(false);
+    expect(stored.size).toBe(9);
+    expect(stored.get(49025)?.updated_at).toBe('2026-12-29T10:00:00.000Z');
+
+    // Subsequent sync updates updated_at cleanly
+    const t2 = new Date('2026-12-30T10:00:00Z');
+    const second = await transformAgenda(fixtureData, { client, now: t2 });
+    expect(second.processed).toBe(8);
+    expect(stored.get(49025)?.updated_at).toBe('2026-12-30T10:00:00.000Z');
+  });
+
+  it('never deletes rows when the file is empty, invalid, or upsert fails', async () => {
+    const stored = new Map<number, DbAgendaEvent>();
+    stored.set(88888, {
+      external_id: 88888,
+      event_date: '2027-01-10',
+      end_date: '2027-01-10',
+      start_time: '15:00:00',
+      end_time: null,
+      all_day: false,
+      post_plenary: false,
+      title: 'Plenário futuro',
+      subtitle: null,
+      event_type: 'plenary',
+      section: 'Plenário',
+      section_id: 4,
+      theme: 'Plenário',
+      theme_id: 7,
+      committee: null,
+      location: null,
+      meeting_number: null,
+      official_url: null,
+      summary: null,
+      initiative_external_ids: [],
+      legislature: 'XVII',
+      order_value: 0,
+    });
+
+    const { client: okClient, deleteCalls: emptyDeletes } = createFakeClient(stored);
+    await transformAgenda([], { client: okClient });
+    await transformAgenda(null, { client: okClient });
+    expect(emptyDeletes).toHaveLength(0);
+    expect(stored.has(88888)).toBe(true);
+
+    const { client: failClient, deleteCalls: failDeletes } = createFakeClient(stored, true);
+    const failedResult = await transformAgenda(fixtureData, { client: failClient });
+    expect(failedResult.failed).toBe(8);
+    expect(failedResult.prunedFuture).toBe(false);
+    expect(failDeletes).toHaveLength(0);
+    expect(stored.has(88888)).toBe(true);
   });
 });

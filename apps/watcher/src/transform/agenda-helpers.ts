@@ -52,7 +52,35 @@ export interface DbAgendaEvent {
   initiative_external_ids: string[];
   legislature: string | null;
   order_value: number;
+  updated_at?: string;
 }
+
+/**
+ * Privacy allowlist: only institutional business themes may retain `summary`,
+ * `title`, `subtitle`, and extracted text from `InternetText`.
+ * Every other theme (party audiences 14, visits 15, plenary attendance groups 16,
+ * or any unknown theme) can carry private citizens' names and must NEVER store
+ * free text or personal names.
+ */
+export const INSTITUTIONAL_SUMMARY_THEME_IDS = new Set<number>([
+  1, // Conferência dos Presidentes das Comissões Parlamentares
+  2, // Comissões Parlamentares (incl. Subcomissão, Grupo de Trabalho)
+  5, // Conferência de Líderes
+  7, // Plenário
+]);
+
+const INSTITUTIONAL_SUMMARY_THEME_NAMES = new Set<string>([
+  'plenario',
+  'comissoes parlamentares',
+  'conferencia de lideres',
+  'conferencia dos presidentes das comissoes parlamentares',
+]);
+
+/** ThemeId 13 / SectionId 23 ("Resumo da Calendarização") are month overview tables, not events. */
+export const EXCLUDED_THEME_IDS = new Set<number>([13]);
+export const EXCLUDED_SECTION_IDS = new Set<number>([23]);
+
+export const MAX_SUMMARY_LENGTH = 20_000;
 
 const NAMED_ENTITIES: Record<string, string> = {
   nbsp: ' ',
@@ -110,16 +138,27 @@ const NAMED_ENTITIES: Record<string, string> = {
   Uuml: 'Ü',
 };
 
-/** Decode named and numeric HTML entities once. */
+function safeFromCodePoint(code: number): string {
+  // Reject out-of-range code points and UTF-16 lone surrogates instead of throwing RangeError
+  if (
+    !Number.isInteger(code) ||
+    code < 0 ||
+    code > 0x10ffff ||
+    (code >= 0xd800 && code <= 0xdfff)
+  ) {
+    return '\uFFFD';
+  }
+  return String.fromCodePoint(code);
+}
+
+/** Decode named and numeric HTML entities once without ever throwing on malformed entities. */
 function decodeHtmlEntitiesOnce(input: string): string {
   return input.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (full, entity: string) => {
     if (entity.startsWith('#x') || entity.startsWith('#X')) {
-      const code = Number.parseInt(entity.slice(2), 16);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : full;
+      return safeFromCodePoint(Number.parseInt(entity.slice(2), 16));
     }
     if (entity.startsWith('#')) {
-      const code = Number.parseInt(entity.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : full;
+      return safeFromCodePoint(Number.parseInt(entity.slice(1), 10));
     }
     return NAMED_ENTITIES[entity] ?? full;
   });
@@ -146,6 +185,45 @@ function foldAscii(value: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
+}
+
+/** Today's calendar date (YYYY-MM-DD) in Europe/Lisbon. */
+export function todayInLisbon(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Lisbon',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const year = parts.find((p) => p.type === 'year')?.value ?? '2026';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const day = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return `${year}-${month}-${day}`;
+}
+
+/** Return true for monthly overview entries ("Resumo da Calendarização") that are not events. */
+export function isExcludedAgendaItem(
+  item: Pick<ParliamentAgendaEvent, 'ThemeId' | 'Theme' | 'SectionId' | 'Section'>
+): boolean {
+  if (typeof item.ThemeId === 'number' && EXCLUDED_THEME_IDS.has(item.ThemeId)) return true;
+  if (typeof item.SectionId === 'number' && EXCLUDED_SECTION_IDS.has(item.SectionId)) return true;
+  const theme = foldAscii(item.Theme ?? '');
+  const section = foldAscii(item.Section ?? '');
+  return theme === 'resumo da calendarizacao' || section === 'resumo da calendarizacao';
+}
+
+/**
+ * Privacy allowlist check: only institutional themes (1, 2, 5, 7) may expose free text
+ * from `InternetText`, custom `Title`, or `Subtitle`.
+ */
+export function isInstitutionalSummaryTheme(
+  item: Pick<ParliamentAgendaEvent, 'ThemeId' | 'Theme'>
+): boolean {
+  if (typeof item.ThemeId === 'number') {
+    return INSTITUTIONAL_SUMMARY_THEME_IDS.has(item.ThemeId);
+  }
+  return INSTITUTIONAL_SUMMARY_THEME_NAMES.has(foldAscii(item.Theme ?? ''));
 }
 
 /**
@@ -191,6 +269,7 @@ export function parseAgendaDate(value: string | null | undefined): string | null
 
 /**
  * Parse Parliament agenda time strings ("HH:MM:SS" or "HH:MM") to "HH:MM:SS".
+ * Treats Parliament's 23:59 placeholder as null (no scheduled time).
  */
 export function parseAgendaTime(value: string | null | undefined): string | null {
   if (typeof value !== 'string') return null;
@@ -207,6 +286,7 @@ export function parseAgendaTime(value: string | null | undefined): string | null
   const seconds = sStr ? Number.parseInt(sStr, 10) : 0;
 
   if (hours > 23 || minutes > 59 || seconds > 59) return null;
+  if (hours === 23 && minutes === 59) return null;
 
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
@@ -267,12 +347,12 @@ export function extractInitiativeIds(
 }
 
 /**
- * Turn Parliament's escaped HTML `InternetText` into compact, readable plain text.
+ * Turn Parliament's escaped HTML `InternetText` into full plain text (safety cap 20,000 chars).
  * Strips `<style>` and `<script>` blocks (some events contain pasted Outlook HTML).
  */
 export function extractAgendaSummary(
   internetText: string | null | undefined,
-  maxLength = 600
+  maxLength = MAX_SUMMARY_LENGTH
 ): string | null {
   if (typeof internetText !== 'string' || !internetText.trim()) return null;
 
@@ -282,11 +362,13 @@ export function extractAgendaSummary(
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
 
   const plain = withoutBlocks
-    .replace(/<br\s*\/?>/gi, ' ')
-    .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\u00a0/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/[ \t\f\v]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 
   if (!plain) return null;
@@ -306,9 +388,11 @@ function normalizeOfficialUrl(value: string | null | undefined): string | null {
 
 /**
  * Normalize one raw Parliament agenda event into a database row.
- * Returns null if required identifiers/dates are missing.
+ * Returns null if excluded (e.g. ThemeId 13 monthly overview) or missing required fields.
  */
 export function normalizeAgendaEvent(raw: ParliamentAgendaEvent): DbAgendaEvent | null {
+  if (isExcludedAgendaItem(raw)) return null;
+
   const externalId =
     typeof raw.Id === 'number'
       ? raw.Id
@@ -321,7 +405,19 @@ export function normalizeAgendaEvent(raw: ParliamentAgendaEvent): DbAgendaEvent 
   if (!eventDate) return null;
 
   const section = cleanString(raw.Section);
-  const title = cleanString(raw.Title) ?? section ?? 'Evento parlamentar';
+  const theme = cleanString(raw.Theme);
+  const institutional = isInstitutionalSummaryTheme(raw);
+
+  // For non-institutional themes (party audiences, visits, unknown themes),
+  // expose ONLY the institutional theme label so no private citizen name can leak
+  // through Title, Subtitle, or InternetText.
+  const title = institutional
+    ? (cleanString(raw.Title) ?? section ?? theme ?? 'Evento parlamentar')
+    : (theme ?? section ?? 'Evento parlamentar');
+  const subtitle = institutional ? cleanString(raw.Subtitle) : null;
+  const summary = institutional ? extractAgendaSummary(raw.InternetText) : null;
+  const initiativeIds = institutional ? extractInitiativeIds(raw.InternetText, raw.Link) : [];
+
   const orderValue =
     typeof raw.OrderValue === 'number' && Number.isFinite(raw.OrderValue) ? raw.OrderValue : 0;
 
@@ -334,18 +430,18 @@ export function normalizeAgendaEvent(raw: ParliamentAgendaEvent): DbAgendaEvent 
     all_day: Boolean(raw.AllDayEvent),
     post_plenary: Boolean(raw.PostPlenary),
     title,
-    subtitle: cleanString(raw.Subtitle),
+    subtitle,
     event_type: classifyAgendaEventType(raw),
     section,
     section_id: typeof raw.SectionId === 'number' ? raw.SectionId : null,
-    theme: cleanString(raw.Theme),
+    theme,
     theme_id: typeof raw.ThemeId === 'number' ? raw.ThemeId : null,
-    committee: cleanString(raw.OrgDes),
+    committee: institutional ? cleanString(raw.OrgDes) : null,
     location: cleanString(raw.Local),
     meeting_number: cleanString(raw.ReuNumero),
     official_url: normalizeOfficialUrl(raw.Link),
-    summary: extractAgendaSummary(raw.InternetText),
-    initiative_external_ids: extractInitiativeIds(raw.InternetText, raw.Link),
+    summary,
+    initiative_external_ids: initiativeIds,
     legislature: cleanString(raw.LegDes),
     order_value: orderValue,
   };
