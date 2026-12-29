@@ -53,9 +53,9 @@ export function ClassificationPanel({
             </code>
           </div>
 
-          {/* Inputs */}
+          {/* Entradas */}
           <div>
-            <h4 className="font-medium text-neutral-12 mb-1">Inputs</h4>
+            <h4 className="font-medium text-neutral-12 mb-1">Entradas</h4>
             <ul className="space-y-1 text-neutral-11">
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent-9 flex-shrink-0" />
@@ -85,9 +85,9 @@ export function ClassificationPanel({
             </ul>
           </div>
 
-          {/* Output */}
+          {/* Resultado */}
           <div>
-            <h4 className="font-medium text-neutral-12 mb-1">Output</h4>
+            <h4 className="font-medium text-neutral-12 mb-1">Resultado</h4>
             <p className="text-neutral-11">
               Pontuação: <span className="font-medium text-neutral-12">{score.toFixed(0)} pts</span>{' '}
               → Nota <span className="font-bold text-neutral-12">{grade}</span>

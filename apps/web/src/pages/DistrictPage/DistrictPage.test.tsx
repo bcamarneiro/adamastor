@@ -38,10 +38,11 @@ describe('DistrictPage — distrito não encontrado', () => {
     expect(screen.queryByText(/nao encontrado/)).toBeNull();
   });
 
-  it('diz «Voltar ao início» com acento', () => {
+  it('leva mesmo ao início, por link, quando o distrito não existe', () => {
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeTruthy();
+    const inicio = screen.getByRole('link', { name: 'Voltar ao início' });
+    expect(inicio.getAttribute('href')).toBe('/');
     expect(screen.queryByRole('button', { name: /Voltar ao inicio/ })).toBeNull();
   });
 });

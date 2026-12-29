@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { daysBetween, formatDate } from './dateUtils';
 
 describe('formatDate', () => {
-  it('should format a valid ISO date string to pt-BR format', () => {
+  it('should format a valid ISO date string to pt-PT format', () => {
     const result = formatDate('2024-03-15');
     expect(result).toBe('15/03/2024');
   });
 
-  it('should format a datetime string to pt-BR format', () => {
+  it('should format a datetime string to pt-PT format', () => {
     const result = formatDate('2024-12-25T10:30:00');
     expect(result).toBe('25/12/2024');
   });
@@ -17,9 +17,10 @@ describe('formatDate', () => {
     expect(formatDate('2024-06-30')).toBe('30/06/2024');
   });
 
-  it('should return "Invalid Date" for invalid date strings', () => {
+  it('should give back the raw text instead of the English "Invalid Date"', () => {
     const result = formatDate('invalid-date');
-    expect(result).toBe('Invalid Date');
+    expect(result).toBe('invalid-date');
+    expect(result).not.toBe('Invalid Date');
   });
 });
 

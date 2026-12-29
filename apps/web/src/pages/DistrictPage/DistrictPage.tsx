@@ -49,9 +49,9 @@ export function DistrictPage() {
         <MainNav scrollY={0} />
         <main className="flex-1 flex flex-col items-center justify-center p-4">
           <h1 className="text-2xl font-bold text-neutral-12 mb-4">Distrito não encontrado</h1>
-          <button onClick={() => navigate(-1)} className="text-accent-9 hover:underline">
+          <Link to="/" className="text-accent-9 hover:underline">
             Voltar ao início
-          </button>
+          </Link>
         </main>
         <Footer />
       </div>
