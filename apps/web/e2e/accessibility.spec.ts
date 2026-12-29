@@ -24,6 +24,7 @@ const ROUTES = [
   '/parliament',
   '/report-card',
   '/metodologia',
+  '/dados',
   '/missao',
   '/contribuir',
   '/privacidade',
@@ -159,6 +160,7 @@ test.describe('keyboard and focus', () => {
     '/distrito/porto',
     '/initiatives',
     '/parliament',
+    '/dados',
   ]) {
     test(`${route} fits a phone with letters at twice the size`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });

@@ -47,6 +47,7 @@ const DistrictComparisonPage = lazy(() =>
 const MethodologyPage = lazy(() =>
   import('./pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage }))
 );
+const DataStatusPage = lazy(() => import('./pages/DataStatusPage/DataStatusPage'));
 const ContributePage = lazy(() =>
   import('./pages/ContributePage').then((m) => ({ default: m.ContributePage }))
 );
@@ -91,6 +92,7 @@ const App = () => {
 
             <Route path="about" element={<AboutPage />} />
             <Route path="metodologia" element={<MethodologyPage />} />
+            <Route path="dados" element={<DataStatusPage />} />
             <Route path="contribuir" element={<ContributePage />} />
             <Route path="missao" element={<MissionPage />} />
 

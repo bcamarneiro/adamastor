@@ -65,6 +65,8 @@ Todos os dados vêm de fontes públicas oficiais:
 
 Os dados são atualizados **diariamente** por um processo automático que consulta as fontes oficiais e volta a contar as presenças e as iniciativas.
 
+Podes consultar a data de atualização de cada conjunto, o que ainda falta nos registos, o registo público de correções e descarregar todas as tabelas em CSV na página [Estado dos dados](/dados).
+
 ## Código aberto
 
 O código que recolhe e conta estes dados está no nosso repositório GitHub:

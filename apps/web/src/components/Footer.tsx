@@ -32,6 +32,7 @@ const groups: { title: string; links: FooterLink[] }[] = [
       { to: '/missao', label: 'A nossa missão' },
       { to: '/about', label: 'Sobre' },
       { to: '/metodologia', label: 'Metodologia' },
+      { to: '/dados', label: 'Estado dos dados' },
       { to: '/contribuir', label: 'Contribuir' },
       { to: '/privacidade', label: 'Privacidade' },
       { to: REPO, label: 'Código fonte (GitHub)' },

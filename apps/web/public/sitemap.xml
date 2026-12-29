@@ -47,6 +47,13 @@
     <priority>0.5</priority>
   </url>
 
+  <!-- Data Status Page -->
+  <url>
+    <loc>https://debaixo-dolho.vercel.app/dados</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <!-- Districts - Dynamic pages (main ones listed) -->
   <url>
     <loc>https://debaixo-dolho.vercel.app/distrito/lisboa</loc>
