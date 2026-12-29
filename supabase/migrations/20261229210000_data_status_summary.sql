@@ -6,7 +6,7 @@
 -- Uses SECURITY INVOKER so existing table RLS policies apply.
 -- Never exposes legacy work_score, grade, or rank columns.
 
-CREATE VIEW data_status_summary
+CREATE OR REPLACE VIEW data_status_summary
 WITH (security_invoker = true)
 AS
 SELECT
@@ -122,7 +122,9 @@ SELECT
   (
     SELECT COUNT(*)
     FROM party_votes pv
-    WHERE COALESCE(array_length(pv.parties_favor, 1), 0) = 0
+    WHERE COALESCE(pv.is_unanimous, false) = false
+      AND COALESCE(pv.result, '') NOT ILIKE '%unanim%'
+      AND COALESCE(array_length(pv.parties_favor, 1), 0) = 0
       AND COALESCE(array_length(pv.parties_against, 1), 0) = 0
       AND COALESCE(array_length(pv.parties_abstain, 1), 0) = 0
   )::INTEGER
