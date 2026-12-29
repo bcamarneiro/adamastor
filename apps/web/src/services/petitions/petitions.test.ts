@@ -5,11 +5,13 @@ import {
   daysBetweenIso,
   formatDurationDays,
   formatElapsedSincePrevious,
+  formatHearingTitle,
   formatPetitionCode,
   formatSignatures,
   isMissingTableError,
   officialPetitionUrl,
   type PetitionCommitteeStep,
+  SHOW_PETITION_AUTHOR,
 } from './petitions';
 
 describe('isMissingTableError', () => {
@@ -103,7 +105,7 @@ describe('buildPetitionTimeline', () => {
           {
             id: '179934',
             date: '2026-03-25',
-            title: 'Audição em comissão com peticionários',
+            title: 'Audição em 2026-03-25 com Associação Exemplo',
             entities: null,
             type: null,
           },
@@ -141,11 +143,37 @@ describe('buildPetitionTimeline', () => {
     expect(timeline[0].daysSincePrevious).toBeNull();
     expect(timeline[1].daysSincePrevious).toBe(2); // 2025-07-16 -> 2025-07-18
     expect(timeline[2].daysSincePrevious).toBe(53); // 2025-07-18 -> 2025-09-09
+    expect(timeline[3].detail).toBe(
+      'Audição com Associação Exemplo (Comissão de Agricultura e Pescas)'
+    );
+    expect(timeline[3].detail).not.toMatch(/\d{4}-\d{2}-\d{2}/);
     expect(timeline[4].detail).toContain('Aprovado por unanimidade');
     expect(timeline[4].url).toBe('https://app.parlamento.pt/webutils/docs/doc.pdf?example=1');
     expect(timeline[5].daysSincePrevious).toBe(0); // same day as report
     expect(timeline[6].daysSincePrevious).toBe(1); // 2026-04-21 -> 2026-04-22
     expect(timeline[7].daysSincePrevious).toBe(240); // 2026-04-22 -> 2026-12-18
+  });
+});
+
+describe('formatHearingTitle and privacy default', () => {
+  it('drops redundant ISO date prefix when the step already shows the date', () => {
+    expect(formatHearingTitle('Audição em 2026-03-25 com Associação Exemplo', '2026-03-25')).toBe(
+      'Audição com Associação Exemplo'
+    );
+    expect(formatHearingTitle('Audição em 2026-03-25', '2026-03-25')).toBe('');
+  });
+
+  it('converts ISO dates to dd/mm/yyyy when no step date is present or another date remains', () => {
+    expect(formatHearingTitle('Audição em 2026-03-25 com Associação Exemplo', null)).toBe(
+      'Audição em 25/03/2026 com Associação Exemplo'
+    );
+    expect(formatHearingTitle('Reunião adiada para 2026-04-02', '2026-03-25')).toBe(
+      'Reunião adiada para 02/04/2026'
+    );
+  });
+
+  it('keeps petitioner display turned off by default', () => {
+    expect(SHOW_PETITION_AUTHOR).toBe(false);
   });
 });
 

@@ -18,7 +18,7 @@ const MOCK_PETITIONS = [
     text_url: 'https://app.parlamento.pt/webutils/docs/doc.pdf?example=34251',
     debate_at: '2026-12-18',
     archived_at: '2026-04-21',
-    originated_initiative_external_ids: ['377432'],
+    originated_initiative_external_ids: ['377432', '377475'],
     observations: null,
     documents: [
       {
@@ -95,7 +95,7 @@ const MOCK_STEPS = [
       {
         id: '179934',
         date: '2026-03-25',
-        title: 'Audição em comissão com peticionários',
+        title: 'Audição em 2026-03-25 com Associação Exemplo',
         entities: null,
         type: null,
       },
@@ -270,9 +270,16 @@ test.describe('Petições', () => {
     await expect(page.getByTestId('petition-row')).toHaveCount(1);
   });
 
-  test('página da petição mostra cronologia, texto oficial, iniciativa originada e protege privacidade nos metadados', async ({
+  test('página da petição mostra cronologia sem datas ISO, texto oficial, iniciativas originadas e nunca expõe o peticionário', async ({
     page,
   }) => {
+    const requestedSelects: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('/rest/v1/petitions')) {
+        requestedSelects.push(new URL(req.url()).searchParams.get('select') ?? '');
+      }
+    });
+
     await mockPetitionsApi(page, 'populated');
     await page.goto('/peticoes/34251');
     await page.waitForLoadState('networkidle');
@@ -285,6 +292,10 @@ test.describe('Petições', () => {
     );
     await expect(page.getByTestId('petition-timeline')).toContainText('2 dias depois');
     await expect(page.getByTestId('petition-timeline')).toContainText('Audição em comissão');
+    await expect(page.getByTestId('petition-timeline')).toContainText(
+      'Audição com Associação Exemplo'
+    );
+    await expect(page.getByTestId('petition-timeline')).not.toContainText('2026-03-25');
     await expect(page.getByTestId('petition-timeline')).toContainText('Debate em plenário');
 
     // Official text link
@@ -292,13 +303,26 @@ test.describe('Petições', () => {
       page.getByRole('link', { name: 'Ler texto oficial da petição (PDF)' })
     ).toHaveAttribute('href', 'https://app.parlamento.pt/webutils/docs/doc.pdf?example=34251');
 
-    // Originated initiative linked internally
+    // Originated initiative linked internally when in DB, plain link without internal ID when not
     await expect(
       page.getByRole('link', { name: 'Recomenda ao Governo medidas de proteção animal' })
     ).toHaveAttribute('href', '/initiatives/377432/details');
+    await expect(page.getByTestId('originated-initiatives')).not.toContainText('377475');
+    await expect(
+      page.getByRole('link', { name: 'Consultar iniciativa originada no parlamento.pt' })
+    ).toHaveAttribute(
+      'href',
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377475'
+    );
 
-    // Petitioner shown on detail page only — NEVER in <title> or meta description
-    await expect(page.getByTestId('petition-author')).toHaveText('Cidadão Exemplo Privado');
+    // Petitioner is off by default: never requested, never rendered, never in title/meta
+    expect(requestedSelects.length).toBeGreaterThan(0);
+    for (const select of requestedSelects) {
+      expect(select).not.toContain('author');
+    }
+    await expect(page.getByTestId('petition-author')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('Peticionário');
+    await expect(page.locator('body')).not.toContainText('Cidadão Exemplo Privado');
     await expect(page).toHaveTitle(/Petição n\.º 24\/XVII\/1/);
     const title = await page.title();
     expect(title).not.toContain('Cidadão Exemplo Privado');

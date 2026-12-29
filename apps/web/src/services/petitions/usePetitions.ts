@@ -11,6 +11,7 @@ import {
   type PetitionFactRow,
   type PetitionFacts,
   type PetitionListItem,
+  SHOW_PETITION_AUTHOR,
 } from './petitions';
 
 export const PETITIONS_PAGE_SIZE = 30;
@@ -28,7 +29,11 @@ export interface PetitionFilters {
 const LIST_COLUMNS =
   'id, external_id, number, session, legislature, legislature_roman, subject, status, entered_at, signatures, initial_signatures, debate_at, archived_at';
 
-const DETAIL_COLUMNS = `${LIST_COLUMNS}, author, text_url, observations, originated_initiative_external_ids, documents, links`;
+const DETAIL_BASE_COLUMNS = `${LIST_COLUMNS}, text_url, observations, originated_initiative_external_ids, documents, links`;
+
+const DETAIL_COLUMNS = SHOW_PETITION_AUTHOR
+  ? `${DETAIL_BASE_COLUMNS}, author`
+  : DETAIL_BASE_COLUMNS;
 
 const STEP_COLUMNS =
   'id, petition_id, committee_external_id, committee_name, committee_number, step_order, status, referred_at, admitted_at, reopened_at, sent_to_par_at, archived_at, hearings, final_reports, documents';

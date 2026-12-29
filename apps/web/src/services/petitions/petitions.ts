@@ -50,13 +50,20 @@ export interface PetitionListItem {
 
 /** Full detail representation, shown only on the petition's own page. */
 export interface PetitionDetail extends PetitionListItem {
-  author: string | null;
+  author?: string | null;
   text_url: string | null;
   observations: string | null;
   originated_initiative_external_ids: string[];
   documents: PetitionDocument[];
   links: PetitionLink[];
 }
+
+/**
+ * Whether to request and display the petitioner (`author`) on a petition's own page.
+ * Kept off by default so private citizens' names are not rendered; the `petitions.author`
+ * column remains in the database so the owner can turn this on later without a migration.
+ */
+export const SHOW_PETITION_AUTHOR = false;
 
 export interface PetitionCommitteeStep {
   id: string;
@@ -283,6 +290,25 @@ const KIND_ORDER: Record<TimelineEventKind, number> = {
   debate: 8,
 };
 
+function formatIsoDatesInText(text: string): string {
+  return text.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3/$2/$1');
+}
+
+/**
+ * Remove the redundant ISO date prefix ("Audição em YYYY-MM-DD ...") when the
+ * timeline step already shows the date, and convert any remaining ISO dates to dd/mm/yyyy.
+ */
+export function formatHearingTitle(title: string, stepDate: string | null): string {
+  const trimmed = title.trim();
+  const stripped = stepDate
+    ? trimmed
+        .replace(/^Audi[cç][aã]o\s+em\s+\d{4}-\d{2}-\d{2}\s+com\s+/i, 'Audição com ')
+        .replace(/^Audi[cç][aã]o\s+em\s+\d{4}-\d{2}-\d{2}\b\s*/i, '')
+    : trimmed;
+
+  return formatIsoDatesInText(stripped.trim());
+}
+
 function formatReportDetail(committeeName: string, report: PetitionFinalReport): string {
   const parts: string[] = [committeeName];
   if (report.result) {
@@ -353,12 +379,13 @@ export function buildPetitionTimeline(
     }
 
     for (const [idx, hearing] of (step.hearings ?? []).entries()) {
+      const hearingTitle = formatHearingTitle(hearing.title, hearing.date);
       raw.push({
         id: `${prefix}-hearing-${hearing.id ?? idx}`,
         kind: 'hearing',
         date: hearing.date,
         label: 'Audição em comissão',
-        detail: `${hearing.title} (${step.committee_name})`,
+        detail: hearingTitle ? `${hearingTitle} (${step.committee_name})` : step.committee_name,
         seq: seq++,
       });
     }

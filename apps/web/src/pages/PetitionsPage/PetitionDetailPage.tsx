@@ -10,6 +10,7 @@ import {
   formatPetitionCode,
   formatSignatures,
   officialPetitionUrl,
+  SHOW_PETITION_AUTHOR,
   usePetitionDetail,
 } from '@/services/petitions';
 import { officialUrl as officialInitiativeUrl } from '@/services/votes/votes';
@@ -78,6 +79,13 @@ export function PetitionDetailPage() {
   const archiveDays = daysBetweenIso(petition.entered_at, petition.archived_at);
   const committees = [...new Set(steps.map((s) => s.committee_name).filter(Boolean))];
   const initiativesByExtId = new Map(originatedInitiatives.map((ini) => [ini.external_id, ini]));
+  const matchedInitiatives = petition.originated_initiative_external_ids.flatMap((extId) => {
+    const matched = initiativesByExtId.get(extId);
+    return matched ? [matched] : [];
+  });
+  const unmatchedInitiativeIds = petition.originated_initiative_external_ids.filter(
+    (extId) => !initiativesByExtId.has(extId)
+  );
 
   const extraDocuments = (petition.documents ?? []).filter((doc) => doc.url !== petition.text_url);
   const links = petition.links ?? [];
@@ -165,57 +173,55 @@ export function PetitionDetailPage() {
                 note="Iniciativas legislativas associadas a esta petição nos dados oficiais da Assembleia da República."
               >
                 <ul data-testid="originated-initiatives">
-                  {petition.originated_initiative_external_ids.map((extId) => {
-                    const matched = initiativesByExtId.get(extId);
-                    return (
-                      <li
-                        key={extId}
-                        className="border-neutral-5 border-t py-3 first:border-t-0 first:pt-0"
+                  {matchedInitiatives.map((matched) => (
+                    <li
+                      key={matched.external_id}
+                      className="border-neutral-5 border-t py-3 first:border-t-0 first:pt-0"
+                    >
+                      <p className="font-semibold">
+                        <Link
+                          to={`/initiatives/${matched.external_id}/details`}
+                          className="link break-words"
+                        >
+                          {matched.title || 'Iniciativa legislativa'}
+                        </Link>
+                      </p>
+                      <p className="mt-0.5 text-neutral-10 text-sm">
+                        {[
+                          matched.type,
+                          matched.number ? `n.º ${matched.number}` : null,
+                          matched.status,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      <a
+                        href={officialInitiativeUrl(matched.external_id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link mt-1 inline-flex min-h-10 items-center text-sm"
                       >
-                        {matched ? (
-                          <div>
-                            <p className="font-semibold">
-                              <Link
-                                to={`/initiatives/${matched.external_id}/details`}
-                                className="link break-words"
-                              >
-                                {matched.title || `Iniciativa ${matched.external_id}`}
-                              </Link>
-                            </p>
-                            <p className="mt-0.5 text-neutral-10 text-sm">
-                              {[
-                                matched.type,
-                                matched.number ? `n.º ${matched.number}` : null,
-                                matched.status,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </p>
-                            <a
-                              href={officialInitiativeUrl(matched.external_id)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link mt-1 inline-flex min-h-10 items-center text-sm"
-                            >
-                              Ver iniciativa no parlamento.pt
-                            </a>
-                          </div>
-                        ) : (
-                          <div>
-                            <p className="font-semibold">Iniciativa n.º {extId}</p>
-                            <a
-                              href={officialInitiativeUrl(extId)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link mt-1 inline-flex min-h-10 items-center text-sm"
-                            >
-                              Ver iniciativa no parlamento.pt
-                            </a>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
+                        Ver iniciativa no parlamento.pt
+                      </a>
+                    </li>
+                  ))}
+                  {unmatchedInitiativeIds.map((extId, idx) => (
+                    <li
+                      key={extId}
+                      className="border-neutral-5 border-t py-2 first:border-t-0 first:pt-0"
+                    >
+                      <a
+                        href={officialInitiativeUrl(extId)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link inline-flex min-h-10 items-center"
+                      >
+                        {unmatchedInitiativeIds.length === 1
+                          ? 'Consultar iniciativa originada no parlamento.pt'
+                          : `Consultar iniciativa originada ${idx + 1} no parlamento.pt`}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </Section>
             )}
@@ -334,17 +340,22 @@ export function PetitionDetailPage() {
                   </div>
                 )}
 
-                <div>
-                  <dt className="text-neutral-10 text-sm">Peticionário</dt>
-                  <dd>
-                    <span data-testid="petition-author" className="block break-words font-semibold">
-                      {petition.author ?? 'sem dados'}
-                    </span>
-                    <span className="block text-neutral-10 text-sm">
-                      Mostrado tal como consta no registo oficial.
-                    </span>
-                  </dd>
-                </div>
+                {SHOW_PETITION_AUTHOR && (
+                  <div>
+                    <dt className="text-neutral-10 text-sm">Peticionário</dt>
+                    <dd>
+                      <span
+                        data-testid="petition-author"
+                        className="block break-words font-semibold"
+                      >
+                        {petition.author ?? 'sem dados'}
+                      </span>
+                      <span className="block text-neutral-10 text-sm">
+                        Mostrado tal como consta no registo oficial.
+                      </span>
+                    </dd>
+                  </div>
+                )}
 
                 <div>
                   <dt className="text-neutral-10 text-sm">
