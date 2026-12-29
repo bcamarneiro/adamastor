@@ -77,3 +77,17 @@ export function getInitiativeStatus(ini: ParliamentIniciativaLite): string | und
   );
   return sorted[sorted.length - 1]?.Fase;
 }
+
+/**
+ * The source marks a unanimous vote with the literal string "unanime" and
+ * leaves the field null otherwise. Older exports used "Sim".
+ */
+export function isUnanimousVote(unanime: string | null | undefined): boolean {
+  if (!unanime) return false;
+  const value = unanime
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return value === 'unanime' || value === 'sim';
+}

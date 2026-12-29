@@ -1,5 +1,9 @@
 import { supabase } from '../supabase.js';
-import { getInitiativeStatus, parsePartyVoteDetail } from './initiatives-helpers.js';
+import {
+  getInitiativeStatus,
+  isUnanimousVote,
+  parsePartyVoteDetail,
+} from './initiatives-helpers.js';
 
 interface ParliamentVotacao {
   id: string;
@@ -127,7 +131,7 @@ export async function transformInitiatives(
               session_number: Number.parseInt(voto.reuniao, 10) || undefined,
               voted_at: voto.data,
               result: voto.resultado?.toLowerCase().includes('aprovad') ? 'approved' : 'rejected',
-              is_unanimous: voto.unanime === 'Sim',
+              is_unanimous: isUnanimousVote(voto.unanime),
               parties_favor: favor,
               parties_against: against,
               parties_abstain: abstain,

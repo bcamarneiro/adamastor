@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { getInitiativeStatus, parsePartyVoteDetail } from './initiatives-helpers.js';
+import {
+  getInitiativeStatus,
+  isUnanimousVote,
+  parsePartyVoteDetail,
+} from './initiatives-helpers.js';
 
 describe('parsePartyVoteDetail', () => {
   it('parses real-shape detalhe with mixed casing, extra spaces and italic tags', () => {
@@ -61,5 +65,23 @@ describe('getInitiativeStatus', () => {
   it('returns undefined when there are no events', () => {
     expect(getInitiativeStatus({})).toBeUndefined();
     expect(getInitiativeStatus({ IniEventos: [] })).toBeUndefined();
+  });
+});
+
+describe('isUnanimousVote', () => {
+  it('reads the value the source uses today', () => {
+    expect(isUnanimousVote('unanime')).toBe(true);
+    expect(isUnanimousVote(' Unânime ')).toBe(true);
+  });
+
+  it('still reads the older "Sim"', () => {
+    expect(isUnanimousVote('Sim')).toBe(true);
+  });
+
+  it('is false when the field is empty or says anything else', () => {
+    expect(isUnanimousVote(null)).toBe(false);
+    expect(isUnanimousVote(undefined)).toBe(false);
+    expect(isUnanimousVote('')).toBe(false);
+    expect(isUnanimousVote('Não')).toBe(false);
   });
 });
