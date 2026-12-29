@@ -54,6 +54,10 @@ typography:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
+  code:
+    fontFamily: "ui-monospace, Menlo, Consolas, monospace"
+    fontSize: "0.875em"
+    fontWeight: 400
 rounded:
   none: "0"
 spacing:
@@ -132,7 +136,7 @@ Section rules and field borders use the darkest neutral, which equals ink in the
 The dark theme has its own tokens (neutrals and map ramp invert; yellow, yellow-deep and ink stay), but the interface has no switch for it.
 
 ### Named Rules
-**The Small Square Rule.** A party's colour appears only as a small square beside its written acronym. It never fills a row, a button, a bar or a heading, and its value comes from the data, not from these tokens.
+**The Small Square Rule.** A party's colour appears only as a small square beside its written acronym. It never fills a row, a button, a bar or a heading, and its value comes from the data, not from these tokens. The Parlamento page still reads a fixed list in the code, because its data is a snapshot of the XVI legislature.
 
 **The No Verdict Rule.** No colour says good or bad. Comparison bars are both ink. The map's single-hue ramp is the one place colour carries a quantity, and it carries a count of seats, explained in a legend.
 
@@ -201,7 +205,7 @@ Each letter block has a sticky header with a large wide letter, guide words (fir
 A square the size of 0.62em with a faint outline, then the acronym.
 
 ### Figures and sources
-A figure states what it counts and names its source beside it; on the deputy record the source is a link to parlamento.pt whenever there is an address. Missing values read "sem dados".
+A figure states what it counts and names its source beside it; the source is a link to parlamento.pt: to the exact record on a deputy's page whenever there is an address, to the open data page under a listing. Missing values read "sem dados".
 
 ### Focus
 A 3px outline offset by 2px: ink on paper and yellow, yellow on ink.

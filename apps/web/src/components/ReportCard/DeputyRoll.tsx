@@ -1,3 +1,4 @@
+import { OfficialSource } from '@/components/DataSource';
 import { LoadingState } from '@/components/data';
 import { Section } from '@/components/layout/Section';
 import type { DeputyListItem } from '../../lib/deputyIndicators';
@@ -13,10 +14,19 @@ interface DeputyRollProps {
 /** The deputies of one constituency or one party, in alphabetical order. */
 export function DeputyRoll({ title, emptyMessage, deputies, isLoading }: DeputyRollProps) {
   const plural = deputies.length !== 1 ? 's' : '';
-  const count = `${deputies.length} deputado${plural} ativo${plural}, por ordem alfabética. Fonte: parlamento.pt.`;
+  const count = `${deputies.length} deputado${plural} ativo${plural}, por ordem alfabética.`;
 
   return (
-    <Section title={title} note={!isLoading && deputies.length > 0 ? count : undefined}>
+    <Section
+      title={title}
+      note={
+        !isLoading && deputies.length > 0 ? (
+          <>
+            {count} <OfficialSource />
+          </>
+        ) : undefined
+      }
+    >
       {isLoading && <LoadingState count={8} />}
       {!isLoading && deputies.length === 0 && <p>{emptyMessage}</p>}
       {!isLoading && deputies.length > 0 && (

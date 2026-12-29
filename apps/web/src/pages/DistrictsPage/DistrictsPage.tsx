@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { OfficialSource } from '@/components/DataSource';
 import { DistrictCard, PortugalMap } from '@/components/Districts';
 import { ErrorState, LoadingState } from '@/components/data';
 import { FigureCaptions } from '@/components/data/FigureRow';
@@ -49,7 +50,7 @@ export function DistrictsPage() {
               note={
                 <>
                   <span data-testid="list-order">Por ordem alfabética.</span> {SIGNATURES_NOTE}{' '}
-                  Fonte: parlamento.pt.
+                  <OfficialSource />
                 </>
               }
             >

@@ -24,7 +24,7 @@ export const ShareableCard = forwardRef<HTMLDivElement, ShareableCardProps>(({ d
 
       {/* No photo: parlamento.pt does not let other sites draw its pictures into an image. */}
       <div>
-        <h1 className="type-wide text-8xl">{deputy.short_name}</h1>
+        <p className="type-wide text-8xl">{deputy.short_name}</p>
         <p className="mt-6 text-4xl">
           {deputy.party_acronym} | {deputy.district_name}
         </p>

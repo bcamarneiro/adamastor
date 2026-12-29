@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { OfficialSource } from '@/components/DataSource';
 import { DeputyListTable } from '@/components/DeputyList';
 import { ErrorState, LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
@@ -116,7 +117,7 @@ export function DeputyListPage() {
           <Link to="/metodologia" className="link">
             Ver o que cada indicador mede
           </Link>
-          . Fonte: parlamento.pt.
+          . <OfficialSource />
         </p>
       </Page>
     </>

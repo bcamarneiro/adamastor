@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { OfficialSource } from '@/components/DataSource';
 import { Section } from '@/components/layout';
 import { slugify } from '@/lib/slug';
 import { useDistrictStats } from '@/services/districts';
@@ -11,7 +12,11 @@ export function CircleList() {
     <Section
       className="border-t-0 pt-0"
       title="Círculos eleitorais"
-      note="Por ordem alfabética, com o número de deputados em funções em cada um. Fonte: parlamento.pt."
+      note={
+        <>
+          Por ordem alfabética, com o número de deputados em funções em cada um. <OfficialSource />
+        </>
+      }
       aside={
         <Link to="/distritos" className="link">
           Ver no mapa

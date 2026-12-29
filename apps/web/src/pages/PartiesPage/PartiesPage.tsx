@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { OfficialSource } from '@/components/DataSource';
 import { ErrorState, LoadingState } from '@/components/data';
 import { FigureCaptions } from '@/components/data/FigureRow';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
@@ -46,7 +47,7 @@ export function PartiesPage() {
                 <span data-testid="list-order">
                   Por número de deputados; em caso de igualdade, por ordem alfabética.
                 </span>{' '}
-                {SIGNATURES_NOTE} Fonte: parlamento.pt.
+                {SIGNATURES_NOTE} <OfficialSource />
               </>
             }
           >

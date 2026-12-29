@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { OfficialSource } from '@/components/DataSource';
 import { LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { BackButton, Page, PageHeader, SeeAlso } from '@/components/layout';
@@ -79,7 +80,7 @@ export function PartyPage() {
           />
         </dl>
         <p className="mt-3 mb-12 max-w-[65ch] text-neutral-10 text-sm">
-          {SIGNATURES_NOTE} Fonte: parlamento.pt.
+          {SIGNATURES_NOTE} <OfficialSource />
         </p>
 
         <PartyDeputyList
