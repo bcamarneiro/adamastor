@@ -140,6 +140,8 @@ describe('toDbInitiative', () => {
 
     expect(row.legislature).toBe(17);
     expect(row.external_id).toBe('315639');
+  });
+});
 
 describe('isUnanimousVote', () => {
   it('reads the value the source uses today', () => {
