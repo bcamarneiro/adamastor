@@ -17,7 +17,7 @@ const ContributePage: React.FC = () => {
       />
       <MainNav scrollY={0} />
 
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-8">
+      <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-neutral-11 hover:text-neutral-12 mb-6"

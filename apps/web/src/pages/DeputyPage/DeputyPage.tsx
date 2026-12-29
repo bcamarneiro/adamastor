@@ -66,7 +66,7 @@ export function DeputyPage() {
       />
       <MainNav scrollY={0} />
 
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-8">
+      <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
         <div className="flex items-center justify-between mb-6">
           <button
             onClick={() => navigate(-1)}
