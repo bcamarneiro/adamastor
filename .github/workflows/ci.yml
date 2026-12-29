@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  # The default registry (public.ecr.aws) rate-limits GitHub runners: "toomanyrequests"
+  SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+
 jobs:
   # Security: Scan for leaked secrets
   gitleaks:
