@@ -20,6 +20,7 @@ const groups: { title: string; links: FooterLink[] }[] = [
       { to: '/partidos', label: 'Partidos' },
       { to: '/votacoes', label: 'Votações' },
       { to: '/initiatives', label: 'Iniciativas' },
+      { to: '/perguntas', label: 'Perguntas ao Governo' },
       { to: '/parliament', label: 'Parlamento' },
     ],
   },
