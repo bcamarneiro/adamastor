@@ -53,6 +53,9 @@ const ContributePage = lazy(() =>
 const VotesPage = lazy(() => import('./pages/VotesPage/VotesPage'));
 const VoteDetailPage = lazy(() => import('./pages/VotesPage/VoteDetailPage'));
 const ComoVotavasPage = lazy(() => import('./pages/ComoVotavasPage/ComoVotavasPage'));
+const QuestionsPage = lazy(() => import('./pages/QuestionsPage/QuestionsPage'));
+const PetitionsPage = lazy(() => import('./pages/PetitionsPage/PetitionsPage'));
+const PetitionDetailPage = lazy(() => import('./pages/PetitionsPage/PetitionDetailPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -117,6 +120,10 @@ const App = () => {
             <Route path="votacoes" element={<VotesPage />} />
             <Route path="votacoes/:voteId" element={<VoteDetailPage />} />
             <Route path="como-votavas" element={<ComoVotavasPage />} />
+            <Route path="perguntas" element={<QuestionsPage />} />
+
+            <Route path="peticoes" element={<PetitionsPage />} />
+            <Route path="peticoes/:petitionId" element={<PetitionDetailPage />} />
 
             <Route path="privacidade" element={<PrivacidadePage />} />
 

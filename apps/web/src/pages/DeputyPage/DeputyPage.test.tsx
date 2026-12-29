@@ -20,6 +20,7 @@ vi.mock('@/components/SEO', () => ({
 vi.mock('@/components/ReportCard/ReportCardDetail', () => ({ ReportCardDetail: () => null }));
 vi.mock('@/components/ReportCard/ShareButton', () => ({ ShareButton: () => null }));
 vi.mock('@/components/Votes/PartyVotesList', () => ({ PartyVotesList: () => null }));
+vi.mock('@/components/Questions/DeputyQuestionsList', () => ({ DeputyQuestionsList: () => null }));
 vi.mock('@/services/reportCard/useDeputyExtendedInfo', () => ({
   useDeputyExtendedInfo: () => ({ data: null }),
 }));

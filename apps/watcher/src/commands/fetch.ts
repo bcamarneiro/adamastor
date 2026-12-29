@@ -18,6 +18,8 @@ import schemaAgenda from '../../schemas/agenda.schema.json';
 import schemaAtv from '../../schemas/atividades.schema.json';
 import schemaBase from '../../schemas/informacao_base.schema.json';
 import schemaIniciativas from '../../schemas/iniciativas.schema.json';
+import schemaPeticoes from '../../schemas/peticoes.schema.json';
+import schemaRequerimentos from '../../schemas/requerimentos.schema.json';
 import { DATASETS, SNAPSHOT_PATH } from '../config.js';
 import { fetchDatasets } from '../fetcher.js';
 import { sha256 } from '../hash.js';
@@ -30,6 +32,8 @@ const SCHEMAS: Record<string, object> = {
   agenda: schemaAgenda,
   atividades: schemaAtv,
   iniciativas: schemaIniciativas,
+  requerimentos: schemaRequerimentos,
+  peticoes: schemaPeticoes,
 };
 
 export async function runFetch(): Promise<string> {

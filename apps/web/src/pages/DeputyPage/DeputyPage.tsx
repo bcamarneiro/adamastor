@@ -4,6 +4,7 @@ import { BackButton } from '@/components/layout/BackButton';
 import { Page } from '@/components/layout/Page';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Section } from '@/components/layout/Section';
+import { DeputyQuestionsList } from '@/components/Questions/DeputyQuestionsList';
 import { ReportCardDetail } from '@/components/ReportCard/ReportCardDetail';
 import { ShareButton } from '@/components/ReportCard/ShareButton';
 import { getDeputySchema, SEO } from '@/components/SEO';
@@ -83,6 +84,7 @@ export function DeputyPage() {
       label: `Deputados de ${deputy.district_name}`,
     },
     { to: '/initiatives', label: 'Todas as iniciativas legislativas' },
+    { to: '/perguntas', label: 'Perguntas ao Governo' },
   ].filter((item) => !!item);
 
   return (
@@ -109,6 +111,12 @@ export function DeputyPage() {
               deputy.party_acronym ? (
                 <PartyVotesList partyAcronym={deputy.party_acronym} />
               ) : undefined
+            }
+            questions={
+              <DeputyQuestionsList
+                deputyId={deputy.id}
+                deputyName={deputy.short_name || deputy.name}
+              />
             }
             related={
               <Section title="Ver também">

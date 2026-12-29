@@ -1,657 +1,377 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ActiveLegislature } from '@/services/legislature';
+import type {
+  ParliamentDeputy,
+  ParliamentFilters,
+  ParliamentPageResult,
+  ParliamentSummary,
+} from '@/services/parliament';
 import {
-  createEmptyParliament,
-  createFilterTestParliament,
-  createFullParliamentSetup,
-  createMockElectoralDistrict,
-  createMockMP,
-  createMockParliamentaryGroup,
-  createMockParliamentData,
-  createMockParliamentMetadata,
-  createSearchableMPs,
-} from '../../../test/mocks/parliament';
+  createMockDeputyStatus,
+  createMockParliamentDeputy,
+  createMockParliamentSummary,
+  createParliamentDeputiesList,
+} from '@/test/mocks/parliament';
+import { expectNoGradeLetter, expectNoScoreLanguage } from '@/test/scoreLanguage';
 import ParliamentList from './ParliamentList';
 
-// Define the shape of the hook return value
-type UseParliamentReturn = {
-  parliament: ReturnType<typeof createMockParliamentData>;
-  metadata: ReturnType<typeof createMockParliamentMetadata>;
+type DeputiesHookState = {
+  data: { pages: ParliamentPageResult[] } | undefined;
   isLoading: boolean;
   isError: boolean;
-  isSuccess: boolean;
-  error: Error | null;
-  refetch: () => void;
+  refetch: ReturnType<typeof vi.fn>;
+  hasNextPage: boolean;
+  fetchNextPage: ReturnType<typeof vi.fn>;
+  isFetchingNextPage: boolean;
 };
 
-// Default mock state
-let mockHookState: UseParliamentReturn = {
-  parliament: createEmptyParliament(),
-  metadata: createMockParliamentMetadata({ total: 0 }),
-  isLoading: false,
-  isError: false,
-  isSuccess: true,
-  error: null,
-  refetch: vi.fn(),
+type SummaryHookState = {
+  data: ParliamentSummary | undefined;
+  isLoading: boolean;
 };
 
-// Mock the useParliament hook (use @/ alias to match component import)
+type LegislatureHookState = {
+  data: ActiveLegislature | null | undefined;
+  isPending: boolean;
+};
+
+let deputiesState: DeputiesHookState;
+let summaryState: SummaryHookState;
+let legislatureState: LegislatureHookState;
+let lastFilters: ParliamentFilters | undefined;
+
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
-vi.mock('@/services/parliament/useParliament', () => ({
-  useParliament: () => mockHookState,
+vi.mock('@/services/legislature', () => ({
+  useCurrentLegislature: () => legislatureState,
 }));
+vi.mock('@/services/parliament', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/parliament')>();
+  return {
+    ...actual,
+    useParliamentDeputies: (filters: ParliamentFilters) => {
+      lastFilters = filters;
+      return deputiesState;
+    },
+    useParliamentSummary: () => summaryState,
+  };
+});
 
-// Mock the useDeputyIdMap hook with a permissive default that maps every
-// possible DepId (numeric MP id) to a synthetic Supabase UUID. Individual
-// tests can override behaviour via `mockDeputyIdMap`.
-let mockDeputyIdMap: Map<string, string> = new Map();
-vi.mock('@/services/reportCard/useDeputyIdMap', () => ({
-  useDeputyIdMap: () => ({ data: mockDeputyIdMap }),
-}));
-
-/** The search reaches the list once the reader stops typing. */
-function type(field: HTMLElement, value: string) {
-  fireEvent.change(field, { target: { value } });
-  act(() => vi.advanceTimersByTime(300));
+function Address() {
+  return <span data-testid="address">{useLocation().search}</span>;
 }
 
 function renderList(address = '/parliament') {
   return render(
     <MemoryRouter initialEntries={[address]}>
       <ParliamentList />
+      <Address />
     </MemoryRouter>
   );
 }
 
-// Helper to reset mock state before each test
-function resetMockState() {
-  mockHookState = {
-    parliament: createEmptyParliament(),
-    metadata: createMockParliamentMetadata({ total: 0 }),
-    isLoading: false,
-    isError: false,
-    isSuccess: true,
-    error: null,
-    refetch: vi.fn(),
-  };
-  // Build a generous default id map so every mock MP becomes clickable.
-  mockDeputyIdMap = new Map();
-  for (let i = 0; i < 250; i++) {
-    mockDeputyIdMap.set(String(i), `uuid-${i}`);
-  }
+function typeSearch(value: string) {
+  fireEvent.change(screen.getByLabelText('Nome'), { target: { value } });
+  act(() => vi.advanceTimersByTime(300));
 }
 
-// Helper to set mock state for specific test scenarios
-function setMockState(overrides: Partial<UseParliamentReturn>) {
-  mockHookState = { ...mockHookState, ...overrides };
+function setDeputies(
+  items: ParliamentDeputy[],
+  overrides: Partial<DeputiesHookState> & { totalCount?: number | null } = {}
+) {
+  const { totalCount = items.length, ...rest } = overrides;
+  deputiesState = {
+    ...deputiesState,
+    data: { pages: [{ items, totalCount }] },
+    ...rest,
+  };
 }
 
 describe('ParliamentList', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    resetMockState();
+    lastFilters = undefined;
+    legislatureState = {
+      data: { number: 17, roman: 'XVII' },
+      isPending: false,
+    };
+    summaryState = {
+      data: createMockParliamentSummary({ totalDeputies: 230 }),
+      isLoading: false,
+    };
+    deputiesState = {
+      data: { pages: [{ items: createParliamentDeputiesList(5), totalCount: 5 }] },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    };
   });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  describe('Page Header', () => {
-    it('should display page title "Parlamento"', () => {
-      setMockState({
-        parliament: createMockParliamentData(),
-        metadata: createMockParliamentMetadata(),
-      });
-
+  describe('Header and legislature', () => {
+    it('shows title, breadcrumbs, stated order, "em funções" scope, and legislature from config', () => {
+      legislatureState = { data: { number: 18, roman: 'XVIII' }, isPending: false };
       renderList();
 
-      expect(screen.getByRole('heading', { name: 'Parlamento' })).toBeTruthy();
+      expect(screen.getByRole('heading', { level: 1, name: 'Parlamento' })).toBeTruthy();
+      expect(screen.getByText('XVIII Legislatura')).toBeTruthy();
+      expect(screen.getByRole('navigation', { name: 'Navegação estrutural' })).toBeTruthy();
+      expect(screen.getByRole('status').textContent).toBe(
+        '5 deputados em funções, por ordem alfabética'
+      );
+      expect(screen.queryByRole('note')).toBeNull();
     });
 
-    it('should display page description', () => {
-      setMockState({
-        parliament: createMockParliamentData(),
-        metadata: createMockParliamentMetadata(),
-      });
-
+    it('derives legislature from deputy data when legislature_config has no active row', () => {
+      legislatureState = { data: null, isPending: false };
+      setDeputies([createMockParliamentDeputy({ legislature: 17 })]);
       renderList();
 
-      expect(screen.getByText(/230 deputados eleitos/)).toBeTruthy();
-    });
-
-    it('should display breadcrumbs', () => {
-      setMockState({
-        parliament: createMockParliamentData(),
-        metadata: createMockParliamentMetadata(),
-      });
-
-      renderList();
-
-      const breadcrumb = screen.getByRole('navigation', { name: 'Navegação estrutural' });
-      expect(breadcrumb).toBeTruthy();
-      expect(screen.getByRole('link', { name: 'Início' })).toBeTruthy();
+      expect(screen.getByText('XVII Legislatura')).toBeTruthy();
     });
   });
 
-  describe('Loading State', () => {
-    it('should display skeleton loading when isLoading is true', () => {
-      setMockState({ isLoading: true });
-
+  describe('Loading, error, and empty states', () => {
+    it('shows loading status and skeletons while loading', () => {
+      deputiesState = { ...deputiesState, data: undefined, isLoading: true };
       const { container } = renderList();
 
-      // LoadingState component renders skeleton elements with animate-pulse
-      const loadingElements = container.querySelectorAll(
-        '[class*="animate-pulse"], [class*="rounded-full"], [class*="rounded-xl"]'
-      );
-      expect(loadingElements.length).toBeGreaterThan(0);
+      expect(screen.getByRole('status').textContent).toBe('A carregar deputados…');
+      expect(container.querySelectorAll('[class*="animate-pulse"]').length).toBeGreaterThan(0);
     });
 
-    it('should display page header even when loading', () => {
-      setMockState({ isLoading: true });
-
+    it('shows error alert and retries on button click', () => {
+      deputiesState = { ...deputiesState, data: undefined, isError: true };
       renderList();
 
-      expect(screen.getByRole('heading', { name: 'Parlamento' })).toBeTruthy();
+      const alert = screen.getByRole('alert');
+      expect(alert.textContent).toContain('Erro ao carregar dados');
+      fireEvent.click(within(alert).getByRole('button', { name: 'Tentar novamente' }));
+      expect(deputiesState.refetch).toHaveBeenCalledTimes(1);
     });
 
-    it('should NOT display deputy cards when loading', () => {
-      setMockState({ isLoading: true });
-
-      renderList();
-
-      // No deputy names should be visible
-      expect(screen.queryByText('João Silva')).toBeNull();
-    });
-  });
-
-  describe('Error State', () => {
-    it('should display error message when isError is true', () => {
-      setMockState({
-        isError: true,
-        error: new Error('Network error'),
-      });
-
-      renderList();
-
-      expect(screen.getByText('Erro ao carregar dados')).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
-      expect(mockHookState.refetch).toHaveBeenCalledTimes(1);
-    });
-
-    it('should display page header even in error state', () => {
-      setMockState({
-        isError: true,
-        error: new Error('Test error'),
-      });
-
-      renderList();
-
-      expect(screen.getByRole('heading', { name: 'Parlamento' })).toBeTruthy();
-    });
-  });
-
-  describe('Statistics Section', () => {
-    it('should display total deputies stat card', () => {
-      setMockState({
-        parliament: createMockParliamentData(),
-        metadata: createMockParliamentMetadata({ total: 230 }),
-      });
-
-      renderList();
-
-      expect(screen.getByText(/^Deputados, contando/)).toBeTruthy();
-    });
-
-    it('should display electoral districts stat card', () => {
-      const parliament = createMockParliamentData({
-        districts: [
-          createMockElectoralDistrict({ cpId: 1, cpDes: 'Lisboa' }),
-          createMockElectoralDistrict({ cpId: 2, cpDes: 'Porto' }),
-        ],
-      });
-
-      setMockState({
-        parliament,
-        metadata: createMockParliamentMetadata(),
-      });
-
-      renderList();
-
-      expect(screen.getByText('Círculos eleitorais')).toBeTruthy();
-    });
-
-    it('should display political parties stat card', () => {
-      setMockState({
-        parliament: createMockParliamentData(),
-        metadata: createMockParliamentMetadata(),
-      });
-
-      renderList();
-
-      expect(screen.getByText('Partidos')).toBeTruthy();
-    });
-  });
-
-  describe('Search Filtering', () => {
-    it('should render the search field', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      expect(searchInput).toBeTruthy();
-    });
-
-    it('should have a visible label on search input', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      expect(searchInput).toBeTruthy();
-    });
-
-    it('should filter MPs by parliamentary name', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      type(searchInput, 'João');
-
-      expect(screen.getByText('João Silva')).toBeTruthy();
-      expect(screen.queryByText('Maria Costa')).toBeNull();
-    });
-
-    it('should filter MPs by full name', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      // Search for "Manuel" which is in João's full name but not parliamentary name
-      type(searchInput, 'Manuel');
-
-      expect(screen.getByText('João Silva')).toBeTruthy();
-      expect(screen.queryByText('Maria Costa')).toBeNull();
-    });
-
-    it('should find accented names typed without accents, and keep the search in the address', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList('/parliament?q=joao');
-
-      expect(screen.getByText('João Silva')).toBeTruthy();
-      expect(screen.queryByText('Maria Costa')).toBeNull();
-    });
-
-    it('should perform case-insensitive search', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      type(searchInput, 'MARIA');
-
-      expect(screen.getByText('Maria Costa')).toBeTruthy();
-    });
-
-    it('should show all MPs when search is cleared', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-
-      type(searchInput, 'João');
-      expect(screen.queryByText('Maria Costa')).toBeNull();
-
-      type(searchInput, '');
-
-      expect(screen.getByText('João Silva')).toBeTruthy();
-      expect(screen.getByText('Maria Costa')).toBeTruthy();
-    });
-  });
-
-  describe('District Filter', () => {
-    it('should render district dropdown with a visible label', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const districtSelect = screen.getByLabelText('Círculo');
-      expect(districtSelect).toBeTruthy();
-    });
-
-    it('should have "Todos os círculos" as default option', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const allDistrictsOption = screen.getByRole('option', { name: 'Todos os círculos' });
-      expect(allDistrictsOption).toBeTruthy();
-    });
-
-    it('should filter MPs by selected district', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const districtSelect = screen.getByLabelText('Círculo');
-      fireEvent.change(districtSelect, { target: { value: 'Lisboa' } });
-
-      // Lisboa has 3 MPs
-      expect(screen.getByText('António Silva (PS Lisboa)')).toBeTruthy();
-      expect(screen.getByText('João Ferreira (PSD Lisboa)')).toBeTruthy();
-
-      // Porto MPs should NOT be visible
-      expect(screen.queryByText('Maria Santos (PS Porto)')).toBeNull();
-    });
-  });
-
-  describe('Party Filter', () => {
-    it('should render party dropdown with a visible label', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const partySelect = screen.getByLabelText('Partido');
-      expect(partySelect).toBeTruthy();
-    });
-
-    it('should have "Todos os partidos" as default option', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const allPartiesOption = screen.getByRole('option', { name: 'Todos os partidos' });
-      expect(allPartiesOption).toBeTruthy();
-    });
-
-    it('should filter MPs by selected party', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const partySelect = screen.getByLabelText('Partido');
-      fireEvent.change(partySelect, { target: { value: 'PS' } });
-
-      // PS has 2 MPs
-      expect(screen.getByText('António Silva (PS Lisboa)')).toBeTruthy();
-      expect(screen.getByText('Maria Santos (PS Porto)')).toBeTruthy();
-
-      // Other parties should NOT be visible
-      expect(screen.queryByText('João Ferreira (PSD Lisboa)')).toBeNull();
-    });
-  });
-
-  describe('Combined Filters', () => {
-    it('should apply all three filters together', () => {
-      const { parliament, metadata } = createFullParliamentSetup();
-      setMockState({ parliament, metadata });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      const districtSelect = screen.getByLabelText('Círculo');
-      const partySelect = screen.getByLabelText('Partido');
-
-      type(searchInput, 'Silva');
-      fireEvent.change(districtSelect, { target: { value: 'Lisboa' } });
-      fireEvent.change(partySelect, { target: { value: 'PS' } });
-
-      expect(screen.getByText('João Silva')).toBeTruthy();
-      expect(screen.queryByText('Ana Silva')).toBeNull();
-    });
-
-    it('should display active filters badges', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const districtSelect = screen.getByLabelText('Círculo');
-      fireEvent.change(districtSelect, { target: { value: 'Lisboa' } });
-
-      expect(screen.getByText('Limpar filtros')).toBeTruthy();
-      // Lisboa appears multiple times (filter badge, option, deputy cards), so use getAllByText
-      expect(screen.getAllByText('Lisboa').length).toBeGreaterThan(0);
-    });
-
-    it('should have "Limpar filtros" button when filters are active', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      type(searchInput, 'test');
-
-      expect(screen.getByText('Limpar filtros')).toBeTruthy();
-    });
-  });
-
-  describe('Empty State', () => {
-    it('should show empty state when no MPs match filters', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
-      renderList();
-
-      const searchInput = screen.getByLabelText('Nome');
-      type(searchInput, 'NonexistentName');
+    it('shows empty state when no deputies match active filters', () => {
+      setDeputies([]);
+      renderList('/parliament?q=inexistente');
 
       expect(screen.getByText('Sem deputados')).toBeTruthy();
+      expect(screen.getByText('Nenhum deputado corresponde a estes filtros.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeTruthy();
     });
 
-    it('should show "Limpar filtros" button in empty state when filters are active', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
+    it('shows empty state when legislature has no active deputies', () => {
+      setDeputies([]);
       renderList();
 
-      const searchInput = screen.getByLabelText('Nome');
-      type(searchInput, 'NonexistentName');
-
-      expect(screen.getByRole('button', { name: /Limpar filtros/i })).toBeTruthy();
+      expect(screen.getByText('Sem deputados')).toBeTruthy();
+      expect(
+        screen.getByText('Não há deputados em funções disponíveis para esta legislatura.')
+      ).toBeTruthy();
     });
   });
 
-  describe('Results Count', () => {
-    it('should display results count', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
+  describe('Summary statistics', () => {
+    it('displays active deputies count ("Deputados em funções") from the database', () => {
+      summaryState = {
+        data: createMockParliamentSummary({ totalDeputies: 230 }),
+        isLoading: false,
+      };
       renderList();
 
-      // The results count text contains "deputados"
-      expect(screen.getByText('5 deputados')).toBeTruthy();
+      expect(screen.getByText('Deputados em funções')).toBeTruthy();
+      expect(screen.getByText('230')).toBeTruthy();
+      expect(screen.getByText('Círculos eleitorais')).toBeTruthy();
+      expect(screen.getByText('Partidos')).toBeTruthy();
     });
 
-    it('should update count when filtering', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
+    it('writes "sem dados" when summary total is missing', () => {
+      summaryState = {
+        data: createMockParliamentSummary({ totalDeputies: null }),
+        isLoading: false,
+      };
       renderList();
 
-      const partySelect = screen.getByLabelText('Partido');
-      fireEvent.change(partySelect, { target: { value: 'PS' } });
-
-      expect(screen.getByText('2 deputados')).toBeTruthy();
+      expect(screen.getByText('sem dados')).toBeTruthy();
     });
   });
 
-  describe('Deputy Cards', () => {
-    it('should display deputy names in cards', () => {
-      setMockState({
-        parliament: createMockParliamentData({ mps: createSearchableMPs() }),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
+  describe('URL filters, search, and mandate toggle', () => {
+    it('defaults to "Em funções" and passes includeFormer: false', () => {
       renderList();
 
-      expect(screen.getByText('João Silva')).toBeTruthy();
-      expect(screen.getByText('Maria Costa')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Em funções' }).getAttribute('aria-pressed')).toBe(
+        'true'
+      );
+      expect(
+        screen
+          .getByRole('button', { name: 'Em funções e mandatos anteriores' })
+          .getAttribute('aria-pressed')
+      ).toBe('false');
+      expect(lastFilters?.includeFormer).toBe(false);
     });
 
-    it('should display party badges on deputy cards', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
+    it('initializes filters including mandato=todos from the URL and passes them to the database query', () => {
+      renderList('/parliament?q=joao&circulo=Lisboa&partido=PS&mandato=todos');
+
+      expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('joao');
+      expect((screen.getByLabelText('Círculo') as HTMLSelectElement).value).toBe('Lisboa');
+      expect((screen.getByLabelText('Partido') as HTMLSelectElement).value).toBe('PS');
+      expect(
+        screen
+          .getByRole('button', { name: 'Em funções e mandatos anteriores' })
+          .getAttribute('aria-pressed')
+      ).toBe('true');
+      expect(screen.getByRole('status').textContent).toBe(
+        '5 deputados (em funções e mandatos anteriores), por ordem alfabética'
+      );
+      expect(lastFilters).toEqual({
+        legislature: 17,
+        search: 'joao',
+        district: 'Lisboa',
+        party: 'PS',
+        includeFormer: true,
       });
-
-      renderList();
-
-      // Party badges should be visible
-      const psBadges = screen.getAllByText('PS');
-      expect(psBadges.length).toBeGreaterThan(0);
     });
 
-    it('should display district info on deputy cards', () => {
-      setMockState({
-        parliament: createFilterTestParliament(),
-        metadata: createMockParliamentMetadata({ total: 5 }),
-      });
-
+    it('syncs search, district, party, and mandate toggle to the URL and clears them all', () => {
       renderList();
 
-      // Districts appear multiple times (in dropdown and in cards)
-      expect(screen.getAllByText('Lisboa').length).toBeGreaterThan(0);
-      expect(screen.getAllByText('Porto').length).toBeGreaterThan(0);
+      typeSearch('joao');
+      fireEvent.change(screen.getByLabelText('Círculo'), { target: { value: 'Porto' } });
+      fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'PSD' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Em funções e mandatos anteriores' }));
+      expect(screen.getByTestId('address').textContent).toBe(
+        '?q=joao&circulo=Porto&partido=PSD&mandato=todos'
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+      act(() => vi.advanceTimersByTime(300));
+      expect(screen.getByTestId('address').textContent).toBe('');
+      expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('');
+      expect(screen.getByRole('button', { name: 'Em funções' }).getAttribute('aria-pressed')).toBe(
+        'true'
+      );
+    });
+
+    it('clears the search input with Escape', () => {
+      renderList('/parliament?q=joao');
+      fireEvent.keyDown(screen.getByLabelText('Nome'), { key: 'Escape' });
+      act(() => vi.advanceTimersByTime(300));
+
+      expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('');
+      expect(screen.getByTestId('address').textContent).toBe('');
     });
   });
 
-  describe('Party Change History', () => {
-    it('should use the last party in DepGP array for filtering (current party)', () => {
-      const mpWithPartyHistory = createMockMP({
-        DepId: 1,
-        DepNomeParlamentar: 'MP with Party Change',
-        DepCPDes: 'Lisboa',
-        DepGP: [
-          createMockParliamentaryGroup({
-            gpSigla: 'PS',
-            gpDtInicio: '2022-01-01',
-            gpDtFim: '2023-06-01',
-          }),
-          createMockParliamentaryGroup({ gpSigla: 'PSD', gpDtInicio: '2023-06-02', gpDtFim: '' }),
-        ],
+  describe('Pagination', () => {
+    it('shows load-more button with progress count and calls fetchNextPage', () => {
+      setDeputies(createParliamentDeputiesList(2), {
+        totalCount: 230,
+        hasNextPage: true,
       });
 
-      setMockState({
-        parliament: createMockParliamentData({
-          mps: [mpWithPartyHistory],
+      renderList();
+
+      expect(screen.getByRole('status').textContent).toBe(
+        'A mostrar 2 de 230 deputados em funções, por ordem alfabética'
+      );
+
+      const loadMore = screen.getByRole('button', { name: 'Ver mais deputados' });
+      fireEvent.click(loadMore);
+      expect(deputiesState.fetchNextPage).toHaveBeenCalledTimes(1);
+    });
+
+    it('moves focus to the first newly appended deputy after loading more', () => {
+      const page1 = createParliamentDeputiesList(2);
+      const page2 = [
+        createMockParliamentDeputy({
+          id: 'dep-uuid-3',
+          short_name: 'Sofia Almeida',
+          name: 'Sofia Maria Almeida',
         }),
-        metadata: createMockParliamentMetadata({ total: 1 }),
-      });
+      ];
+      deputiesState = {
+        ...deputiesState,
+        data: { pages: [{ items: page1, totalCount: 3 }] },
+        hasNextPage: true,
+      };
 
-      renderList();
+      const { rerender } = renderList();
+      fireEvent.click(screen.getByRole('button', { name: 'Ver mais deputados' }));
 
-      const partySelect = screen.getByLabelText('Partido');
+      deputiesState = {
+        ...deputiesState,
+        data: {
+          pages: [
+            { items: page1, totalCount: 3 },
+            { items: page2, totalCount: 3 },
+          ],
+        },
+        hasNextPage: false,
+      };
 
-      // Should filter by current party (PSD)
-      fireEvent.change(partySelect, { target: { value: 'PSD' } });
-      expect(screen.getByText('MP with Party Change')).toBeTruthy();
+      rerender(
+        <MemoryRouter initialEntries={['/parliament']}>
+          <ParliamentList />
+          <Address />
+        </MemoryRouter>
+      );
 
-      // Should NOT appear when filtering by old party (PS not in the dropdown since MP is in PSD now)
-      // The PS option won't exist since there are no MPs currently in PS
-      expect(screen.queryByRole('option', { name: 'PS' })).toBeNull();
+      const newLink = screen.getByRole('link', { name: /Sofia Almeida/ });
+      expect(document.activeElement).toBe(newLink);
     });
   });
 
-  // Issue ADA-216: deputy rows on /parliament must be clickable links to the
-  // deputy detail page. Regression coverage for the bug where rows rendered
-  // but had no <Link>/<a> wrapping.
-  describe('Deputy row links (ADA-216)', () => {
-    it('should render each deputy row as a link to /deputado/:id', () => {
-      const mp = createMockMP({
-        DepId: 42,
-        DepNomeParlamentar: 'João Silva',
-      });
-      setMockState({
-        parliament: createMockParliamentData({ mps: [mp] }),
-        metadata: createMockParliamentMetadata({ total: 1 }),
-      });
-      // Map the parliament DepId -> a Supabase UUID
-      mockDeputyIdMap.set('42', 'uuid-42');
+  describe('Deputy rows, database party colors, and neutrality', () => {
+    it('links each deputy to /deputado/:id, uses DB party color, and shows non-Efetivo status', () => {
+      setDeputies([
+        createMockParliamentDeputy({
+          id: 'uuid-42',
+          short_name: 'Ana Ferreira',
+          name: 'Ana Paula Ferreira',
+          is_active: false,
+          parties: { id: 'p-1', acronym: 'L', color: '#00AA4F' },
+          districts: { id: 'd-1', name: 'Setúbal' },
+          deputy_status_history: [createMockDeputyStatus({ status: 'Renunciou', end_date: null })],
+        }),
+      ]);
 
-      renderList();
+      const { container } = renderList('/parliament?mandato=todos');
 
-      const link = screen.getByRole('link', { name: /^João Silva/i });
-      expect(link).toBeTruthy();
+      const link = screen.getByRole('link', { name: /Ana Ferreira/ });
       expect(link.getAttribute('href')).toBe('/deputado/uuid-42');
+      expect(screen.getByText('Renunciou')).toBeTruthy();
+      expect(screen.getByText('Setúbal')).toBeTruthy();
+
+      const swatch = screen.getByTestId('party-swatch');
+      expect(swatch.getAttribute('style')).toContain('background-color');
+      expectNoScoreLanguage(container.textContent);
+      expectNoGradeLetter(container);
     });
 
-    it('should NOT render a link when the deputy is missing from the id map', () => {
-      const mp = createMockMP({
-        DepId: 999,
-        DepNomeParlamentar: 'Sem Mapeamento',
-      });
-      setMockState({
-        parliament: createMockParliamentData({ mps: [mp] }),
-        metadata: createMockParliamentMetadata({ total: 1 }),
-      });
-      // No entry for DepId 999 in the map
-      mockDeputyIdMap.delete('999');
+    it('shows "sem dados" when party or district is null', () => {
+      setDeputies([
+        createMockParliamentDeputy({
+          id: 'uuid-missing',
+          short_name: 'Sem Filiacao',
+          name: 'Sem Filiacao',
+          parties: null,
+          districts: null,
+        }),
+      ]);
 
       renderList();
 
-      // Name still renders, but not as a link
-      expect(screen.getByText('Sem Mapeamento')).toBeTruthy();
-      expect(screen.queryByRole('link', { name: /Sem Mapeamento/i })).toBeNull();
+      expect(screen.getAllByText('sem dados')).toHaveLength(2);
     });
   });
 });

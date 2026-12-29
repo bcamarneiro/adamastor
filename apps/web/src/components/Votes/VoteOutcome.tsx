@@ -1,7 +1,12 @@
 import { formatList, hasPartyRecord, type PartyVote, resultLabel } from '@/services/votes/votes';
 
+export type VoteOutcomeData = Pick<
+  PartyVote,
+  'result' | 'is_unanimous' | 'parties_favor' | 'parties_against' | 'parties_abstain'
+>;
+
 /** The result of a vote and on which side each parliamentary group was. */
-export function VoteOutcome({ vote }: { vote: PartyVote }) {
+export function VoteOutcome({ vote }: { vote: VoteOutcomeData }) {
   return (
     <div>
       <p className="mb-1 font-bold">{resultLabel(vote)}</p>
