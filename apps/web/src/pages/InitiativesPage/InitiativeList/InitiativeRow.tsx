@@ -1,11 +1,11 @@
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { memo } from 'react';
-import { FaChevronDown, FaChevronRight, FaClock, FaVoteYea } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { formatDate } from '../../../utils/dateUtils';
 
 // Event type matching the structure from useInitiatives
 type Event = {
-  EvtId: string;
+  OevId: string;
   DataFase: string | Date;
   Observacoes?: string;
   Responsavel?: string;
@@ -22,23 +22,15 @@ export type InitiativeData = {
   IniTitulo: string;
   description: string;
   IniTipo: string;
+  IniDescTipo?: string;
   IniEventos: (Event & { DataFase: Date })[];
   latestEvent: Event;
-};
-
-// Related initiative type (minimal data needed for display)
-export type RelatedInitiativeData = {
-  IniId: string;
-  IniNr: string;
-  IniTitulo: string;
-  IniTipo: string;
 };
 
 export interface InitiativeRowProps {
   initiative: InitiativeData;
   isExpanded: boolean;
   onToggle: (initiativeId: string) => void;
-  relatedInitiatives: RelatedInitiativeData[];
 }
 
 /**
@@ -51,8 +43,17 @@ export const calcularDuracao = (inicio: string, fim?: string): number => {
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 };
 
-// Grid column classes for consistent layout (matching header)
-const gridColsClass = 'grid grid-cols-[48px_auto_auto_1fr_96px] items-center';
+export const days = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+
+/** The official name of the type comes with the data; the letter alone says nothing. */
+export const typeName = (i: { IniTipo: string; IniDescTipo?: string }) =>
+  i.IniDescTipo ?? (i.IniTipo === 'P' ? 'Proposta de Lei' : i.IniTipo);
+
+/** Columns shared with the list header. On narrow screens the phase and title stack. */
+export const ROW_GRID =
+  'grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 px-1 md:grid-cols-[1.25rem_7rem_13rem_minmax(0,1fr)_5rem]';
+
+const toIso = (date: string | Date) => (typeof date === 'string' ? date : date.toISOString());
 
 /**
  * InitiativeRow component - displays a single initiative row with expandable content
@@ -63,7 +64,6 @@ const InitiativeRow = memo(function InitiativeRow({
   initiative,
   isExpanded,
   onToggle,
-  relatedInitiatives,
 }: InitiativeRowProps) {
   const duration = calcularDuracao(
     typeof initiative.IniEventos[0].DataFase === 'string'
@@ -78,6 +78,11 @@ const InitiativeRow = memo(function InitiativeRow({
     event.Fase.toLowerCase().includes('votação')
   );
 
+  const votingEvents = initiative.IniEventos.filter((event) =>
+    event.Fase.toLowerCase().includes('votação')
+  );
+  const Chevron = isExpanded ? ChevronDown : ChevronRight;
+
   return (
     // biome-ignore lint/a11y/useSemanticElements: rowgroup role required for virtualized table structure
     <div role="rowgroup">
@@ -85,10 +90,12 @@ const InitiativeRow = memo(function InitiativeRow({
       {/* biome-ignore lint/a11y/useSemanticElements: row role for grid-based accessible table */}
       <div
         role="row"
-        className={`${gridColsClass} hover:bg-neutral-1 transition-colors cursor-pointer border-b border-neutral-3`}
+        className={`${ROW_GRID} min-h-14 cursor-pointer content-center border-neutral-5 border-b py-2.5 hover:bg-neutral-3 focus-visible:-outline-offset-4`}
         onClick={() => onToggle(initiative.IniId)}
         tabIndex={0}
         onKeyDown={(e) => {
+          // Enter on the «Detalhes» link must follow the link, not toggle the row.
+          if (e.target !== e.currentTarget) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             onToggle(initiative.IniId);
@@ -97,41 +104,41 @@ const InitiativeRow = memo(function InitiativeRow({
         aria-expanded={isExpanded}
       >
         {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div role="cell" className="p-3 flex items-center justify-center">
-          {isExpanded ? (
-            <FaChevronDown className="text-neutral-11" aria-hidden="true" />
-          ) : (
-            <FaChevronRight className="text-neutral-11" aria-hidden="true" />
-          )}
+        <div role="cell" className="self-start pt-0.5">
+          <Chevron className="size-5" aria-hidden="true" />
         </div>
         {/* biome-ignore lint/a11y/useSemanticElements: rowheader role for table structure */}
         {/* biome-ignore lint/a11y/useFocusableInteractive: header of a read-only role="table"; nothing to activate */}
-        <div role="rowheader" className="p-3 font-medium">
+        <div role="rowheader" className="min-w-0 break-words font-bold">
           {initiative.IniNr}
         </div>
         {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div role="cell" className="p-3">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex px-2 py-1 rounded-full text-sm bg-neutral-2">
-              {initiative.latestEvent.Fase?.trim()}
+        <div role="cell" className="col-start-2 col-end-4 min-w-0 md:col-auto">
+          <span className="break-words">{initiative.latestEvent.Fase?.trim()}</span>
+          {(hasVotingPhases || duration > 180) && (
+            <span className="flex flex-wrap gap-x-3 text-neutral-10 text-sm">
+              {hasVotingPhases && <span title="Tem fases de votação">Com votação</span>}
+              {duration > 180 && (
+                <span title="Entre a primeira e a última fase registada">Mais de 180 dias</span>
+              )}
             </span>
-            {hasVotingPhases && (
-              <FaVoteYea className="text-neutral-11" title="Tem fases de votação" />
-            )}
-            {duration > 180 && (
-              <FaClock className="text-neutral-11" title="Iniciativa de longa duração" />
-            )}
-          </div>
+          )}
         </div>
         {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div role="cell" className="p-3 truncate">
+        <div
+          role="cell"
+          className="col-start-2 col-end-4 min-w-0 break-words font-semibold text-lg leading-snug md:col-auto"
+        >
           {initiative.IniTitulo}
         </div>
         {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-        <div role="cell" className="p-3">
+        <div
+          role="cell"
+          className="col-start-3 row-start-1 justify-self-end md:col-auto md:row-auto"
+        >
           <Link
             to={`/initiatives/${initiative.IniId}/details`}
-            className="inline-block px-3 py-1 text-sm text-blue-600 hover:text-blue-700 hover:underline rounded transition-colors"
+            className="link -my-2.5 inline-flex min-h-11 items-center text-sm"
             aria-label={`Detalhes da iniciativa ${initiative.IniTitulo}`}
             onClick={(e) => e.stopPropagation()}
           >
@@ -144,170 +151,88 @@ const InitiativeRow = memo(function InitiativeRow({
       {isExpanded && (
         // biome-ignore lint/a11y/useSemanticElements: row role for expanded content in table
         // biome-ignore lint/a11y/useFocusableInteractive: Expanded content doesn't need independent focus
-        <div role="row" className="bg-neutral-1 border-b border-neutral-3">
+        <div role="row" className="border-neutral-12 border-b">
           {/* biome-ignore lint/a11y/useSemanticElements: cell role for table consistency */}
-          <div role="cell" className="p-4">
-            <div className="space-y-6">
-              {/* Description Section */}
-              {initiative.description && (
-                <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Descrição</h4>
-                  <p className="text-neutral-12">{initiative.description}</p>
-                </div>
-              )}
-
-              {/* Timeline Progress */}
+          <div role="cell" className="flex flex-col gap-6 px-1 py-4 md:pl-9">
+            {/* Description Section */}
+            {initiative.description && (
               <div>
-                <h4 className="font-medium text-sm text-neutral-11 mb-3">Progresso no tempo</h4>
-                <div className="bg-neutral-2 p-4 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <FaClock className="text-neutral-11" />
-                    <span className="text-sm">
-                      {duration} dias em processo
-                      {duration > 180
-                        ? ' (mais tempo do que o habitual)'
-                        : duration < 30
-                          ? ' (relativamente rápida)'
-                          : ''}
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    {initiative.IniEventos.map((event, index) => (
-                      <div key={event.EvtId} className="flex items-start gap-3">
-                        <div className="flex flex-col items-center">
-                          <div
-                            className={`w-2 h-2 rounded-full ${
-                              event.Fase.toLowerCase().includes('votação')
-                                ? 'bg-blue-500'
-                                : 'bg-neutral-6'
-                            }`}
-                          />
-                          {index < initiative.IniEventos.length - 1 && (
-                            <div className="w-0.5 h-full bg-neutral-6" />
-                          )}
-                        </div>
-                        <div className="flex-1 pb-4">
-                          <p className="text-sm font-medium text-neutral-12">{event.Fase}</p>
-                          <p className="text-sm text-neutral-11">
-                            {formatDate(
-                              typeof event.DataFase === 'string'
-                                ? event.DataFase
-                                : event.DataFase.toISOString()
-                            )}
-                          </p>
-                          {event.Observacoes && (
-                            <p className="text-sm text-neutral-11 mt-1 italic">
-                              {event.Observacoes}
-                            </p>
-                          )}
-                        </div>
+                <h2 className="mb-1 text-base">Descrição</h2>
+                <p className="max-w-[75ch] break-words">{initiative.description}</p>
+              </div>
+            )}
+
+            {/* Timeline Progress */}
+            <div>
+              <h2 className="mb-1 text-base">Progresso no tempo</h2>
+              <p className="mb-2">{days(duration)} entre a primeira e a última fase registada</p>
+              <ol>
+                {initiative.IniEventos.map((event) => (
+                  <li
+                    key={event.OevId}
+                    className="grid gap-x-4 border-neutral-5 border-t py-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+                  >
+                    <p className="text-neutral-10">{formatDate(toIso(event.DataFase))}</p>
+                    <div className="min-w-0 break-words">
+                      <p className="font-semibold">{event.Fase}</p>
+                      {event.Observacoes && (
+                        <p className="text-neutral-10 text-sm">{event.Observacoes}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Voting Information */}
+            {hasVotingPhases && (
+              <div>
+                <h2 className="mb-1 text-base">Informação de votação</h2>
+                <p className="mb-2 text-neutral-10 text-sm">Fases de votação</p>
+                <ul>
+                  {votingEvents.map((event) => (
+                    <li
+                      key={event.OevId}
+                      className="grid gap-x-4 border-neutral-5 border-t py-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]"
+                    >
+                      <p className="text-neutral-10">{formatDate(toIso(event.DataFase))}</p>
+                      <div className="min-w-0 break-words">
+                        <p className="font-semibold">{event.Fase}</p>
+                        {event.Observacoes && (
+                          <p className="text-neutral-10 text-sm">{event.Observacoes}</p>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
+            )}
 
-              {/* Voting Information */}
-              {hasVotingPhases && (
-                <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-3">
-                    Informação de votação
-                  </h4>
-                  <div className="bg-neutral-2 p-4 rounded-lg">
-                    <div className="flex items-center gap-2 mb-3">
-                      <FaVoteYea className="text-neutral-11" />
-                      <span className="text-sm font-medium">Fases de votação</span>
-                    </div>
-                    <div className="space-y-3">
-                      {initiative.IniEventos.filter((event) =>
-                        event.Fase.toLowerCase().includes('votação')
-                      ).map((event) => (
-                        <div key={event.EvtId} className="flex flex-col gap-1">
-                          <p className="text-sm text-neutral-12">{event.Fase}</p>
-                          <p className="text-sm text-neutral-11">
-                            {formatDate(
-                              typeof event.DataFase === 'string'
-                                ? event.DataFase
-                                : event.DataFase.toISOString()
-                            )}
-                          </p>
-                          {event.Observacoes && (
-                            <p className="text-sm text-neutral-11 mt-1 italic">
-                              {event.Observacoes}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Basic Information Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Tipo</h4>
-                  <p className="text-neutral-12">
-                    {initiative.IniTipo === 'P' ? 'Proposta de Lei' : initiative.IniTipo}
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Última atualização</h4>
-                  <p className="text-neutral-12">
-                    {formatDate(
-                      typeof initiative.latestEvent.DataFase === 'string'
-                        ? initiative.latestEvent.DataFase
-                        : (initiative.latestEvent.DataFase as Date).toISOString()
-                    )}
-                  </p>
-                </div>
-                {initiative.latestEvent.Responsavel && (
-                  <div>
-                    <h4 className="font-medium text-sm text-neutral-11 mb-1">Responsável atual</h4>
-                    <p className="text-neutral-12">{initiative.latestEvent.Responsavel}</p>
-                  </div>
-                )}
+            {/* Basic Information Grid */}
+            <div className="grid grid-cols-2 gap-4 border-neutral-5 border-t pt-3 md:grid-cols-3">
+              <div>
+                <h2 className="text-neutral-10 text-sm">Tipo</h2>
+                <p>{typeName(initiative)}</p>
               </div>
-
-              {/* Related Initiatives */}
-              {relatedInitiatives.length > 0 && (
-                <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-3">
-                    Iniciativas relacionadas
-                  </h4>
-                  <div className="grid gap-3">
-                    {relatedInitiatives.map((relatedInitiative) => (
-                      <Link
-                        key={relatedInitiative.IniId}
-                        to={`/initiatives/${relatedInitiative.IniId}/details`}
-                        className="block p-3 bg-white rounded-lg border border-neutral-3 hover:border-neutral-6 transition-colors"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-medium text-neutral-12">
-                            #{relatedInitiative.IniNr}
-                          </span>
-                          <span className="text-sm text-neutral-11">
-                            {relatedInitiative.IniTipo === 'P'
-                              ? 'Proposta de Lei'
-                              : relatedInitiative.IniTipo}
-                          </span>
-                        </div>
-                        <p className="text-sm text-neutral-12">{relatedInitiative.IniTitulo}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Latest Observations */}
-              {initiative.latestEvent.Observacoes && (
-                <div>
-                  <h4 className="font-medium text-sm text-neutral-11 mb-1">Últimas observações</h4>
-                  <p className="text-neutral-12">{initiative.latestEvent.Observacoes}</p>
+              <div>
+                <h2 className="text-neutral-10 text-sm">Última fase registada</h2>
+                <p>{formatDate(toIso(initiative.latestEvent.DataFase))}</p>
+              </div>
+              {initiative.latestEvent.Responsavel && (
+                <div className="min-w-0 break-words">
+                  <h2 className="text-neutral-10 text-sm">Responsável atual</h2>
+                  <p>{initiative.latestEvent.Responsavel}</p>
                 </div>
               )}
             </div>
+
+            {/* Latest Observations */}
+            {initiative.latestEvent.Observacoes && (
+              <div>
+                <h2 className="mb-1 text-base">Últimas observações</h2>
+                <p className="max-w-[75ch] break-words">{initiative.latestEvent.Observacoes}</p>
+              </div>
+            )}
           </div>
         </div>
       )}

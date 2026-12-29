@@ -11,6 +11,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import FourOFour from './components/FourOFour/FourOFour';
 import LoadingScreen from './components/LoadingScreen/LoadingScreen';
 import { OnboardingModal } from './components/Onboarding';
+import { ScrollToTop } from './components/ScrollToTop';
 
 // Core pages - loaded eagerly
 import LandingPage from './pages/LandingPage/LandingPage';
@@ -64,6 +65,7 @@ const App = () => {
   return (
     <ErrorBoundary>
       <div className={cn('min-h-dvh bg-neutral-1 text-neutral-12', theme === 'dark' && 'dark')}>
+        <ScrollToTop />
         <OnboardingModal />
         <LoadingScreen />
         <DataFreshnessBanner />

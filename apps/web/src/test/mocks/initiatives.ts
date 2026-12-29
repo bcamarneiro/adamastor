@@ -4,7 +4,7 @@ import type { Initiative } from '@/services/initiatives/useInitiatives';
  * Event type with phase information for initiative timeline
  */
 type InitiativeEvent = {
-  EvtId: string;
+  OevId: string;
   DataFase: string | Date;
   Observacoes?: string;
   Responsavel?: string;
@@ -39,7 +39,7 @@ export function createMockInitiativeEvent(
   overrides: Partial<InitiativeEvent> = {}
 ): InitiativeEvent {
   return {
-    EvtId: 'event-1',
+    OevId: 'event-1',
     DataFase: '2024-03-15',
     Observacoes: undefined,
     Responsavel: undefined,
@@ -58,20 +58,20 @@ export function createMockInitiativeEvent(
 export function createMockInitiative(overrides: Partial<Initiative> = {}): Initiative {
   const defaultEvents: InitiativeEvent[] = [
     createMockInitiativeEvent({
-      EvtId: 'event-1',
+      OevId: 'event-1',
       DataFase: '2024-01-15',
       CodigoFase: 'INI',
       Fase: 'Entrada',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-2',
+      OevId: 'event-2',
       DataFase: '2024-02-20',
       CodigoFase: 'DIS',
       Fase: 'Distribuição',
       Responsavel: 'Comissão de Economia',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-3',
+      OevId: 'event-3',
       DataFase: '2024-03-15',
       CodigoFase: 'FAC',
       Fase: 'Em Análise',
@@ -148,26 +148,26 @@ export function createMockInitiativesMetadata(
 export function createInitiativeWithVoting(): ParsedInitiative {
   const events: InitiativeEvent[] = [
     createMockInitiativeEvent({
-      EvtId: 'event-1',
+      OevId: 'event-1',
       DataFase: '2024-01-10',
       CodigoFase: 'INI',
       Fase: 'Entrada',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-2',
+      OevId: 'event-2',
       DataFase: '2024-02-15',
       CodigoFase: 'DIS',
       Fase: 'Distribuição',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-3',
+      OevId: 'event-3',
       DataFase: '2024-03-20',
       CodigoFase: 'VG1',
       Fase: 'Votação na Generalidade',
       Observacoes: 'Aprovado por unanimidade',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-4',
+      OevId: 'event-4',
       DataFase: '2024-04-25',
       CodigoFase: 'VE',
       Fase: 'Votação na Especialidade',
@@ -189,19 +189,19 @@ export function createInitiativeWithVoting(): ParsedInitiative {
 export function createLongRunningInitiative(): ParsedInitiative {
   const events: InitiativeEvent[] = [
     createMockInitiativeEvent({
-      EvtId: 'event-1',
+      OevId: 'event-1',
       DataFase: '2023-01-15',
       CodigoFase: 'INI',
       Fase: 'Entrada',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-2',
+      OevId: 'event-2',
       DataFase: '2023-03-20',
       CodigoFase: 'DIS',
       Fase: 'Distribuição',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-3',
+      OevId: 'event-3',
       DataFase: '2024-06-15',
       CodigoFase: 'FAC',
       Fase: 'Em Análise',
@@ -224,19 +224,19 @@ export function createLongRunningInitiative(): ParsedInitiative {
 export function createQuickInitiative(): ParsedInitiative {
   const events: InitiativeEvent[] = [
     createMockInitiativeEvent({
-      EvtId: 'event-1',
+      OevId: 'event-1',
       DataFase: '2024-06-01',
       CodigoFase: 'INI',
       Fase: 'Entrada',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-2',
+      OevId: 'event-2',
       DataFase: '2024-06-10',
       CodigoFase: 'DIS',
       Fase: 'Distribuição',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-3',
+      OevId: 'event-3',
       DataFase: '2024-06-15',
       CodigoFase: 'FIN',
       Fase: 'Concluído',
@@ -258,7 +258,7 @@ export function createQuickInitiative(): ParsedInitiative {
 export function createMinimalInitiative(): ParsedInitiative {
   const events: InitiativeEvent[] = [
     createMockInitiativeEvent({
-      EvtId: 'event-1',
+      OevId: 'event-1',
       DataFase: '2024-05-01',
       CodigoFase: 'INI',
       Fase: 'Entrada',
@@ -280,14 +280,14 @@ export function createMinimalInitiative(): ParsedInitiative {
 export function createInitiativeWithDetails(): ParsedInitiative {
   const events: InitiativeEvent[] = [
     createMockInitiativeEvent({
-      EvtId: 'event-1',
+      OevId: 'event-1',
       DataFase: '2024-02-01',
       CodigoFase: 'INI',
       Fase: 'Entrada',
       Observacoes: 'Apresentada pelo Governo',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-2',
+      OevId: 'event-2',
       DataFase: '2024-02-20',
       CodigoFase: 'DIS',
       Fase: 'Distribuição',
@@ -295,7 +295,7 @@ export function createInitiativeWithDetails(): ParsedInitiative {
       Observacoes: 'Distribuída à comissão competente',
     }),
     createMockInitiativeEvent({
-      EvtId: 'event-3',
+      OevId: 'event-3',
       DataFase: '2024-03-10',
       CodigoFase: 'FAC',
       Fase: 'Em Análise',
@@ -327,7 +327,7 @@ export function createInitiativesList(count = 5): ParsedInitiative[] {
     const phaseIndex = index % phases.length;
     const events: InitiativeEvent[] = Array.from({ length: phaseIndex + 1 }, (_, evtIdx) =>
       createMockInitiativeEvent({
-        EvtId: `event-${index}-${evtIdx}`,
+        OevId: `event-${index}-${evtIdx}`,
         DataFase: new Date(2024, evtIdx, 15 + index).toISOString(),
         CodigoFase: phaseCodes[evtIdx],
         Fase: phases[evtIdx],
@@ -383,7 +383,7 @@ export function createPhaseFilterTestInitiatives(): ParsedInitiative[] {
       IniEventos: [
         {
           ...createMockInitiativeEvent({
-            EvtId: 'pe-1',
+            OevId: 'pe-1',
             DataFase: '2024-03-01',
             CodigoFase: 'INI',
             Fase: 'Entrada',
@@ -399,7 +399,7 @@ export function createPhaseFilterTestInitiatives(): ParsedInitiative[] {
       IniEventos: [
         {
           ...createMockInitiativeEvent({
-            EvtId: 'pe-2',
+            OevId: 'pe-2',
             DataFase: '2024-03-01',
             CodigoFase: 'INI',
             Fase: 'Entrada',
@@ -408,7 +408,7 @@ export function createPhaseFilterTestInitiatives(): ParsedInitiative[] {
         },
         {
           ...createMockInitiativeEvent({
-            EvtId: 'pe-3',
+            OevId: 'pe-3',
             DataFase: '2024-04-01',
             CodigoFase: 'FAC',
             Fase: 'Em Análise',
@@ -424,7 +424,7 @@ export function createPhaseFilterTestInitiatives(): ParsedInitiative[] {
       IniEventos: [
         {
           ...createMockInitiativeEvent({
-            EvtId: 'pe-4',
+            OevId: 'pe-4',
             DataFase: '2024-03-01',
             CodigoFase: 'INI',
             Fase: 'Entrada',
@@ -433,7 +433,7 @@ export function createPhaseFilterTestInitiatives(): ParsedInitiative[] {
         },
         {
           ...createMockInitiativeEvent({
-            EvtId: 'pe-5',
+            OevId: 'pe-5',
             DataFase: '2024-05-01',
             CodigoFase: 'VG1',
             Fase: 'Votação na Generalidade',

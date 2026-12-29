@@ -1,10 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import InitiativeRow, {
-  calcularDuracao,
-  type InitiativeData,
-  type RelatedInitiativeData,
-} from './InitiativeRow';
+import InitiativeRow, { calcularDuracao, type InitiativeData } from './InitiativeRow';
 
 // Mock react-router-dom Link
 vi.mock('react-router-dom', () => ({
@@ -42,14 +38,14 @@ const createMockInitiative = (overrides: Partial<InitiativeData> = {}): Initiati
   IniTipo: 'P',
   IniEventos: [
     {
-      EvtId: 'evt-1',
+      OevId: 'evt-1',
       DataFase: new Date('2024-01-15'),
       CodigoFase: 'FASE1',
       Fase: 'Entrada',
       Observacoes: 'Initial observation',
     },
     {
-      EvtId: 'evt-2',
+      OevId: 'evt-2',
       DataFase: new Date('2024-03-20'),
       CodigoFase: 'FASE2',
       Fase: 'Discussão',
@@ -57,7 +53,7 @@ const createMockInitiative = (overrides: Partial<InitiativeData> = {}): Initiati
     },
   ],
   latestEvent: {
-    EvtId: 'evt-2',
+    OevId: 'evt-2',
     DataFase: new Date('2024-03-20'),
     CodigoFase: 'FASE2',
     Fase: 'Discussão',
@@ -68,14 +64,6 @@ const createMockInitiative = (overrides: Partial<InitiativeData> = {}): Initiati
 });
 
 // Helper to create mock related initiatives
-const createMockRelatedInitiatives = (count = 2): RelatedInitiativeData[] =>
-  Array.from({ length: count }, (_, i) => ({
-    IniId: `related-${i + 1}`,
-    IniNr: `${100 + i}/XVI/1`,
-    IniTitulo: `Related Initiative ${i + 1}`,
-    IniTipo: 'P',
-  }));
-
 describe('InitiativeRow', () => {
   describe('calcularDuracao helper', () => {
     it('should calculate duration between two dates in days', () => {
@@ -101,12 +89,7 @@ describe('InitiativeRow', () => {
   describe('collapsed row rendering', () => {
     it('should render the initiative number', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       expect(screen.getByText('123/XVI/1')).toBeTruthy();
@@ -114,12 +97,7 @@ describe('InitiativeRow', () => {
 
     it('should render the initiative title', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       expect(screen.getByText('Test Initiative Title')).toBeTruthy();
@@ -127,12 +105,7 @@ describe('InitiativeRow', () => {
 
     it('should render the latest phase', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       expect(screen.getByText('Discussão')).toBeTruthy();
@@ -140,12 +113,7 @@ describe('InitiativeRow', () => {
 
     it('should render right chevron when collapsed', () => {
       const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       // Check for SVG icon presence (FaChevronRight renders as svg)
@@ -155,12 +123,7 @@ describe('InitiativeRow', () => {
 
     it('should render the Details link', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       const detailsLink = screen.getByText('Detalhes');
@@ -170,12 +133,7 @@ describe('InitiativeRow', () => {
 
     it('mostra o link «Detalhes» em português, com rótulo acessível', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       const detailsLink = screen.getByText('Detalhes');
@@ -187,12 +145,7 @@ describe('InitiativeRow', () => {
 
     it('should have proper accessibility roles', () => {
       const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       expect(container.querySelector('[role="rowgroup"]')).toBeTruthy();
@@ -205,12 +158,7 @@ describe('InitiativeRow', () => {
   describe('expanded row rendering', () => {
     it('should render down chevron when expanded', () => {
       const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
       const row = container.querySelector('[role="row"]');
@@ -219,12 +167,7 @@ describe('InitiativeRow', () => {
 
     it('should render the description section when expanded', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
       expect(screen.getByText('Descrição')).toBeTruthy();
@@ -237,7 +180,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative({ description: '' })}
           isExpanded={true}
           onToggle={() => {}}
-          relatedInitiatives={[]}
         />
       );
 
@@ -246,12 +188,7 @@ describe('InitiativeRow', () => {
 
     it('should render Timeline Progress section when expanded', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
       expect(screen.getByText('Progresso no tempo')).toBeTruthy();
@@ -262,16 +199,11 @@ describe('InitiativeRow', () => {
 
     it('should show duration in days', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
       // The initiative spans from Jan 15 to Mar 20, which is ~65 days
-      expect(screen.getByText(/\d+ dias em processo/)).toBeTruthy();
+      expect(screen.getByText(/\d+ dias? entre a primeira/)).toBeTruthy();
     });
 
     it('should display initiative type correctly', () => {
@@ -280,7 +212,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative({ IniTipo: 'P' })}
           isExpanded={true}
           onToggle={() => {}}
-          relatedInitiatives={[]}
         />
       );
 
@@ -290,25 +221,15 @@ describe('InitiativeRow', () => {
 
     it('should render Latest Update section when expanded', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
-      expect(screen.getByText('Última atualização')).toBeTruthy();
+      expect(screen.getByText('Última fase registada')).toBeTruthy();
     });
 
     it('should render Current Responsible when available', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
       expect(screen.getByText('Responsável atual')).toBeTruthy();
@@ -319,26 +240,14 @@ describe('InitiativeRow', () => {
       const initiative = createMockInitiative();
       initiative.latestEvent.Responsavel = undefined;
 
-      render(
-        <InitiativeRow
-          initiative={initiative}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
-      );
+      render(<InitiativeRow initiative={initiative} isExpanded={true} onToggle={() => {}} />);
 
       expect(screen.queryByText('Responsável atual')).toBeNull();
     });
 
     it('should render Latest Observations when available', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
       expect(screen.getByText('Últimas observações')).toBeTruthy();
@@ -349,14 +258,7 @@ describe('InitiativeRow', () => {
       const initiative = createMockInitiative();
       initiative.latestEvent.Observacoes = undefined;
 
-      render(
-        <InitiativeRow
-          initiative={initiative}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
-      );
+      render(<InitiativeRow initiative={initiative} isExpanded={true} onToggle={() => {}} />);
 
       expect(screen.queryByText('Últimas observações')).toBeNull();
     });
@@ -367,7 +269,7 @@ describe('InitiativeRow', () => {
       const initiativeWithVoting = createMockInitiative({
         IniEventos: [
           {
-            EvtId: 'evt-1',
+            OevId: 'evt-1',
             DataFase: new Date('2024-01-15'),
             CodigoFase: 'VOTE',
             Fase: 'Votação na generalidade',
@@ -377,12 +279,7 @@ describe('InitiativeRow', () => {
       });
 
       render(
-        <InitiativeRow
-          initiative={initiativeWithVoting}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={initiativeWithVoting} isExpanded={false} onToggle={() => {}} />
       );
 
       // FaVoteYea icon should have title "Has voting phases" - rendered as SVG title element
@@ -394,7 +291,7 @@ describe('InitiativeRow', () => {
       const initiativeWithVoting = createMockInitiative({
         IniEventos: [
           {
-            EvtId: 'evt-1',
+            OevId: 'evt-1',
             DataFase: new Date('2024-01-15'),
             CodigoFase: 'VOTE',
             Fase: 'Votação na generalidade',
@@ -402,7 +299,7 @@ describe('InitiativeRow', () => {
           },
         ],
         latestEvent: {
-          EvtId: 'evt-1',
+          OevId: 'evt-1',
           DataFase: new Date('2024-01-15'),
           CodigoFase: 'VOTE',
           Fase: 'Votação na generalidade',
@@ -411,12 +308,7 @@ describe('InitiativeRow', () => {
       });
 
       render(
-        <InitiativeRow
-          initiative={initiativeWithVoting}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={initiativeWithVoting} isExpanded={true} onToggle={() => {}} />
       );
 
       expect(screen.getByText('Informação de votação')).toBeTruthy();
@@ -426,12 +318,7 @@ describe('InitiativeRow', () => {
 
     it('should not render Voting Information when no voting phases', () => {
       render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
       expect(screen.queryByText('Informação de votação')).toBeNull();
@@ -443,7 +330,7 @@ describe('InitiativeRow', () => {
       const longRunningInitiative = createMockInitiative({
         IniEventos: [
           {
-            EvtId: 'evt-1',
+            OevId: 'evt-1',
             DataFase: new Date('2023-01-01'),
             CodigoFase: 'FASE1',
             Fase: 'Entrada',
@@ -451,7 +338,7 @@ describe('InitiativeRow', () => {
           },
         ],
         latestEvent: {
-          EvtId: 'evt-2',
+          OevId: 'evt-2',
           DataFase: new Date('2024-01-01'), // ~365 days later
           CodigoFase: 'FASE2',
           Fase: 'Discussão',
@@ -460,16 +347,11 @@ describe('InitiativeRow', () => {
       });
 
       render(
-        <InitiativeRow
-          initiative={longRunningInitiative}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={longRunningInitiative} isExpanded={false} onToggle={() => {}} />
       );
 
       // FaClock icon should have title "Long running initiative" - rendered as SVG title element
-      const clockIcon = screen.queryByTitle('Iniciativa de longa duração');
+      const clockIcon = screen.queryByTitle('Entre a primeira e a última fase registada');
       expect(clockIcon).toBeTruthy();
     });
 
@@ -477,7 +359,7 @@ describe('InitiativeRow', () => {
       const longRunningInitiative = createMockInitiative({
         IniEventos: [
           {
-            EvtId: 'evt-1',
+            OevId: 'evt-1',
             DataFase: new Date('2023-01-01'),
             CodigoFase: 'FASE1',
             Fase: 'Entrada',
@@ -485,7 +367,7 @@ describe('InitiativeRow', () => {
           },
         ],
         latestEvent: {
-          EvtId: 'evt-2',
+          OevId: 'evt-2',
           DataFase: new Date('2024-01-01'),
           CodigoFase: 'FASE2',
           Fase: 'Discussão',
@@ -494,22 +376,19 @@ describe('InitiativeRow', () => {
       });
 
       render(
-        <InitiativeRow
-          initiative={longRunningInitiative}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={longRunningInitiative} isExpanded={true} onToggle={() => {}} />
       );
 
-      expect(screen.getByText(/mais tempo do que o habitual/)).toBeTruthy();
+      expect(screen.getByText('Mais de 180 dias')).toBeTruthy();
+      // A count, never a verdict on how long is normal
+      expect(screen.queryByText(/habitual/)).toBeNull();
     });
 
-    it('should show "relatively quick" for initiatives under 30 days', () => {
+    it('states the days without judging them', () => {
       const quickInitiative = createMockInitiative({
         IniEventos: [
           {
-            EvtId: 'evt-1',
+            OevId: 'evt-1',
             DataFase: new Date('2024-01-01'),
             CodigoFase: 'FASE1',
             Fase: 'Entrada',
@@ -517,7 +396,7 @@ describe('InitiativeRow', () => {
           },
         ],
         latestEvent: {
-          EvtId: 'evt-2',
+          OevId: 'evt-2',
           DataFase: new Date('2024-01-15'), // 14 days later
           CodigoFase: 'FASE2',
           Fase: 'Conclusão',
@@ -525,90 +404,10 @@ describe('InitiativeRow', () => {
         },
       });
 
-      render(
-        <InitiativeRow
-          initiative={quickInitiative}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
-      );
+      render(<InitiativeRow initiative={quickInitiative} isExpanded={true} onToggle={() => {}} />);
 
-      expect(screen.getByText(/relativamente rápida/)).toBeTruthy();
-    });
-  });
-
-  describe('related initiatives', () => {
-    it('should render related initiatives section when available', () => {
-      const relatedInitiatives = createMockRelatedInitiatives(2);
-
-      render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={relatedInitiatives}
-        />
-      );
-
-      expect(screen.getByText('Iniciativas relacionadas')).toBeTruthy();
-      expect(screen.getByText('#100/XVI/1')).toBeTruthy();
-      expect(screen.getByText('#101/XVI/1')).toBeTruthy();
-      expect(screen.getByText('Related Initiative 1')).toBeTruthy();
-      expect(screen.getByText('Related Initiative 2')).toBeTruthy();
-    });
-
-    it('should not render related initiatives section when empty', () => {
-      render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
-      );
-
-      expect(screen.queryByText('Iniciativas relacionadas')).toBeNull();
-    });
-
-    it('should link related initiatives to their detail pages', () => {
-      const relatedInitiatives = createMockRelatedInitiatives(1);
-
-      render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={relatedInitiatives}
-        />
-      );
-
-      const link = screen.getByTestId('link-/initiatives/related-1/details');
-      expect(link).toBeTruthy();
-    });
-
-    it('should display "Proposta de Lei" for type P', () => {
-      const relatedInitiatives: RelatedInitiativeData[] = [
-        {
-          IniId: 'related-1',
-          IniNr: '100/XVI/1',
-          IniTitulo: 'Related Initiative',
-          IniTipo: 'P',
-        },
-      ];
-
-      render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={relatedInitiatives}
-        />
-      );
-
-      // Find all "Proposta de Lei" texts - should have one for main initiative and one for related
-      const propostas = screen.getAllByText('Proposta de Lei');
-      expect(propostas.length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText('14 dias entre a primeira e a última fase registada')).toBeTruthy();
+      expect(screen.queryByText(/rápida/)).toBeNull();
     });
   });
 
@@ -621,7 +420,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative()}
           isExpanded={false}
           onToggle={handleToggle}
-          relatedInitiatives={[]}
         />
       );
 
@@ -642,7 +440,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative()}
           isExpanded={false}
           onToggle={handleToggle}
-          relatedInitiatives={[]}
         />
       );
 
@@ -663,7 +460,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative()}
           isExpanded={false}
           onToggle={handleToggle}
-          relatedInitiatives={[]}
         />
       );
 
@@ -683,7 +479,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative()}
           isExpanded={false}
           onToggle={handleToggle}
-          relatedInitiatives={[]}
         />
       );
 
@@ -703,7 +498,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative()}
           isExpanded={false}
           onToggle={handleToggle}
-          relatedInitiatives={[]}
         />
       );
 
@@ -714,35 +508,9 @@ describe('InitiativeRow', () => {
       expect(handleToggle).toHaveBeenCalledTimes(0);
     });
 
-    it('should not propagate click from related initiative links', () => {
-      const handleToggle = vi.fn(() => {});
-      const relatedInitiatives = createMockRelatedInitiatives(1);
-
-      render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={true}
-          onToggle={handleToggle}
-          relatedInitiatives={relatedInitiatives}
-        />
-      );
-
-      const relatedLink = screen.getByTestId('link-/initiatives/related-1/details');
-      fireEvent.click(relatedLink);
-
-      // Click already triggered toggle from expanded row click
-      // The related link click should NOT trigger additional toggle
-      expect(handleToggle).toHaveBeenCalledTimes(0);
-    });
-
     it('should have proper tabIndex for keyboard navigation', () => {
       const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
       const row = container.querySelector('[role="row"]');
@@ -755,7 +523,7 @@ describe('InitiativeRow', () => {
       const initiativeWithObservations = createMockInitiative({
         IniEventos: [
           {
-            EvtId: 'evt-1',
+            OevId: 'evt-1',
             DataFase: new Date('2024-01-15'),
             CodigoFase: 'FASE1',
             Fase: 'Entrada',
@@ -763,7 +531,7 @@ describe('InitiativeRow', () => {
           },
         ],
         latestEvent: {
-          EvtId: 'evt-1',
+          OevId: 'evt-1',
           DataFase: new Date('2024-01-15'),
           CodigoFase: 'FASE1',
           Fase: 'Entrada',
@@ -776,7 +544,6 @@ describe('InitiativeRow', () => {
           initiative={initiativeWithObservations}
           isExpanded={true}
           onToggle={() => {}}
-          relatedInitiatives={[]}
         />
       );
 
@@ -789,7 +556,7 @@ describe('InitiativeRow', () => {
       const singleEventInitiative = createMockInitiative({
         IniEventos: [
           {
-            EvtId: 'evt-1',
+            OevId: 'evt-1',
             DataFase: new Date('2024-01-15'),
             CodigoFase: 'FASE1',
             Fase: 'Entrada',
@@ -797,7 +564,7 @@ describe('InitiativeRow', () => {
           },
         ],
         latestEvent: {
-          EvtId: 'evt-1',
+          OevId: 'evt-1',
           DataFase: new Date('2024-01-15'),
           CodigoFase: 'FASE1',
           Fase: 'Entrada',
@@ -806,12 +573,7 @@ describe('InitiativeRow', () => {
       });
 
       render(
-        <InitiativeRow
-          initiative={singleEventInitiative}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
+        <InitiativeRow initiative={singleEventInitiative} isExpanded={true} onToggle={() => {}} />
       );
 
       // "Entrada" appears multiple times, so use getAllByText
@@ -824,7 +586,6 @@ describe('InitiativeRow', () => {
           initiative={createMockInitiative({ IniTipo: 'PJL' })}
           isExpanded={true}
           onToggle={() => {}}
-          relatedInitiatives={[]}
         />
       );
 
@@ -835,14 +596,7 @@ describe('InitiativeRow', () => {
       const initiative = createMockInitiative();
       // Dates are already Date objects from the mock
 
-      render(
-        <InitiativeRow
-          initiative={initiative}
-          isExpanded={true}
-          onToggle={() => {}}
-          relatedInitiatives={[]}
-        />
-      );
+      render(<InitiativeRow initiative={initiative} isExpanded={true} onToggle={() => {}} />);
 
       // Should render without errors - dates should be formatted
       expect(screen.getByText('Progresso no tempo')).toBeTruthy();

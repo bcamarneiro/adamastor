@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 type Event = Fase & {
-  EvtId: string;
+  OevId: string;
   DataFase: string | Date;
   Observacoes?: string;
   Responsavel?: string;
@@ -16,6 +16,10 @@ export type Initiative = {
   IniTitulo: string;
   description: string;
   IniTipo: string;
+  /** Official name of the type, e.g. «Projeto de Resolução». */
+  IniDescTipo?: string;
+  /** Legislature, as a roman numeral. */
+  IniLeg?: string;
   IniEventos: Event[];
 };
 

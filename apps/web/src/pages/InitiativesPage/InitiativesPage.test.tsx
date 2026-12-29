@@ -1,14 +1,30 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import InitiativeList from './InitiativeList/InitiativeList';
 import InitiativesPage from './InitiativesPage';
 
+vi.mock('@/components/Footer', () => ({ default: () => null }));
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null, SEO_CONFIGS: { initiatives: {} } }));
+vi.mock('@/services/initiatives/useInitiatives', () => ({
+  useInitiatives: () => ({
+    initiatives: [],
+    metadata: { total: 0, totalByFase: {}, fasesList: {} },
+    isLoading: false,
+    isError: false,
+    error: null,
+  }),
+}));
 
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/initiatives']}>
-      <InitiativesPage />
+      <Routes>
+        <Route path="/initiatives" element={<InitiativesPage />}>
+          <Route index element={<InitiativeList />} />
+        </Route>
+      </Routes>
     </MemoryRouter>
   );
 }

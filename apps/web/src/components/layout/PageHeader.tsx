@@ -48,14 +48,15 @@ export function PageHeader({
         )}
 
         <div className="flex flex-col gap-x-8 gap-y-4 md:flex-row md:items-end md:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h1 className="type-wide text-4xl md:text-6xl">{title}</h1>
-            {aside}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h1 className="type-wide text-4xl md:text-6xl">{title}</h1>
+              {aside}
+            </div>
+            {description && <p className="max-w-[62ch] text-lg leading-snug">{description}</p>}
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+          {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
         </div>
-
-        {description && <p className="max-w-[62ch] text-lg leading-snug">{description}</p>}
       </div>
     </header>
   );

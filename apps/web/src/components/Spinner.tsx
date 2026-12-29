@@ -12,7 +12,7 @@ export const Spinner = ({ size = 'md', className = '' }: SpinnerProps) => {
 
   return (
     <div
-      className={`animate-spin border-2 border-neutral-5 border-t-neutral-12 ${sizeClasses[size]} ${className}`}
+      className={`animate-spin rounded-full border-2 border-neutral-5 border-t-neutral-12 ${sizeClasses[size]} ${className}`}
       role="img"
       aria-label="A carregar"
     >

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import React from 'react';
+import type React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createEmptyParliament,
@@ -58,60 +58,6 @@ vi.mock('react-router-dom', () => ({
     </a>
   ),
 }));
-
-// Mock framer-motion to avoid animation issues in tests
-vi.mock('framer-motion', () => {
-  type MotionProps = {
-    children?: React.ReactNode;
-    initial?: unknown;
-    animate?: unknown;
-    exit?: unknown;
-    variants?: unknown;
-    whileInView?: unknown;
-    viewport?: unknown;
-    transition?: unknown;
-    custom?: unknown;
-    whileHover?: unknown;
-    whileTap?: unknown;
-    [key: string]: unknown;
-  };
-
-  const createMotionComponent = (Tag: string) => (props: MotionProps) => {
-    const {
-      children,
-      initial,
-      animate,
-      exit,
-      variants,
-      whileInView,
-      viewport,
-      transition,
-      custom,
-      whileHover,
-      whileTap,
-      ...rest
-    } = props;
-    return React.createElement(Tag, rest, children);
-  };
-
-  return {
-    motion: {
-      div: createMotionComponent('div'),
-      nav: createMotionComponent('nav'),
-      header: createMotionComponent('header'),
-      section: createMotionComponent('section'),
-      span: createMotionComponent('span'),
-      p: createMotionComponent('p'),
-      h1: createMotionComponent('h1'),
-      h2: createMotionComponent('h2'),
-      h3: createMotionComponent('h3'),
-      a: createMotionComponent('a'),
-      button: createMotionComponent('button'),
-    },
-    useInView: () => true,
-    AnimatePresence: ({ children }: { children?: React.ReactNode }) => children,
-  };
-});
 
 // Helper to reset mock state before each test
 function resetMockState() {

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
+import { PastLegislatureNote } from '@/components/PastLegislatureNote';
 import { readableName } from '@/lib/names';
 import { PARTY_COLORS } from '@/services/parliament/constants';
 import { useParliament } from '@/services/parliament/useParliament';
@@ -63,7 +64,7 @@ const ParliamentList = () => {
   const cover = (
     <PageHeader
       title="Parlamento"
-      description="Os 230 deputados eleitos para a Assembleia da República e quem os substituiu nesta legislatura, com o círculo de cada um."
+      description="Os 230 deputados eleitos para a Assembleia da República e quem os substituiu, com o círculo de cada um."
       breadcrumbs={[{ label: 'Início', href: '/' }, { label: 'Parlamento' }]}
     />
   );
@@ -87,6 +88,13 @@ const ParliamentList = () => {
 
   return (
     <Page cover={cover}>
+      <PastLegislatureNote legislature={parliament?.legislature}>
+        Os deputados em funções estão na{' '}
+        <Link to="/lista" className="link">
+          Lista
+        </Link>
+        .
+      </PastLegislatureNote>
       {!isLoading && (
         <dl className="mb-10 flex flex-wrap gap-x-12 gap-y-3">
           {facts.map((fact) => (

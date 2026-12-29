@@ -32,7 +32,8 @@ export function Comparison({
           <ComparisonBars {...result} />
         </div>
         <p className="mt-8 max-w-[65ch]" data-testid="comparison-note">
-          Os números ficam lado a lado, sem vencedor: cada indicador mede uma coisa diferente. Fonte: parlamento.pt.
+          Os números ficam lado a lado, sem vencedor: cada indicador mede uma coisa diferente.
+          Fonte: parlamento.pt.
         </p>
         <button
           type="button"
