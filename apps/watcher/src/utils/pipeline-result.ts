@@ -44,6 +44,16 @@ class PipelineResult {
   }
 
   /**
+   * Return the recorded status for a named step (latest entry), or null if absent.
+   */
+  getStepStatus(name: string): StepResult['status'] | null {
+    for (let i = this.steps.length - 1; i >= 0; i--) {
+      if (this.steps[i]?.name === name) return this.steps[i]?.status ?? null;
+    }
+    return null;
+  }
+
+  /**
    * Check if pipeline has any errors
    */
   hasErrors(): boolean {

@@ -1,6 +1,4 @@
-import { createWriteStream } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
-import { pipeline } from 'node:stream/promises';
+import { mkdir, open, rename, unlink } from 'node:fs/promises';
 import { DATASETS, type DatasetConfig, POLITENESS_UA, SNAPSHOT_PATH } from './config.js';
 
 const MAX_RETRIES = 3;
@@ -77,12 +75,39 @@ async function fetchSingleDataset(
     initialDelayMs
   );
   if (!res.ok) throw new Error(`${dataset.name} download failed ${res.status}`);
+  if (!res.body) throw new Error(`${dataset.name} response had no body`);
 
   const filePath = `${snapshotBasePath}/${timestamp}/${dataset.name}.json`;
+  const partPath = `${filePath}.part`;
   console.log(`[DEBUG] Writing dataset to: ${filePath}`);
-  const file = createWriteStream(filePath);
-  await pipeline(res.body as unknown as NodeJS.ReadableStream, file);
-  console.log(`[DEBUG] Finished writing: ${filePath}`);
+
+  // Stream to a temporary .part file and atomically rename on completion so a
+  // mid-stream failure never leaves a partial .json file behind to be hashed
+  // or stamped into sync_state.
+  const handle = await open(partPath, 'w');
+  const reader = res.body.getReader();
+  let closed = false;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength > 0) {
+        await handle.write(value);
+      }
+    }
+    await handle.close();
+    closed = true;
+    await rename(partPath, filePath);
+    console.log(`[DEBUG] Finished writing: ${filePath}`);
+  } catch (err) {
+    await reader.cancel().catch(() => {});
+    if (!closed) {
+      await handle.close().catch(() => {});
+    }
+    await unlink(partPath).catch(() => {});
+    await unlink(filePath).catch(() => {});
+    throw err;
+  }
 }
 
 export async function fetchDatasets(
