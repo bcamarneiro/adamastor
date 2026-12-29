@@ -181,14 +181,30 @@ export function formatLisbonDate(isoDate: string): string {
 }
 
 /** Compact day/month label for week ranges, e.g. "6 jan". */
+const SHORT_MONTHS = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+] as const;
+
+/**
+ * "4 de jan" for a YYYY-MM-DD date. Written by hand: `Intl` with a short month
+ * gives "4/01" or "4 de jan." depending on the browser's locale data.
+ */
 export function formatLisbonCompactDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('pt-PT', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: AGENDA_TIMEZONE,
-  })
-    .format(isoDateToNoonUtc(isoDate))
-    .replace(/\.$/, '');
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  const month = match ? SHORT_MONTHS[Number(match[2]) - 1] : undefined;
+  if (!match || !month) return isoDate;
+  return `${Number(match[3])} de ${month}`;
 }
 
 function hhmm(time: string | null | undefined): string | null {

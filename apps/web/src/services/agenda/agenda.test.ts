@@ -3,6 +3,7 @@ import {
   type AgendaEvent,
   addDaysIso,
   formatEventTimeLisbon,
+  formatLisbonCompactDate,
   formatLisbonDayHeading,
   getAgendaFreshness,
   getExportWeekBounds,
@@ -256,5 +257,16 @@ describe('agenda helpers', () => {
     expect(isMissingTableError({ status: 404 })).toBe(true);
     expect(isMissingTableError({ code: '500', message: 'timeout' })).toBe(false);
     expect(quotePostgrestValue('a,b "c"')).toBe('"a,b \\"c\\""');
+  });
+});
+
+describe('formatLisbonCompactDate', () => {
+  it('writes the day and a short month the same way on every runtime', () => {
+    expect(formatLisbonCompactDate('2027-01-04')).toBe('4 de jan');
+    expect(formatLisbonCompactDate('2026-12-28')).toBe('28 de dez');
+  });
+
+  it('returns the input when it is not a date', () => {
+    expect(formatLisbonCompactDate('sem data')).toBe('sem data');
   });
 });
