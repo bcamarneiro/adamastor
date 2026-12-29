@@ -75,7 +75,7 @@ async function runSync(options: SyncOptions = {}): Promise<number> {
     changeResults = await checkAllDatasetsChanged(snapshotPath, datasetNames);
 
     // Check if any core datasets changed (that require transform)
-    const coreDatasets = ['informacao_base', 'iniciativas', 'atividades', 'registo_biografico'];
+    const coreDatasets = ['informacao_base', 'iniciativas', 'atividades'];
     const coreChanges = coreDatasets.filter((name) => changeResults?.get(name)?.hasChanged);
 
     if (coreChanges.length > 0) {

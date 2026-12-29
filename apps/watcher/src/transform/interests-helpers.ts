@@ -2,15 +2,21 @@
  * Pure transformation helpers for Parliament's Registo Biográfico open data
  * (RegistoBiograficoXVII_json.txt).
  *
- * Only public-role fields are extracted via an explicit allowlist:
+ * Only public-role fields are read via an explicit allowlist:
+ * - CadId
  * - CadProfissao (professional activity)
  * - CadCargosFuncoes (declared positions/functions with FunAntiga current/former marker)
  * - CadActividadeOrgaos (commissions, working groups, subcommissions for the legislature)
  *
- * Personal/private fields (e.g. CadDtNascimento, CadSexo, marital status, spouse/family,
- * home address, contact details) are intentionally ignored and never included in outputs.
+ * Personal/private keys (CadDtNascimento, CadSexo, marital status, spouse/family,
+ * home address, contact details) are stripped immediately after download before any
+ * file is written to disk, validated, cached, or archived.
+ *
+ * Free-text fields are redacted to strip 9+ digit sequences (phone/tax numbers),
+ * email addresses, and URLs before storage.
  */
 
+import { readFile } from 'node:fs/promises';
 import { BATCH_CONFIG, CURRENT_LEGISLATURE, CURRENT_LEGISLATURE_ROMAN } from '../config.js';
 
 export type ParliamentaryOrganType = 'commission' | 'working_group' | 'subcommission';
@@ -46,9 +52,34 @@ export interface ParliamentRegistoBiograficoRecord {
   CadProfissao?: string | null;
   CadCargosFuncoes?: ParliamentCargoFuncao | ParliamentCargoFuncao[] | null;
   CadActividadeOrgaos?: ParliamentActividadeOrgaos | null;
-  // Allow arbitrary extra properties on raw Parliament payloads so callers can pass
-  // unmodified JSON; everything outside the allowlist above is dropped.
   [key: string]: unknown;
+}
+
+export interface SanitizedCargoFuncao {
+  FunId: number;
+  FunDes: string;
+  FunAntiga: string | null;
+  FunOrdem: number;
+}
+
+export interface SanitizedActividadeOrgao {
+  orgId: number;
+  orgSigla: string | null;
+  orgDes: string;
+  legDes: string | null;
+  timDes: string | null;
+  cargoDes: Array<{ tiaDes: string }> | null;
+}
+
+export interface SanitizedRegistoBiograficoRecord {
+  CadId: number;
+  CadProfissao: string | null;
+  CadCargosFuncoes: SanitizedCargoFuncao[] | null;
+  CadActividadeOrgaos: {
+    actividadeCom: SanitizedActividadeOrgao[] | null;
+    actividadeGT: SanitizedActividadeOrgao[] | null;
+    actividadeSCom: SanitizedActividadeOrgao[] | null;
+  } | null;
 }
 
 export interface DbDeclaredProfile {
@@ -96,6 +127,30 @@ export interface TransformInterestsOptions {
   syncedAt?: string;
 }
 
+const REDACTED = '[removido]';
+
+// Match http(s)://... or www.... without consuming surrounding brackets or quotes.
+const URL_REGEX = /\b(?:https?:\/\/|www\.)[^\s<>()[\]{}"'`]+/gi;
+const TRAILING_PUNCT_REGEX = /[.,;:!?]+$/;
+const EMAIL_REGEX = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+// Sequences of 9 or more digits allowing spaces, dots, or dashes between digits
+// (and an optional leading + for country codes). Years (4 digits) and date ranges
+// like "2015-2019" (8 digits) are not matched and survive intact.
+const LONG_DIGITS_REGEX = /(?:\+\s*)?(?<!\d)\d(?:[ .-]+\d|\d){8,}(?!\d)/g;
+
+/**
+ * Redact URLs, email addresses, and 9+ digit sequences (phone/tax numbers)
+ * from free-text fields before storage.
+ */
+export function redactSensitiveText(text: string): string {
+  const withoutUrls = text.replace(URL_REGEX, (match) => {
+    const trailing = match.match(TRAILING_PUNCT_REGEX)?.[0] ?? '';
+    return `${REDACTED}${trailing}`;
+  });
+  const withoutEmails = withoutUrls.replace(EMAIL_REGEX, REDACTED);
+  return withoutEmails.replace(LONG_DIGITS_REGEX, REDACTED);
+}
+
 /** Remove UTF-8 BOM if present. */
 export function stripBom(text: string): string {
   return text.startsWith('\uFEFF') ? text.slice(1) : text;
@@ -116,7 +171,7 @@ export function parseRegistoBiografico(rawText: string): ParliamentRegistoBiogra
   if (parsed && typeof parsed === 'object') {
     return [parsed as ParliamentRegistoBiograficoRecord];
   }
-  return [];
+  throw new Error('Unexpected registo_biografico payload shape');
 }
 
 function parseIntId(value: number | string | null | undefined): number | null {
@@ -130,7 +185,15 @@ function parseIntId(value: number | string | null | undefined): number | null {
   return null;
 }
 
-function cleanText(value: string | null | undefined): string | null {
+/** Trim and redact any free-text field we store. */
+export function cleanText(value: string | null | undefined): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+  return redactSensitiveText(trimmed);
+}
+
+function cleanCode(value: string | null | undefined): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
@@ -138,6 +201,116 @@ function cleanText(value: string | null | undefined): string | null {
 
 export function buildOfficialBiographyUrl(cadastroId: number): string {
   return `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${cadastroId}`;
+}
+
+function sanitizeOrganList(
+  value: ParliamentActividadeOrgao | ParliamentActividadeOrgao[] | null | undefined
+): SanitizedActividadeOrgao[] | null {
+  const items: SanitizedActividadeOrgao[] = [];
+  for (const item of normalizeToArray(value)) {
+    if (!item || typeof item !== 'object') continue;
+    const orgId = parseIntId(item.orgId);
+    const orgDes = cleanText(item.orgDes);
+    if (orgId === null || !orgDes) continue;
+
+    const roles: Array<{ tiaDes: string }> = [];
+    const seenRoles = new Set<string>();
+    for (const cargo of normalizeToArray(item.cargoDes)) {
+      const label = cleanText(cargo?.tiaDes);
+      if (label && !seenRoles.has(label)) {
+        seenRoles.add(label);
+        roles.push({ tiaDes: label });
+      }
+    }
+
+    items.push({
+      orgId,
+      orgSigla: cleanText(item.orgSigla),
+      orgDes,
+      legDes: cleanCode(item.legDes),
+      timDes: cleanText(item.timDes),
+      cargoDes: roles.length > 0 ? roles : null,
+    });
+  }
+
+  return items.length > 0 ? items : null;
+}
+
+/**
+ * Strip a raw Parliament RegistoBiografico download down to ONLY allowlisted
+ * public-role keys and redact sensitive free-text patterns.
+ *
+ * Called immediately after HTTP download so private fields (birth date, sex,
+ * family, address, contacts) never touch disk, cache, validation, or archive.
+ */
+export function sanitizeRegistoBiograficoSnapshot(
+  rawText: string
+): SanitizedRegistoBiograficoRecord[] {
+  const rawRecords = parseRegistoBiografico(rawText);
+  const sanitized: SanitizedRegistoBiograficoRecord[] = [];
+
+  for (const record of rawRecords) {
+    if (!record || typeof record !== 'object') continue;
+    const cadId = parseIntId(record.CadId);
+    if (cadId === null) continue;
+
+    const cargos: SanitizedCargoFuncao[] = [];
+    for (const cargo of normalizeToArray(record.CadCargosFuncoes)) {
+      if (!cargo || typeof cargo !== 'object') continue;
+      const funId = parseIntId(cargo.FunId);
+      const funDes = cleanText(cargo.FunDes);
+      if (funId === null || !funDes) continue;
+
+      cargos.push({
+        FunId: funId,
+        FunDes: funDes,
+        FunAntiga: cleanCode(cargo.FunAntiga),
+        FunOrdem: parseIntId(cargo.FunOrdem) ?? 0,
+      });
+    }
+
+    const rawOrgaos = record.CadActividadeOrgaos;
+    const orgaos =
+      rawOrgaos && typeof rawOrgaos === 'object'
+        ? {
+            actividadeCom: sanitizeOrganList(rawOrgaos.actividadeCom),
+            actividadeGT: sanitizeOrganList(rawOrgaos.actividadeGT),
+            actividadeSCom: sanitizeOrganList(rawOrgaos.actividadeSCom),
+          }
+        : null;
+
+    sanitized.push({
+      CadId: cadId,
+      CadProfissao: cleanText(record.CadProfissao),
+      CadCargosFuncoes: cargos.length > 0 ? cargos : null,
+      CadActividadeOrgaos: orgaos,
+    });
+  }
+
+  return sanitized;
+}
+
+/**
+ * Safely load and parse an optional registo_biografico snapshot file.
+ * Returns null and logs a warning if the file is missing or malformed,
+ * so the rest of the transform pipeline continues without aborting.
+ */
+export async function loadOptionalRegistoBiografico(
+  filePath: string
+): Promise<ParliamentRegistoBiograficoRecord[] | null> {
+  try {
+    const raw = await readFile(filePath, 'utf8');
+    return parseRegistoBiografico(raw);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'ENOENT') {
+      console.log('  ⊘ registo_biografico.json not present in snapshot');
+      return null;
+    }
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`  ⚠️ Failed to load/parse registo_biografico.json: ${message}`);
+    return null;
+  }
 }
 
 function extractOrganRoles(
@@ -165,7 +338,7 @@ const ORGAN_SOURCES: ReadonlyArray<{
 ];
 
 /**
- * Pure transform from raw RegistoBiografico records into normalized database rows,
+ * Pure transform from RegistoBiografico records into normalized database rows,
  * keyed by deputy UUID (matched via CadId -> DepCadId map).
  */
 export function transformRegistoBiograficoRecords(
@@ -201,7 +374,6 @@ export function transformRegistoBiograficoRecords(
 
     matchedCount++;
 
-    // Profile (explicit allowlist: cadastro_id + profession only; no birth date / PII)
     profilesByDeputy.set(deputyId, {
       deputy_id: deputyId,
       cadastro_id: cadastroId,
@@ -211,7 +383,6 @@ export function transformRegistoBiograficoRecords(
       synced_at: syncedAt,
     });
 
-    // Declared positions / functions (CadCargosFuncoes)
     for (const cargo of normalizeToArray(record.CadCargosFuncoes)) {
       if (!cargo || typeof cargo !== 'object') continue;
       const funId = parseIntId(cargo.FunId);
@@ -219,7 +390,7 @@ export function transformRegistoBiograficoRecords(
       if (funId === null || !description) continue;
 
       const sortOrder = parseIntId(cargo.FunOrdem) ?? 0;
-      const isFormer = cleanText(cargo.FunAntiga)?.toUpperCase() === 'S';
+      const isFormer = cleanCode(cargo.FunAntiga)?.toUpperCase() === 'S';
 
       positionsByKey.set(`${deputyId}:${legislature}:${funId}`, {
         deputy_id: deputyId,
@@ -232,13 +403,12 @@ export function transformRegistoBiograficoRecords(
       });
     }
 
-    // Parliamentary organs / committees (CadActividadeOrgaos) for the current legislature
     const actividade = record.CadActividadeOrgaos;
     if (actividade && typeof actividade === 'object') {
       for (const { key, type } of ORGAN_SOURCES) {
         for (const item of normalizeToArray(actividade[key])) {
           if (!item || typeof item !== 'object') continue;
-          const legDes = cleanText(item.legDes)?.toUpperCase();
+          const legDes = cleanCode(item.legDes)?.toUpperCase();
           if (legDes !== legislatureRoman) continue;
 
           const organExternalId = parseIntId(item.orgId);
@@ -281,12 +451,7 @@ export interface InterestsDbClient {
         column: string,
         value: unknown
       ): {
-        in(
-          column: string,
-          values: unknown[]
-        ): {
-          lt(column: string, value: unknown): PromiseLike<{ error: { message: string } | null }>;
-        };
+        lt(column: string, value: unknown): PromiseLike<{ error: { message: string } | null }>;
       };
     };
   };
@@ -329,7 +494,11 @@ async function upsertInBatches<T extends Record<string, unknown>>(
 
 /**
  * Idempotently syncs transformed Registo Biográfico records using the provided DB client.
- * Kept in helpers so unit tests can verify idempotency without importing live Supabase env vars.
+ *
+ * When the input file is valid and non-empty (at least one matched deputy) and all
+ * upserts succeed, deletes rows older than this run's synced_at across all three tables
+ * for the legislature—removing both items dropped from a deputy's record and deputies
+ * who left the published file. Never deletes on an empty or failed file/run.
  */
 export async function syncDeputyInterestsWithDb(
   db: InterestsDbClient,
@@ -339,6 +508,17 @@ export async function syncDeputyInterestsWithDb(
 ): Promise<TransformInterestsResult> {
   const legislature = options.legislature ?? CURRENT_LEGISLATURE;
   const batchSize = BATCH_CONFIG.dbBatchSize;
+
+  if (!Array.isArray(records) || records.length === 0) {
+    return {
+      matchedDeputies: 0,
+      unmatchedDeputies: 0,
+      profilesUpserted: 0,
+      positionsUpserted: 0,
+      organsUpserted: 0,
+      failed: 0,
+    };
+  }
 
   const transformed = transformRegistoBiograficoRecords(records, cadastroIdToDeputyId, {
     ...options,
@@ -380,37 +560,23 @@ export async function syncDeputyInterestsWithDb(
     batchSize
   );
 
+  const totalFailed = profileResult.failed + positionResult.failed + organResult.failed;
+
+  // Prune stale items AND deputies who left the source file, strictly when all upserts succeeded.
   const syncedAt = transformed.profiles[0]?.synced_at;
-  if (syncedAt) {
-    const matchedDeputyIds = transformed.profiles.map((p) => p.deputy_id);
-
-    if (positionResult.failed === 0) {
-      for (let i = 0; i < matchedDeputyIds.length; i += batchSize) {
-        const idBatch = matchedDeputyIds.slice(i, i + batchSize);
-        const { error } = await db
-          .from('deputy_declared_positions')
-          .delete()
-          .eq('legislature', legislature)
-          .in('deputy_id', idBatch)
-          .lt('synced_at', syncedAt);
-        if (error) {
-          console.warn('  ⚠️ Failed to prune stale deputy_declared_positions:', error.message);
-        }
-      }
-    }
-
-    if (organResult.failed === 0) {
-      for (let i = 0; i < matchedDeputyIds.length; i += batchSize) {
-        const idBatch = matchedDeputyIds.slice(i, i + batchSize);
-        const { error } = await db
-          .from('deputy_parliamentary_organs')
-          .delete()
-          .eq('legislature', legislature)
-          .in('deputy_id', idBatch)
-          .lt('synced_at', syncedAt);
-        if (error) {
-          console.warn('  ⚠️ Failed to prune stale deputy_parliamentary_organs:', error.message);
-        }
+  if (syncedAt && totalFailed === 0) {
+    for (const table of [
+      'deputy_declared_positions',
+      'deputy_parliamentary_organs',
+      'deputy_declared_profiles',
+    ] as const) {
+      const { error } = await db
+        .from(table)
+        .delete()
+        .eq('legislature', legislature)
+        .lt('synced_at', syncedAt);
+      if (error) {
+        console.warn(`  ⚠️ Failed to prune stale ${table}:`, error.message);
       }
     }
   }
@@ -421,6 +587,6 @@ export async function syncDeputyInterestsWithDb(
     profilesUpserted: profileResult.upserted,
     positionsUpserted: positionResult.upserted,
     organsUpserted: organResult.upserted,
-    failed: profileResult.failed + positionResult.failed + organResult.failed,
+    failed: totalFailed,
   };
 }

@@ -1,32 +1,69 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "RegistoBiograficoXVII",
+  "title": "RegistoBiograficoXVII_Sanitized",
   "type": "array",
   "items": {
     "type": "object",
-    "required": ["CadId"],
+    "required": ["CadId", "CadProfissao", "CadCargosFuncoes", "CadActividadeOrgaos"],
+    "additionalProperties": false,
     "properties": {
-      "CadId": { "type": "number" },
-      "CadNomeCompleto": { "type": ["string", "null"] },
+      "CadId": { "type": "integer" },
       "CadProfissao": { "type": ["string", "null"] },
       "CadCargosFuncoes": {
-        "type": ["array", "object", "null"],
+        "type": ["array", "null"],
         "items": {
           "type": "object",
+          "required": ["FunId", "FunDes", "FunAntiga", "FunOrdem"],
+          "additionalProperties": false,
           "properties": {
-            "FunId": { "type": "number" },
-            "FunDes": { "type": ["string", "null"] },
+            "FunId": { "type": "integer" },
+            "FunDes": { "type": "string" },
             "FunAntiga": { "type": ["string", "null"] },
-            "FunOrdem": { "type": ["number", "null"] }
+            "FunOrdem": { "type": "integer" }
           }
         }
       },
       "CadActividadeOrgaos": {
         "type": ["object", "null"],
+        "additionalProperties": false,
         "properties": {
-          "actividadeCom": { "type": ["array", "object", "null"] },
-          "actividadeGT": { "type": ["array", "object", "null"] },
-          "actividadeSCom": { "type": ["array", "object", "null"] }
+          "actividadeCom": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/definitions/organ" }
+          },
+          "actividadeGT": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/definitions/organ" }
+          },
+          "actividadeSCom": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/definitions/organ" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "organ": {
+      "type": "object",
+      "required": ["orgId", "orgSigla", "orgDes", "legDes", "timDes", "cargoDes"],
+      "additionalProperties": false,
+      "properties": {
+        "orgId": { "type": "integer" },
+        "orgSigla": { "type": ["string", "null"] },
+        "orgDes": { "type": "string" },
+        "legDes": { "type": ["string", "null"] },
+        "timDes": { "type": ["string", "null"] },
+        "cargoDes": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["tiaDes"],
+            "additionalProperties": false,
+            "properties": {
+              "tiaDes": { "type": "string" }
+            }
+          }
         }
       }
     }

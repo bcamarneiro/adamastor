@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { formatISO } from 'date-fns';
 import schemaAgenda from './schemas/agenda.schema.json';
 import schemaAtv from './schemas/atividades.schema.json';
@@ -23,8 +24,12 @@ let errorCount = 0;
 
     // validate & hash
     for (const d of DATASETS) {
+      const p = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
+      if (d.optional && !existsSync(p)) {
+        console.warn(`[WARN] Optional dataset ${d.name} missing, skipping validate`);
+        continue;
+      }
       try {
-        const p = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
         // biome-ignore lint/suspicious/noExplicitAny: Schema types from JSON don't match Ajv's strict typing
         const schema: any =
           d.name === 'informacao_base'
@@ -44,7 +49,9 @@ let errorCount = 0;
         console.log(`${d.name} • sha256 ${checksum}`);
       } catch (err) {
         console.error(`[ERROR] Failed to process ${d.name}:`, err);
-        errorCount++;
+        if (!d.optional) {
+          errorCount++;
+        }
       }
     }
 
@@ -55,14 +62,17 @@ let errorCount = 0;
     if (isB2Enabled()) {
       console.log('[DEBUG] B2 archiving enabled, uploading snapshots...');
       for (const d of DATASETS) {
+        const local = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
+        if (d.optional && !existsSync(local)) continue;
         try {
-          const local = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
           const remote = `${ts}/${d.name}.json`;
           console.log(`[DEBUG] Uploading ${local} to ${remote}`);
           await uploadFile(local, remote);
         } catch (err) {
           console.error(`[ERROR] Failed to upload ${d.name}:`, err);
-          errorCount++;
+          if (!d.optional) {
+            errorCount++;
+          }
         }
       }
     } else {
@@ -73,13 +83,16 @@ let errorCount = 0;
     if (isBlobEnabled()) {
       console.log('[DEBUG] Blob storage enabled, updating latest...');
       for (const d of DATASETS) {
+        const local = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
+        if (d.optional && !existsSync(local)) continue;
         try {
-          const local = `${SNAPSHOT_PATH}/${ts}/${d.name}.json`;
           console.log(`[DEBUG] Making latest for ${d.name}`);
           await makeLatest(local, d.name);
         } catch (err) {
           console.error(`[ERROR] Failed to make latest for ${d.name}:`, err);
-          errorCount++;
+          if (!d.optional) {
+            errorCount++;
+          }
         }
       }
     } else {

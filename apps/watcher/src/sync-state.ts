@@ -8,6 +8,9 @@
 import { stat } from 'node:fs/promises';
 import { sha256 } from './hash.js';
 import { supabase } from './supabase.js';
+import { checkAllDatasetsChangedWith, DEFAULT_OPTIONAL_DATASETS } from './sync-state-helpers.js';
+
+export { checkAllDatasetsChangedWith, type DatasetCheckFn } from './sync-state-helpers.js';
 
 export interface SyncStateRecord {
   dataset: string;
@@ -130,32 +133,21 @@ export async function checkDatasetChanged(
  */
 export async function checkAllDatasetsChanged(
   snapshotPath: string,
-  datasetNames: string[]
+  datasetNames: string[],
+  optionalDatasets: ReadonlySet<string> = DEFAULT_OPTIONAL_DATASETS
 ): Promise<Map<string, { hasChanged: boolean; hash: string; fileSize: number }>> {
   console.log('🔍 Checking datasets for changes...\n');
 
-  const results = new Map<string, { hasChanged: boolean; hash: string; fileSize: number }>();
-
-  // Check all datasets in parallel
-  const checks = await Promise.all(
-    datasetNames.map(async (name) => {
-      const filePath = `${snapshotPath}/${name}.json`;
-      const result = await checkDatasetChanged(filePath, name);
-      return { name, result };
-    })
+  const results = await checkAllDatasetsChangedWith(
+    snapshotPath,
+    datasetNames,
+    checkDatasetChanged,
+    optionalDatasets
   );
-
-  for (const { name, result } of checks) {
-    results.set(name, {
-      hasChanged: result.hasChanged,
-      hash: result.currentHash,
-      fileSize: result.fileSize,
-    });
-  }
 
   // Summary
   const changed = [...results.values()].filter((r) => r.hasChanged).length;
-  console.log(`\n  Summary: ${changed}/${datasetNames.length} datasets changed\n`);
+  console.log(`\n  Summary: ${changed}/${results.size} datasets changed\n`);
 
   return results;
 }

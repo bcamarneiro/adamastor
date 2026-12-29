@@ -13,6 +13,7 @@
  * 5. Updates "latest" copies on Vercel Blob
  */
 
+import { existsSync } from 'node:fs';
 import { formatISO } from 'date-fns';
 import schemaAgenda from '../../schemas/agenda.schema.json';
 import schemaAtv from '../../schemas/atividades.schema.json';
@@ -56,14 +57,27 @@ export async function runFetch(): Promise<string> {
 
   for (const dataset of DATASETS) {
     const filePath = `${SNAPSHOT_PATH}/${timestamp}/${dataset.name}.json`;
+    if (dataset.optional && !existsSync(filePath)) {
+      console.warn(`  ⚠ ${dataset.name} not downloaded (optional), skipping validate`);
+      continue;
+    }
+
     const schema = SCHEMAS[dataset.name];
 
     if (schema) {
-      // Use non-strict mode: log validation errors as warnings but continue processing
-      // biome-ignore lint/suspicious/noExplicitAny: Schema types from JSON don't match Ajv's strict typing
-      await validate(filePath, schema as any, { strict: false });
-      const checksum = await sha256(filePath);
-      console.log(`  ✓ ${dataset.name} (sha256: ${checksum.slice(0, 16)}...)`);
+      try {
+        // Use non-strict mode: log validation errors as warnings but continue processing
+        // biome-ignore lint/suspicious/noExplicitAny: Schema types from JSON don't match Ajv's strict typing
+        await validate(filePath, schema as any, { strict: false });
+        const checksum = await sha256(filePath);
+        console.log(`  ✓ ${dataset.name} (sha256: ${checksum.slice(0, 16)}...)`);
+      } catch (err) {
+        if (dataset.optional) {
+          console.warn(`  ⚠ Optional dataset ${dataset.name} validate/hash failed:`, err);
+          continue;
+        }
+        throw err;
+      }
     }
   }
   console.log();
@@ -76,6 +90,7 @@ export async function runFetch(): Promise<string> {
   if (isB2Enabled()) {
     for (const dataset of DATASETS) {
       const local = `${SNAPSHOT_PATH}/${timestamp}/${dataset.name}.json`;
+      if (dataset.optional && !existsSync(local)) continue;
       const remote = `${timestamp}/${dataset.name}.json`;
       // The archive is optional: a B2 failure (quota, credentials) must not
       // stop the sync before the database is updated.
@@ -99,8 +114,17 @@ export async function runFetch(): Promise<string> {
   if (isBlobEnabled()) {
     for (const dataset of DATASETS) {
       const local = `${SNAPSHOT_PATH}/${timestamp}/${dataset.name}.json`;
-      await makeLatest(local, dataset.name);
-      console.log(`  ✓ ${dataset.name} → latest`);
+      if (dataset.optional && !existsSync(local)) continue;
+      try {
+        await makeLatest(local, dataset.name);
+        console.log(`  ✓ ${dataset.name} → latest`);
+      } catch (err) {
+        if (dataset.optional) {
+          console.warn(`  ⚠ Optional dataset ${dataset.name} → latest failed:`, err);
+          continue;
+        }
+        throw err;
+      }
     }
   } else {
     console.log('  ⊘ Blob storage not configured, skipping latest update');

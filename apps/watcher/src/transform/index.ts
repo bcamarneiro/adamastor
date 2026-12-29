@@ -10,7 +10,7 @@ import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './
 import { transformDistricts } from './districts.js';
 import { transformInitiatives, upsertPartyVotes } from './initiatives.js';
 import { transformDeputyInterests } from './interests.js';
-import { parseRegistoBiografico } from './interests-helpers.js';
+import { loadOptionalRegistoBiografico } from './interests-helpers.js';
 import { detectLegislatureFromData } from './legislature-detection.js';
 import { transformParties } from './parties.js';
 import {
@@ -34,15 +34,12 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log('📂 Loading data files...\n');
   const loadStart = Date.now();
 
-  const [infoBase, iniciativas, atividades, registoBiograficoRaw] = await Promise.all([
+  const [infoBase, iniciativas, atividades, registoBiografico] = await Promise.all([
     readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
-    readFile(`${snapshotPath}/registo_biografico.json`, 'utf8').catch(() => null),
+    loadOptionalRegistoBiografico(`${snapshotPath}/registo_biografico.json`),
   ]);
-  const registoBiografico = registoBiograficoRaw
-    ? parseRegistoBiografico(registoBiograficoRaw)
-    : null;
 
   console.log(
     `  informacao_base: ${infoBase.Deputados.length} deputados, ${infoBase.GruposParlamentares.length} parties, ${infoBase.CirculosEleitorais.length} districts`
