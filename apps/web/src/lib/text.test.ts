@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accentInsensitivePattern, fold, matchesQuery } from './text';
+import { accentInsensitivePattern, fold, matchesQuery, postgrestQuote } from './text';
 
 describe('fold', () => {
   it('drops accents and capitals', () => {
@@ -32,5 +32,12 @@ describe('accentInsensitivePattern', () => {
     expect(finds('n.º 1/2024 (rev)', 'Lei n.º 1/2024 (rev)')).toBe(true);
     expect(finds('a.b', 'axb')).toBe(false);
     expect(() => new RegExp(accentInsensitivePattern('(['))).not.toThrow();
+  });
+});
+
+describe('postgrestQuote', () => {
+  it('wraps values in double quotes and escapes backslashes and quotes', () => {
+    expect(postgrestQuote('joao, silva')).toBe('"joao, silva"');
+    expect(postgrestQuote('a\\b "c"')).toBe('"a\\\\b \\"c\\""');
   });
 });
