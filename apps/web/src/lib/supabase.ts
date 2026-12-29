@@ -166,7 +166,13 @@ export interface DeputyInterestsData {
   profile: DeputyDeclaredProfile | null;
   positions: DeputyDeclaredPosition[];
   organs: DeputyParliamentaryOrgan[];
-  syncedAt: string | null;
+  profileError: boolean;
+  positionsError: boolean;
+  organsError: boolean;
+  /** From the deputy's profile row synced_at (never sync_state). */
+  profileSyncedAt: string | null;
+  /** From sync_state for registo_biografico; used only when a deputy is absent from the file. */
+  fileSyncedAt: string | null;
 }
 
 // Data source types for traceability

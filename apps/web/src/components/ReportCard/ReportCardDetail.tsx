@@ -24,6 +24,8 @@ interface ReportCardDetailProps {
     statusHistory: DeputyStatusHistory[];
   } | null;
   interests?: DeputyInterestsData | null;
+  interestsLoading?: boolean;
+  onRetryInterests?: () => void;
   /** Sits above the name, on the yellow cover. */
   toolbar?: ReactNode;
   /** Follows the indicators, in the main column. */
@@ -107,6 +109,8 @@ export function ReportCardDetail({
   deputy,
   extendedInfo,
   interests,
+  interestsLoading,
+  onRetryInterests,
   toolbar,
   votes,
   related,
@@ -116,7 +120,10 @@ export function ReportCardDetail({
   const officialUrl = officialBid
     ? `https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=${officialBid}`
     : null;
-  const hasStructuredPositions = (interests?.positions.length ?? 0) > 0;
+  const hasStructuredPositions = Boolean(
+    interests && !interests.positionsError && interests.positions.length > 0
+  );
+  const headerHasProfession = Boolean(deputy.profession?.trim());
 
   return (
     <>
@@ -245,7 +252,13 @@ export function ReportCardDetail({
               />
             </div>
           </Section>
-          <DeputyInterestsSection interests={interests} biographyId={officialBid} />
+          <DeputyInterestsSection
+            interests={interests}
+            isLoading={interestsLoading}
+            onRetry={onRetryInterests}
+            biographyId={officialBid}
+            headerHasProfession={headerHasProfession}
+          />
           {votes}
         </div>
 

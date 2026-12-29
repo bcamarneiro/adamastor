@@ -15,32 +15,32 @@ const SAMPLE_INTERESTS: DeputyInterestsData = {
   profile: {
     id: 'prof-1',
     deputy_id: 'dep-1',
-    cadastro_id: 8246,
+    cadastro_id: 90001,
     legislature: 17,
-    profession: 'Gestora de Comunicação',
-    source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=8246',
-    synced_at: '2026-12-29T07:00:00Z',
+    profession: 'Economista',
+    source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=90001',
+    synced_at: '2026-12-20T07:00:00Z',
   },
   positions: [
     {
       id: 'pos-1',
       deputy_id: 'dep-1',
       legislature: 17,
-      external_id: 44667,
-      description: 'Deputada Municipal\nMembro de direção associativa',
+      external_id: 70001,
+      description: 'Membro da Assembleia Municipal\nDireção associativa (2019)',
       is_former: false,
       sort_order: 1,
-      synced_at: '2026-12-29T07:00:00Z',
+      synced_at: '2026-12-20T07:00:00Z',
     },
     {
       id: 'pos-2',
       deputy_id: 'dep-1',
       legislature: 17,
-      external_id: 44668,
-      description: 'Responsável de comunicação no setor privado',
+      external_id: 70002,
+      description: 'Consultor no setor privado (2015-2019)',
       is_former: true,
       sort_order: 1,
-      synced_at: '2026-12-29T07:00:00Z',
+      synced_at: '2026-12-20T07:00:00Z',
     },
   ],
   organs: [
@@ -49,157 +49,216 @@ const SAMPLE_INTERESTS: DeputyInterestsData = {
       deputy_id: 'dep-1',
       legislature: 17,
       organ_type: 'commission',
-      organ_external_id: 8454,
+      organ_external_id: 8101,
       organ_acronym: 'CEC',
       organ_name: 'Comissão de Educação e Ciência',
       membership_type: 'Efetivo',
       roles: ['CGP'],
-      synced_at: '2026-12-29T07:00:00Z',
+      synced_at: '2026-12-20T07:00:00Z',
     },
     {
       id: 'org-2',
       deputy_id: 'dep-1',
       legislature: 17,
       organ_type: 'commission',
-      organ_external_id: 8458,
+      organ_external_id: 8102,
       organ_acronym: 'CCCJD',
       organ_name: 'Comissão de Cultura, Comunicação, Juventude e Desporto',
       membership_type: 'Suplente',
       roles: [],
-      synced_at: '2026-12-29T07:00:00Z',
-    },
-    {
-      id: 'org-3',
-      deputy_id: 'dep-1',
-      legislature: 17,
-      organ_type: 'working_group',
-      organ_external_id: 8471,
-      organ_acronym: 'GT-RECD',
-      organ_name: 'Grupo de Trabalho - Revisão do Estatuto da Carreira Docente',
-      membership_type: 'Efetivo',
-      roles: ['Coordenador'],
-      synced_at: '2026-12-29T07:00:00Z',
-    },
-    {
-      id: 'org-4',
-      deputy_id: 'dep-1',
-      legislature: 17,
-      organ_type: 'subcommission',
-      organ_external_id: 8475,
-      organ_acronym: 'SIND',
-      organ_name: 'Subcomissão para a Igualdade e Não Discriminação',
-      membership_type: 'Efetivo',
-      roles: [],
-      synced_at: '2026-12-29T07:00:00Z',
+      synced_at: '2026-12-20T07:00:00Z',
     },
   ],
-  syncedAt: '2026-12-29T07:00:00Z',
+  profileError: false,
+  positionsError: false,
+  organsError: false,
+  profileSyncedAt: '2026-12-20T07:00:00Z',
+  fileSyncedAt: '2026-12-29T07:00:00Z',
 };
 
-describe('DeputyInterestsSection', () => {
-  it('shows "sem dados" (never zero) with source, date, and disclaimer when deputy has no record', () => {
-    const { container } = render(
+describe('DeputyInterestsSection — four states & accuracy', () => {
+  it('State 1 (loading): renders skeleton only, with no text claim', () => {
+    render(
       <MemoryRouter>
-        <DeputyInterestsSection interests={null} biographyId={1234} />
+        <DeputyInterestsSection isLoading biographyId={90001} />
       </MemoryRouter>
     );
 
-    const section = screen.getByTestId('deputy-interests-section');
-    expect(screen.getByRole('heading', { name: 'Registo de interesses e cargos' })).toBeTruthy();
-    expect(
-      within(screen.getByTestId('deputy-interests-empty')).getByText('sem dados')
-    ).toBeTruthy();
-    expect(screen.getByTestId('deputy-interests-date')).toHaveTextContent(
-      'Data dos dados: sem dados'
-    );
-    expect(section.textContent).toContain(
-      'Mostrado tal como declarado no registo oficial da Assembleia da República; pode estar desatualizado.'
-    );
-    expect(section.textContent).not.toMatch(/conflit/i);
-
-    const officialLink = within(section).getByRole('link', { name: /Fonte: parlamento\.pt/ });
-    expect(officialLink).toHaveAttribute(
-      'href',
-      'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=1234'
-    );
-
-    expectNoScoreLanguage(container.textContent);
-    expectNoGradeLetter(container);
+    const skeleton = screen.getByTestId('deputy-interests-loading');
+    expect(skeleton).toHaveAttribute('aria-busy', 'true');
+    expect(skeleton.textContent).toBe('');
+    expect(screen.queryByTestId('deputy-interests-absent')).toBeNull();
+    expect(screen.queryByTestId('deputy-interests-error')).toBeNull();
+    expect(screen.queryByText(/Nada declarado/)).toBeNull();
+    expect(screen.queryByText(/Sem dados/)).toBeNull();
   });
 
-  it('renders collapsed groups with counts and expands items as published on toggle', () => {
-    const { container } = render(
+  it('State 2 (error): shows "Não foi possível carregar" with retry (never "sem registo"), including per-group errors', () => {
+    const onRetry = vi.fn();
+
+    // Case A: whole-section error (profile query failed)
+    const { rerender } = render(
       <MemoryRouter>
-        <DeputyInterestsSection interests={SAMPLE_INTERESTS} biographyId={8246} />
+        <DeputyInterestsSection
+          interests={{
+            profile: null,
+            positions: [],
+            organs: [],
+            profileError: true,
+            positionsError: false,
+            organsError: false,
+            profileSyncedAt: null,
+            fileSyncedAt: '2026-12-29T07:00:00Z',
+          }}
+          onRetry={onRetry}
+          biographyId={90001}
+        />
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId('deputy-declared-profession')).toHaveTextContent(
-      'Gestora de Comunicação'
-    );
-    expect(screen.getByTestId('deputy-interests-date')).toHaveTextContent(
-      'Data dos dados: 29/12/2026'
+    const errorBox = screen.getByTestId('deputy-interests-error');
+    expect(errorBox).toHaveTextContent('Não foi possível carregar');
+    expect(errorBox.textContent).not.toMatch(/sem registo|sem dados/i);
+    fireEvent.click(within(errorBox).getByRole('button', { name: 'Tentar novamente' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    // Case B: per-group error (positions failed while profile and organs succeeded)
+    rerender(
+      <MemoryRouter>
+        <DeputyInterestsSection
+          interests={{
+            ...SAMPLE_INTERESTS,
+            positions: [],
+            positionsError: true,
+          }}
+          onRetry={onRetry}
+          biographyId={90001}
+        />
+      </MemoryRouter>
     );
 
-    // Groups start collapsed with counts
+    const posError = screen.getByTestId('interests-group-positions-error');
+    expect(posError).toHaveTextContent('Cargos e funções declarados');
+    expect(posError).toHaveTextContent('Não foi possível carregar');
+    fireEvent.click(within(posError).getByRole('button', { name: 'Tentar novamente' }));
+    expect(onRetry).toHaveBeenCalledTimes(2);
+    // Sibling group (commissions) still renders normally
+    expect(screen.getByTestId('interests-group-commissions')).toBeTruthy();
+  });
+
+  it('State 3 (deputy absent from source file): names the published file date when known', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <DeputyInterestsSection
+          interests={{
+            profile: null,
+            positions: [],
+            organs: [],
+            profileError: false,
+            positionsError: false,
+            organsError: false,
+            profileSyncedAt: null,
+            fileSyncedAt: '2026-12-29T07:00:00Z',
+          }}
+          biographyId={90001}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByTestId('deputy-interests-absent')).toHaveTextContent(
+      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento em 29/12/2026.'
+    );
+    expect(screen.queryByTestId('deputy-interests-date')).toBeNull();
+
+    // Without sync_state date (e.g. empty tables)
+    rerender(
+      <MemoryRouter>
+        <DeputyInterestsSection interests={null} biographyId={90001} />
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId('deputy-interests-absent')).toHaveTextContent(
+      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'
+    );
+  });
+
+  it('State 4 (deputy present): distinguishes populated groups (without counts) from empty groups ("Nada declarado neste campo"), uses profile.synced_at, and shows disclaimer once', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DeputyInterestsSection
+          interests={SAMPLE_INTERESTS}
+          biographyId={90001}
+          headerHasProfession={false}
+        />
+      </MemoryRouter>
+    );
+
+    // Accurate heading & link to Parliament's Registo de Interesses
+    expect(
+      screen.getByRole('heading', { name: 'Registo biográfico: profissão, cargos e órgãos' })
+    ).toBeTruthy();
+    const interestsLink = screen.getByRole('link', { name: /Registo de Interesses do Parlamento/ });
+    expect(interestsLink).toHaveAttribute(
+      'href',
+      'https://www.parlamento.pt/RegistoInteresses/Paginas/deputados-e-membrosgoverno.aspx'
+    );
+
+    // Profession shown when header does NOT already show it
+    expect(screen.getByTestId('deputy-declared-profession')).toHaveTextContent('Economista');
+
+    // Data date comes strictly from profile.synced_at (20/12/2026), NOT fileSyncedAt (29/12/2026)
+    expect(screen.getByTestId('deputy-interests-date')).toHaveTextContent(
+      'Data dos dados: 20/12/2026'
+    );
+
+    // Disclaimer appears ONCE
+    const disclaimerMatches = container.textContent?.match(
+      /Mostrado tal como declarado no registo oficial da Assembleia da República; pode estar desatualizado\./g
+    );
+    expect(disclaimerMatches).toHaveLength(1);
+
+    // Populated groups start collapsed with NO numeric counts
     const currentBtn = within(screen.getByTestId('interests-group-current-positions')).getByRole(
       'button'
     );
-    const formerBtn = within(screen.getByTestId('interests-group-former-positions')).getByRole(
-      'button'
-    );
-    const commBtn = within(screen.getByTestId('interests-group-commissions')).getByRole('button');
-    const gtBtn = within(screen.getByTestId('interests-group-working-groups')).getByRole('button');
-    const scomBtn = within(screen.getByTestId('interests-group-subcommissions')).getByRole(
-      'button'
-    );
-
     expect(currentBtn).toHaveAttribute('aria-expanded', 'false');
-    expect(currentBtn).toHaveTextContent('Cargos e funções atuais');
-    expect(currentBtn).toHaveTextContent('1');
-    expect(formerBtn).toHaveTextContent('1');
-    expect(commBtn).toHaveTextContent('2');
-    expect(gtBtn).toHaveTextContent('1');
-    expect(scomBtn).toHaveTextContent('1');
+    expect(currentBtn.textContent?.trim()).toBe('Cargos e funções atuais');
 
-    // Items are hidden while collapsed
-    expect(screen.queryByText(/Membro de direção associativa/)).toBeNull();
-    expect(screen.queryByText('Comissão de Educação e Ciência')).toBeNull();
+    const commBtn = within(screen.getByTestId('interests-group-commissions')).getByRole('button');
+    expect(commBtn.textContent?.trim()).toBe('Comissões parlamentares');
 
-    // Expand current positions
+    // Empty groups for a present deputy show "Nada declarado neste campo"
+    expect(screen.getByTestId('interests-group-working-groups')).toHaveTextContent(
+      'Nada declarado neste campo'
+    );
+    expect(screen.getByTestId('interests-group-subcommissions')).toHaveTextContent(
+      'Nada declarado neste campo'
+    );
+
+    // Expanding shows items as published in stated order
     fireEvent.click(currentBtn);
     expect(currentBtn).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/Deputada Municipal/)).toBeTruthy();
-    expect(screen.getByText('Cargo ou função atual')).toBeTruthy();
+    expect(screen.getByText(/Membro da Assembleia Municipal/)).toBeTruthy();
 
-    // Expand commissions and verify alphabetical order, membership type, and role
     fireEvent.click(commBtn);
-    expect(commBtn).toHaveAttribute('aria-expanded', 'true');
     const commItems = within(screen.getByTestId('interests-group-commissions')).getAllByRole(
       'listitem'
     );
     expect(commItems[0]).toHaveTextContent(
       'Comissão de Cultura, Comunicação, Juventude e Desporto'
     );
-    expect(commItems[0]).toHaveTextContent('Suplente');
     expect(commItems[1]).toHaveTextContent('Comissão de Educação e Ciência');
     expect(commItems[1]).toHaveTextContent('Efetivo · CGP');
 
-    // Collapse back
-    fireEvent.click(currentBtn);
-    expect(currentBtn).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText(/Deputada Municipal/)).toBeNull();
-
-    // Neutrality & hard limits checks
     expect(container.textContent).not.toMatch(/conflit/i);
     expectNoScoreLanguage(container.textContent);
     expectNoGradeLetter(container);
   });
 
-  it('does not duplicate the scraped Biografia section when structured positions exist', () => {
+  it('does not repeat profession when page header already shows it, and does not duplicate scraped Biografia', () => {
     const deputy = createMockDeputyDetail({
-      biography_id: 8246,
-      bio_narrative: 'Deputada Municipal\nResponsável de comunicação',
+      biography_id: 90001,
+      profession: 'Economista',
+      bio_narrative: 'Texto antigo raspado',
     });
 
     render(
@@ -208,7 +267,10 @@ describe('DeputyInterestsSection', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: 'Registo de interesses e cargos' })).toBeTruthy();
+    // Header has profession, so section omits duplicate profession row
+    expect(screen.getByTestId('deputy-background')).toHaveTextContent('Economista');
+    expect(screen.queryByTestId('interests-group-profession')).toBeNull();
+    // Scraped Biografia is hidden when structured positions exist
     expect(screen.queryByRole('heading', { name: 'Biografia' })).toBeNull();
   });
 });

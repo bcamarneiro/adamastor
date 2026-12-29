@@ -18,7 +18,11 @@ export function DeputyPage() {
 
   const { data: deputy, isError, isFetching, refetch } = useDeputyDetail(deputyId || null);
   const { data: extendedInfo } = useDeputyExtendedInfo(deputy?.id || null);
-  const { data: interests } = useDeputyInterests(deputy?.id || null);
+  const {
+    data: interests,
+    isPending: isInterestsPending,
+    refetch: refetchInterests,
+  } = useDeputyInterests(deputy?.id || null);
 
   if (!deputy && isFetching) {
     return (
@@ -102,6 +106,10 @@ export function DeputyPage() {
             deputy={deputy}
             extendedInfo={extendedInfo}
             interests={interests}
+            interestsLoading={isInterestsPending && !interests}
+            onRetryInterests={() => {
+              void refetchInterests();
+            }}
             toolbar={
               <>
                 <BackButton />

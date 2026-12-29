@@ -8,35 +8,18 @@ import {
   supabase,
 } from '../../lib/supabase';
 
-const EMPTY_INTERESTS: DeputyInterestsData = {
-  profile: null,
-  positions: [],
-  organs: [],
-  syncedAt: null,
-};
-
-function latestTimestamp(values: Array<string | null | undefined>): string | null {
-  let latest: string | null = null;
-  let latestMs = Number.NEGATIVE_INFINITY;
-
-  for (const value of values) {
-    if (!value) continue;
-    const ms = Date.parse(value);
-    if (Number.isFinite(ms) && ms > latestMs) {
-      latestMs = ms;
-      latest = value;
-    }
-  }
-
-  return latest;
+function isMissingTableError(error: { code?: string | null; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === 'PGRST205' || error.code === '42P01';
 }
 
 /**
  * Fetches declared professional activity, positions/functions, and parliamentary organs
  * for a single deputy in the current legislature.
  *
- * Gracefully returns empty data if the tables are empty or not yet migrated,
- * so the UI shows "sem dados" without crashing or throwing.
+ * Preserves per-query error flags so a failed group query is never silently dropped
+ * or misreported as "nada declarado" / "sem registo". If all three new tables are
+ * absent from the schema (unmigrated database), returns clean absent state.
  */
 export async function fetchDeputyInterests(deputyId: string): Promise<DeputyInterestsData> {
   try {
@@ -73,35 +56,65 @@ export async function fetchDeputyInterests(deputyId: string): Promise<DeputyInte
         .maybeSingle(),
     ]);
 
-    const profile = profileResult.error
-      ? null
-      : ((profileResult.data as DeputyDeclaredProfile | null) ?? null);
-    const positions = positionsResult.error
-      ? []
-      : ((positionsResult.data as DeputyDeclaredPosition[] | null) ?? []);
-    const organs = organsResult.error
-      ? []
-      : ((organsResult.data as DeputyParliamentaryOrgan[] | null) ?? []);
-    const datasetSyncedAt = syncStateResult.error
+    const fileSyncedAt = syncStateResult.error
       ? null
       : ((syncStateResult.data as { last_synced_at: string | null } | null)?.last_synced_at ??
         null);
 
-    const syncedAt = latestTimestamp([
-      profile?.synced_at,
-      ...positions.map((p) => p.synced_at),
-      ...organs.map((o) => o.synced_at),
-      datasetSyncedAt,
-    ]);
+    // Unmigrated database: all three new tables do not exist yet.
+    const allTablesMissing =
+      isMissingTableError(profileResult.error) &&
+      isMissingTableError(positionsResult.error) &&
+      isMissingTableError(organsResult.error);
+
+    if (allTablesMissing) {
+      return {
+        profile: null,
+        positions: [],
+        organs: [],
+        profileError: false,
+        positionsError: false,
+        organsError: false,
+        profileSyncedAt: null,
+        fileSyncedAt: null,
+      };
+    }
+
+    const profileError = Boolean(profileResult.error);
+    const positionsError = Boolean(positionsResult.error);
+    const organsError = Boolean(organsResult.error);
+
+    const profile = profileError
+      ? null
+      : ((profileResult.data as DeputyDeclaredProfile | null) ?? null);
+    const positions = positionsError
+      ? []
+      : ((positionsResult.data as DeputyDeclaredPosition[] | null) ?? []);
+    const organs = organsError
+      ? []
+      : ((organsResult.data as DeputyParliamentaryOrgan[] | null) ?? []);
 
     return {
       profile,
       positions,
       organs,
-      syncedAt,
+      profileError,
+      positionsError,
+      organsError,
+      profileSyncedAt: profile?.synced_at ?? null,
+      fileSyncedAt,
     };
   } catch {
-    return EMPTY_INTERESTS;
+    return {
+      profile: null,
+      positions: [],
+      organs: [],
+      profileError: true,
+      positionsError: true,
+      organsError: true,
+      profileSyncedAt: null,
+      fileSyncedAt: null,
+    };
   }
 }
 

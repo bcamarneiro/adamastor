@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_ROMAN } from 'shared';
@@ -11,13 +11,19 @@ import { DataSourceBadge } from '../DataSource';
 import { Section } from '../layout/Section';
 
 const OPEN_DATA_URL = 'https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx';
+const INTERESTS_OFFICIAL_URL =
+  'https://www.parlamento.pt/RegistoInteresses/Paginas/deputados-e-membrosgoverno.aspx';
 
 const DISCLAIMER =
   'Mostrado tal como declarado no registo oficial da Assembleia da República; pode estar desatualizado.';
 
 interface DeputyInterestsSectionProps {
   interests?: DeputyInterestsData | null;
+  isLoading?: boolean;
+  onRetry?: () => void;
   biographyId?: number | null;
+  /** True when the page header already displays the deputy's profession. */
+  headerHasProfession?: boolean;
 }
 
 function formatFullDate(dateStr: string | null | undefined): string | null {
@@ -35,15 +41,52 @@ function sortByName(organs: DeputyParliamentaryOrgan[]): DeputyParliamentaryOrga
   return [...organs].sort((a, b) => a.organ_name.localeCompare(b.organ_name, 'pt'));
 }
 
+function GroupError({
+  testId,
+  title,
+  onRetry,
+}: {
+  testId: string;
+  title: string;
+  onRetry?: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      data-testid={testId}
+      className="border-neutral-5 border-t py-3 first:border-t-0"
+    >
+      <h3 className="text-base">{title}</h3>
+      <p className="mt-1 text-neutral-10 text-sm">Não foi possível carregar.</p>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="btn-outline mt-2 text-sm">
+          Tentar novamente
+        </button>
+      )}
+    </div>
+  );
+}
+
+function EmptyGroupRow({ id, title }: { id: string; title: string }) {
+  return (
+    <div
+      className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0"
+      data-testid={`interests-group-${id}`}
+    >
+      <h3 className="text-base">{title}</h3>
+      <p className="text-neutral-10 text-sm">Nada declarado neste campo</p>
+    </div>
+  );
+}
+
 interface CollapsibleGroupProps {
   id: string;
   title: string;
-  count: number;
   orderNote: string;
   children: ReactNode;
 }
 
-function CollapsibleGroup({ id, title, count, orderNote, children }: CollapsibleGroupProps) {
+function CollapsibleGroup({ id, title, orderNote, children }: CollapsibleGroupProps) {
   const [isOpen, setIsOpen] = useState(false);
   const panelId = `interests-group-${id}`;
   const Chevron = isOpen ? ChevronDown : ChevronRight;
@@ -63,8 +106,6 @@ function CollapsibleGroup({ id, title, count, orderNote, children }: Collapsible
         >
           <Chevron className="size-4 shrink-0 self-center" aria-hidden="true" />
           <span className="min-w-0 break-words font-semibold">{title}</span>
-          <span className="leader" aria-hidden="true" />
-          <span className="type-narrow shrink-0 font-bold text-lg">{count}</span>
         </button>
       </h3>
 
@@ -119,10 +160,41 @@ function OrgansList({ organs }: { organs: DeputyParliamentaryOrgan[] }) {
   );
 }
 
-export function DeputyInterestsSection({ interests, biographyId }: DeputyInterestsSectionProps) {
+/** Skeleton rows only; makes no text claim while data is in flight. */
+function InterestsSkeleton() {
+  return (
+    <output
+      aria-busy="true"
+      aria-label="A carregar registo biográfico"
+      data-testid="deputy-interests-loading"
+      className="flex flex-col"
+    >
+      {[55, 42, 60, 48].map((width) => (
+        <div
+          key={width}
+          aria-hidden="true"
+          className="flex min-h-11 animate-pulse items-center border-neutral-5 border-t first:border-t-0"
+        >
+          <span className="h-3.5 bg-neutral-4" style={{ width: `${width}%` }} />
+        </div>
+      ))}
+    </output>
+  );
+}
+
+export function DeputyInterestsSection({
+  interests,
+  isLoading = false,
+  onRetry,
+  biographyId,
+  headerHasProfession = false,
+}: DeputyInterestsSectionProps) {
   const profile = interests?.profile ?? null;
   const positions = interests?.positions ?? [];
   const organs = interests?.organs ?? [];
+  const profileError = interests?.profileError ?? false;
+  const positionsError = interests?.positionsError ?? false;
+  const organsError = interests?.organsError ?? false;
 
   const currentPositions = positions.filter((p) => !p.is_former);
   const formerPositions = positions.filter((p) => p.is_former);
@@ -131,7 +203,6 @@ export function DeputyInterestsSection({ interests, biographyId }: DeputyInteres
   const subcommissions = sortByName(organs.filter((o) => o.organ_type === 'subcommission'));
 
   const profession = profile?.profession?.trim() || null;
-  const hasAnyData = Boolean(profession || positions.length > 0 || organs.length > 0);
 
   const officialBid = profile?.cadastro_id ?? biographyId ?? null;
   const sourceUrl =
@@ -143,99 +214,172 @@ export function DeputyInterestsSection({ interests, biographyId }: DeputyInteres
     ? `Fonte: parlamento.pt, registo biográfico oficial (${CURRENT_LEGISLATURE_ROMAN} Legislatura)`
     : `Fonte: parlamento.pt, dados abertos do Registo Biográfico (${CURRENT_LEGISLATURE_ROMAN} Legislatura)`;
 
-  const formattedDate = formatFullDate(interests?.syncedAt);
+  const formattedProfileDate = formatFullDate(interests?.profileSyncedAt);
+  const formattedFileDate = formatFullDate(interests?.fileSyncedAt);
+
+  // If the profile query failed, or if profile is missing while a sibling query failed,
+  // treat the whole section as an error so we never claim the deputy is absent.
+  const sectionFailed = profileError || (!profile && (positionsError || organsError));
 
   return (
     <Section
-      id="registo-de-interesses"
-      title="Registo de interesses e cargos"
-      note={`${CURRENT_LEGISLATURE_ROMAN} Legislatura. ${DISCLAIMER}`}
+      id="registo-biografico"
+      title="Registo biográfico: profissão, cargos e órgãos"
+      note={
+        <>
+          {CURRENT_LEGISLATURE_ROMAN} Legislatura. A declaração do registo de interesses não está
+          incluída nestes dados abertos; podes consultá-la no{' '}
+          <a
+            href={INTERESTS_OFFICIAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link"
+          >
+            Registo de Interesses do Parlamento
+            <ExternalLink className="ml-1 inline size-3.5 align-[-0.1em]" aria-hidden="true" />
+            <span className="sr-only"> (abre noutro separador)</span>
+          </a>
+          .
+        </>
+      }
     >
       <div data-testid="deputy-interests-section" className="flex flex-col gap-4">
-        {!hasAnyData ? (
-          <div data-testid="deputy-interests-empty" className="py-1">
-            <p className="type-narrow font-bold text-2xl leading-none">sem dados</p>
-            <p className="mt-2 max-w-[68ch] text-neutral-10 text-sm">
-              Ainda não há registo publicado nos dados abertos do Registo Biográfico para este
-              deputado.
+        {isLoading ? (
+          <InterestsSkeleton />
+        ) : sectionFailed ? (
+          <div role="alert" data-testid="deputy-interests-error" className="py-2">
+            <p className="font-semibold">Não foi possível carregar</p>
+            <p className="mt-1 max-w-[68ch] text-neutral-10 text-sm">
+              Ocorreu um erro ao obter os dados do registo biográfico.
+            </p>
+            {onRetry && (
+              <button type="button" onClick={onRetry} className="btn-outline mt-3">
+                Tentar novamente
+              </button>
+            )}
+          </div>
+        ) : !profile ? (
+          <div data-testid="deputy-interests-absent" className="py-1">
+            <p className="max-w-[68ch]">
+              {formattedFileDate
+                ? `Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento em ${formattedFileDate}.`
+                : 'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'}
             </p>
           </div>
         ) : (
           <div className="flex flex-col">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-neutral-5 border-b pb-3">
-              <span className="font-semibold text-sm">Atividade profissional declarada</span>
-              <span
-                data-testid="deputy-declared-profession"
-                className="min-w-0 break-words text-sm"
+            {!headerHasProfession && (
+              <div
+                data-testid="interests-group-profession"
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-neutral-5 border-b pb-3"
               >
-                {profession ?? 'sem dados'}
-              </span>
-            </div>
-
-            {currentPositions.length > 0 && (
-              <CollapsibleGroup
-                id="current-positions"
-                title="Cargos e funções atuais"
-                count={currentPositions.length}
-                orderNote="Ordem publicada pelo Parlamento."
-              >
-                <PositionsList positions={currentPositions} />
-              </CollapsibleGroup>
+                <h3 className="text-base">Atividade profissional</h3>
+                <p
+                  data-testid="deputy-declared-profession"
+                  className={
+                    profession
+                      ? 'min-w-0 break-words text-sm'
+                      : 'min-w-0 break-words text-neutral-10 text-sm'
+                  }
+                >
+                  {profession ?? 'Nada declarado neste campo'}
+                </p>
+              </div>
             )}
 
-            {formerPositions.length > 0 && (
-              <CollapsibleGroup
-                id="former-positions"
-                title="Cargos e funções anteriores"
-                count={formerPositions.length}
-                orderNote="Ordem publicada pelo Parlamento."
-              >
-                <PositionsList positions={formerPositions} />
-              </CollapsibleGroup>
+            {positionsError ? (
+              <GroupError
+                testId="interests-group-positions-error"
+                title="Cargos e funções declarados"
+                onRetry={onRetry}
+              />
+            ) : (
+              <>
+                {currentPositions.length > 0 ? (
+                  <CollapsibleGroup
+                    id="current-positions"
+                    title="Cargos e funções atuais"
+                    orderNote="Ordem publicada pelo Parlamento."
+                  >
+                    <PositionsList positions={currentPositions} />
+                  </CollapsibleGroup>
+                ) : (
+                  <EmptyGroupRow id="current-positions" title="Cargos e funções atuais" />
+                )}
+
+                {formerPositions.length > 0 ? (
+                  <CollapsibleGroup
+                    id="former-positions"
+                    title="Cargos e funções anteriores"
+                    orderNote="Ordem publicada pelo Parlamento."
+                  >
+                    <PositionsList positions={formerPositions} />
+                  </CollapsibleGroup>
+                ) : (
+                  <EmptyGroupRow id="former-positions" title="Cargos e funções anteriores" />
+                )}
+              </>
             )}
 
-            {commissions.length > 0 && (
-              <CollapsibleGroup
-                id="commissions"
-                title="Comissões parlamentares"
-                count={commissions.length}
-                orderNote={`Ordem alfabética. ${CURRENT_LEGISLATURE_ROMAN} Legislatura.`}
-              >
-                <OrgansList organs={commissions} />
-              </CollapsibleGroup>
-            )}
+            {organsError ? (
+              <GroupError
+                testId="interests-group-organs-error"
+                title="Órgãos e comissões parlamentares"
+                onRetry={onRetry}
+              />
+            ) : (
+              <>
+                {commissions.length > 0 ? (
+                  <CollapsibleGroup
+                    id="commissions"
+                    title="Comissões parlamentares"
+                    orderNote={`Ordem alfabética. ${CURRENT_LEGISLATURE_ROMAN} Legislatura.`}
+                  >
+                    <OrgansList organs={commissions} />
+                  </CollapsibleGroup>
+                ) : (
+                  <EmptyGroupRow id="commissions" title="Comissões parlamentares" />
+                )}
 
-            {workingGroups.length > 0 && (
-              <CollapsibleGroup
-                id="working-groups"
-                title="Grupos de trabalho"
-                count={workingGroups.length}
-                orderNote={`Ordem alfabética. ${CURRENT_LEGISLATURE_ROMAN} Legislatura.`}
-              >
-                <OrgansList organs={workingGroups} />
-              </CollapsibleGroup>
-            )}
+                {workingGroups.length > 0 ? (
+                  <CollapsibleGroup
+                    id="working-groups"
+                    title="Grupos de trabalho"
+                    orderNote={`Ordem alfabética. ${CURRENT_LEGISLATURE_ROMAN} Legislatura.`}
+                  >
+                    <OrgansList organs={workingGroups} />
+                  </CollapsibleGroup>
+                ) : (
+                  <EmptyGroupRow id="working-groups" title="Grupos de trabalho" />
+                )}
 
-            {subcommissions.length > 0 && (
-              <CollapsibleGroup
-                id="subcommissions"
-                title="Subcomissões"
-                count={subcommissions.length}
-                orderNote={`Ordem alfabética. ${CURRENT_LEGISLATURE_ROMAN} Legislatura.`}
-              >
-                <OrgansList organs={subcommissions} />
-              </CollapsibleGroup>
+                {subcommissions.length > 0 ? (
+                  <CollapsibleGroup
+                    id="subcommissions"
+                    title="Subcomissões"
+                    orderNote={`Ordem alfabética. ${CURRENT_LEGISLATURE_ROMAN} Legislatura.`}
+                  >
+                    <OrgansList organs={subcommissions} />
+                  </CollapsibleGroup>
+                ) : (
+                  <EmptyGroupRow id="subcommissions" title="Subcomissões" />
+                )}
+              </>
             )}
           </div>
         )}
 
         <div className="flex flex-col gap-1 border-neutral-5 border-t pt-3 text-neutral-10 text-sm">
           <DataSourceBadge label={sourceLabel} sourceUrl={sourceUrl} />
-          <p data-testid="deputy-interests-date">Data dos dados: {formattedDate ?? 'sem dados'}</p>
+          {!isLoading && profile && (
+            <p data-testid="deputy-interests-date">
+              Data dos dados: {formattedProfileDate ?? 'sem dados'}
+            </p>
+          )}
           <p>
             {DISCLAIMER}{' '}
             <Link to="/metodologia" className="link">
-              O que incluímos e o que deixamos de fora
+              Ver metodologia
             </Link>
             .
           </p>

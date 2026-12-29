@@ -24,7 +24,7 @@ vi.mock('@/services/reportCard/useDeputyExtendedInfo', () => ({
   useDeputyExtendedInfo: () => ({ data: null }),
 }));
 vi.mock('@/services/reportCard/useDeputyInterests', () => ({
-  useDeputyInterests: () => ({ data: null }),
+  useDeputyInterests: () => ({ data: null, isPending: false, refetch: vi.fn() }),
 }));
 vi.mock('@/services/reportCard/useDeputyDetail', () => ({
   useDeputyDetail: () => ({

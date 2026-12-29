@@ -56,16 +56,16 @@ describe('fetchDeputyInterests', () => {
     recordedQueries.length = 0;
   });
 
-  it('queries exact migration columns including sync_state.dataset and merges latest syncedAt', async () => {
+  it('uses profile.synced_at (not sync_state) for profileSyncedAt and records fileSyncedAt separately', async () => {
     tableResponses.set('deputy_declared_profiles', {
       data: {
         id: 'p1',
         deputy_id: 'dep-1',
-        cadastro_id: 8246,
+        cadastro_id: 90001,
         legislature: 17,
         profession: 'Economista',
-        source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=8246',
-        synced_at: '2026-12-28T07:00:00Z',
+        source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=90001',
+        synced_at: '2026-12-20T07:00:00Z',
       },
       error: null,
     });
@@ -79,7 +79,7 @@ describe('fetchDeputyInterests', () => {
           description: 'Membro da Assembleia Municipal',
           is_former: false,
           sort_order: 1,
-          synced_at: '2026-12-29T07:00:00Z',
+          synced_at: '2026-12-25T07:00:00Z',
         },
       ],
       error: null,
@@ -91,18 +91,18 @@ describe('fetchDeputyInterests', () => {
           deputy_id: 'dep-1',
           legislature: 17,
           organ_type: 'commission',
-          organ_external_id: 8454,
+          organ_external_id: 8101,
           organ_acronym: 'CEC',
           organ_name: 'Comissão de Educação e Ciência',
           membership_type: 'Efetivo',
           roles: ['Vice-Presidente'],
-          synced_at: '2026-12-28T07:00:00Z',
+          synced_at: '2026-12-25T07:00:00Z',
         },
       ],
       error: null,
     });
     tableResponses.set('sync_state', {
-      data: { last_synced_at: '2026-12-27T07:00:00Z' },
+      data: { last_synced_at: '2026-12-29T07:00:00Z' },
       error: null,
     });
 
@@ -111,13 +111,49 @@ describe('fetchDeputyInterests', () => {
     expect(result.profile?.profession).toBe('Economista');
     expect(result.positions).toHaveLength(1);
     expect(result.organs).toHaveLength(1);
-    expect(result.syncedAt).toBe('2026-12-29T07:00:00Z');
+    expect(result.profileError).toBe(false);
+    expect(result.positionsError).toBe(false);
+    expect(result.organsError).toBe(false);
+    // Date for a present deputy must come strictly from profile.synced_at, NOT sync_state
+    expect(result.profileSyncedAt).toBe('2026-12-20T07:00:00Z');
+    expect(result.fileSyncedAt).toBe('2026-12-29T07:00:00Z');
 
     const syncQuery = recordedQueries.find((q) => q.table === 'sync_state');
     expect(syncQuery?.filters).toContainEqual(['dataset', 'registo_biografico']);
   });
 
-  it('gracefully returns empty data when new tables are missing (404 / PGRST205)', async () => {
+  it('preserves per-query error flags when one group query fails so it is never silently dropped', async () => {
+    tableResponses.set('deputy_declared_profiles', {
+      data: {
+        id: 'p1',
+        deputy_id: 'dep-1',
+        cadastro_id: 90001,
+        legislature: 17,
+        profession: 'Economista',
+        source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=90001',
+        synced_at: '2026-12-28T07:00:00Z',
+      },
+      error: null,
+    });
+    tableResponses.set('deputy_declared_positions', {
+      data: null,
+      error: { code: '500', message: 'internal server error' },
+    });
+    tableResponses.set('deputy_parliamentary_organs', {
+      data: [],
+      error: null,
+    });
+    tableResponses.set('sync_state', { data: null, error: null });
+
+    const result = await fetchDeputyInterests('dep-1');
+
+    expect(result.profile).not.toBeNull();
+    expect(result.profileError).toBe(false);
+    expect(result.positionsError).toBe(true);
+    expect(result.organsError).toBe(false);
+  });
+
+  it('returns absent state cleanly when all three new tables are missing (unmigrated schema)', async () => {
     const missingErr = { code: 'PGRST205', message: 'Could not find table in schema cache' };
     tableResponses.set('deputy_declared_profiles', { data: null, error: missingErr });
     tableResponses.set('deputy_declared_positions', { data: null, error: missingErr });
@@ -130,23 +166,34 @@ describe('fetchDeputyInterests', () => {
       profile: null,
       positions: [],
       organs: [],
-      syncedAt: null,
+      profileError: false,
+      positionsError: false,
+      organsError: false,
+      profileSyncedAt: null,
+      fileSyncedAt: null,
     });
   });
 
-  it('returns empty data when tables exist but have no rows for the deputy', async () => {
+  it('returns absent state when tables exist but have no rows for the deputy', async () => {
     tableResponses.set('deputy_declared_profiles', { data: null, error: null });
     tableResponses.set('deputy_declared_positions', { data: [], error: null });
     tableResponses.set('deputy_parliamentary_organs', { data: [], error: null });
-    tableResponses.set('sync_state', { data: null, error: null });
+    tableResponses.set('sync_state', {
+      data: { last_synced_at: '2026-12-29T07:00:00Z' },
+      error: null,
+    });
 
-    const result = await fetchDeputyInterests('dep-empty');
+    const result = await fetchDeputyInterests('dep-absent');
 
     expect(result).toEqual({
       profile: null,
       positions: [],
       organs: [],
-      syncedAt: null,
+      profileError: false,
+      positionsError: false,
+      organsError: false,
+      profileSyncedAt: null,
+      fileSyncedAt: '2026-12-29T07:00:00Z',
     });
   });
 });
