@@ -54,15 +54,6 @@ export function formatList(parties: string[] | null | undefined): string {
   return parties && parties.length > 0 ? parties.join(', ') : '—';
 }
 
-/** Escapes characters that would break PostgREST ilike patterns. */
-export function ilikePattern(term: string): string {
-  const clean = term
-    .replace(/[%_\\,()*]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return `%${clean}%`;
-}
-
 export function partyFilterExpr(party: string): string {
   const p = `{"${party.replace(/"/g, '')}"}`;
   return `parties_favor.cs.${p},parties_against.cs.${p},parties_abstain.cs.${p}`;

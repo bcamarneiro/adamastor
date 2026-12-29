@@ -1,77 +1,53 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { skipWithoutData } from './helpers/data';
 
-test.describe('Global Search', () => {
-  test.describe('Issue #44: Click on search results should navigate', () => {
-    test('clicking a search result navigates to deputy page', async ({ page }) => {
-      await page.goto('/');
+const deputies = (page: Page) =>
+  page.getByRole('group', { name: 'Deputados', exact: true }).getByRole('option');
 
-      // On desktop, click the search toggle button first to show the search input
-      const searchToggle = page.getByTestId('search-toggle');
-      await searchToggle.click();
+async function search(page: Page, text: string) {
+  await page.goto('/');
+  await page.getByTestId('search-toggle').click();
+  const input = page.getByTestId('global-search-input').first();
+  await expect(input).toBeFocused();
+  await input.fill(text);
+  return input;
+}
 
-      // Find and focus the search input (use .first() since both desktop and mobile inputs exist)
-      const searchInput = page.getByTestId('global-search-input').first();
-      await expect(searchInput).toBeVisible({ timeout: 5000 });
-      await searchInput.click();
+// Issue #44: search results should navigate
+test.describe('Global search', () => {
+  test('clicking a deputy opens their page', async ({ page }) => {
+    await search(page, 'silva');
+    await skipWithoutData(deputies(page).first());
 
-      // Type a search query (need at least 2 chars to trigger search)
-      // Use a common letter combination to find any deputy
-      await searchInput.fill('de');
+    await deputies(page).first().click();
+    await expect(page).toHaveURL(/\/deputado\//);
+  });
 
-      // Wait for results to appear - need to wait for debounce (300ms) + API call
-      const firstResult = page.locator('[cmdk-item]').first();
+  test('works from the keyboard alone', async ({ page }) => {
+    const input = await search(page, 'silva');
+    await skipWithoutData(deputies(page).first());
 
-      // Check if results appear - skip test gracefully if no data in CI environment
-      try {
-        await expect(firstResult).toBeVisible({ timeout: 10000 });
-      } catch {
-        test.skip(
-          true,
-          'No search results available - skipping in CI environment without seed data'
-        );
-        return;
-      }
+    const id = await deputies(page).first().getAttribute('id');
+    for (let i = 0; i < 20 && (await input.getAttribute('aria-activedescendant')) !== id; i++) {
+      await input.press('ArrowDown');
+    }
+    await expect(deputies(page).first()).toHaveAttribute('aria-selected', 'true');
+    await input.press('Enter');
+    await expect(page).toHaveURL(/\/deputado\//);
+  });
 
-      // Click the result
-      await firstResult.click();
+  test('finds names typed without accents', async ({ page }) => {
+    await search(page, 'jose');
+    await skipWithoutData(deputies(page).first());
+    await expect(deputies(page).filter({ hasText: 'José' }).first()).toBeVisible();
+  });
 
-      // Should navigate to deputy page
-      await expect(page).toHaveURL(/\/deputado\//, { timeout: 5000 });
-    });
-
-    test('keyboard navigation works (Enter key)', async ({ page }) => {
-      await page.goto('/');
-
-      // On desktop, click the search toggle button first to show the search input
-      const searchToggle = page.getByTestId('search-toggle');
-      await searchToggle.click();
-
-      const searchInput = page.getByTestId('global-search-input').first();
-      await expect(searchInput).toBeVisible({ timeout: 5000 });
-      await searchInput.click();
-      // Use a common letter combination to find any deputy
-      await searchInput.fill('de');
-
-      // Wait for results - need to wait for debounce (300ms) + API call
-      const firstResult = page.locator('[cmdk-item]').first();
-
-      // Check if results appear - skip test gracefully if no data in CI environment
-      try {
-        await expect(firstResult).toBeVisible({ timeout: 10000 });
-      } catch {
-        test.skip(
-          true,
-          'No search results available - skipping in CI environment without seed data'
-        );
-        return;
-      }
-
-      // Use keyboard to select first result
-      await searchInput.press('ArrowDown');
-      await searchInput.press('Enter');
-
-      // Should navigate to deputy page
-      await expect(page).toHaveURL(/\/deputado\//, { timeout: 5000 });
-    });
+  test('Escape clears the field, then closes it and gives the focus back', async ({ page }) => {
+    const input = await search(page, 'x');
+    await page.keyboard.press('Escape');
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('search-toggle')).toBeFocused();
   });
 });

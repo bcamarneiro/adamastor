@@ -24,15 +24,15 @@ test.describe('Parties Page', () => {
     await expect(firstCard).toBeVisible();
   });
 
-  // Issue #45: "Comparar Partidos" button illegible
+  // Issue #45: "Comparar partidos" button illegible
   // @see https://github.com/bcamarneiro/debaixo-dolho/issues/45
   test('compare parties button should be visible', async ({ page }) => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
 
     const compareButton = page
-      .getByRole('button', { name: /comparar/i })
-      .or(page.locator('button').filter({ hasText: /comparar/i }))
+      .getByRole('main')
+      .getByRole('link', { name: /comparar/i })
       .first();
 
     if ((await compareButton.count()) === 0) {
@@ -53,7 +53,7 @@ test.describe('Parties Page', () => {
     await page.waitForLoadState('networkidle');
 
     // Wait for party cards to load - look for links that match party URL pattern
-    // Exclude the "Comparar Partidos" button
+    // Exclude the "Comparar partidos" button
     const partyCardLinks = page.locator('a[data-testid="party-card"]');
 
     // Wait for at least one party card to appear

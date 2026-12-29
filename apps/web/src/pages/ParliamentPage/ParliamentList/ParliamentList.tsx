@@ -1,36 +1,39 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { PastLegislatureNote } from '@/components/PastLegislatureNote';
+import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { readableName } from '@/lib/names';
+import { matchesQuery } from '@/lib/text';
 import { PARTY_COLORS } from '@/services/parliament/constants';
 import { useParliament } from '@/services/parliament/useParliament';
 import { useDeputyIdMap } from '@/services/reportCard/useDeputyIdMap';
 
+const labelClass = 'mb-1 block font-semibold text-sm';
+
 const ParliamentList = () => {
-  const { parliament, metadata, isLoading, isError } = useParliament();
+  const { parliament, metadata, isLoading, isError, refetch } = useParliament();
   const { data: deputyIdMap } = useDeputyIdMap();
-  const [filterText, setFilterText] = useState('');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('');
-  const [selectedParty, setSelectedParty] = useState<string>('');
+  const { get, set } = useUrlFilters();
+  const { input, setInput, value: query } = useUrlText('q');
+  const selectedDistrict = get('circulo');
+  const selectedParty = get('partido');
 
   // Memoize filtered MPs
   const filteredMPs = useMemo(() => {
     if (!parliament?.Deputados) return [];
     return parliament.Deputados.filter((mp) => {
-      const matchesSearch =
-        mp.DepNomeCompleto.toLowerCase().includes(filterText.toLowerCase()) ||
-        mp.DepNomeParlamentar.toLowerCase().includes(filterText.toLowerCase());
+      const matchesSearch = matchesQuery(`${mp.DepNomeCompleto} ${mp.DepNomeParlamentar}`, query);
       const matchesDistrict = selectedDistrict ? mp.DepCPDes === selectedDistrict : true;
       const matchesParty = selectedParty
         ? mp.DepGP[mp.DepGP.length - 1]?.gpSigla === selectedParty
         : true;
       return matchesSearch && matchesDistrict && matchesParty;
     });
-  }, [parliament?.Deputados, filterText, selectedDistrict, selectedParty]);
+  }, [parliament?.Deputados, query, selectedDistrict, selectedParty]);
 
   // Get unique parties for filter
   const parties = useMemo(() => {
@@ -52,13 +55,12 @@ const ParliamentList = () => {
   }, [parliament?.CirculosEleitorais]);
 
   // Check if any filters are active
-  const hasActiveFilters = filterText || selectedDistrict || selectedParty;
+  const hasActiveFilters = Boolean(query || selectedDistrict || selectedParty);
 
   // Clear all filters
   const clearFilters = () => {
-    setFilterText('');
-    setSelectedDistrict('');
-    setSelectedParty('');
+    setInput('');
+    set({ q: null, circulo: null, partido: null });
   };
 
   const cover = (
@@ -75,14 +77,15 @@ const ParliamentList = () => {
         <ErrorState
           title="Erro ao carregar dados"
           message="A lista vem do Parlamento e não chegou. Tenta outra vez dentro de uns minutos."
+          onRetry={() => refetch()}
         />
       </Page>
     );
   }
 
   const facts = [
-    { label: 'Deputados', value: metadata?.total ?? 0 },
-    { label: 'Círculos Eleitorais', value: districts.length },
+    { label: 'Deputados, contando quem substituiu e foi substituído', value: metadata?.total ?? 0 },
+    { label: 'Círculos eleitorais', value: districts.length },
     { label: 'Partidos', value: parties.length },
   ];
 
@@ -91,7 +94,7 @@ const ParliamentList = () => {
       <PastLegislatureNote legislature={parliament?.legislature}>
         Os deputados em funções estão na{' '}
         <Link to="/lista" className="link">
-          Lista
+          página dos deputados
         </Link>
         .
       </PastLegislatureNote>
@@ -107,70 +110,76 @@ const ParliamentList = () => {
       )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <input
-          type="search"
-          placeholder="Pesquisar deputados..."
-          value={filterText}
-          onChange={(e) => setFilterText(e.target.value)}
-          className="field"
-          aria-label="Pesquisar deputados"
-        />
-        <select
-          value={selectedDistrict}
-          onChange={(e) => setSelectedDistrict(e.target.value)}
-          className="field"
-          aria-label="Filtrar por círculo"
-        >
-          <option value="">Todos os círculos</option>
-          {districts.map((district) => (
-            <option key={district.cpId} value={district.cpDes}>
-              {readableName(district.cpDes)}
-            </option>
-          ))}
-        </select>
-        <select
-          value={selectedParty}
-          onChange={(e) => setSelectedParty(e.target.value)}
-          className="field"
-          aria-label="Filtrar por partido"
-        >
-          <option value="">Todos os partidos</option>
-          {parties.map((party) => (
-            <option key={party} value={party}>
-              {party}
-            </option>
-          ))}
-        </select>
+        <div>
+          <label htmlFor="parliament-name" className={labelClass}>
+            Nome
+          </label>
+          <input
+            id="parliament-name"
+            type="search"
+            autoComplete="off"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="parliament-district" className={labelClass}>
+            Círculo
+          </label>
+          <select
+            id="parliament-district"
+            value={selectedDistrict}
+            onChange={(e) => set({ circulo: e.target.value })}
+            className="field"
+          >
+            <option value="">Todos os círculos</option>
+            {districts.map((district) => (
+              <option key={district.cpId} value={district.cpDes}>
+                {readableName(district.cpDes)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="parliament-party" className={labelClass}>
+            Partido
+          </label>
+          <select
+            id="parliament-party"
+            value={selectedParty}
+            onChange={(e) => set({ partido: e.target.value })}
+            className="field"
+          >
+            <option value="">Todos os partidos</option>
+            {parties.map((party) => (
+              <option key={party} value={party}>
+                {party}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="mb-3 flex min-h-8 flex-wrap items-baseline gap-x-4 gap-y-1">
+        <p role="status">
+          {isLoading
+            ? 'A carregar deputados'
+            : `${filteredMPs.length} ${filteredMPs.length === 1 ? 'deputado' : 'deputados'}`}
+        </p>
+        {hasActiveFilters && (
+          <button type="button" onClick={clearFilters} className="link min-h-8">
+            Limpar filtros
+          </button>
+        )}
       </div>
 
       {isLoading && <LoadingState count={16} />}
-
-      {!isLoading && (
-        <div className="mb-3 flex min-h-8 flex-wrap items-baseline gap-x-4 gap-y-1">
-          <p>
-            {hasActiveFilters
-              ? `${filteredMPs.length} ${filteredMPs.length === 1 ? 'deputado encontrado' : 'deputados encontrados'}`
-              : `A mostrar ${filteredMPs.length} deputados`}
-          </p>
-          {hasActiveFilters && (
-            <button type="button" onClick={clearFilters} className="link min-h-8">
-              Limpar todos
-            </button>
-          )}
-        </div>
-      )}
 
       {!isLoading && filteredMPs.length === 0 && (
         <EmptyState
           title="Sem deputados"
           description="Nenhum deputado corresponde a estes filtros."
-          action={
-            hasActiveFilters && (
-              <button type="button" className="btn" onClick={clearFilters}>
-                Limpar filtros
-              </button>
-            )
-          }
         />
       )}
 
@@ -191,7 +200,7 @@ const ParliamentList = () => {
                     {readableName(mp.DepNomeCompleto)}
                   </span>
                 </span>
-                <span className="flex shrink-0 flex-wrap justify-end gap-x-2 text-sm">
+                <span className="flex max-w-1/2 shrink-0 flex-wrap justify-end gap-x-2 text-right text-sm">
                   {status && status !== 'Efetivo' && <span className="italic">{status}</span>}
                   <PartyMark acronym={party} color={PARTY_COLORS[party]} />
                   <span>{readableName(mp.DepCPDes)}</span>
@@ -205,7 +214,6 @@ const ParliamentList = () => {
                 {deputyId ? (
                   <Link
                     to={`/deputado/${deputyId}`}
-                    aria-label={`Ver perfil de ${readableName(mp.DepNomeParlamentar)}`}
                     className={`group hover:bg-yellow hover:text-ink ${rowClass}`}
                   >
                     {row}

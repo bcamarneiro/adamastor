@@ -106,7 +106,7 @@ describe('comparações sem vencedor', () => {
     expect(metrics.map((m) => m.label)).toEqual([
       'Deputados',
       'Assinaturas em iniciativas',
-      'Iniciativas por deputado',
+      'Assinaturas por deputado',
       'Intervenções em plenário (total)',
       'Presenças (média)',
     ]);

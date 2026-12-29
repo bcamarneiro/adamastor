@@ -4,6 +4,7 @@ import type { DeputyListItem } from '../../lib/deputyIndicators';
 export function createMockDeputyListItem(overrides: Partial<DeputyListItem> = {}): DeputyListItem {
   return {
     id: 'deputy-1',
+    name: 'Ana Maria Exemplo',
     short_name: 'Ana Exemplo',
     photo_url: null,
     party_id: 'party-a',

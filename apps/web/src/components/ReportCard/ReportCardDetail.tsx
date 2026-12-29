@@ -30,9 +30,15 @@ interface ReportCardDetailProps {
 }
 
 function formatDate(dateStr: string | null): string {
-  if (!dateStr) return 'presente';
+  if (!dateStr) return 'hoje';
   const date = new Date(dateStr);
   return date.toLocaleDateString('pt-PT', { month: '2-digit', year: 'numeric' });
+}
+
+/** The official count puts parliamentary missions next to presences, so the sentence says so. */
+function attendanceDetail({ meetings_attended, meetings_total }: DeputyDetail): string {
+  if (meetings_attended === null) return `Registos de ${meetings_total} reuniões plenárias`;
+  return `Presente ou em missão parlamentar em ${meetings_attended} de ${meetings_total} reuniões plenárias`;
 }
 
 /** One indicator of the deputy page: a title, a figure, what it means and where it comes from. */
@@ -85,7 +91,8 @@ function Periods({
         <li key={item.id} className="border-neutral-5 border-t py-2 first:border-t-0 first:pt-0">
           <div className="font-semibold">{item.label}</div>
           <div className="text-neutral-10 text-sm tabular-nums">
-            {formatDate(item.start)} - {formatDate(item.end)}
+            {item.start ? `${formatDate(item.start)} a ` : 'Até '}
+            {formatDate(item.end)}
           </div>
         </li>
       ))}
@@ -184,7 +191,7 @@ export function ReportCardDetail({
                 value={attendanceRate ?? 'sem dados'}
                 detail={
                   attendanceRate
-                    ? `Presente em ${deputy.meetings_attended ?? 0} de ${deputy.meetings_total} reuniões plenárias`
+                    ? attendanceDetail(deputy)
                     : 'Ainda não há registos de presenças para este deputado.'
                 }
                 source={
@@ -237,7 +244,7 @@ export function ReportCardDetail({
 
         <div className="flex min-w-0 flex-col gap-10">
           {extendedInfo && extendedInfo.roles.length > 0 && (
-            <Section title="Cargos e Funções">
+            <Section title="Cargos e funções">
               <Periods
                 items={extendedInfo.roles.map((r) => ({
                   id: r.id,
@@ -250,7 +257,7 @@ export function ReportCardDetail({
           )}
 
           {extendedInfo && extendedInfo.partyHistory.length > 1 && (
-            <Section title="Histórico Partidário">
+            <Section title="Partidos por onde passou">
               <Periods
                 items={extendedInfo.partyHistory.map((p) => ({
                   id: p.id,
@@ -263,7 +270,7 @@ export function ReportCardDetail({
           )}
 
           {extendedInfo && extendedInfo.statusHistory.length > 0 && (
-            <Section title="Histórico de Situação">
+            <Section title="Situação do mandato">
               <Periods
                 items={extendedInfo.statusHistory.map((s) => ({
                   id: s.id,

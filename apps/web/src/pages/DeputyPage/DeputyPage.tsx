@@ -1,5 +1,5 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { LoadingState } from '@/components/data/LoadingState';
+import { Link, useParams } from 'react-router-dom';
+import { ErrorState, LoadingState } from '@/components/data';
 import { BackButton } from '@/components/layout/BackButton';
 import { Page } from '@/components/layout/Page';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -14,39 +14,55 @@ import { useDeputyExtendedInfo } from '@/services/reportCard/useDeputyExtendedIn
 
 export function DeputyPage() {
   const { deputyId } = useParams<{ deputyId: string }>();
-  const navigate = useNavigate();
 
-  const {
-    data: deputy,
-    isLoading: deputyLoading,
-    error: deputyError,
-  } = useDeputyDetail(deputyId || null);
+  const { data: deputy, isError, isFetching, refetch } = useDeputyDetail(deputyId || null);
   const { data: extendedInfo } = useDeputyExtendedInfo(deputy?.id || null);
 
-  if (deputyLoading) {
+  if (!deputy && isFetching) {
     return (
-      <Page>
-        <p>A carregar...</p>
-        <LoadingState count={4} className="mt-6" />
+      <Page cover={<PageHeader title="A carregar…" />}>
+        <LoadingState count={4} />
       </Page>
     );
   }
 
-  if (deputyError || !deputy) {
+  if (!deputy && isError) {
     return (
-      <Page
-        cover={
-          <PageHeader
-            title="Deputado não encontrado"
-            description="A ligação pode estar errada, ou este deputado já não está na lista."
-            actions={
-              <button type="button" onClick={() => navigate(-1)} className="btn">
-                Voltar ao início
-              </button>
+      <>
+        <SEO title="Deputado" noindex />
+        <Page cover={<PageHeader title="Deputado" />}>
+          <ErrorState
+            title="Não foi possível carregar este deputado"
+            onRetry={() => refetch()}
+            action={
+              <Link to="/lista" className="link">
+                Ver todos os deputados
+              </Link>
             }
           />
-        }
-      />
+        </Page>
+      </>
+    );
+  }
+
+  if (!deputy) {
+    return (
+      <>
+        <SEO title="Deputado não encontrado" noindex />
+        <Page
+          cover={
+            <PageHeader
+              title="Deputado não encontrado"
+              description="A ligação pode estar errada, ou este deputado já não está na lista."
+              actions={
+                <Link to="/lista" className="btn">
+                  Ver todos os deputados
+                </Link>
+              }
+            />
+          }
+        />
+      </>
     );
   }
 

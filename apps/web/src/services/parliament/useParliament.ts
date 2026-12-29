@@ -22,7 +22,7 @@ export const useParliament = () => {
     return response.json();
   }, []);
 
-  const { isError, isFetching, isSuccess, data, error } = useQuery({
+  const { isError, isFetching, isSuccess, data, error, refetch } = useQuery({
     queryKey: ['parliament'],
     queryFn: fetchParliament,
     staleTime: 60 * 60 * 1000, // 1 hour - data syncs daily
@@ -132,10 +132,11 @@ export const useParliament = () => {
   return {
     parliament: parsedData,
     metadata,
-    isLoading: isFetching,
-    isError,
+    isLoading: isFetching && !data,
+    isError: isError && !isFetching,
     isSuccess,
     error,
+    refetch,
     // Helper functions
     getCurrentParty,
     getCurrentStatus,

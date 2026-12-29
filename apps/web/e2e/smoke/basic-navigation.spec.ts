@@ -121,7 +121,7 @@ test.describe('Deployment Smoke Tests', () => {
   test('page titles are set correctly', async ({ page }) => {
     const pageChecks = [
       { route: '/', titlePattern: /Debaixo/i },
-      { route: '/lista', titlePattern: /lista de deputados/i },
+      { route: '/lista', titlePattern: /^Deputados/ },
       { route: '/parliament', titlePattern: /parlamento|deputad/i },
     ];
 

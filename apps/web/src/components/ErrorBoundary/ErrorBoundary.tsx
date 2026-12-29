@@ -1,7 +1,5 @@
 import { Component, type ReactNode } from 'react';
 import { Sentry } from '@/lib/sentry';
-import { cn } from '@/lib/utils';
-import { useAppSettingsStore } from '@/store/useAppSettingsStore';
 
 interface Props {
   children: ReactNode;
@@ -43,10 +41,8 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       // Plain markup on purpose: the navigation or the footer may be what broke.
-      const { theme } = useAppSettingsStore.getState();
-
       return (
-        <main className={cn('min-h-dvh bg-neutral-1 text-neutral-12', theme === 'dark' && 'dark')}>
+        <main className="min-h-dvh bg-neutral-1 text-neutral-12">
           <div role="alert" className="bg-yellow pt-8 pb-7 text-ink md:pt-12 md:pb-9">
             <div className="page-width flex flex-col items-start gap-3">
               <h1 className="type-wide text-4xl md:text-6xl">Algo correu mal</h1>

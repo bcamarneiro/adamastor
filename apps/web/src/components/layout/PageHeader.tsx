@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 import { cn } from '@/lib/utils';
 
@@ -31,19 +32,21 @@ export function PageHeader({
     <header className={cn('bg-yellow pt-8 pb-7 text-ink md:pt-12 md:pb-9', className)}>
       <div className="page-width flex flex-col gap-3">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label="Navegação estrutural" className="flex flex-wrap gap-x-2 text-sm">
-            {breadcrumbs.map((crumb, index) => (
-              <span key={crumb.label} className="flex gap-x-2">
-                {index > 0 && <span aria-hidden="true">/</span>}
-                {crumb.href ? (
-                  <a href={crumb.href} className="link">
-                    {crumb.label}
-                  </a>
-                ) : (
-                  <span>{crumb.label}</span>
-                )}
-              </span>
-            ))}
+          <nav aria-label="Navegação estrutural">
+            <ol className="flex flex-wrap items-baseline gap-x-2 text-sm">
+              {breadcrumbs.map((crumb, index) => (
+                <li key={crumb.label} className="flex items-baseline gap-x-2">
+                  {index > 0 && <span aria-hidden="true">/</span>}
+                  {crumb.href ? (
+                    <Link to={crumb.href} className="link inline-flex min-h-6 items-center">
+                      {crumb.label}
+                    </Link>
+                  ) : (
+                    <span aria-current="page">{crumb.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
           </nav>
         )}
 

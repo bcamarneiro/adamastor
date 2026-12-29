@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import { scrub } from './withoutQuery';
 
 export function initSentry() {
   // Only initialize in production or staging
@@ -10,29 +11,15 @@ export function initSentry() {
       // Performance monitoring
       tracesSampleRate: 0.1, // 10% of transactions
 
-      // Only send errors, not all events
-      beforeSend(event) {
-        // Don't send events in development
-        if (import.meta.env.DEV) {
-          return null;
-        }
-        return event;
-      },
-
-      // Integrations
-      integrations: [
-        Sentry.browserTracingIntegration(),
-        Sentry.replayIntegration({
-          // Only capture replays on errors
-          maskAllText: true,
-          blockAllMedia: true,
-        }),
-      ],
-
-      // Session replay - only on errors
-      replaysSessionSampleRate: 0,
-      replaysOnErrorSampleRate: 1.0, // 100% of errors get replay
+      // No session replay: a recording carries the address and the links of the page, and with
+      // them what the reader searched for and the topics they follow.
+      integrations: [Sentry.browserTracingIntegration()],
     });
+    // Runs on every report, errors and performance alike.
+    Sentry.addEventProcessor(({ sdkProcessingMetadata, ...event }) => ({
+      ...scrub(event),
+      sdkProcessingMetadata,
+    }));
   }
 }
 

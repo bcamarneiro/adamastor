@@ -4,7 +4,7 @@ test.describe('Navigation', () => {
   test('should navigate to the deputy list page', async ({ page }) => {
     await page.goto('/');
 
-    // Click on the list link (labeled "Lista" in MainNav)
+    // Click on the list link (labeled "Deputados" in MainNav)
     await page.locator('a[href="/lista"]').first().click();
 
     // Should be on the list page

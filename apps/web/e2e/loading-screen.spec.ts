@@ -8,7 +8,7 @@ test.describe('Loading Screen', () => {
 
     // LoadingScreen should appear during data fetch
     // It has role="status" and displays "A carregar..." text
-    const loadingScreen = page.locator('[role="status"]');
+    const loadingScreen = page.getByRole('status', { name: 'A carregar conteúdo' });
 
     // Wait for loading screen to potentially appear (with 200ms delay built-in)
     // Note: If data loads very fast, loading screen may not appear due to 200ms delay
@@ -38,7 +38,7 @@ test.describe('Loading Screen', () => {
     await page.goto('/lista', { waitUntil: 'commit' });
 
     // Wait for loading screen to appear (after 200ms delay)
-    const loadingScreen = page.locator('[role="status"]');
+    const loadingScreen = page.getByRole('status', { name: 'A carregar conteúdo' });
 
     try {
       await expect(loadingScreen).toBeVisible({ timeout: 3000 });
@@ -70,7 +70,7 @@ test.describe('Loading Screen', () => {
     await page.goto('/lista', { waitUntil: 'commit' });
 
     // Loading screen should NOT be visible due to 200ms delay preventing flicker
-    const loadingScreen = page.locator('[role="status"]');
+    const loadingScreen = page.getByRole('status', { name: 'A carregar conteúdo' });
 
     // Give enough time for request to complete
     await page.waitForTimeout(300);
@@ -87,7 +87,7 @@ test.describe('Loading Screen', () => {
     await page.waitForLoadState('networkidle');
 
     // Loading screen should be hidden after data loads
-    const loadingScreen = page.locator('[role="status"]');
+    const loadingScreen = page.getByRole('status', { name: 'A carregar conteúdo' });
     await expect(loadingScreen).not.toBeVisible();
 
     // Verify actual content is visible (the deputy list)
@@ -104,7 +104,7 @@ test.describe('Loading Screen', () => {
 
     // After navigation completes, loading screen should be hidden
     await page.waitForLoadState('networkidle');
-    const loadingScreen = page.locator('[role="status"]');
+    const loadingScreen = page.getByRole('status', { name: 'A carregar conteúdo' });
     await expect(loadingScreen).not.toBeVisible();
   });
 
@@ -118,7 +118,7 @@ test.describe('Loading Screen', () => {
     // Test in light mode (default)
     await page.goto('/lista', { waitUntil: 'commit' });
 
-    const loadingScreen = page.locator('[role="status"]');
+    const loadingScreen = page.getByRole('status', { name: 'A carregar conteúdo' });
 
     try {
       await expect(loadingScreen).toBeVisible({ timeout: 3000 });
@@ -140,7 +140,7 @@ test.describe('Loading Screen', () => {
 
     await page.goto('/lista', { waitUntil: 'commit' });
 
-    const loadingScreen = page.locator('[role="status"]');
+    const loadingScreen = page.getByRole('status', { name: 'A carregar conteúdo' });
 
     try {
       await expect(loadingScreen).toBeVisible({ timeout: 3000 });

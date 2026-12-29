@@ -2,19 +2,19 @@ import { lazy, Suspense } from 'react';
 
 const PrivacidadePage = lazy(() => import('./pages/PrivacidadePage/PrivacidadePage'));
 
-import { useAppSettingsStore } from '@store/useAppSettingsStore';
-import { cn } from '@utils/cn';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { DataFreshnessBanner } from './components/DataFreshnessBanner';
+import { RouteFocus } from './components/a11y/RouteFocus';
+import { SkipLink } from './components/a11y/SkipLink';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import FourOFour from './components/FourOFour/FourOFour';
 import LoadingScreen from './components/LoadingScreen/LoadingScreen';
 import { Page } from './components/layout/Page';
 import { ScrollToTop } from './components/ScrollToTop';
-
 // Core pages - loaded eagerly
 import LandingPage from './pages/LandingPage/LandingPage';
+import { useTrackVisit } from './services/visit/visit';
+import { useApplyTheme } from './store/useAppSettingsStore';
 
 // Lazy-loaded pages for code splitting
 const AboutPage = lazy(() => import('./pages/AboutPage/AboutPage'));
@@ -61,14 +61,16 @@ function PageLoader() {
 }
 
 const App = () => {
-  const { theme } = useAppSettingsStore();
+  useApplyTheme();
+  useTrackVisit();
 
   return (
     <ErrorBoundary>
-      <div className={cn('min-h-dvh bg-neutral-1 text-neutral-12', theme === 'dark' && 'dark')}>
+      <div className="min-h-dvh bg-neutral-1 text-neutral-12">
+        <SkipLink />
         <ScrollToTop />
+        <RouteFocus />
         <LoadingScreen />
-        <DataFreshnessBanner />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />

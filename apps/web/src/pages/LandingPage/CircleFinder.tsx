@@ -58,7 +58,7 @@ export function CircleFinder() {
               }}
               className="link min-h-11"
             >
-              mudar
+              Mudar de círculo
             </button>
           </div>
         </div>
@@ -67,14 +67,17 @@ export function CircleFinder() {
           <p className="mt-1 mb-4">
             Vê os deputados eleitos pelo teu círculo, ou{' '}
             <Link to="/distritos" className="link font-semibold">
-              escolhe o distrito
+              escolhe-o na lista
             </Link>
             .
           </p>
           <PostalCodeInput
             onSubmit={setPostalCode}
             isLoading={isLoading}
-            error={data?.error || (error ? 'Erro ao procurar distrito' : null)}
+            error={
+              data?.error ||
+              (error ? 'Não foi possível procurar o círculo. Tenta outra vez.' : null)
+            }
           />
           {data?.ambiguous && data.district && data.alternativeDistrict && (
             <AmbiguousPostalChoice

@@ -24,15 +24,15 @@ export function partyComparisonMetrics(partyA: PartyStats, partyB: PartyStats): 
       valueB: partyB.total_proposals ?? 0,
     },
     {
-      label: 'Iniciativas por deputado',
+      label: 'Assinaturas por deputado',
       valueA: proposalsPerDeputy(partyA),
       valueB: proposalsPerDeputy(partyB),
       decimals: 1,
     },
     {
       label: 'Intervenções em plenário (total)',
-      valueA: partyA.total_interventions ?? 0,
-      valueB: partyB.total_interventions ?? 0,
+      valueA: partyA.total_interventions ?? null,
+      valueB: partyB.total_interventions ?? null,
     },
     {
       label: 'Presenças (média)',

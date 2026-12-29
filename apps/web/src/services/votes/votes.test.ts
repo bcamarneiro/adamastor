@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   formatList,
   hasPartyRecord,
-  ilikePattern,
   officialUrl,
   partyFilterExpr,
   positionOf,
@@ -53,9 +52,6 @@ describe('helpers', () => {
     expect(formatList(['A', 'B'])).toBe('A, B');
     expect(formatList([])).toBe('—');
     expect(formatList(null)).toBe('—');
-  });
-  it('ilikePattern limpa caracteres especiais', () => {
-    expect(ilikePattern('  saúde, (SNS)  ')).toBe('%saúde SNS%');
   });
   it('partyFilterExpr cobre as três colunas', () => {
     const e = partyFilterExpr('CDS-PP');

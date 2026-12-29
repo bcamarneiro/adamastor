@@ -51,9 +51,9 @@ function mockDeputies(data: DeputyListItem[]) {
   } as unknown as ReturnType<typeof useActiveDeputies>);
 }
 
-function renderPage() {
+function renderPage(url = '/lista') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <DeputyListPage />
     </MemoryRouter>
   );
@@ -97,16 +97,25 @@ describe('DeputyListPage', () => {
   it('filtra por partido', () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'party-b' } });
+    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'pb' } });
 
     expect(rowNames()).toEqual(['Álvaro Modelo']);
     expect(screen.getByTestId('deputy-list-count').textContent).toBe('1 deputado');
   });
 
+  it('abre já filtrada quando o endereço traz os filtros', () => {
+    renderPage('/lista?q=alvaro&partido=pb&ordem=attendance');
+
+    expect(rowNames()).toEqual(['Álvaro Modelo']);
+    expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('alvaro');
+    expect((screen.getByLabelText('Partido') as HTMLSelectElement).value).toBe('pb');
+    expect((screen.getByLabelText('Ordenar por') as HTMLSelectElement).value).toBe('attendance');
+  });
+
   it('filtra por distrito', () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText('Distrito'), { target: { value: 'district-lisboa' } });
+    fireEvent.change(screen.getByLabelText('Círculo eleitoral'), { target: { value: 'lisboa' } });
 
     expect(rowNames()).toEqual(['Ana Exemplo', 'Zulmira Amostra']);
   });
@@ -130,8 +139,8 @@ describe('DeputyListPage', () => {
   it('diz quando nenhum deputado corresponde aos filtros', () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'party-b' } });
-    fireEvent.change(screen.getByLabelText('Distrito'), { target: { value: 'district-lisboa' } });
+    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'pb' } });
+    fireEvent.change(screen.getByLabelText('Círculo eleitoral'), { target: { value: 'lisboa' } });
 
     expect(screen.getByText('Nenhum deputado corresponde a estes filtros.')).toBeTruthy();
     expect(screen.queryAllByTestId('deputy-list-row')).toHaveLength(0);

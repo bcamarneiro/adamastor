@@ -67,7 +67,7 @@ export function DeputyListTable({ deputies, byName }: DeputyListTableProps) {
 
   return (
     <div>
-      <p data-testid="deputy-list-count" className="mb-2 font-semibold">
+      <p role="status" data-testid="deputy-list-count" className="mb-2 font-semibold">
         {total} deputado{total !== 1 ? 's' : ''}
       </p>
 

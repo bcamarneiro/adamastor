@@ -22,6 +22,7 @@ Parliament publishes its data, but as large JSON files and web pages that are ha
 - **Find who represents you.** Type a postal code, or pick a district on the map, and see the members it elected.
 - **Look anyone up.** All sitting members on one page, A to Z, with attendance and initiatives.
 - **See how parties voted.** Browse and filter recent votes, each linked to the official record.
+- **Come back to what is new.** The front page shows the votes added since your last visit, and counts them for the topics you follow. No account: it all stays in the browser.
 - **Read a member's record.** Attendance, initiatives and biography in one page.
 - **Compare** parties and districts side by side.
 - **Search initiatives** and follow each one to parlamento.pt.

@@ -10,7 +10,7 @@ import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 import { usePartyStats } from '@/services/parties';
 
 export function PartiesPage() {
-  const { data: parties, isLoading, error } = usePartyStats();
+  const { data: parties, isLoading, error, refetch } = usePartyStats();
   const totalDeputies = parties?.reduce((sum, p) => sum + p.deputy_count, 0) ?? 0;
 
   return (
@@ -24,7 +24,7 @@ export function PartiesPage() {
             description="Deputados, assinaturas em iniciativas e presenças de cada partido com assento parlamentar"
             actions={
               <Link to="/partidos/comparar" className="btn">
-                Comparar Partidos
+                Comparar partidos
               </Link>
             }
           />
@@ -32,7 +32,7 @@ export function PartiesPage() {
       >
         {isLoading && <LoadingState count={9} />}
         {error && (
-          <ErrorState title="Erro ao carregar partidos" message="Tenta novamente mais tarde." />
+          <ErrorState title="Não foi possível carregar os partidos" onRetry={() => refetch()} />
         )}
         {parties && (
           <Section

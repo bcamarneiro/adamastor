@@ -1,33 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render as renderBare, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import InitiativeRow, { calcularDuracao, type InitiativeData } from './InitiativeRow';
 
-// Mock react-router-dom Link
-vi.mock('react-router-dom', () => ({
-  Link: ({
-    to,
-    children,
-    className,
-    onClick,
-    'aria-label': ariaLabel,
-  }: {
-    to: string;
-    children: React.ReactNode;
-    className?: string;
-    onClick?: (e: React.MouseEvent) => void;
-    'aria-label'?: string;
-  }) => (
-    <a
-      href={to}
-      className={className}
-      onClick={onClick}
-      aria-label={ariaLabel}
-      data-testid={`link-${to}`}
-    >
-      {children}
-    </a>
-  ),
-}));
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: MemoryRouter });
+
+const titleButton = () => screen.getByRole('button', { name: 'Test Initiative Title' });
 
 // Helper to create a mock initiative with default values
 const createMockInitiative = (overrides: Partial<InitiativeData> = {}): InitiativeData => ({
@@ -63,7 +42,6 @@ const createMockInitiative = (overrides: Partial<InitiativeData> = {}): Initiati
   ...overrides,
 });
 
-// Helper to create mock related initiatives
 describe('InitiativeRow', () => {
   describe('calcularDuracao helper', () => {
     it('should calculate duration between two dates in days', () => {
@@ -92,7 +70,7 @@ describe('InitiativeRow', () => {
         <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
-      expect(screen.getByText('123/XVI/1')).toBeTruthy();
+      expect(screen.getByText('Proposta de Lei n.º 123/XVI/1')).toBeTruthy();
     });
 
     it('should render the initiative title', () => {
@@ -111,14 +89,13 @@ describe('InitiativeRow', () => {
       expect(screen.getByText('Discussão')).toBeTruthy();
     });
 
-    it('should render right chevron when collapsed', () => {
-      const { container } = render(
+    it('says it is closed', () => {
+      render(
         <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
-      // Check for SVG icon presence (FaChevronRight renders as svg)
-      const row = container.querySelector('[role="row"]');
-      expect(row?.getAttribute('aria-expanded')).toBe('false');
+      expect(titleButton().getAttribute('aria-expanded')).toBe('false');
+      expect(titleButton().hasAttribute('aria-controls')).toBe(false);
     });
 
     it('should render the Details link', () => {
@@ -143,26 +120,42 @@ describe('InitiativeRow', () => {
       expect(screen.queryByText('Details')).toBeNull();
     });
 
-    it('should have proper accessibility roles', () => {
-      const { container } = render(
+    it('puts the title in a heading, so the list can be read by headings', () => {
+      render(
         <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
       );
 
-      expect(container.querySelector('[role="rowgroup"]')).toBeTruthy();
-      expect(container.querySelector('[role="row"]')).toBeTruthy();
-      expect(container.querySelector('[role="rowheader"]')).toBeTruthy();
-      expect(container.querySelectorAll('[role="cell"]').length).toBeGreaterThan(0);
+      const heading = screen.getByRole('heading', { level: 2, name: 'Test Initiative Title' });
+      expect(heading.contains(titleButton())).toBe(true);
+    });
+
+    it('keeps the link outside the button', () => {
+      render(
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
+      );
+
+      expect(titleButton().contains(screen.getByRole('link'))).toBe(false);
     });
   });
 
   describe('expanded row rendering', () => {
-    it('should render down chevron when expanded', () => {
-      const { container } = render(
+    it('says it is open and points to what it opened', () => {
+      render(
         <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
-      const row = container.querySelector('[role="row"]');
-      expect(row?.getAttribute('aria-expanded')).toBe('true');
+      expect(titleButton().getAttribute('aria-expanded')).toBe('true');
+      const panel = document.getElementById(titleButton().getAttribute('aria-controls') ?? '');
+      expect(panel?.textContent).toContain('Progresso no tempo');
+    });
+
+    it('nests the sections under the title', () => {
+      render(
+        <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
+      );
+
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+      expect(screen.getByRole('heading', { level: 3, name: 'Descrição' })).toBeTruthy();
     });
 
     it('should render the description section when expanded', () => {
@@ -224,7 +217,7 @@ describe('InitiativeRow', () => {
         <InitiativeRow initiative={createMockInitiative()} isExpanded={true} onToggle={() => {}} />
       );
 
-      expect(screen.getByText('Última fase registada')).toBeTruthy();
+      expect(screen.getByText('Data da última fase registada')).toBeTruthy();
     });
 
     it('should render Current Responsible when available', () => {
@@ -281,8 +274,6 @@ describe('InitiativeRow', () => {
       render(
         <InitiativeRow initiative={initiativeWithVoting} isExpanded={false} onToggle={() => {}} />
       );
-
-      // FaVoteYea icon should have title "Has voting phases" - rendered as SVG title element
       const votingIcon = screen.queryByTitle('Tem fases de votação');
       expect(votingIcon).toBeTruthy();
     });
@@ -349,8 +340,6 @@ describe('InitiativeRow', () => {
       render(
         <InitiativeRow initiative={longRunningInitiative} isExpanded={false} onToggle={() => {}} />
       );
-
-      // FaClock icon should have title "Long running initiative" - rendered as SVG title element
       const clockIcon = screen.queryByTitle('Entre a primeira e a última fase registada');
       expect(clockIcon).toBeTruthy();
     });
@@ -412,87 +401,8 @@ describe('InitiativeRow', () => {
   });
 
   describe('user interactions', () => {
-    it('should call onToggle when row is clicked', () => {
+    it('toggles from the title button', () => {
       const handleToggle = vi.fn(() => {});
-
-      const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={handleToggle}
-        />
-      );
-
-      const row = container.querySelector('[role="row"]');
-      if (row) {
-        fireEvent.click(row);
-      }
-
-      expect(handleToggle).toHaveBeenCalledTimes(1);
-      expect(handleToggle).toHaveBeenCalledWith('init-123');
-    });
-
-    it('should call onToggle when Enter key is pressed on row', () => {
-      const handleToggle = vi.fn(() => {});
-
-      const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={handleToggle}
-        />
-      );
-
-      const row = container.querySelector('[role="row"]');
-      if (row) {
-        fireEvent.keyDown(row, { key: 'Enter' });
-      }
-
-      expect(handleToggle).toHaveBeenCalledTimes(1);
-      expect(handleToggle).toHaveBeenCalledWith('init-123');
-    });
-
-    it('should call onToggle when Space key is pressed on row', () => {
-      const handleToggle = vi.fn(() => {});
-
-      const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={handleToggle}
-        />
-      );
-
-      const row = container.querySelector('[role="row"]');
-      if (row) {
-        fireEvent.keyDown(row, { key: ' ' });
-      }
-
-      expect(handleToggle).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call onToggle for other keys', () => {
-      const handleToggle = vi.fn(() => {});
-
-      const { container } = render(
-        <InitiativeRow
-          initiative={createMockInitiative()}
-          isExpanded={false}
-          onToggle={handleToggle}
-        />
-      );
-
-      const row = container.querySelector('[role="row"]');
-      if (row) {
-        fireEvent.keyDown(row, { key: 'Tab' });
-      }
-
-      expect(handleToggle).toHaveBeenCalledTimes(0);
-    });
-
-    it('should not propagate click from Details link to row', () => {
-      const handleToggle = vi.fn(() => {});
-
       render(
         <InitiativeRow
           initiative={createMockInitiative()}
@@ -501,20 +411,25 @@ describe('InitiativeRow', () => {
         />
       );
 
-      const detailsLink = screen.getByText('Detalhes');
-      fireEvent.click(detailsLink);
+      fireEvent.click(titleButton());
 
-      // The click should be stopped from propagating to the row
-      expect(handleToggle).toHaveBeenCalledTimes(0);
+      expect(handleToggle).toHaveBeenCalledTimes(1);
+      expect(handleToggle).toHaveBeenCalledWith('init-123');
     });
 
-    it('should have proper tabIndex for keyboard navigation', () => {
-      const { container } = render(
-        <InitiativeRow initiative={createMockInitiative()} isExpanded={false} onToggle={() => {}} />
+    it('does not toggle from the «Detalhes» link', () => {
+      const handleToggle = vi.fn(() => {});
+      render(
+        <InitiativeRow
+          initiative={createMockInitiative()}
+          isExpanded={false}
+          onToggle={handleToggle}
+        />
       );
 
-      const row = container.querySelector('[role="row"]');
-      expect(row?.getAttribute('tabindex')).toBe('0');
+      fireEvent.click(screen.getByText('Detalhes'));
+
+      expect(handleToggle).toHaveBeenCalledTimes(0);
     });
   });
 

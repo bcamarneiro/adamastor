@@ -1,16 +1,16 @@
-**Última atualização:** 6 de fevereiro de 2025
+**Última atualização:** 29 de dezembro de 2026
 
 ---
 
-## Compromisso com a Privacidade
+## Compromisso com a privacidade
 
-O **Debaixo d'Olho** respeita a privacidade dos seus utilizadores. Esta política explica que informação recolhemos, como a utilizamos, e quais os seus direitos.
+O **Debaixo d'Olho** respeita a privacidade dos seus utilizadores. Esta política explica que informação recolhemos, como a utilizamos, e quais os teus direitos.
 
 ---
 
-## Informação que Recolhemos
+## Informação que recolhemos
 
-### Dados de Navegação
+### Dados de navegação
 
 Quando visitas o nosso site, recolhemos automaticamente:
 
@@ -19,9 +19,9 @@ Quando visitas o nosso site, recolhemos automaticamente:
 - **Páginas visitadas** e tempo de permanência
 - **Fonte de referência** (de onde vieste)
 
-Estes dados são recolhidos através de ferramentas de análise (como Google Analytics ou Plausible) e são agregados - não identificamos utilizadores individuais.
+Estes dados são recolhidos através do Vercel Analytics e do Vercel Speed Insights e são agregados: não identificamos utilizadores individuais. Quando o site dá um erro, o Sentry recebe os detalhes técnicos desse erro; de algumas visitas recebe também os tempos de carregamento. Estas ferramentas ficam a saber que página abriste, mas não o que pesquisaste nela: essa parte do endereço é cortada antes do envio.
 
-### Dados que NÃO Recolhemos
+### Dados que não recolhemos
 
 **Não recolhemos:**
 
@@ -38,7 +38,7 @@ Estes dados são recolhidos através de ferramentas de análise (como Google Ana
 
 ---
 
-## Como Utilizamos a Informação
+## Como utilizamos a informação
 
 Os dados de navegação agregados são utilizados para:
 
@@ -55,32 +55,40 @@ Os dados de navegação agregados são utilizados para:
 
 ---
 
-## Cookies
+## O que fica guardado no teu navegador
 
-Utilizamos cookies essenciais para o funcionamento do site (por exemplo, preferências de idioma). Não utilizamos cookies de publicidade ou rastreamento invasivo.
+O site não usa cookies de publicidade nem de rastreamento. Guarda no teu navegador:
 
-**Podes gerir ou desativar cookies** nas definições do teu navegador. Nota que desativar cookies essenciais pode afetar a funcionalidade do site.
+- **O teu círculo eleitoral**, se o escolheres, para não teres de o procurar outra vez
+- **O aspeto do site** (claro, escuro ou como no aparelho)
+- **As datas da tua última visita e da atual**, para te mostrar o que chegou desde então
+- **Os temas que segues**, se escolheres algum
 
----
+Não há conta nem perfil, e a lista de temas não é enviada a ninguém: a contagem é feita no teu navegador. Para saber o que é novo, o site pergunta à base de dados o que chegou depois da data da tua última visita, e esse pedido não leva nome, conta nem número que te identifique. Quando pesquisas ou abres um tema, essas palavras vão no pedido à base de dados e ficam no endereço da página, para o poderes guardar ou partilhar. Se abrires ou recarregares um endereço desses, o servidor do site recebe-o por inteiro.
 
-## Ferramentas de Terceiros
-
-Podemos utilizar ferramentas de análise como:
-
-- **Google Analytics** (com anonimização de IP ativada)
-- Ou alternativas orientadas à privacidade como **Plausible** ou **Fathom**
-
-Estas ferramentas têm as suas próprias políticas de privacidade. Escolhemos fornecedores que respeitam a privacidade dos utilizadores e cumprimos o RGPD (Regulamento Geral de Proteção de Dados).
+Podes apagar estes dados nas definições do teu navegador, e o site continua a funcionar.
 
 ---
 
-## Dados Parlamentares
+## Ferramentas de terceiros
+
+O site usa:
+
+- **Vercel**, que aloja o site e conta as visitas (Analytics) e a velocidade das páginas (Speed Insights)
+- **Supabase**, onde estão os dados parlamentares que o site lê
+- **Sentry**, que recebe os erros técnicos e os tempos de carregamento
+
+Cada um tem a sua própria política de privacidade.
+
+---
+
+## Dados parlamentares
 
 Os dados sobre deputados e atividade parlamentar apresentados no site são **públicos** e provenientes de fontes oficiais (Assembleia da República, Diário da República). Não adicionamos informação privada nem fazemos rastreamento de deputados.
 
 ---
 
-## Os Teus Direitos
+## Os teus direitos
 
 Ao abrigo do RGPD, tens direito a:
 
@@ -111,7 +119,7 @@ Este site não é direcionado a menores de 16 anos e não recolhemos intencional
 
 ---
 
-## Alterações a Esta Política
+## Alterações a esta política
 
 Podemos atualizar esta política ocasionalmente. Quaisquer alterações significativas serão anunciadas no site e a data de "última atualização" será revista.
 

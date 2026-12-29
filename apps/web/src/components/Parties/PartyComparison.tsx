@@ -1,23 +1,31 @@
-import { useState } from 'react';
-import { Comparison } from '@/components/Comparison/Comparison';
-import type { PartyStats } from '@/lib/supabase';
-import { useCompareParties } from '@/services/parties';
-import { PartySelector } from './PartySelector';
+import { Comparison, useComparisonSides } from '@/components/Comparison/Comparison';
+import { OfficialSource } from '@/components/DataSource';
+import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
+import { slugify } from '@/lib/slug';
+import { useCompareParties, usePartyStats } from '@/services/parties';
 
 export function PartyComparison() {
-  const [first, setFirst] = useState<PartyStats | null>(null);
-  const [second, setSecond] = useState<PartyStats | null>(null);
-  const comparison = useCompareParties(first, second);
+  const { data: parties = [], isLoading, error, refetch } = usePartyStats();
+  const sides = useComparisonSides();
+  const find = (slug: string) => parties.find((p) => slugify(p.acronym) === slug) ?? null;
+  const comparison = useCompareParties(find(sides.a), find(sides.b));
 
   return (
     <Comparison
-      isEmpty={!first && !second}
-      hint="Escolhe dois partidos para veres os indicadores lado a lado."
-      compareLabel="Comparar Partidos"
-      onReset={() => {
-        setFirst(null);
-        setSecond(null);
-      }}
+      labels={['Primeiro partido', 'Segundo partido']}
+      placeholder="Escolhe um partido"
+      options={[...parties]
+        .sort((a, b) => a.acronym.localeCompare(b.acronym, 'pt'))
+        .map((p) => ({ value: slugify(p.acronym), label: `${p.acronym}, ${p.name}` }))}
+      isLoading={isLoading}
+      error={error}
+      onRetry={() => refetch()}
+      note={
+        <>
+          {SIGNATURES_NOTE} Intervenções: o total que o Parlamento publica para cada partido, nos
+          debates em plenário. <OfficialSource />
+        </>
+      }
       result={
         comparison && {
           metrics: comparison.metrics,
@@ -27,19 +35,6 @@ export function PartyComparison() {
           colorB: comparison.partyB.color,
         }
       }
-    >
-      <PartySelector
-        label="Partido 1"
-        selected={first}
-        onSelect={setFirst}
-        excludeId={second?.id}
-      />
-      <PartySelector
-        label="Partido 2"
-        selected={second}
-        onSelect={setSecond}
-        excludeId={first?.id}
-      />
-    </Comparison>
+    />
   );
 }

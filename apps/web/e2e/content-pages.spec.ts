@@ -245,7 +245,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       const title = await page.title();
-      expect(title).toContain('Missão');
+      expect(title).toMatch(/missão/i);
       expect(title).toContain("Debaixo d'olho");
     });
 

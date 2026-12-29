@@ -10,7 +10,7 @@ interface LoadingStateProps {
 export function LoadingState({ count = 8, className }: LoadingStateProps) {
   return (
     <div className={cn('border-neutral-12 border-t-2', className)}>
-      <span className="sr-only">A carregar...</span>
+      <p className="py-3 text-neutral-10 text-sm">A carregar…</p>
       {Array.from({ length: count }, (_, row) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: the rows are identical and never move

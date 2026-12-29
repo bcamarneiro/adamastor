@@ -54,7 +54,7 @@ async function findDistrictByPostal(postalCode: string): Promise<DistrictResult>
 
   if (rpcError) {
     console.error('Error finding district:', rpcError);
-    return { district: null, error: 'Erro ao procurar distrito', ambiguous: false };
+    return { district: null, error: 'Erro ao procurar círculo', ambiguous: false };
   }
 
   if (!districtId) {
