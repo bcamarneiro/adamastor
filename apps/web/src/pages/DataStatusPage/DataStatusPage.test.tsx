@@ -79,25 +79,36 @@ describe('DataStatusPage', () => {
         deputy_party_history_total: 250,
         deputy_status_history_total: 410,
         latest_attendance_at: new Date().toISOString(),
-        latest_biography_at: new Date().toISOString(),
+        latest_biography_at: new Date(Date.now() - 10 * 24 * 3600 * 1000).toISOString(),
         deputies_without_photo: 2,
         deputies_without_biography: 15,
         deputies_without_attendance: 4,
         initiatives_without_votes: 715,
-        votes_without_party_detail: 351,
+        votes_without_party_detail: 4,
       },
     };
   });
 
-  it('shows datasets, >48h stale notice, counted gaps, downloads, licence, and corrections', () => {
+  it('shows datasets, >48h and >7d stale notices, counted gaps, unanimity known gap, downloads, licence, and corrections', () => {
     const { container } = renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Estado dos dados' })).toBeInTheDocument();
-    expect(screen.getByText(/Sem verificação há mais de 48 horas/)).toBeInTheDocument();
+    expect(screen.getByText(/Sem verificação há mais de 48 horas\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Sem novos registos guardados há mais de 7 dias\./)
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Último registo guardado')).toHaveLength(2);
+    // Only the 4 open-data file cards show "Última alteração do ficheiro"
+    expect(screen.getAllByText('Última alteração do ficheiro')).toHaveLength(4);
+    expect(screen.getAllByText('sem contagem')).toHaveLength(2);
+
     expect(screen.getByTestId('gap-count-deputies_without_photo')).toHaveTextContent('2 de 230');
     expect(screen.getByTestId('gap-count-votes_without_party_detail')).toHaveTextContent(
-      '351 de 2540'
+      '4 de 2540'
     );
+    expect(
+      screen.getByText('Unanimidade ainda não marcada nos registos de votação')
+    ).toBeInTheDocument();
     expect(screen.getByText(/Licença MIT/)).toBeInTheDocument();
     expect(
       screen.getByText(/Vinte reuniões plenárias da XVII Legislatura gravadas como XVI/)
@@ -128,15 +139,24 @@ describe('DataStatusPage', () => {
     expect(screen.getByText('Ainda não há correções registadas.')).toBeInTheDocument();
   });
 
-  it('triggers CSV export and announces exported row count', async () => {
-    mockExportTable.mockResolvedValueOnce(10);
+  it('triggers CSV export and announces exported row count and safety cap truncation', async () => {
+    mockExportTable
+      .mockResolvedValueOnce({ count: 10, truncated: false })
+      .mockResolvedValueOnce({ count: 200000, truncated: true });
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /Descarregar CSV — Partidos/i }));
-
     await waitFor(() => {
       expect(screen.getByText(/Ficheiro pronto \(10 registos\)\./)).toBeInTheDocument();
     });
-    expect(mockExportTable).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Descarregar CSV — Presenças em plenário/i })
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByText(/limite de segurança de 200\s?000 registos atingido/i)
+      ).toBeInTheDocument();
+    });
   });
 });

@@ -128,7 +128,7 @@ describe('VotesPage — filtros dizem qual está escolhido', () => {
         },
       },
     ];
-    mockExportVotes.mockResolvedValueOnce(1);
+    mockExportVotes.mockResolvedValueOnce({ count: 1, truncated: false });
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: 'PS' }));
@@ -142,5 +142,37 @@ describe('VotesPage — filtros dizem qual está escolhido', () => {
       expect.objectContaining({ party: 'PS', result: 'approved' }),
       expect.objectContaining({ signal: expect.any(AbortSignal) })
     );
+  });
+
+  it('avisa quando o descarregamento CSV atinge o limite de segurança', async () => {
+    mockVotes.current = [
+      {
+        external_id: 'V-99',
+        initiative_id: 'init-99',
+        session_number: 5,
+        voted_at: '2026-03-10',
+        result: 'approved',
+        is_unanimous: false,
+        parties_favor: ['PS'],
+        parties_against: [],
+        parties_abstain: [],
+        initiatives: {
+          external_id: 'INI-99',
+          number: '10/XVII',
+          type: 'Projeto de Lei',
+          title: 'Proposta de habitação',
+        },
+      },
+    ];
+    mockExportVotes.mockResolvedValueOnce({ count: 200000, truncated: true });
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /Descarregar CSV/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/limite de segurança de 200\s?000 registos atingido/i)
+      ).toBeInTheDocument();
+    });
   });
 });

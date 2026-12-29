@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
 import { CORRECTIONS, type CorrectionEntry, sortCorrectionsNewestFirst } from '@/data/corrections';
+import { MAX_EXPORT_ROWS } from '@/lib/csv';
 import {
   buildDataGaps,
   buildDatasetStatuses,
@@ -25,7 +26,7 @@ const LICENSE_URL = 'https://github.com/bcamarneiro/debaixo-dolho/blob/main/LICE
 type TableDownloadState =
   | { status: 'idle' }
   | { status: 'downloading'; loaded: number }
-  | { status: 'done'; count: number }
+  | { status: 'done'; count: number; truncated: boolean }
   | { status: 'cancelled' }
   | { status: 'error'; message: string };
 
@@ -59,17 +60,9 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
     [data]
   );
 
-  const gaps = useMemo(() => buildDataGaps(data?.summary ?? null), [data]);
+  const gaps = useMemo(() => buildDataGaps(data?.summary ?? null, data?.syncRows ?? []), [data]);
 
   const sortedCorrections = useMemo(() => sortCorrectionsNewestFirst(corrections), [corrections]);
-
-  const mostRecentSyncAt = useMemo(() => {
-    const times = (data?.syncRows ?? [])
-      .map((r) => r.last_synced_at)
-      .filter((v): v is string => Boolean(v))
-      .sort();
-    return times.length > 0 ? times[times.length - 1] : null;
-  }, [data]);
 
   const startDownload = async (tableConfig: PublicTableExportConfig) => {
     controllersRef.current[tableConfig.id]?.abort();
@@ -82,7 +75,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
     }));
 
     try {
-      const count = await exportPublicTableCsv(tableConfig, {
+      const { count, truncated } = await exportPublicTableCsv(tableConfig, {
         signal: controller.signal,
         onProgress: (loaded) => {
           setDownloads((prev) => ({
@@ -93,7 +86,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
       });
       setDownloads((prev) => ({
         ...prev,
-        [tableConfig.id]: { status: 'done', count },
+        [tableConfig.id]: { status: 'done', count, truncated },
       }));
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -136,7 +129,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
         }
       >
         <nav aria-label="Secções desta página" className="mb-10">
-          <ul className="type-narrow flex flex-wrap gap-x-5 gap-y-2 text-base font-semibold">
+          <ul className="type-narrow flex flex-wrap gap-x-5 gap-y-2 font-semibold text-base">
             <li>
               <a href="#fontes" className="link inline-flex min-h-11 items-center">
                 Conjuntos de dados
@@ -164,7 +157,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
           <Section
             id="fontes"
             title="Conjuntos de dados"
-            note="Listados por ordem de recolha: primeiro os quatro ficheiros dos Dados Abertos do Parlamento, depois as páginas oficiais recolhidas em parlamento.pt. Se um ficheiro não for verificado há mais de 48 horas, o aviso aparece por extenso junto ao registo."
+            note="Listados por ordem de recolha: primeiro os quatro ficheiros dos Dados Abertos do Parlamento, depois as páginas oficiais recolhidas em parlamento.pt. Se um ficheiro não for verificado há mais de 48 horas (ou uma recolha de páginas há mais de 7 dias), o aviso aparece por extenso junto ao registo."
           >
             {isLoading && <LoadingState count={6} />}
             {error && (
@@ -178,7 +171,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
                 {datasets.map((dataset) => (
                   <article key={dataset.id} className="py-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                      <h3 className="text-lg font-bold">{dataset.officialName}</h3>
+                      <h3 className="font-bold text-lg">{dataset.officialName}</h3>
                       <a
                         href={dataset.sourceUrl}
                         target="_blank"
@@ -200,27 +193,29 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
                       >
                         <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         <p>
-                          <strong>Sem verificação há mais de 48 horas.</strong> Os números deste
-                          conjunto podem não refletir atualizações recentes do Parlamento.
+                          <strong>{dataset.staleHeading}</strong> Os números deste conjunto podem
+                          não refletir atualizações recentes do Parlamento.
                         </p>
                       </div>
                     )}
 
                     <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
                       <div>
-                        <dt className="font-semibold text-neutral-10">Última verificação</dt>
+                        <dt className="font-semibold text-neutral-10">{dataset.dateLabel}</dt>
                         <dd className="type-narrow mt-0.5">
                           {formatDateWithAge(dataset.lastCheckedAt)}
                         </dd>
                       </div>
-                      <div>
-                        <dt className="font-semibold text-neutral-10">
-                          Última alteração do ficheiro
-                        </dt>
-                        <dd className="type-narrow mt-0.5">
-                          {formatDateWithAge(dataset.lastChangedAt)}
-                        </dd>
-                      </div>
+                      {dataset.kind === 'open-data' && (
+                        <div>
+                          <dt className="font-semibold text-neutral-10">
+                            Última alteração do ficheiro
+                          </dt>
+                          <dd className="type-narrow mt-0.5">
+                            {formatDateWithAge(dataset.lastChangedAt)}
+                          </dd>
+                        </div>
+                      )}
                       <div>
                         <dt className="font-semibold text-neutral-10">Registos que guardamos</dt>
                         <dd className="type-narrow mt-0.5">{dataset.recordsHeld}</dd>
@@ -268,7 +263,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
                 {gaps.map((gap) => (
                   <article key={gap.id} className="py-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <h3 className="text-lg font-bold">{gap.label}</h3>
+                      <h3 className="font-bold text-lg">{gap.label}</h3>
                       <p
                         className="type-narrow font-semibold text-lg"
                         data-testid={`gap-count-${gap.id}`}
@@ -286,10 +281,29 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
                       sourceLabel={gap.sourceLabel}
                       sourceUrl={gap.sourceUrl}
                       scope={gap.scope}
-                      dataDate={mostRecentSyncAt}
+                      dataDate={gap.dataDate}
                     />
                   </article>
                 ))}
+
+                <article className="py-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <h3 className="font-bold text-lg">
+                      Unanimidade ainda não marcada nos registos de votação
+                    </h3>
+                    <p className="type-narrow font-semibold text-lg">lacuna conhecida</p>
+                  </div>
+                  <p className="mt-1 text-neutral-10 text-sm">
+                    <strong className="font-semibold text-neutral-12">Âmbito:</strong> Votações por
+                    grupo parlamentar guardadas na base de dados
+                  </p>
+                  <p className="mt-1 max-w-[75ch] text-sm">
+                    O campo de unanimidade não está ainda preenchido corretamente na base de dados,
+                    pelo que votações unânimes publicadas sem detalhe por grupo ainda aparecem na
+                    contagem acima. Por essa razão, a coluna de unanimidade foi retirada dos
+                    ficheiros CSV de votações até o problema estar corrigido.
+                  </p>
+                </article>
               </div>
             )}
           </Section>
@@ -297,7 +311,7 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
           <Section
             id="descarregar"
             title="Descarregar"
-            note="Cada botão lê a tabela pública diretamente da base de dados em páginas sucessivas e gera um ficheiro CSV no teu navegador (UTF-8 com BOM, separador ponto e vírgula e datas em formato ISO). Podes cancelar a qualquer momento. A lista está por ordem temática das entidades parlamentares."
+            note={`Cada botão lê a tabela pública diretamente da base de dados em páginas sucessivas e gera um ficheiro CSV no teu navegador (UTF-8 com BOM, separador ponto e vírgula, datas em formato ISO e limite de segurança de ${formatCount(MAX_EXPORT_ROWS)} registos). Podes cancelar a qualquer momento. A lista está por ordem temática das entidades parlamentares.`}
           >
             <div className="divide-y divide-neutral-5 border-neutral-5 border-b">
               {PUBLIC_DOWNLOAD_TABLES.map((tableConfig) => {
@@ -323,8 +337,9 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
                         )}
                         {state.status === 'done' && (
                           <span className="type-narrow">
-                            Ficheiro pronto ({formatCount(state.count)}{' '}
-                            {state.count === 1 ? 'registo' : 'registos'}).
+                            {state.truncated
+                              ? `Ficheiro pronto (${formatCount(state.count)} registos — limite de segurança de ${formatCount(MAX_EXPORT_ROWS)} registos atingido; há mais registos na base de dados).`
+                              : `Ficheiro pronto (${formatCount(state.count)} ${state.count === 1 ? 'registo' : 'registos'}).`}
                           </span>
                         )}
                         {state.status === 'cancelled' && <span>Descarregamento cancelado.</span>}
@@ -402,12 +417,12 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
                 {sortedCorrections.map((entry) => (
                   <li key={`${entry.date}-${entry.referenceUrl}`} className="py-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                      <h3 className="text-lg font-bold">{entry.title}</h3>
+                      <h3 className="font-bold text-lg">{entry.title}</h3>
                       <time dateTime={entry.date} className="type-narrow text-neutral-10 text-sm">
                         {formatCorrectionDate(entry.date)}
                       </time>
                     </div>
-                    <dl className="mt-2 space-y-1.5 max-w-[75ch] text-sm">
+                    <dl className="mt-2 max-w-[75ch] space-y-1.5 text-sm">
                       <div>
                         <dt className="inline font-semibold">O que estava errado: </dt>
                         <dd className="inline">{entry.whatWasWrong}</dd>

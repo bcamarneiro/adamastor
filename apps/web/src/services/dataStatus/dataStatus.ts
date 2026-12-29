@@ -1,8 +1,11 @@
 import { CURRENT_LEGISLATURE_ROMAN } from 'shared';
 import { formatMoment } from '@/lib/formatMoment';
 
-/** Datasets unchecked for more than 48 hours are flagged plainly on /dados. */
+/** Open-data files unchecked for more than 48 hours are flagged plainly on /dados. */
 export const DATASET_STALE_AFTER_HOURS = 48;
+
+/** Scraped sources without a newly saved record for more than 7 days are flagged plainly on /dados. */
+export const SCRAPED_STALE_AFTER_DAYS = 7;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -51,10 +54,14 @@ export interface DatasetStatusItem {
   sourceUrl: string;
   kind: 'open-data' | 'scraped';
   scope: string;
+  /** Label shown for the primary timestamp ("Última verificação" vs "Último registo guardado"). */
+  dateLabel: string;
   lastCheckedAt: string | null;
+  /** Only populated for open-data file datasets; scraped pages have no file. */
   lastChangedAt: string | null;
   fileSizeBytes: number | null;
   isStale: boolean;
+  staleHeading: string;
   recordsHeld: string;
   note?: string;
 }
@@ -70,6 +77,8 @@ export interface DataGapItem {
   scope: string;
   missingCount: number | null;
   totalCount: number | null;
+  /** Sync or scrape timestamp of this gap's own dataset (never another dataset's date). */
+  dataDate: string | null;
   explanation: string;
   sourceLabel: string;
   sourceUrl: string;
@@ -90,6 +99,17 @@ export function isDatasetStale(
   const time = new Date(isoDate).getTime();
   if (!Number.isFinite(time)) return false;
   return now.getTime() - time > DATASET_STALE_AFTER_HOURS * HOUR_MS;
+}
+
+/** True when a scraped source's latest saved record is older than 7 days relative to `now`. */
+export function isScrapedStale(
+  isoDate: string | null | undefined,
+  now: Date = new Date()
+): boolean {
+  if (!isoDate) return false;
+  const time = new Date(isoDate).getTime();
+  if (!Number.isFinite(time)) return false;
+  return now.getTime() - time > SCRAPED_STALE_AFTER_DAYS * DAY_MS;
 }
 
 /**
@@ -132,9 +152,59 @@ export function formatFileSize(bytes: number | null | undefined): string {
   return `${new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 1 }).format(mb)} MB`;
 }
 
+function formatInformacaoBaseRecords(summary: DataStatusSummary | null, leg: string): string {
+  if (!summary) return 'sem dados';
+  const parts: string[] = [];
+  if (summary.active_deputies_total > 0) {
+    parts.push(
+      `${formatCount(summary.active_deputies_total)} deputados em funções (${formatCount(summary.deputies_total)} no registo da ${leg})`
+    );
+  } else if (summary.deputies_total > 0) {
+    parts.push(`${formatCount(summary.deputies_total)} deputados no registo da ${leg}`);
+  }
+  if (summary.parties_total > 0) {
+    parts.push(`${formatCount(summary.parties_total)} partidos`);
+  }
+  if (summary.districts_total > 0) {
+    parts.push(`${formatCount(summary.districts_total)} círculos eleitorais`);
+  }
+  return parts.length > 0 ? parts.join(', ') : 'sem dados';
+}
+
+function formatIniciativasRecords(summary: DataStatusSummary | null): string {
+  if (!summary) return 'sem dados';
+  const parts: string[] = [];
+  if (summary.initiatives_total > 0) {
+    parts.push(`${formatCount(summary.initiatives_total)} iniciativas`);
+  }
+  if (summary.party_votes_total > 0) {
+    parts.push(`${formatCount(summary.party_votes_total)} votações por grupo parlamentar`);
+  }
+  return parts.length > 0 ? parts.join(' e ') : 'sem dados';
+}
+
+function formatAttendanceRecords(summary: DataStatusSummary | null): string {
+  if (!summary) return 'sem dados';
+  const parts: string[] = [];
+  if (summary.plenary_meetings_total > 0) {
+    parts.push(`${formatCount(summary.plenary_meetings_total)} reuniões plenárias`);
+  }
+  if (summary.plenary_attendance_total > 0) {
+    parts.push(`${formatCount(summary.plenary_attendance_total)} registos de presença`);
+  }
+  return parts.length > 0 ? parts.join(' e ') : 'sem dados';
+}
+
+function formatBiographiesRecords(summary: DataStatusSummary | null): string {
+  if (!summary || summary.deputy_biographies_total <= 0 || summary.active_deputies_total <= 0) {
+    return 'sem dados';
+  }
+  return `${formatCount(summary.deputy_biographies_total)} biografias de ${formatCount(summary.active_deputies_total)} deputados em funções`;
+}
+
 /**
  * Combine `sync_state` rows and the SQL `data_status_summary` into the dataset cards shown on /dados.
- * Missing summary values always render as "sem dados", never as zero.
+ * Missing or zero totals render as "sem dados", never as zero.
  */
 export function buildDatasetStatuses(
   syncRows: readonly SyncStateRow[],
@@ -157,13 +227,13 @@ export function buildDatasetStatuses(
       sourceUrl: PARLIAMENT_OPEN_DATA_URL,
       kind: 'open-data',
       scope: `${leg}: deputados, grupos parlamentares e círculos eleitorais`,
+      dateLabel: 'Última verificação',
       lastCheckedAt: infoBase?.last_synced_at ?? null,
       lastChangedAt: infoBase?.last_changed_at ?? null,
       fileSizeBytes: infoBase?.file_size ?? null,
       isStale: isDatasetStale(infoBase?.last_synced_at, now),
-      recordsHeld: summary
-        ? `${formatCount(summary.active_deputies_total)} deputados em funções (${formatCount(summary.deputies_total)} no registo da ${leg}), ${formatCount(summary.parties_total)} partidos, ${formatCount(summary.districts_total)} círculos eleitorais`
-        : 'sem dados',
+      staleHeading: 'Sem verificação há mais de 48 horas.',
+      recordsHeld: formatInformacaoBaseRecords(summary, leg),
     },
     {
       id: 'iniciativas',
@@ -172,13 +242,13 @@ export function buildDatasetStatuses(
       sourceUrl: PARLIAMENT_OPEN_DATA_URL,
       kind: 'open-data',
       scope: `${leg}: iniciativas legislativas e votações por grupo parlamentar`,
+      dateLabel: 'Última verificação',
       lastCheckedAt: iniciativas?.last_synced_at ?? null,
       lastChangedAt: iniciativas?.last_changed_at ?? null,
       fileSizeBytes: iniciativas?.file_size ?? null,
       isStale: isDatasetStale(iniciativas?.last_synced_at, now),
-      recordsHeld: summary
-        ? `${formatCount(summary.initiatives_total)} iniciativas e ${formatCount(summary.party_votes_total)} votações por grupo parlamentar`
-        : 'sem dados',
+      staleHeading: 'Sem verificação há mais de 48 horas.',
+      recordsHeld: formatIniciativasRecords(summary),
     },
     {
       id: 'atividades',
@@ -187,15 +257,14 @@ export function buildDatasetStatuses(
       sourceUrl: PARLIAMENT_OPEN_DATA_URL,
       kind: 'open-data',
       scope: `${leg}: debates e intervenções agregadas por partido`,
+      dateLabel: 'Última verificação',
       lastCheckedAt: atividades?.last_synced_at ?? null,
       lastChangedAt: atividades?.last_changed_at ?? null,
       fileSizeBytes: atividades?.file_size ?? null,
       isStale: isDatasetStale(atividades?.last_synced_at, now),
-      recordsHeld:
-        atividades?.file_size != null
-          ? `Ficheiro validado (${formatFileSize(atividades.file_size)}); totais de intervenções agregados por partido`
-          : 'sem dados',
-      note: 'O Parlamento publica intervenções em debates por partido, não por deputado. O site mostra apenas os totais de partido.',
+      staleHeading: 'Sem verificação há mais de 48 horas.',
+      recordsHeld: 'sem contagem',
+      note: 'O Parlamento publica intervenções em debates por partido, não por deputado. O site mostra apenas os totais de partido e não mantém uma tabela própria de intervenções.',
     },
     {
       id: 'agenda',
@@ -204,14 +273,14 @@ export function buildDatasetStatuses(
       sourceUrl: PARLIAMENT_OPEN_DATA_URL,
       kind: 'open-data',
       scope: 'Calendário de sessões e eventos parlamentares publicados nos Dados Abertos',
+      dateLabel: 'Última verificação',
       lastCheckedAt: agenda?.last_synced_at ?? null,
       lastChangedAt: agenda?.last_changed_at ?? null,
       fileSizeBytes: agenda?.file_size ?? null,
       isStale: isDatasetStale(agenda?.last_synced_at, now),
-      recordsHeld:
-        agenda?.file_size != null
-          ? `Ficheiro verificado (${formatFileSize(agenda.file_size)}); sem tabela própria na base de dados`
-          : 'sem dados',
+      staleHeading: 'Sem verificação há mais de 48 horas.',
+      recordsHeld: 'sem contagem',
+      note: 'Ficheiro recolhido e verificado no processo diário, ainda sem tabela própria na base de dados.',
     },
     {
       id: 'presencas_plenarias',
@@ -220,14 +289,14 @@ export function buildDatasetStatuses(
       sourceUrl: PARLIAMENT_ATTENDANCE_URL,
       kind: 'scraped',
       scope: `${leg}: apenas reuniões plenárias (não inclui comissões)`,
+      dateLabel: 'Último registo guardado',
       lastCheckedAt: summary?.latest_attendance_at ?? null,
-      lastChangedAt: summary?.latest_attendance_at ?? null,
+      lastChangedAt: null,
       fileSizeBytes: null,
-      isStale: false,
-      recordsHeld: summary
-        ? `${formatCount(summary.plenary_meetings_total)} reuniões plenárias e ${formatCount(summary.plenary_attendance_total)} registos de presença`
-        : 'sem dados',
-      note: 'Recolhido das páginas públicas de presenças em parlamento.pt. A data indica o último registo guardado na base de dados.',
+      isStale: isScrapedStale(summary?.latest_attendance_at, now),
+      staleHeading: 'Sem novos registos guardados há mais de 7 dias.',
+      recordsHeld: formatAttendanceRecords(summary),
+      note: 'Recolhido das páginas públicas de presenças em parlamento.pt.',
     },
     {
       id: 'biografias',
@@ -236,32 +305,55 @@ export function buildDatasetStatuses(
       sourceUrl: PARLIAMENT_BIOGRAPHY_URL,
       kind: 'scraped',
       scope: `${leg}: profissão, habilitações e dados biográficos dos deputados em funções`,
+      dateLabel: 'Último registo guardado',
       lastCheckedAt: summary?.latest_biography_at ?? null,
-      lastChangedAt: summary?.latest_biography_at ?? null,
+      lastChangedAt: null,
       fileSizeBytes: null,
-      isStale: false,
-      recordsHeld: summary
-        ? `${formatCount(summary.deputy_biographies_total)} biografias de ${formatCount(summary.active_deputies_total)} deputados em funções`
-        : 'sem dados',
-      note: 'Recolhido das páginas biográficas em parlamento.pt com renovação periódica. A data indica a última biografia recolhida.',
+      isStale: isScrapedStale(summary?.latest_biography_at, now),
+      staleHeading: 'Sem novos registos guardados há mais de 7 dias.',
+      recordsHeld: formatBiographiesRecords(summary),
+      note: 'Recolhido das páginas biográficas em parlamento.pt com renovação periódica.',
     },
   ];
 }
 
+function countedGap(
+  summary: DataStatusSummary | null,
+  missing: number,
+  total: number
+): { missingCount: number | null; totalCount: number | null } {
+  if (!summary || total <= 0) {
+    return { missingCount: null, totalCount: null };
+  }
+  return { missingCount: missing, totalCount: total };
+}
+
 /**
  * Pure TypeScript mirror of the SQL gaps in `data_status_summary`.
- * Every gap carries its exact scope and neutral wording.
+ * Every gap carries its own dataset date, its exact scope, and neutral wording.
+ * Zero totals are treated as null ("sem dados"), never "0 de 0".
  */
-export function buildDataGaps(summary: DataStatusSummary | null): DataGapItem[] {
+export function buildDataGaps(
+  summary: DataStatusSummary | null,
+  syncRows: readonly SyncStateRow[] = []
+): DataGapItem[] {
+  const byDataset = new Map(syncRows.map((row) => [row.dataset, row]));
   const leg = `${CURRENT_LEGISLATURE_ROMAN} Legislatura`;
+
+  const infoBaseDate = byDataset.get('informacao_base')?.last_synced_at ?? null;
+  const iniciativasDate = byDataset.get('iniciativas')?.last_synced_at ?? null;
 
   return [
     {
       id: 'deputies_without_photo',
       label: 'Deputados em funções sem fotografia guardada',
       scope: `Deputados em funções na ${leg}`,
-      missingCount: summary ? summary.deputies_without_photo : null,
-      totalCount: summary ? summary.active_deputies_total : null,
+      ...countedGap(
+        summary,
+        summary?.deputies_without_photo ?? 0,
+        summary?.active_deputies_total ?? 0
+      ),
+      dataDate: infoBaseDate,
       explanation:
         'Acontece quando o retrato oficial ainda não está disponível ou não foi associado ao registo do deputado.',
       sourceLabel: 'Dados Abertos — Informação Base (parlamento.pt)',
@@ -271,8 +363,12 @@ export function buildDataGaps(summary: DataStatusSummary | null): DataGapItem[] 
       id: 'deputies_without_biography',
       label: 'Deputados em funções sem biografia recolhida',
       scope: `Deputados em funções na ${leg}`,
-      missingCount: summary ? summary.deputies_without_biography : null,
-      totalCount: summary ? summary.active_deputies_total : null,
+      ...countedGap(
+        summary,
+        summary?.deputies_without_biography ?? 0,
+        summary?.active_deputies_total ?? 0
+      ),
+      dataDate: summary?.latest_biography_at ?? null,
       explanation:
         'A biografia é recolhida a partir do identificador biográfico (BID) em parlamento.pt; deputados recentes ou sem página associada podem ainda não ter registo.',
       sourceLabel: 'Biografias de Deputados (parlamento.pt)',
@@ -282,8 +378,12 @@ export function buildDataGaps(summary: DataStatusSummary | null): DataGapItem[] 
       id: 'deputies_without_attendance',
       label: 'Deputados em funções sem registos de presença em plenário',
       scope: `Apenas reuniões plenárias da ${leg}`,
-      missingCount: summary ? summary.deputies_without_attendance : null,
-      totalCount: summary ? summary.active_deputies_total : null,
+      ...countedGap(
+        summary,
+        summary?.deputies_without_attendance ?? 0,
+        summary?.active_deputies_total ?? 0
+      ),
+      dataDate: summary?.latest_attendance_at ?? null,
       explanation:
         'Pode ocorrer quando um deputado tomou posse recentemente ou quando o nome na lista de presenças de parlamento.pt ainda não foi associado ao seu registo. Nestes casos mostramos «sem dados», nunca 0 %.',
       sourceLabel: 'Reuniões Plenárias (parlamento.pt)',
@@ -293,8 +393,12 @@ export function buildDataGaps(summary: DataStatusSummary | null): DataGapItem[] 
       id: 'initiatives_without_votes',
       label: 'Iniciativas sem qualquer votação registada',
       scope: 'Iniciativas guardadas na base de dados',
-      missingCount: summary ? summary.initiatives_without_votes : null,
-      totalCount: summary ? summary.initiatives_total : null,
+      ...countedGap(
+        summary,
+        summary?.initiatives_without_votes ?? 0,
+        summary?.initiatives_total ?? 0
+      ),
+      dataDate: iniciativasDate,
       explanation:
         'Muitas iniciativas encontram-se em apreciação em comissão, aguardam agendamento ou foram retiradas antes de irem a votação.',
       sourceLabel: 'Dados Abertos — Iniciativas (parlamento.pt)',
@@ -302,12 +406,16 @@ export function buildDataGaps(summary: DataStatusSummary | null): DataGapItem[] 
     },
     {
       id: 'votes_without_party_detail',
-      label: 'Votações sem detalhe por grupo parlamentar',
-      scope: 'Votações registadas na base de dados',
-      missingCount: summary ? summary.votes_without_party_detail : null,
-      totalCount: summary ? summary.party_votes_total : null,
+      label: 'Votações não unânimes sem detalhe por grupo parlamentar',
+      scope: 'Votações registadas na base de dados, excluindo votações marcadas como unânimes',
+      ...countedGap(
+        summary,
+        summary?.votes_without_party_detail ?? 0,
+        summary?.party_votes_total ?? 0
+      ),
+      dataDate: iniciativasDate,
       explanation:
-        'O Parlamento publica algumas votações apenas com o resultado final (por exemplo, aprovado ou unânime), sem discriminar o sentido de voto por grupo parlamentar.',
+        'O Parlamento publica algumas votações apenas com o resultado final, sem discriminar o sentido de voto por grupo parlamentar. A contagem exclui votações marcadas como unânimes.',
       sourceLabel: 'Dados Abertos — Iniciativas (parlamento.pt)',
       sourceUrl: PARLIAMENT_OPEN_DATA_URL,
     },

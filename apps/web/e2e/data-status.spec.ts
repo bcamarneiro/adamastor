@@ -55,7 +55,7 @@ const MOCK_SUMMARY = {
   deputies_without_biography: 15,
   deputies_without_attendance: 4,
   initiatives_without_votes: 715,
-  votes_without_party_detail: 351,
+  votes_without_party_detail: 4,
 };
 
 const MOCK_PARTIES = [
@@ -160,8 +160,13 @@ test.describe('Estado dos dados (/dados)', () => {
       /715 de 2\s?525/
     );
     await expect(page.getByTestId('gap-count-votes_without_party_detail')).toHaveText(
-      /351 de 2\s?540/
+      /4 de 2\s?540/
     );
+    await expect(
+      page.getByText('Unanimidade ainda não marcada nos registos de votação')
+    ).toBeVisible();
+    await expect(page.getByText('Último registo guardado').first()).toBeVisible();
+    await expect(page.getByText('sem contagem').first()).toBeVisible();
 
     // Reusable "Como verificar este número" disclosure
     const verifyTrigger = page.getByText('Como verificar este número').first();
@@ -228,6 +233,7 @@ test.describe('Estado dos dados (/dados)', () => {
     expect([buffer[0], buffer[1], buffer[2]]).toEqual([0xef, 0xbb, 0xbf]);
     const text = buffer.subarray(3).toString('utf8');
     expect(text).toContain('voted_at;vote_external_id;');
+    expect(text).not.toContain('is_unanimous');
     expect(text).toContain('"Apoio à habitação jovem; medida transitória"');
   });
 

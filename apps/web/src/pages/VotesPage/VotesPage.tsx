@@ -6,6 +6,7 @@ import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { MAX_EXPORT_ROWS } from '@/lib/csv';
 import { formatMoment } from '@/lib/formatMoment';
 import { cn } from '@/lib/utils';
 import { exportFilteredVotesCsv, formatCount } from '@/services/dataStatus';
@@ -82,7 +83,7 @@ export function VotesPage() {
   type ExportState =
     | { status: 'idle' }
     | { status: 'downloading'; loaded: number }
-    | { status: 'done'; count: number }
+    | { status: 'done'; count: number; truncated: boolean }
     | { status: 'cancelled' }
     | { status: 'error' };
 
@@ -102,14 +103,14 @@ export function VotesPage() {
     setExportState({ status: 'downloading', loaded: 0 });
 
     try {
-      const exported = await exportFilteredVotesCsv(
+      const { count: exported, truncated } = await exportFilteredVotesCsv(
         { party, result, search, since },
         {
           signal: controller.signal,
           onProgress: (loaded) => setExportState({ status: 'downloading', loaded }),
         }
       );
-      setExportState({ status: 'done', count: exported });
+      setExportState({ status: 'done', count: exported, truncated });
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         setExportState({ status: 'cancelled' });
@@ -245,7 +246,9 @@ export function VotesPage() {
               )}
               <span role="status" aria-live="polite" className="text-neutral-10 text-sm">
                 {exportState.status === 'done' &&
-                  `CSV pronto (${formatCount(exportState.count)} ${exportState.count === 1 ? 'registo' : 'registos'}).`}
+                  (exportState.truncated
+                    ? `CSV pronto (${formatCount(exportState.count)} registos — limite de segurança de ${formatCount(MAX_EXPORT_ROWS)} registos atingido).`
+                    : `CSV pronto (${formatCount(exportState.count)} ${exportState.count === 1 ? 'registo' : 'registos'}).`)}
                 {exportState.status === 'cancelled' && 'Descarregamento cancelado.'}
                 {exportState.status === 'error' && 'Não foi possível gerar o CSV.'}
               </span>
