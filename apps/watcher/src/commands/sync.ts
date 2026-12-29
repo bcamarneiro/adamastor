@@ -41,7 +41,7 @@ async function runSync(options: SyncOptions = {}): Promise<number> {
   const startTime = Date.now();
 
   console.log('╔═══════════════════════════════════════════════════════════╗');
-  console.log('║           ADAMASTOR DATA SYNC                             ║');
+  console.log("║           DEBAIXO D'OLHO DATA SYNC                        ║");
   console.log('╚═══════════════════════════════════════════════════════════╝\n');
 
   if (options.force) {

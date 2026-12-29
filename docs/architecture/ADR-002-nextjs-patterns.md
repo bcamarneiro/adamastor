@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-Adamastor is a client-side React application that displays Portuguese parliament data. We need consistent patterns for routing, component organization, data fetching, and state management that work well with static hosting (Vercel).
+Debaixo d'olho is a client-side React application that displays Portuguese parliament data. We need consistent patterns for routing, component organization, data fetching, and state management that work well with static hosting (Vercel).
 
 ## Decision
 Use **React + Vite + React Router** (not Next.js App Router) with the following architecture:

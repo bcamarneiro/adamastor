@@ -1,5 +1,5 @@
 -- ===================
--- ADAMASTOR E2E Test Fixtures
+-- DEBAIXO D'OLHO E2E Test Fixtures
 -- ===================
 -- DETERMINISTIC test data for Playwright E2E tests.
 -- This data is FIXED and predictable for reliable assertions.

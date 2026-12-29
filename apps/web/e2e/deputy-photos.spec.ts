@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test.describe('Deputy Photos', () => {
   // Issue #36 & #156: Deputy photo URL format verification
-  // @see https://github.com/bcamarneiro/adamastor/issues/36
-  // @see https://github.com/bcamarneiro/adamastor/issues/156
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/36
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/156
   test('deputy photos should use correct Parliament API URL format', async ({ page }) => {
     await page.goto('/lista');
     await expect(page.getByTestId('deputy-list-count')).toBeVisible();
@@ -30,8 +30,8 @@ test.describe('Deputy Photos', () => {
   });
 
   // Issue #36 & #156: Deputy profile page photo display
-  // @see https://github.com/bcamarneiro/adamastor/issues/36
-  // @see https://github.com/bcamarneiro/adamastor/issues/156
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/36
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/156
   test('deputy profile page should display photo correctly', async ({ page }) => {
     // First, get a deputy slug from the list page
     await page.goto('/lista');

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { DeputySchema } from '../helpers/schemas.ts';
 
 // Issue #172: Homepage Data Contract Test
-// @see https://github.com/bcamarneiro/adamastor/issues/172
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/172
 test('homepage renders featured deputies from API correctly', async ({ page }) => {
   // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
   let apiDeputies: any[] = [];

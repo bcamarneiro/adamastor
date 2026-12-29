@@ -8,7 +8,7 @@ test.describe('Parties Page', () => {
   });
 
   // Issue #25: Party colors transparency in dark mode
-  // @see https://github.com/bcamarneiro/adamastor/issues/25
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/25
   test('party cards should have visible colors', async ({ page }) => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
@@ -25,7 +25,7 @@ test.describe('Parties Page', () => {
   });
 
   // Issue #45: "Comparar Partidos" button illegible
-  // @see https://github.com/bcamarneiro/adamastor/issues/45
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/45
   test('compare parties button should be visible', async ({ page }) => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
@@ -47,7 +47,7 @@ test.describe('Parties Page', () => {
   });
 
   // Issue #95: Party entries should link to party details page
-  // @see https://github.com/bcamarneiro/adamastor/issues/95
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/95
   test('party cards should link to party details page', async ({ page }) => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');

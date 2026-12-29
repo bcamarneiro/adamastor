@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-Adamastor is a monorepo containing a web application (`apps/web`), a data sync service (`apps/watcher`), and shared utilities (`packages/shared`). We need a workspace manager that supports our TypeScript + React + Bun tech stack efficiently.
+Debaixo d'olho is a monorepo containing a web application (`apps/web`), a data sync service (`apps/watcher`), and shared utilities (`packages/shared`). We need a workspace manager that supports our TypeScript + React + Bun tech stack efficiently.
 
 ## Decision
 Use **Bun workspaces** instead of Turborepo or npm workspaces for the following reasons:
@@ -16,7 +16,7 @@ Use **Bun workspaces** instead of Turborepo or npm workspaces for the following 
 
 ### Workspace Structure
 ```
-adamastor/
+debaixo-dolho/
 ├── apps/
 │   ├── web/          # Next.js/React frontend (Vite build)
 │   └── watcher/      # Data sync service (Bun runtime)

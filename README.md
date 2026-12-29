@@ -6,16 +6,16 @@
 
 **The Portuguese Parliament as a phone book: look someone up, read the figures, check the source.**
 
-[**Open the site**](https://adamastor-prod.vercel.app) · [How it works](#how-it-works) · [Engineering notes](#engineering-notes) · [Run it locally](#run-it-locally)
+[**Open the site**](https://debaixo-dolho.vercel.app) · [How it works](#how-it-works) · [Engineering notes](#engineering-notes) · [Run it locally](#run-it-locally)
 
-[![CI](https://github.com/bcamarneiro/adamastor/actions/workflows/ci.yml/badge.svg)](https://github.com/bcamarneiro/adamastor/actions/workflows/ci.yml)
-[![Data sync](https://github.com/bcamarneiro/adamastor/actions/workflows/sync-data.yml/badge.svg)](https://github.com/bcamarneiro/adamastor/actions/workflows/sync-data.yml)
+[![CI](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/ci.yml/badge.svg)](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/ci.yml)
+[![Data sync](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/sync-data.yml/badge.svg)](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/sync-data.yml)
 
 </div>
 
 ![Home page: a yellow cover with a large eye, a postal code field, and the electoral circles in alphabetical order](docs/images/home.png)
 
-Parliament publishes its data, but as large JSON files and web pages that are hard to follow. *Debaixo d'olho* ("under watch") collects it every day and answers the questions people actually have. The interface is in Portuguese. `adamastor` is the project's codename and the name of this repository.
+Parliament publishes its data, but as large JSON files and web pages that are hard to follow. *Debaixo d'olho* ("under watch") collects it every day and answers the questions people actually have. The interface is in Portuguese. The project was called Adamastor until December 2026.
 
 ## What you can do
 
@@ -80,15 +80,15 @@ The project measures recorded activity. It takes no political position and endor
 - **Two pages are one legislature behind.** Parlamento and Iniciativas still show the XVI legislature, and say so on the page.
 - **There is no overall grade and no ranking, on purpose.** Until December 2026 the site showed an A–F grade and a ranking. They were removed because the average behind them included people who were not sitting members and because speeches were estimates. Each figure is now shown on its own, with its source.
 
-The full method is on the [methodology page](https://adamastor-prod.vercel.app/metodologia) (in Portuguese).
+The full method is on the [methodology page](https://debaixo-dolho.vercel.app/metodologia) (in Portuguese).
 
 ## Run it locally
 
 You need [Bun](https://bun.sh) and [Docker](https://docker.com).
 
 ```bash
-git clone https://github.com/bcamarneiro/adamastor.git
-cd adamastor
+git clone https://github.com/bcamarneiro/debaixo-dolho.git
+cd debaixo-dolho
 bun install
 npx supabase start   # local database
 bun dev              # http://localhost:3000
@@ -98,7 +98,7 @@ The database starts without parliamentary data. [CONTRIBUTING.md](CONTRIBUTING.m
 
 ## Contributing
 
-Bug reports and suggestions are welcome in [Issues](https://github.com/bcamarneiro/adamastor/issues) and [Discussions](https://github.com/bcamarneiro/adamastor/discussions), in Portuguese or English. For code, start with [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) if you work with a coding agent; [TESTING.md](TESTING.md) covers testing without writing any.
+Bug reports and suggestions are welcome in [Issues](https://github.com/bcamarneiro/debaixo-dolho/issues) and [Discussions](https://github.com/bcamarneiro/debaixo-dolho/discussions), in Portuguese or English. For code, start with [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) if you work with a coding agent; [TESTING.md](TESTING.md) covers testing without writing any.
 
 ## Data and license
 

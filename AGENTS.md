@@ -1,4 +1,4 @@
-# Debaixo d'olho (`adamastor`)
+# Debaixo d'olho
 
 A public site that shows what each member of the Portuguese Parliament does, from official data. The interface is in European Portuguese; code, commits and documentation are in English. This file is for coding agents; people should start with [CONTRIBUTING.md](CONTRIBUTING.md).
 

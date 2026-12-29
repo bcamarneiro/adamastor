@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-Adamastor stores Portuguese parliament data (deputies, initiatives, parties, attendance) in a PostgreSQL database. We need a database platform with:
+Debaixo d'olho stores Portuguese parliament data (deputies, initiatives, parties, attendance) in a PostgreSQL database. We need a database platform with:
 - PostgreSQL hosting
 - Real-time subscriptions (future feature)
 - Row Level Security (RLS) for public read access
@@ -44,7 +44,7 @@ export const supabase = createClient(
   {
     auth: { persistSession: false }, // No auth needed (public read-only)
     db: { schema: 'public' },
-    global: { headers: { 'x-application': 'adamastor-web' } }
+    global: { headers: { 'x-application': 'debaixo-dolho-web' } }
   }
 );
 ```

@@ -1,4 +1,4 @@
-# Contributing to Adamastor
+# Contributing to Debaixo d'olho
 
 Thank you for your interest in improving transparency in Portuguese politics!
 
@@ -14,8 +14,8 @@ Thank you for your interest in improving transparency in Portuguese politics!
 
 ```bash
 # Clone the repo
-git clone https://github.com/bcamarneiro/adamastor.git
-cd adamastor
+git clone https://github.com/bcamarneiro/debaixo-dolho.git
+cd debaixo-dolho
 
 # Install dependencies
 bun install
@@ -41,7 +41,7 @@ Open http://localhost:3000
 ## Project Structure
 
 ```
-adamastor/
+debaixo-dolho/
 ├── apps/watcher/     # Data pipeline (TypeScript/Bun)
 ├── apps/web/         # Frontend (React/Vite)
 ├── packages/shared/  # Shared types
@@ -220,8 +220,8 @@ Coding agents read [AGENTS.md](AGENTS.md): project rules, commands and what they
 
 ## Getting Help
 
-- **Questions**: Open a [Discussion](https://github.com/bcamarneiro/adamastor/discussions)
-- **Bugs**: Open an [Issue](https://github.com/bcamarneiro/adamastor/issues)
+- **Questions**: Open a [Discussion](https://github.com/bcamarneiro/debaixo-dolho/discussions)
+- **Bugs**: Open an [Issue](https://github.com/bcamarneiro/debaixo-dolho/issues)
 - **Security**: Email directly (don't open public issue)
 
 ---

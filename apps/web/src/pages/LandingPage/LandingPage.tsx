@@ -7,7 +7,7 @@ import { CircleFinder } from './CircleFinder';
 import { CircleList } from './CircleList';
 import { HeroEye } from './HeroEye';
 
-const REPO = 'https://github.com/bcamarneiro/adamastor';
+const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
 
 /**
  * A box of the directory. Boxes come in different sizes, as they did in print,

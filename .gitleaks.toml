@@ -1,4 +1,4 @@
-# Gitleaks configuration for Adamastor
+# Gitleaks configuration for Debaixo d'olho
 # Prevents false positives on legitimate local development keys
 
 [allowlist]

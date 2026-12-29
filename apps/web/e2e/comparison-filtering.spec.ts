@@ -1,7 +1,7 @@
 /**
  * E2E Tests for District and Party Comparison Filtering
  * Issue #14: Test filtering and sorting on comparison pages
- * @see https://github.com/bcamarneiro/adamastor/issues/14
+ * @see https://github.com/bcamarneiro/debaixo-dolho/issues/14
  */
 import { expect, test } from '@playwright/test';
 import {

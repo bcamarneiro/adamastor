@@ -14,14 +14,14 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 ### Staging (`.env.staging`)
-Uses the `staging` preview branch on the adamastor-prod project:
+Uses the `staging` preview branch on the `adamastor-web` Vercel project:
 ```bash
 VITE_SUPABASE_URL=https://cbgdzoaivmhtqhzkscmm.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_axMh_OyFZ7N8tAcRuZE47w_HP2_5rlN
 ```
 
 ### Production (`.env.production`)
-Uses adamastor-prod project:
+Uses the `adamastor-web` Vercel project:
 ```bash
 VITE_SUPABASE_URL=https://qiqtgjhlolwukdlagaag.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_Yml1-VGcigY4T1MqUnbqJg_01GL8B1T
