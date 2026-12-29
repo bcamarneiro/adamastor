@@ -40,6 +40,13 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Approved Diplomas -->
+  <url>
+    <loc>https://debaixo-dolho.vercel.app/diplomas</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- About Page -->
   <url>
     <loc>https://debaixo-dolho.vercel.app/about</loc>

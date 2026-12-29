@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["Id", "Tipo", "Titulo", "Legislatura"],
+    "properties": {
+      "Id": { "type": "string" },
+      "Numero": { "type": ["string", "null"] },
+      "Numero2": { "type": ["string", "null"] },
+      "Tipo": { "type": "string" },
+      "Tp": { "type": ["string", "null"] },
+      "Titulo": { "type": "string" },
+      "Sessao": { "type": ["string", "null"] },
+      "AnoCivil": { "type": ["string", "null"] },
+      "Legislatura": { "type": "string" },
+      "LinkTexto": { "type": ["string", "null"] },
+      "Observacoes": { "type": ["string", "null"] },
+      "Versao": { "type": ["string", "null"] },
+      "Iniciativas": { "type": ["array", "object", "null"] },
+      "Publicacao": { "type": ["array", "object", "null"] },
+      "Actividades": { "type": ["array", "string", "null"] },
+      "OrcamContasGerencia": { "type": ["array", "object", "null"] }
+    }
+  }
+}

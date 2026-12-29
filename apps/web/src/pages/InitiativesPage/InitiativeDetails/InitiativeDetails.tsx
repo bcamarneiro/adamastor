@@ -8,6 +8,7 @@ import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { readableName } from '@/lib/names';
+import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
 import {
   initiativeOfficialUrl,
   initiativeTypeLabel,
@@ -32,6 +33,9 @@ const InitiativeDetails: React.FC = () => {
     isError,
     refetch,
   } = useInitiativeDetail(selectedInitiativeId);
+  const { data: relatedDiplomas } = useDiplomasByInitiative(
+    initiative?.external_id ?? selectedInitiativeId
+  );
 
   if (isLoading) {
     return (
@@ -189,6 +193,34 @@ const InitiativeDetails: React.FC = () => {
                 <OfficialSource />
               </p>
             </Section>
+
+            {relatedDiplomas && relatedDiplomas.length > 0 && (
+              <Section title="Deu origem a">
+                <ul className="space-y-3">
+                  {relatedDiplomas.map((diploma) => (
+                    <li
+                      key={diploma.external_id}
+                      className="border-neutral-5 border-t pt-3 first:border-t-0 first:pt-0"
+                    >
+                      <Link
+                        to={diplomaPath(diploma.external_id)}
+                        className="link block break-words font-bold"
+                      >
+                        {formatDiplomaRef(diploma)}
+                      </Link>
+                      <p className="mt-0.5 break-words text-sm">{diploma.title}</p>
+                      <p className="mt-1 text-neutral-10 text-sm">
+                        {diploma.is_published_dr && diploma.published_at
+                          ? `Publicado em Diário da República a ${formatDate(diploma.published_at)}`
+                          : diploma.dar_published_at
+                            ? `Sem publicação em Diário da República registada (DAR a ${formatDate(diploma.dar_published_at)})`
+                            : 'Sem publicação em Diário da República registada'}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
           </div>
         </div>
       </Page>

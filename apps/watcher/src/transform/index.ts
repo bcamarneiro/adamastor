@@ -8,6 +8,8 @@ import { countInterventions, distributeInterventionsToDeputies } from './activit
 import { transformAttendance } from './attendance.js';
 import { transformBiographies } from './biography.js';
 import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './deputies/index.js';
+import { transformDiplomas } from './diplomas.js';
+import { loadDiplomasFile } from './diplomas-helpers.js';
 import { transformDistricts } from './districts.js';
 import { transformInitiatives, upsertPartyVotes } from './initiatives.js';
 import { detectLegislatureFromData } from './legislature-detection.js';
@@ -222,7 +224,8 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
       },
       { critical: false }
     ),
-    // Task 5: Petitions (when present in snapshot)
+
+    // Task 6: Petitions (when present in snapshot)
     ...(Array.isArray(peticoes)
       ? [
           runStep(
@@ -239,6 +242,22 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
           ),
         ]
       : []),
+
+    // Task 7: Approved Diplomas (ENOENT skips, corrupt file reports error)
+    runStep(
+      'Approved Diplomas',
+      async () => {
+        const diplomasRaw = await loadDiplomasFile(`${snapshotPath}/diplomas.json`);
+        if (diplomasRaw === null) {
+          console.log('  ⊘ Diplomas file not found in snapshot, skipping');
+          return { processed: 0, failed: 0 };
+        }
+        console.log(`  📜 Starting diplomas transform (${diplomasRaw.length} records)...`);
+        const result = await transformDiplomas(diplomasRaw);
+        return { processed: result.upsertedDiplomas, failed: result.failedBatches };
+      },
+      { critical: false }
+    ),
   ]);
 
   // Check for any failures in Phase 3
