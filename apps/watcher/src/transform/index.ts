@@ -4,6 +4,7 @@ import { fetchAllAttendance } from '../scrapers/attendance.js';
 import { updateLegislatureFromDetection, validateLegislature } from '../services/legislature.js';
 import { pipelineResult, runStep } from '../utils/pipeline-result.js';
 import { countInterventions, distributeInterventionsToDeputies } from './activities.js';
+import { transformAgenda } from './agenda.js';
 import { transformAttendance } from './attendance.js';
 import { transformBiographies } from './biography.js';
 import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './deputies/index.js';
@@ -32,10 +33,13 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log('📂 Loading data files...\n');
   const loadStart = Date.now();
 
-  const [infoBase, iniciativas, atividades] = await Promise.all([
+  const [infoBase, iniciativas, atividades, agenda] = await Promise.all([
     readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
     readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
+    readFile(`${snapshotPath}/agenda.json`, 'utf8')
+      .then((text) => JSON.parse(text.replace(/^\uFEFF/, '')))
+      .catch(() => null),
   ]);
 
   console.log(
@@ -43,6 +47,7 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   );
   console.log(`  iniciativas: ${iniciativas.length} initiatives`);
   console.log(`  atividades: ${atividades.Debates?.length || 0} debates`);
+  console.log(`  agenda: ${Array.isArray(agenda) ? agenda.length : agenda ? 1 : 0} events`);
   console.log(`  ⏱️  Files loaded in ${((Date.now() - loadStart) / 1000).toFixed(1)}s\n`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -181,6 +186,20 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
           `  ✅ Biographies complete (${result.scraped} scraped, ${result.skipped} skipped)`
         );
         return { processed: result.scraped, failed: 0 };
+      },
+      { critical: false }
+    ),
+
+    // Task 5: Parliamentary Agenda (idempotent upsert, preserves past events)
+    runStep(
+      'Parliamentary Agenda',
+      async () => {
+        if (!agenda) {
+          console.log('  ⊘ No agenda.json in snapshot, skipping agenda transform');
+          return { processed: 0, failed: 0 };
+        }
+        const result = await transformAgenda(agenda);
+        return { processed: result.processed, failed: result.failed };
       },
       { critical: false }
     ),
