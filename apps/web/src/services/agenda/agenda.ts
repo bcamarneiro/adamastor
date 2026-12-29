@@ -93,6 +93,39 @@ export function todayInLisbon(now: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Current wall-clock time (HH:MM:SS) in Europe/Lisbon. */
+export function nowTimeInLisbon(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: AGENDA_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+
+  const hour = parts.find((p) => p.type === 'hour')?.value ?? '00';
+  const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
+  const second = parts.find((p) => p.type === 'second')?.value ?? '00';
+  return `${hour}:${minute}:${second}`;
+}
+
+/**
+ * Return true when an agenda event has already taken place in Europe/Lisbon time.
+ * Earlier calendar days are always past; on the same day, an event is only marked
+ * past if the source provided a genuine end_time (not 23:59) that has already passed.
+ */
+export function isAgendaEventPastInLisbon(
+  event: Pick<AgendaEvent, 'event_date' | 'end_time'>,
+  todayIso: string,
+  nowTimeLisbon?: string
+): boolean {
+  if (event.event_date < todayIso) return true;
+  if (event.event_date > todayIso) return false;
+  const endHhmm = hhmm(event.end_time);
+  if (!endHhmm || !nowTimeLisbon) return false;
+  return nowTimeLisbon.slice(0, 5) > endHhmm;
+}
+
 /** Add `days` calendar days to an ISO date string (YYYY-MM-DD). */
 export function addDaysIso(isoDate: string, days: number): string {
   const [y, m, d] = isoDate.split('-').map(Number);

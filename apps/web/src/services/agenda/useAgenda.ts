@@ -1,4 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { CURRENT_LEGISLATURE_ROMAN } from 'shared';
 import { supabase } from '@/lib/supabase';
 import { accentInsensitivePattern } from '@/lib/text';
 import {
@@ -8,8 +9,10 @@ import {
   type AgendaEventType,
   type AgendaInitiativeRef,
   getAgendaFreshness,
+  isAgendaEventPastInLisbon,
   isMissingTableError,
   lisbonWeekBounds,
+  nowTimeInLisbon,
   quotePostgrestValue,
   todayInLisbon,
 } from './agenda';
@@ -30,11 +33,16 @@ export interface AgendaPageResult {
 }
 
 export interface ThisWeekPlenaryResult {
+  /** True only when `agenda_events` has at least one row for the current legislature. */
+  hasData: boolean;
+  /** All plenary sessions across the current Monday–Sunday Lisbon week. */
   weekItems: AgendaEvent[];
+  /** Next upcoming plenary after Sunday when no upcoming plenary remains in the current week. */
   nextPlenary: AgendaEvent | null;
   monday: string;
   sunday: string;
-  missingTable: boolean;
+  todayIso: string;
+  nowTimeLisbon: string;
 }
 
 async function fetchAgendaPage(
@@ -279,24 +287,58 @@ export function useAgendaInitiatives(externalIds: string[]) {
 }
 
 /**
- * Plenary items for the current Monday–Sunday Lisbon week for the landing page
- * block "Esta semana no Parlamento". When the current week has no plenary, also
- * checks the single next upcoming plenary after Sunday so the block can show
- * "Próximo plenário: <data>".
+ * Plenary items for the full current Monday–Sunday Lisbon week for the landing page
+ * block "Esta semana no Parlamento".
+ * - First checks via a cheap HEAD count that `agenda_events` has at least one row for
+ *   the current legislature; if empty or missing, returns `hasData: false` so the block
+ *   renders nothing (even if `sync_state` already has an `agenda` row).
+ * - Queries the entire Monday–Sunday week so earlier plenaries of the week are shown
+ *   as already held rather than claiming none were scheduled.
+ * - When no upcoming plenary remains in the current week, looks up the single next
+ *   plenary after Sunday.
  */
-export function useThisWeekPlenary(limit = 3) {
-  const todayIso = todayInLisbon();
+export function useThisWeekPlenary(limit = 5) {
+  const now = new Date();
+  const todayIso = todayInLisbon(now);
+  const currentLisbonTime = nowTimeInLisbon(now);
   const { monday, sunday } = lisbonWeekBounds(todayIso);
 
   return useQuery({
-    queryKey: ['agenda-this-week-plenary', todayIso, monday, sunday, limit],
+    queryKey: [
+      'agenda-this-week-plenary',
+      CURRENT_LEGISLATURE_ROMAN,
+      todayIso,
+      monday,
+      sunday,
+      limit,
+    ],
     queryFn: async (): Promise<ThisWeekPlenaryResult> => {
+      const emptyResult: ThisWeekPlenaryResult = {
+        hasData: false,
+        weekItems: [],
+        nextPlenary: null,
+        monday,
+        sunday,
+        todayIso,
+        nowTimeLisbon: currentLisbonTime,
+      };
+
       try {
+        // Cheap HEAD count: render nothing if the table is empty for the current legislature
+        const { count, error: countError } = await supabase
+          .from('agenda_events')
+          .select('external_id', { count: 'exact', head: true })
+          .eq('legislature', CURRENT_LEGISLATURE_ROMAN);
+
+        if (countError || !count || count <= 0) {
+          return emptyResult;
+        }
+
         const { data, error } = await supabase
           .from('agenda_events')
           .select(AGENDA_LIST_COLUMNS)
           .eq('event_type', 'plenary')
-          .gte('event_date', todayIso)
+          .gte('event_date', monday)
           .lte('event_date', sunday)
           .order('event_date', { ascending: true })
           .order('start_time', { ascending: true, nullsFirst: false })
@@ -305,15 +347,28 @@ export function useThisWeekPlenary(limit = 3) {
           .limit(limit);
 
         if (error) {
-          return { weekItems: [], nextPlenary: null, monday, sunday, missingTable: true };
+          return emptyResult;
         }
 
         const weekItems = (data ?? []) as unknown as AgendaEvent[];
-        if (weekItems.length > 0) {
-          return { weekItems, nextPlenary: null, monday, sunday, missingTable: false };
+        const hasUpcomingInWeek = weekItems.some(
+          (item) => !isAgendaEventPastInLisbon(item, todayIso, currentLisbonTime)
+        );
+
+        if (hasUpcomingInWeek) {
+          return {
+            hasData: true,
+            weekItems,
+            nextPlenary: null,
+            monday,
+            sunday,
+            todayIso,
+            nowTimeLisbon: currentLisbonTime,
+          };
         }
 
-        // Current week has no remaining plenary: look up the next scheduled plenary after Sunday
+        // No upcoming plenary left this week (either none scheduled or all already held):
+        // look up the next scheduled plenary after Sunday.
         const { data: nextData, error: nextError } = await supabase
           .from('agenda_events')
           .select(AGENDA_LIST_COLUMNS)
@@ -325,14 +380,21 @@ export function useThisWeekPlenary(limit = 3) {
           .order('external_id', { ascending: true })
           .limit(1);
 
-        if (nextError) {
-          return { weekItems: [], nextPlenary: null, monday, sunday, missingTable: false };
-        }
+        const nextPlenary = nextError
+          ? null
+          : (((nextData ?? []) as unknown as AgendaEvent[])[0] ?? null);
 
-        const nextPlenary = ((nextData ?? []) as unknown as AgendaEvent[])[0] ?? null;
-        return { weekItems: [], nextPlenary, monday, sunday, missingTable: false };
+        return {
+          hasData: true,
+          weekItems,
+          nextPlenary,
+          monday,
+          sunday,
+          todayIso,
+          nowTimeLisbon: currentLisbonTime,
+        };
       } catch {
-        return { weekItems: [], nextPlenary: null, monday, sunday, missingTable: true };
+        return emptyResult;
       }
     },
     staleTime: 1000 * 60 * 15,

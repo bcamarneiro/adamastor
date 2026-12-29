@@ -5,6 +5,7 @@ import {
   formatEventTimeLisbon,
   formatLisbonCompactDate,
   formatLisbonDate,
+  isAgendaEventPastInLisbon,
   officialAgendaUrl,
   useAgendaFreshness,
   useThisWeekPlenary,
@@ -12,32 +13,43 @@ import {
 import { formatPortugueseDate } from '@/services/freshness/freshness';
 
 /**
- * Small neutral block on the landing page for the current Monday–Sunday Lisbon week.
- * - Shows up to 3 upcoming plenary sessions in the current week.
- * - When the current week has no plenary (e.g. parliamentary recess) but agenda data exists,
- *   shows an empty state plus one line "Próximo plenário: <date>" when one is scheduled.
- * - Hidden completely when the agenda table is missing or completely empty (no data).
+ * Small neutral block on the landing page for the full current Monday–Sunday Lisbon week.
+ * - Renders ONLY when `agenda_events` has at least one row for the current legislature.
+ * - Shows this week's plenary sessions (marking earlier ones of the week as "Já realizada").
+ * - Says "Não há mais reuniões plenárias esta semana" when all plenaries of the week have passed.
+ * - Says "Sem reuniões plenárias marcadas esta semana" only when the week truly has none.
  */
 export function ThisWeekInParliament() {
-  const { data, isLoading } = useThisWeekPlenary(3);
+  const { data, isLoading } = useThisWeekPlenary(5);
   const { status: freshness } = useAgendaFreshness();
 
-  if (isLoading || !data || data.missingTable) {
+  if (isLoading || !data || !data.hasData) {
     return null;
   }
 
-  const { weekItems, nextPlenary, monday, sunday } = data;
-  const hasAnyAgendaData =
-    weekItems.length > 0 || nextPlenary !== null || freshness.lastSyncedAt !== null;
-
-  if (!hasAnyAgendaData) {
-    return null;
-  }
-
+  const { weekItems, nextPlenary, monday, sunday, todayIso, nowTimeLisbon } = data;
   const weekRange = `${formatLisbonCompactDate(monday)} – ${formatLisbonCompactDate(sunday)}`;
   const dataDateLabel = freshness.lastSyncedAt
     ? formatPortugueseDate(freshness.lastSyncedAt)
     : 'sem dados';
+
+  const itemsWithStatus = weekItems.map((item) => ({
+    item,
+    isPast: isAgendaEventPastInLisbon(item, todayIso, nowTimeLisbon),
+  }));
+  const allPast = itemsWithStatus.length > 0 && itemsWithStatus.every((entry) => entry.isPast);
+
+  // Keep the landing block compact (up to 3 items): if more than 3 exist, prioritize upcoming ones
+  const displayedItems =
+    itemsWithStatus.length <= 3
+      ? itemsWithStatus
+      : (() => {
+          const upcoming = itemsWithStatus.filter((entry) => !entry.isPast);
+          if (upcoming.length >= 3) return upcoming.slice(0, 3);
+          const pastNeeded = 3 - upcoming.length;
+          const recentPast = itemsWithStatus.filter((entry) => entry.isPast).slice(-pastNeeded);
+          return [...recentPast, ...upcoming];
+        })();
 
   return (
     <Section
@@ -71,9 +83,18 @@ export function ThisWeekInParliament() {
         </p>
       )}
 
-      {weekItems.length > 0 ? (
+      {allPast && (
+        <div className="mb-3 text-sm">
+          <p className="font-semibold">Não há mais reuniões plenárias esta semana.</p>
+          {nextPlenary && (
+            <p className="mt-1">Próximo plenário: {formatLisbonDate(nextPlenary.event_date)}</p>
+          )}
+        </div>
+      )}
+
+      {displayedItems.length > 0 ? (
         <ul className="divide-y divide-neutral-5 border-neutral-12 border-b-2">
-          {weekItems.map((item) => (
+          {displayedItems.map(({ item, isPast }) => (
             <li
               key={item.external_id}
               className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[15rem_minmax(0,1fr)]"
@@ -81,6 +102,11 @@ export function ThisWeekInParliament() {
               <div className="type-narrow">
                 <p className="font-semibold">{formatLisbonDate(item.event_date)}</p>
                 <p className="text-neutral-10 text-sm">{formatEventTimeLisbon(item)}</p>
+                {isPast && (
+                  <span className="mt-1 inline-block border border-neutral-8 px-2 py-0.5 font-semibold text-neutral-11 text-xs">
+                    Já realizada
+                  </span>
+                )}
               </div>
               <div className="min-w-0">
                 <p className="break-words font-bold text-base">
@@ -109,7 +135,7 @@ export function ThisWeekInParliament() {
         </ul>
       ) : (
         <div className="border-neutral-12 border-b-2 py-4 text-sm">
-          <p>Não há sessões plenárias agendadas para esta semana ({weekRange}).</p>
+          <p>Sem reuniões plenárias marcadas esta semana.</p>
           {nextPlenary && (
             <p className="mt-1 font-semibold">
               Próximo plenário: {formatLisbonDate(nextPlenary.event_date)}

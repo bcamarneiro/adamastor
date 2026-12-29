@@ -7,6 +7,7 @@ import {
   getAgendaFreshness,
   getExportWeekBounds,
   groupAgendaByDay,
+  isAgendaEventPastInLisbon,
   isMissingTableError,
   lisbonWeekBounds,
   quotePostgrestValue,
@@ -207,6 +208,44 @@ describe('agenda helpers', () => {
     expect(missing.lastSyncedAt).toBeNull();
     expect(missing.isStale).toBe(false);
     expect(missing.isSyncStale).toBe(false);
+  });
+
+  it('detects past vs upcoming events in Europe/Lisbon time', () => {
+    expect(
+      isAgendaEventPastInLisbon(
+        { event_date: '2027-01-06', end_time: null },
+        '2027-01-07',
+        '10:00:00'
+      )
+    ).toBe(true);
+    expect(
+      isAgendaEventPastInLisbon(
+        { event_date: '2027-01-07', end_time: null },
+        '2027-01-07',
+        '20:00:00'
+      )
+    ).toBe(false);
+    expect(
+      isAgendaEventPastInLisbon(
+        { event_date: '2027-01-07', end_time: '23:59:00' },
+        '2027-01-07',
+        '20:00:00'
+      )
+    ).toBe(false);
+    expect(
+      isAgendaEventPastInLisbon(
+        { event_date: '2027-01-07', end_time: '13:00:00' },
+        '2027-01-07',
+        '14:00:00'
+      )
+    ).toBe(true);
+    expect(
+      isAgendaEventPastInLisbon(
+        { event_date: '2027-01-08', end_time: '13:00:00' },
+        '2027-01-07',
+        '14:00:00'
+      )
+    ).toBe(false);
   });
 
   it('detects missing table errors and quotes PostgREST patterns safely', () => {
