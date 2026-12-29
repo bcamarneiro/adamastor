@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { CURRENT_LEGISLATURE } from 'shared';
 import { FEATURES, SNAPSHOT_PATH } from '../config.js';
 import { fetchAllAttendance } from '../scrapers/attendance.js';
 import { updateLegislatureFromDetection, validateLegislature } from '../services/legislature.js';
@@ -48,6 +49,7 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   // ═══════════════════════════════════════════════════════════════════════════
   // LEGISLATURE AUTO-DETECTION (if feature flag enabled)
   // ═══════════════════════════════════════════════════════════════════════════
+  let detectedLegislature = CURRENT_LEGISLATURE;
   if (FEATURES.legislatureAutoDetect) {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('LEGISLATURE AUTO-DETECTION');
@@ -55,6 +57,7 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
 
     try {
       const detected = detectLegislatureFromData(infoBase);
+      detectedLegislature = detected.number;
       const validation = validateLegislature(detected);
 
       console.log(`  📊 Detected legislature: ${detected.number} (${detected.roman})`);
@@ -138,7 +141,11 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
     // Task 1: Initiatives & Votes
     (async () => {
       console.log('  📋 Starting initiatives transform...');
-      const result = await transformInitiatives(iniciativas, deputyMaps.byCadastroId);
+      const result = await transformInitiatives(
+        iniciativas,
+        deputyMaps.byCadastroId,
+        detectedLegislature
+      );
       await upsertPartyVotes(result.partyVotes);
       authorCounts = result.authorCounts;
       questionCounts = result.questionCounts;

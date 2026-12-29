@@ -1,5 +1,6 @@
+import { CURRENT_LEGISLATURE } from 'shared';
 import { supabase } from '../supabase.js';
-import { getInitiativeStatus, parsePartyVoteDetail } from './initiatives-helpers.js';
+import { parsePartyVoteDetail, toDbInitiative } from './initiatives-helpers.js';
 
 interface ParliamentVotacao {
   id: string;
@@ -26,6 +27,7 @@ interface ParliamentIniciativa {
   IniDescTipo: string;
   IniNr: string;
   IniTitulo: string;
+  IniLeg?: string;
   IniAutorDeputados: Array<{ idCadastro: string; nome: string; GP: string }> | null;
   IniAutorGruposParlamentares: Array<{ gpId: number; gpSigla: string }> | null;
   IniEventos: ParliamentEvento[];
@@ -45,7 +47,8 @@ interface DbPartyVote {
 
 export async function transformInitiatives(
   iniciativas: ParliamentIniciativa[],
-  deputyMap: Map<number, string>
+  deputyMap: Map<number, string>,
+  defaultLegislature: number = CURRENT_LEGISLATURE
 ): Promise<{
   initiativeMap: Map<string, string>;
   partyVotes: DbPartyVote[];
@@ -63,14 +66,7 @@ export async function transformInitiatives(
   const batchSize = 100;
   for (let i = 0; i < iniciativas.length; i += batchSize) {
     const batch = iniciativas.slice(i, i + batchSize);
-    const initiatives = batch.map((ini) => ({
-      external_id: String(ini.IniId), // TEXT in database
-      type: ini.IniDescTipo,
-      number: ini.IniNr || undefined,
-      title: (ini.IniTitulo || 'Sem título').substring(0, 500),
-      status: getInitiativeStatus(ini),
-      submitted_at: ini.IniEventos?.find((e) => e.CodigoFase === '10')?.DataFase || undefined,
-    }));
+    const initiatives = batch.map((ini) => toDbInitiative(ini, defaultLegislature));
 
     // Upsert initiatives
     const { data, error } = await supabase

@@ -1,9 +1,11 @@
 /**
  * Pure helpers for the initiatives transform.
  *
- * Extracted from `initiatives.ts` so the HTML vote-detail parser and the
- * status-event picker can be unit-tested without importing supabase.
+ * Extracted from `initiatives.ts` so the HTML vote-detail parser, the
+ * status-event picker, and the DB row mapper can be unit-tested without importing supabase.
  */
+
+import { CURRENT_LEGISLATURE } from 'shared';
 
 export interface ParliamentEvento {
   EvtId: string;
@@ -16,6 +18,91 @@ export interface ParliamentEvento {
 
 export interface ParliamentIniciativaLite {
   IniEventos?: ParliamentEvento[];
+}
+
+export interface ParliamentIniciativaRow extends ParliamentIniciativaLite {
+  IniId: number | string;
+  IniDescTipo: string;
+  IniNr?: string;
+  IniTitulo?: string;
+  IniLeg?: string;
+}
+
+export interface DbInitiativeRow {
+  external_id: string;
+  type: string;
+  number: string | undefined;
+  title: string;
+  status: string | undefined;
+  submitted_at: string | undefined;
+  legislature: number;
+}
+
+const ROMAN_TO_NUMBER: Record<string, number> = {
+  I: 1,
+  II: 2,
+  III: 3,
+  IV: 4,
+  V: 5,
+  VI: 6,
+  VII: 7,
+  VIII: 8,
+  IX: 9,
+  X: 10,
+  XI: 11,
+  XII: 12,
+  XIII: 13,
+  XIV: 14,
+  XV: 15,
+  XVI: 16,
+  XVII: 17,
+  XVIII: 18,
+  XIX: 19,
+  XX: 20,
+};
+
+/**
+ * Parse an initiative's `IniLeg` value (e.g. "XVII" or "17") into a legislature number,
+ * falling back to the pipeline's detected legislature (or `CURRENT_LEGISLATURE`).
+ */
+export function parseInitiativeLegislature(
+  iniLeg: string | undefined,
+  fallback: number = CURRENT_LEGISLATURE
+): number {
+  const trimmed = iniLeg?.trim().toUpperCase();
+  if (!trimmed) return fallback;
+
+  const mapped = ROMAN_TO_NUMBER[trimmed];
+  if (mapped !== undefined) {
+    return mapped;
+  }
+
+  if (/^\d+$/.test(trimmed)) {
+    const parsed = Number.parseInt(trimmed, 10);
+    if (parsed > 0) return parsed;
+  }
+
+  return fallback;
+}
+
+/**
+ * Map a raw Parliament initiative into the database upsert payload.
+ * Always writes `legislature` explicitly so `ON CONFLICT (external_id) DO UPDATE`
+ * corrects rows that were previously inserted with an outdated column default.
+ */
+export function toDbInitiative(
+  ini: ParliamentIniciativaRow,
+  defaultLegislature: number = CURRENT_LEGISLATURE
+): DbInitiativeRow {
+  return {
+    external_id: String(ini.IniId),
+    type: ini.IniDescTipo,
+    number: ini.IniNr || undefined,
+    title: (ini.IniTitulo || 'Sem título').substring(0, 500),
+    status: getInitiativeStatus(ini),
+    submitted_at: ini.IniEventos?.find((e) => e.CodigoFase === '10')?.DataFase || undefined,
+    legislature: parseInitiativeLegislature(ini.IniLeg, defaultLegislature),
+  };
 }
 
 /**
