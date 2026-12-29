@@ -30,21 +30,26 @@ Quando não há registos para um deputado, o site escreve **«sem dados»**. Nun
 
 **O que não mede:** o voto individual do deputado. O voto de cada pessoa só é público nas votações nominais, que são raras.
 
-### Registo de interesses e cargos
+### Registo biográfico: profissão, cargos e órgãos
 
-**O que é:** a informação pública declarada por cada deputado sobre a sua atividade profissional e outros cargos ou funções (atuais ou anteriores), juntamente com as comissões, grupos de trabalho e subcomissões parlamentares que integra na legislatura atual.
+**O que é:** a informação pública declarada por cada deputado no ficheiro de dados abertos do Registo Biográfico — atividade profissional e cargos ou funções (atuais ou anteriores) — juntamente com as comissões, grupos de trabalho e subcomissões parlamentares que integra na legislatura atual.
 
-**Enquadramento legal:** o registo de interesses dos deputados está previsto na **Lei n.º 52/2019, de 31 de julho** (regime do exercício de funções por titulares de cargos políticos e altos cargos públicos) e no **Estatuto dos Deputados** (**Lei n.º 7/93, de 1 de março**, na sua redação atual).
+**Relação com o Registo de Interesses e enquadramento legal:** o registo de interesses dos deputados está previsto na **Lei n.º 52/2019, de 31 de julho** (regime do exercício de funções por titulares de cargos políticos e altos cargos públicos) e no **Estatuto dos Deputados** (**Lei n.º 7/93, de 1 de março**, na sua redação atual). Na XVII Legislatura, a Assembleia da República não publica um ficheiro autónomo de dados abertos de registo de interesses; a declaração de interesses não está incluída nestes dados abertos e é consultável através da [página do Registo de Interesses do Parlamento](https://www.parlamento.pt/RegistoInteresses/Paginas/deputados-e-membrosgoverno.aspx) e da [Entidade para a Transparência](https://entidadetransparencia.pt/).
 
-**De onde vem:** na XVII Legislatura, o Parlamento não publica um ficheiro autónomo de dados abertos de registo de interesses; a Declaração Única é entregue e consultável na [Entidade para a Transparência](https://entidadetransparencia.pt/). Na página de cada deputado mostramos apenas o que consta do ficheiro oficial de dados abertos do [Registo Biográfico](https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx) da Assembleia da República, tal como foi declarado e com ligação para o registo oficial. Como depende de atualização pelo próprio titular, a informação pode estar desatualizada.
+**De onde vem e o que lemos:** esta secção lê exclusivamente os seguintes campos do ficheiro oficial de dados abertos do [Registo Biográfico](https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx) da XVII Legislatura:
 
-**O que mostramos:** atividade profissional declarada, cargos e funções declarados (com a indicação oficial de atuais ou anteriores) e participação em comissões, grupos de trabalho e subcomissões na legislatura atual (com indicação de membro efetivo ou suplente e eventual cargo no órgão). Quando não existe registo para um deputado, escrevemos **«sem dados»**.
+- identificador de cadastro do deputado;
+- atividade profissional declarada (`CadProfissao`);
+- cargos e funções declarados (`CadCargosFuncoes`), com a indicação oficial de atuais ou anteriores;
+- participação em comissões, grupos de trabalho e subcomissões na legislatura atual (`CadActividadeOrgaos`), com a condição de membro (efetivo ou suplente) e o cargo ocupado no órgão, quando existe.
 
-**O que deixamos de fora de propósito:**
+Os textos livres são mostrados tal como declarados (com remoção automática de sequências de nove ou mais dígitos, endereços de correio eletrónico e endereços web que possam surgir no texto) e podem estar desatualizados. Quando o deputado não consta do ficheiro publicado, escrevemos **«Sem dados»**; quando consta mas não declarou nada num grupo, escrevemos **«Nada declarado neste campo»**.
 
-- Dados pessoais e familiares que não dizem respeito ao cargo público: data de nascimento, estado civil, nome de cônjuge ou familiares, morada e contactos. Estes campos são descartados na importação e nunca são guardados nem mostrados.
-- Elementos da Declaração Única que não constam dos dados abertos da Assembleia da República (como rendimentos ou património).
-- Qualquer contagem agregada por deputado ou partido, alertas ou juízos de valor. Cabe a quem lê tirar as suas próprias conclusões a partir do registo oficial.
+**O que esta importação não lê nem inclui:**
+
+- Campos pessoais e familiares do ficheiro (data de nascimento, sexo, estado civil, nome de cônjuge ou familiares, morada e contactos) não são lidos por esta importação e são descartados em memória antes de o ficheiro ser gravado ou arquivado.
+- A declaração de interesses propriamente dita e outros elementos da Declaração Única (como rendimentos ou património), que não fazem parte dos dados abertos do Registo Biográfico.
+- Contagens por grupo, somas ou comparações entre deputados ou partidos, alertas ou juízos de valor. Cabe a quem lê consultar o registo oficial e tirar as suas próprias conclusões.
 
 ## O que o site não mostra
 

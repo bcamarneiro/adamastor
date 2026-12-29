@@ -1,11 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
-const DEPUTY_ID = '00000000-0000-0000-0000-000000008246';
+const DEPUTY_ID = '00000000-0000-0000-0000-000000009001';
 
 const MOCK_DEPUTY = {
   id: DEPUTY_ID,
-  external_id: '8246',
+  external_id: '90001',
   name: 'Maria Exemplo Silva',
   short_name: 'Maria Exemplo',
   photo_url: null,
@@ -13,7 +13,7 @@ const MOCK_DEPUTY = {
   mandate_start: '2025-06-03',
   mandate_end: null,
   legislature: 17,
-  biography_id: 8246,
+  biography_id: 90001,
   party_id: '00000000-0000-0000-0000-000000000001',
   party_acronym: 'PS',
   party_name: 'Partido Socialista',
@@ -33,7 +33,7 @@ const MOCK_DEPUTY = {
   profession: 'Economista',
   education: 'Licenciatura em Economia',
   bio_narrative: 'Texto antigo raspado de cargos exercidos',
-  biography_source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=8246',
+  biography_source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=90001',
   biography_scraped_at: '2026-12-20T07:00:00Z',
   last_synced_at: '2026-12-29T07:00:00Z',
   deputy_source_url: null,
@@ -42,13 +42,13 @@ const MOCK_DEPUTY = {
 };
 
 const MOCK_PROFILE = {
-  id: '00000000-0000-0000-0000-000000009001',
+  id: '00000000-0000-0000-0000-000000009100',
   deputy_id: DEPUTY_ID,
-  cadastro_id: 8246,
+  cadastro_id: 90001,
   legislature: 17,
   profession: 'Economista',
-  source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=8246',
-  synced_at: '2026-12-29T07:00:00Z',
+  source_url: 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=90001',
+  synced_at: '2026-12-20T07:00:00Z',
 };
 
 const MOCK_POSITIONS = [
@@ -56,21 +56,22 @@ const MOCK_POSITIONS = [
     id: '00000000-0000-0000-0000-000000009101',
     deputy_id: DEPUTY_ID,
     legislature: 17,
-    external_id: 44667,
-    description: 'Membro da Assembleia Municipal de Lisboa\nConselho diretivo de associação cívica',
+    external_id: 70001,
+    description:
+      'Membro da Assembleia Municipal de Exemplo\nConselho diretivo de associação cívica',
     is_former: false,
     sort_order: 1,
-    synced_at: '2026-12-29T07:00:00Z',
+    synced_at: '2026-12-20T07:00:00Z',
   },
   {
     id: '00000000-0000-0000-0000-000000009102',
     deputy_id: DEPUTY_ID,
     legislature: 17,
-    external_id: 44668,
-    description: 'Docente universitária em regime de tempo parcial',
+    external_id: 70002,
+    description: 'Docente universitária em regime de tempo parcial (2015-2019)',
     is_former: true,
     sort_order: 1,
-    synced_at: '2026-12-29T07:00:00Z',
+    synced_at: '2026-12-20T07:00:00Z',
   },
 ];
 
@@ -80,55 +81,35 @@ const MOCK_ORGANS = [
     deputy_id: DEPUTY_ID,
     legislature: 17,
     organ_type: 'commission',
-    organ_external_id: 8454,
+    organ_external_id: 8101,
     organ_acronym: 'CEC',
     organ_name: 'Comissão de Educação e Ciência',
     membership_type: 'Efetivo',
     roles: ['Vice-Presidente'],
-    synced_at: '2026-12-29T07:00:00Z',
+    synced_at: '2026-12-20T07:00:00Z',
   },
   {
     id: '00000000-0000-0000-0000-000000009202',
     deputy_id: DEPUTY_ID,
     legislature: 17,
     organ_type: 'commission',
-    organ_external_id: 8458,
+    organ_external_id: 8102,
     organ_acronym: 'CCCJD',
     organ_name: 'Comissão de Cultura, Comunicação, Juventude e Desporto',
     membership_type: 'Suplente',
     roles: [],
-    synced_at: '2026-12-29T07:00:00Z',
-  },
-  {
-    id: '00000000-0000-0000-0000-000000009203',
-    deputy_id: DEPUTY_ID,
-    legislature: 17,
-    organ_type: 'working_group',
-    organ_external_id: 8471,
-    organ_acronym: 'GT-RECD',
-    organ_name: 'Grupo de Trabalho - Revisão do Estatuto da Carreira Docente',
-    membership_type: 'Efetivo',
-    roles: ['Coordenador'],
-    synced_at: '2026-12-29T07:00:00Z',
-  },
-  {
-    id: '00000000-0000-0000-0000-000000009204',
-    deputy_id: DEPUTY_ID,
-    legislature: 17,
-    organ_type: 'subcommission',
-    organ_external_id: 8475,
-    organ_acronym: 'SIND',
-    organ_name: 'Subcomissão para a Igualdade e Não Discriminação',
-    membership_type: 'Efetivo',
-    roles: [],
-    synced_at: '2026-12-29T07:00:00Z',
+    synced_at: '2026-12-20T07:00:00Z',
   },
 ];
 
-async function mockDeputyPageApi(
-  page: Page,
-  mode: 'populated' | 'empty' | 'missing-tables' = 'populated'
-) {
+type MockMode =
+  | 'populated'
+  | 'empty-tables'
+  | 'absent-with-date'
+  | 'missing-tables'
+  | 'partial-error';
+
+async function mockDeputyPageApi(page: Page, mode: MockMode = 'populated') {
   await page.route('**/rest/v1/deputy_details*', async (route) => {
     const accept = route.request().headers().accept ?? '';
     if (accept.includes('application/vnd.pgrst.object+json')) {
@@ -138,27 +119,28 @@ async function mockDeputyPageApi(
     }
   });
 
-  await page.route('**/rest/v1/deputy_roles*', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', json: [] });
-  });
-  await page.route('**/rest/v1/deputy_party_history*', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', json: [] });
-  });
-  await page.route('**/rest/v1/deputy_status_history*', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', json: [] });
-  });
-  await page.route('**/rest/v1/plenary_attendance*', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', json: [] });
-  });
-  await page.route('**/rest/v1/party_votes*', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', json: [] });
-  });
+  await page.route('**/rest/v1/deputy_roles*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', json: [] })
+  );
+  await page.route('**/rest/v1/deputy_party_history*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', json: [] })
+  );
+  await page.route('**/rest/v1/deputy_status_history*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', json: [] })
+  );
+  await page.route('**/rest/v1/plenary_attendance*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', json: [] })
+  );
+  await page.route('**/rest/v1/party_votes*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', json: [] })
+  );
+
   await page.route('**/rest/v1/sync_state*', async (route) => {
     const url = new URL(route.request().url());
     const accept = route.request().headers().accept ?? '';
     const isSingle = accept.includes('application/vnd.pgrst.object+json');
     if (url.searchParams.get('dataset') === 'eq.registo_biografico') {
-      if (mode === 'populated') {
+      if (mode === 'populated' || mode === 'absent-with-date' || mode === 'partial-error') {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -168,7 +150,7 @@ async function mockDeputyPageApi(
         });
       } else {
         await route.fulfill({
-          status: isSingle ? 406 : 200,
+          status: 200,
           contentType: 'application/json',
           json: isSingle ? null : [],
         });
@@ -197,9 +179,9 @@ async function mockDeputyPageApi(
   await page.route('**/rest/v1/deputy_declared_profiles*', async (route) => {
     const accept = route.request().headers().accept ?? '';
     const isSingle = accept.includes('application/vnd.pgrst.object+json');
-    if (mode === 'empty') {
+    if (mode === 'empty-tables' || mode === 'absent-with-date') {
       await route.fulfill({
-        status: isSingle ? 406 : 200,
+        status: 200,
         contentType: 'application/json',
         json: isSingle ? null : [],
       });
@@ -213,6 +195,14 @@ async function mockDeputyPageApi(
   });
 
   await page.route('**/rest/v1/deputy_declared_positions*', async (route) => {
+    if (mode === 'partial-error') {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        json: { code: 'XX000', message: 'simulated failure' },
+      });
+      return;
+    }
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -224,13 +214,13 @@ async function mockDeputyPageApi(
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      json: mode === 'populated' ? MOCK_ORGANS : [],
+      json: mode === 'populated' || mode === 'partial-error' ? MOCK_ORGANS : [],
     });
   });
 }
 
-test.describe('Deputy declared interests section (/deputado/:deputyId)', () => {
-  test('renders collapsed groups with counts, expands via keyboard and click, and avoids duplicating Biografia', async ({
+test.describe('Deputy biographical register section (/deputado/:deputyId)', () => {
+  test('renders populated & empty groups without counts, avoids repeating header profession or scraped Biografia, and uses profile synced_at', async ({
     page,
   }) => {
     const pageErrors: Error[] = [];
@@ -241,74 +231,111 @@ test.describe('Deputy declared interests section (/deputado/:deputyId)', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Maria Exemplo' })).toBeVisible();
     await expect(
-      page.getByRole('heading', { level: 2, name: 'Registo de interesses e cargos' })
+      page.getByRole('heading', {
+        level: 2,
+        name: 'Registo biográfico: profissão, cargos e órgãos',
+      })
     ).toBeVisible();
-    await expect(page.getByTestId('deputy-declared-profession')).toHaveText('Economista');
-    await expect(page.getByTestId('deputy-interests-date')).toContainText('29/12/2026');
+
+    // Header already shows profession -> not repeated in the section
+    await expect(page.getByTestId('deputy-background')).toContainText('Economista');
+    await expect(page.getByTestId('interests-group-profession')).toHaveCount(0);
+
+    // Date comes from profile.synced_at (20/12/2026), not sync_state (29/12/2026)
+    await expect(page.getByTestId('deputy-interests-date')).toContainText('20/12/2026');
 
     // Legacy scraped Biografia heading must not duplicate structured positions
     await expect(page.getByRole('heading', { level: 2, name: 'Biografia' })).toHaveCount(0);
 
-    // Groups start collapsed
+    // Populated group starts collapsed without count, expands via keyboard
     const currentGroup = page.getByTestId('interests-group-current-positions');
     const currentToggle = currentGroup.getByRole('button');
     await expect(currentToggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(currentToggle).toContainText('Cargos e funções atuais');
-    await expect(currentToggle).toContainText('1');
+    await expect(currentToggle).toHaveText('Cargos e funções atuais');
 
-    // Expand via keyboard
     await currentToggle.focus();
     await page.keyboard.press('Enter');
     await expect(currentToggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(currentGroup).toContainText('Membro da Assembleia Municipal de Lisboa');
-    await expect(currentGroup).toContainText('Cargo ou função atual');
+    await expect(currentGroup).toContainText('Membro da Assembleia Municipal de Exemplo');
 
-    // Expand committees via click
-    const commGroup = page.getByTestId('interests-group-commissions');
-    await commGroup.getByRole('button').click();
-    await expect(commGroup).toContainText('Comissão de Educação e Ciência');
-    await expect(commGroup).toContainText('Efetivo · Vice-Presidente');
-
-    // Disclaimer and official source link
-    const section = page.getByTestId('deputy-interests-section');
-    await expect(section).toContainText(
-      'Mostrado tal como declarado no registo oficial da Assembleia da República; pode estar desatualizado.'
+    // Empty group on present deputy says "Nada declarado neste campo"
+    await expect(page.getByTestId('interests-group-working-groups')).toContainText(
+      'Nada declarado neste campo'
     );
+
+    // Official links (Registo de Interesses note + deputy biographical page)
+    await expect(
+      page.getByRole('link', { name: /Registo de Interesses do Parlamento/ })
+    ).toHaveAttribute(
+      'href',
+      'https://www.parlamento.pt/RegistoInteresses/Paginas/deputados-e-membrosgoverno.aspx'
+    );
+    const section = page.getByTestId('deputy-interests-section');
     await expect(section.getByRole('link', { name: /Fonte: parlamento\.pt/ })).toHaveAttribute(
       'href',
-      'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=8246'
+      'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx?BID=90001'
     );
 
     expect(pageErrors).toEqual([]);
   });
 
-  for (const mode of ['empty', 'missing-tables'] as const) {
-    test(`shows "sem dados" without crashing when interests tables are ${mode}`, async ({
-      page,
-    }) => {
-      const pageErrors: Error[] = [];
-      page.on('pageerror', (err) => pageErrors.push(err));
+  test('passes cleanly with empty tables and missing tables', async ({ page }) => {
+    const pageErrors: Error[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err));
 
-      await mockDeputyPageApi(page, mode);
-      await page.goto(`/deputado/${DEPUTY_ID}`);
+    await mockDeputyPageApi(page, 'empty-tables');
+    await page.goto(`/deputado/${DEPUTY_ID}`);
+    await expect(page.getByTestId('deputy-interests-absent')).toContainText(
+      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'
+    );
 
-      await expect(page.getByRole('heading', { level: 1, name: 'Maria Exemplo' })).toBeVisible();
-      await expect(page.getByTestId('deputy-interests-empty')).toContainText('sem dados');
-      await expect(page.getByTestId('deputy-interests-date')).toContainText(
-        'Data dos dados: sem dados'
-      );
-      expect(pageErrors).toEqual([]);
-    });
-  }
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await mockDeputyPageApi(page, 'absent-with-date');
+    await page.goto(`/deputado/${DEPUTY_ID}`);
+    await expect(page.getByTestId('deputy-interests-absent')).toContainText(
+      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento em 29/12/2026.'
+    );
 
-  test('explains the register, legal basis, and exclusions on /metodologia', async ({ page }) => {
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await mockDeputyPageApi(page, 'missing-tables');
+    await page.goto(`/deputado/${DEPUTY_ID}`);
+    await expect(page.getByTestId('deputy-interests-absent')).toContainText(
+      'Sem dados: este deputado não consta do ficheiro publicado pelo Parlamento.'
+    );
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('shows per-group error with retry when one query fails without dropping other groups', async ({
+    page,
+  }) => {
+    await mockDeputyPageApi(page, 'partial-error');
+    await page.goto(`/deputado/${DEPUTY_ID}`);
+
+    const posError = page.getByTestId('interests-group-positions-error');
+    await expect(posError).toBeVisible();
+    await expect(posError).toContainText('Não foi possível carregar');
+    await expect(posError.getByRole('button', { name: 'Tentar novamente' })).toBeVisible();
+
+    // Commissions still loaded and visible
+    await expect(page.getByTestId('interests-group-commissions')).toBeVisible();
+  });
+
+  test('explains the biographical register, legal basis, and what this import does not read on /metodologia', async ({
+    page,
+  }) => {
     await page.goto('/metodologia');
     await expect(
-      page.getByRole('heading', { level: 3, name: 'Registo de interesses e cargos' })
+      page.getByRole('heading', {
+        level: 3,
+        name: 'Registo biográfico: profissão, cargos e órgãos',
+      })
     ).toBeVisible();
-    await expect(page.locator('article.prose')).toContainText('Lei n.º 52/2019');
-    await expect(page.locator('article.prose')).toContainText('Entidade para a Transparência');
-    await expect(page.locator('article.prose')).toContainText('data de nascimento');
+    const article = page.locator('article.prose');
+    await expect(article).toContainText('Lei n.º 52/2019');
+    await expect(article).toContainText('Entidade para a Transparência');
+    await expect(article).toContainText('não são lidos por esta importação');
+    await expect(article).not.toContainText('nunca são guardados nem mostrados');
   });
 
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -319,10 +346,12 @@ test.describe('Deputy declared interests section (/deputado/:deputyId)', () => {
       await mockDeputyPageApi(page, 'populated');
       await page.goto(`/deputado/${DEPUTY_ID}`);
       await expect(
-        page.getByRole('heading', { level: 2, name: 'Registo de interesses e cargos' })
+        page.getByRole('heading', {
+          level: 2,
+          name: 'Registo biográfico: profissão, cargos e órgãos',
+        })
       ).toBeVisible();
 
-      // Check collapsed state
       const collapsed = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
@@ -332,7 +361,6 @@ test.describe('Deputy declared interests section (/deputado/:deputyId)', () => {
         )
       ).toEqual([]);
 
-      // Expand groups and re-check
       await page.getByTestId('interests-group-current-positions').getByRole('button').click();
       await page.getByTestId('interests-group-commissions').getByRole('button').click();
       const expanded = await new AxeBuilder({ page })
@@ -353,7 +381,10 @@ test.describe('Deputy declared interests section (/deputado/:deputyId)', () => {
     await mockDeputyPageApi(page, 'populated');
     await page.goto(`/deputado/${DEPUTY_ID}`);
     await expect(
-      page.getByRole('heading', { level: 2, name: 'Registo de interesses e cargos' })
+      page.getByRole('heading', {
+        level: 2,
+        name: 'Registo biográfico: profissão, cargos e órgãos',
+      })
     ).toBeVisible();
 
     await page.getByTestId('interests-group-current-positions').getByRole('button').click();
