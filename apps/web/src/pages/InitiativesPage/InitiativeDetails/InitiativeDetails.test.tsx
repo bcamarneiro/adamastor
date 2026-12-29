@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { DiplomaBrief } from '@/services/diplomas';
 import InitiativeDetails from './InitiativeDetails';
 
 type UseInitiativesReturn = {
@@ -18,9 +19,19 @@ let mockHookState: UseInitiativesReturn = {
   error: null,
 };
 
+const mockDiplomas = vi.hoisted(() => ({ current: [] as DiplomaBrief[] }));
+
 vi.mock('@/services/initiatives/useInitiatives', () => ({
   useInitiatives: () => mockHookState,
 }));
+
+vi.mock('@/services/diplomas', async () => {
+  const helpers = await import('@/services/diplomas/diplomas');
+  return {
+    ...helpers,
+    useDiplomasByInitiative: () => ({ data: mockDiplomas.current }),
+  };
+});
 
 // Como o useInitiatives o devolve depois de interpretado: eventos com DataFase em Date.
 const iniciativaCompleta = {
@@ -63,6 +74,10 @@ function renderDetails() {
 }
 
 describe('InitiativeDetails', () => {
+  beforeEach(() => {
+    mockDiplomas.current = [];
+  });
+
   it('mostra a mensagem em português quando a iniciativa não existe', () => {
     mockHookState = { initiatives: [], isLoading: false, isError: false, error: null };
     renderDetails();
@@ -102,5 +117,47 @@ describe('InitiativeDetails', () => {
     );
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('mostra o bloco «Deu origem a» com ligação ao diploma quando existe', () => {
+    mockHookState = {
+      initiatives: [iniciativaCompleta],
+      isLoading: false,
+      isError: false,
+      error: null,
+    };
+    mockDiplomas.current = [
+      {
+        external_id: '125303',
+        type: 'Lei',
+        number: '5',
+        civil_year: 2026,
+        title: 'Registo de Transparência da Representação de Interesses',
+        is_published_dr: true,
+        published_at: '2026-01-28',
+        dar_published_at: '2026-01-08',
+      },
+    ];
+
+    renderDetails();
+
+    expect(screen.getByRole('heading', { name: 'Deu origem a' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lei n.º 5/2026' })).toHaveAttribute(
+      'href',
+      '/diplomas/125303'
+    );
+  });
+
+  it('omite o bloco «Deu origem a» quando a iniciativa não tem diplomas associados', () => {
+    mockHookState = {
+      initiatives: [iniciativaCompleta],
+      isLoading: false,
+      isError: false,
+      error: null,
+    };
+
+    renderDetails();
+
+    expect(screen.queryByRole('heading', { name: 'Deu origem a' })).not.toBeInTheDocument();
   });
 });

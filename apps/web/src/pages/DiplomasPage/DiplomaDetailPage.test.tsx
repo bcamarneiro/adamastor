@@ -1,0 +1,235 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { DiplomaTimelineData } from '@/services/diplomas';
+import { expectNoScoreLanguage } from '@/test/scoreLanguage';
+import { DiplomaDetailPage } from './DiplomaDetailPage';
+
+const mockDetail = vi.hoisted(() => ({
+  data: undefined as DiplomaTimelineData | null | undefined,
+  isFetching: false,
+  isError: false,
+  refetch: vi.fn(),
+}));
+
+vi.mock('@/components/MainNav', () => ({ default: () => null }));
+vi.mock('@/components/Footer', () => ({ default: () => null }));
+vi.mock('@/components/SEO', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/components/SEO')>();
+  return { ...actual, SEO: () => null };
+});
+vi.mock('@/services/diplomas', async () => {
+  const helpers = await import('@/services/diplomas/diplomas');
+  return {
+    ...helpers,
+    useDiplomaDetail: () => ({
+      data: mockDetail.data,
+      isFetching: mockDetail.isFetching,
+      isError: mockDetail.isError,
+      refetch: mockDetail.refetch,
+    }),
+  };
+});
+
+const FULL_TIMELINE: DiplomaTimelineData = {
+  diploma: {
+    external_id: '125303',
+    type: 'Lei',
+    type_code: 'L',
+    number: '5',
+    civil_year: 2026,
+    session: 1,
+    legislature: 17,
+    title: 'Registo de Transparência da Representação de Interesses',
+    text_url: 'https://app.parlamento.pt/doc.pdf',
+    observations: null,
+    is_published_dr: true,
+    published_at: '2026-01-28',
+    dr_number: '19',
+    dr_type: 'DR I série',
+    dr_url: 'http://data.dre.pt/eli/diario/1/19/2026/0/pt/html',
+    dar_published_at: '2026-01-08',
+    dar_number: '122',
+    dar_url: 'https://debates.parlamento.pt/dar/122',
+    decree_external_id: '125270',
+    decree_number: '34',
+    decree_year: 2026,
+    activity_date: '2026-01-28',
+    superseded_by_external_id: null,
+    publications: [
+      {
+        date: '2026-01-28',
+        number: '19',
+        type: 'DR I série',
+        type_code: 'M',
+        is_dr: true,
+        is_dar: false,
+        supplement: null,
+        observations: null,
+        url: 'http://data.dre.pt/eli/diario/1/19/2026/0/pt/html',
+      },
+    ],
+    diploma_initiatives: [
+      {
+        initiative_external_id: '315165',
+        initiative_number: '46',
+        initiative_type: 'J',
+        initiative_text_url: 'https://app.parlamento.pt/ini.pdf',
+      },
+    ],
+  },
+  supersededBy: null,
+  initiatives: [
+    {
+      id: 'ini-uuid-1',
+      external_id: '315165',
+      title: 'Projeto de Lei de transparência',
+      number: '46',
+      type: 'Projeto de Lei',
+      status: 'Lei',
+      submitted_at: '2025-07-01',
+    },
+  ],
+  votes: [
+    {
+      external_id: 'V-9001',
+      initiative_id: 'ini-uuid-1',
+      session_number: 40,
+      voted_at: '2025-12-19',
+      result: 'approved',
+      is_unanimous: false,
+      parties_favor: ['PSD', 'PS'],
+      parties_against: [],
+      parties_abstain: ['CH'],
+    },
+  ],
+};
+
+function renderPage(path = '/diplomas/125303') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/diplomas/:diplomaId" element={<DiplomaDetailPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+describe('DiplomaDetailPage', () => {
+  beforeEach(() => {
+    mockDetail.data = FULL_TIMELINE;
+    mockDetail.isFetching = false;
+    mockDetail.isError = false;
+    mockDetail.refetch = vi.fn();
+  });
+
+  it('renders the 4-step timeline with links to initiative, vote, DAR, and DR', () => {
+    const { container } = renderPage();
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Registo de Transparência da Representação de Interesses',
+      })
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('link', { name: 'Projeto de Lei de transparência' })).toHaveAttribute(
+      'href',
+      '/initiatives/315165/details'
+    );
+    expect(screen.getByRole('link', { name: /19\/12\/2025 — Aprovado/ })).toHaveAttribute(
+      'href',
+      '/votacoes/V-9001'
+    );
+    expect(screen.getByText('40 dias desde a votação final')).toBeInTheDocument();
+    expect(screen.getByText('Decreto da Assembleia da República n.º 34/2026')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver no Diário da Assembleia' })).toHaveAttribute(
+      'href',
+      'https://debates.parlamento.pt/dar/122'
+    );
+
+    expectNoScoreLanguage(container.textContent);
+  });
+
+  it('shows «sem dados» for missing timeline steps on an unpublished diploma', () => {
+    mockDetail.data = {
+      diploma: {
+        ...FULL_TIMELINE.diploma,
+        external_id: '125331',
+        type: 'Resolução',
+        type_code: 'R',
+        number: null,
+        is_published_dr: false,
+        published_at: null,
+        dr_number: null,
+        dr_type: null,
+        dr_url: null,
+        dar_published_at: null,
+        dar_number: null,
+        dar_url: null,
+        decree_external_id: null,
+        decree_number: null,
+        decree_year: null,
+        publications: [],
+        diploma_initiatives: [],
+      },
+      supersededBy: null,
+      initiatives: [],
+      votes: [],
+    };
+
+    renderPage('/diplomas/125331');
+
+    expect(screen.getAllByText(/sem dados/i).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByText(/Ainda não publicado em Diário da República/)).toBeInTheDocument();
+  });
+
+  it('links to the superseding Law when viewing an earlier Decreto record', () => {
+    mockDetail.data = {
+      ...FULL_TIMELINE,
+      diploma: {
+        ...FULL_TIMELINE.diploma,
+        external_id: '125270',
+        type: 'Decreto da Assembleia da República',
+        type_code: 'D',
+        number: '34',
+        is_published_dr: false,
+        published_at: null,
+        superseded_by_external_id: '125303',
+      },
+      supersededBy: {
+        external_id: '125303',
+        type: 'Lei',
+        number: '5',
+        civil_year: 2026,
+        title: 'Registo de Transparência da Representação de Interesses',
+        is_published_dr: true,
+        published_at: '2026-01-28',
+        dar_published_at: '2026-01-08',
+      },
+    };
+
+    renderPage('/diplomas/125270');
+
+    expect(screen.getByRole('link', { name: 'Lei n.º 5/2026' })).toHaveAttribute(
+      'href',
+      '/diplomas/125303'
+    );
+  });
+
+  it('renders 404 when diploma is not found and error state with retry on failure', () => {
+    mockDetail.data = null;
+    const { unmount } = renderPage('/diplomas/desconhecido');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Este número não vem na lista' })
+    ).toBeInTheDocument();
+    unmount();
+
+    mockDetail.data = undefined;
+    mockDetail.isError = true;
+    renderPage('/diplomas/125303');
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar este diploma.');
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(mockDetail.refetch).toHaveBeenCalledTimes(1);
+  });
+});

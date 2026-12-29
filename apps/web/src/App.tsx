@@ -53,6 +53,8 @@ const ContributePage = lazy(() =>
 const VotesPage = lazy(() => import('./pages/VotesPage/VotesPage'));
 const VoteDetailPage = lazy(() => import('./pages/VotesPage/VoteDetailPage'));
 const ComoVotavasPage = lazy(() => import('./pages/ComoVotavasPage/ComoVotavasPage'));
+const DiplomasPage = lazy(() => import('./pages/DiplomasPage/DiplomasPage'));
+const DiplomaDetailPage = lazy(() => import('./pages/DiplomasPage/DiplomaDetailPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -117,6 +119,9 @@ const App = () => {
             <Route path="votacoes" element={<VotesPage />} />
             <Route path="votacoes/:voteId" element={<VoteDetailPage />} />
             <Route path="como-votavas" element={<ComoVotavasPage />} />
+
+            <Route path="diplomas" element={<DiplomasPage />} />
+            <Route path="diplomas/:diplomaId" element={<DiplomaDetailPage />} />
 
             <Route path="privacidade" element={<PrivacidadePage />} />
 

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
 import { type Initiative, useInitiatives } from '@/services/initiatives/useInitiatives';
 import { officialUrl } from '@/services/votes/votes';
 import { formatDate } from '@/utils/dateUtils';
@@ -56,6 +57,7 @@ const InitiativeDetails: React.FC = () => {
   }>();
 
   const { initiatives, isLoading, isError, refetch } = useInitiatives();
+  const { data: relatedDiplomas } = useDiplomasByInitiative(selectedInitiativeId);
   const initiative = initiatives.find(
     (initiative: Initiative) => initiative.IniId === selectedInitiativeId
   );
@@ -212,6 +214,34 @@ const InitiativeDetails: React.FC = () => {
                 <dd className="font-bold text-lg tabular-nums">{days(totalDuration)}</dd>
               </dl>
             </Section>
+
+            {relatedDiplomas && relatedDiplomas.length > 0 && (
+              <Section title="Deu origem a">
+                <ul className="space-y-3">
+                  {relatedDiplomas.map((diploma) => (
+                    <li
+                      key={diploma.external_id}
+                      className="border-neutral-5 border-t pt-3 first:border-t-0 first:pt-0"
+                    >
+                      <Link
+                        to={diplomaPath(diploma.external_id)}
+                        className="link block break-words font-bold"
+                      >
+                        {formatDiplomaRef(diploma)}
+                      </Link>
+                      <p className="mt-0.5 break-words text-sm">{diploma.title}</p>
+                      <p className="mt-1 text-neutral-10 text-sm">
+                        {diploma.is_published_dr && diploma.published_at
+                          ? `Publicado em Diário da República a ${formatDate(diploma.published_at)}`
+                          : diploma.dar_published_at
+                            ? `Ainda não publicado em DR (DAR a ${formatDate(diploma.dar_published_at)})`
+                            : 'Ainda não publicado em Diário da República'}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
           </div>
         </div>
       </Page>
