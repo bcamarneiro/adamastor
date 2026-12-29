@@ -1,6 +1,6 @@
 # Architecture Documentation
 
-This directory contains Architecture Decision Records (ADRs) documenting key architectural patterns and decisions in the Adamastor codebase.
+This directory contains Architecture Decision Records (ADRs) documenting key architectural patterns and decisions in the Debaixo d'olho codebase.
 
 ## What are ADRs?
 
@@ -31,7 +31,7 @@ Architecture Decision Records (ADRs) are lightweight documents that capture impo
 
 ### Repository Structure
 ```
-adamastor/
+debaixo-dolho/
 ├── apps/
 │   ├── web/              # React frontend (Vite)
 │   └── watcher/          # Data sync service (Bun)
@@ -111,4 +111,4 @@ When updating architecture:
 ---
 
 **Last Updated**: 2026-01-14
-**Maintained By**: Adamastor Core Team
+**Maintained By**: Debaixo d'olho Core Team

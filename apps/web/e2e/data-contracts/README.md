@@ -65,7 +65,7 @@ Each validator checks:
 
 ### Supabase REST API Pattern
 
-Adamastor uses Supabase's REST API with this URL pattern:
+Debaixo d'olho uses Supabase's REST API with this URL pattern:
 ```
 **/rest/v1/{table}*
 ```
@@ -230,4 +230,4 @@ for (let i = 0; i < Math.min(3, apiData.length); i++) {
 - [Playwright API Interception](https://playwright.dev/docs/network#handle-requests)
 - [Architecture Patterns](.claude/context/architecture.md)
 - [Rules for coding agents](../../../../AGENTS.md)
-- [Epic #168](https://github.com/bcamarneiro/adamastor/issues/168) - Data contract testing epic
+- [Epic #168](https://github.com/bcamarneiro/debaixo-dolho/issues/168) - Data contract testing epic

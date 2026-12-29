@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Issue #171: Search Functionality Data Contract Tests
-// @see https://github.com/bcamarneiro/adamastor/issues/171
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/171
 
 test('search results match API response', async ({ page }) => {
   let apiSearchResults: unknown;

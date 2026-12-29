@@ -5,7 +5,7 @@ body:
       value: |
         ## 🐛 Reportar Bug
 
-        Obrigado por ajudar a melhorar o Adamastor! Preenche os campos abaixo para reportar um problema.
+        Obrigado por ajudar a melhorar o Debaixo d'olho! Preenche os campos abaixo para reportar um problema.
 
   - type: dropdown
     id: page
@@ -50,7 +50,7 @@ body:
     attributes:
       label: URL
       description: URL completo onde viste o problema
-      placeholder: https://adamastor-prod.vercel.app/...
+      placeholder: https://debaixo-dolho.vercel.app/...
     validations:
       required: false
 

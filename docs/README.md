@@ -1,6 +1,6 @@
 # Documentation Index
 
-Welcome to the Adamastor technical documentation. This directory contains guides for contributors, architecture decisions, and operational procedures.
+Welcome to the Debaixo d'olho technical documentation. This directory contains guides for contributors, architecture decisions, and operational procedures.
 
 ## 📚 Quick Links
 
@@ -66,4 +66,4 @@ When adding new documentation:
 ---
 
 **Last Updated:** 2025-01-23
-**Maintained by:** Adamastor Contributors
+**Maintained by:** Debaixo d'olho Contributors

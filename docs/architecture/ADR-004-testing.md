@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-Adamastor requires comprehensive testing to ensure:
+Debaixo d'olho requires comprehensive testing to ensure:
 - UI components render correctly across devices
 - Data transformations preserve integrity
 - User workflows complete without errors
@@ -91,7 +91,7 @@ describe('isActiveDeputy', () => {
 Each bug fix includes E2E regression test to prevent recurrence:
 ```typescript
 // Issue #109: Guarda postal codes incorrectly mapped
-// @see https://github.com/bcamarneiro/adamastor/issues/109
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/109
 test('postal code 6300 should map to Guarda (not Castelo Branco)', async ({ page }) => {
   await page.goto('/');
   const postalInput = page.getByPlaceholder(/código postal/i).first();
@@ -244,7 +244,7 @@ test.describe('Leaderboard Page', () => {
 ```typescript
 // apps/web/e2e/postal-codes.spec.ts
 // Issue #109: Postal code mappings incorrect
-// @see https://github.com/bcamarneiro/adamastor/issues/109
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/109
 test('postal code 6300 should map to Guarda (not Castelo Branco)', async ({ page }) => {
   await page.goto('/');
   const postalInput = page.getByPlaceholder(/código postal/i).first();

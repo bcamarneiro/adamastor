@@ -88,7 +88,7 @@ Ao abrigo do RGPD, tens direito a:
 - **Solicitar a eliminação** de qualquer dado pessoal (se aplicável)
 - **Opor-te ao tratamento** de dados
 
-Como não recolhemos informação identificável, é improvável que tenhamos dados pessoais sobre ti. Mas se tiveres dúvidas, contacta-nos através do [GitHub](https://github.com/bcamarneiro/adamastor/issues).
+Como não recolhemos informação identificável, é improvável que tenhamos dados pessoais sobre ti. Mas se tiveres dúvidas, contacta-nos através do [GitHub](https://github.com/bcamarneiro/debaixo-dolho/issues).
 
 ---
 
@@ -119,7 +119,7 @@ Podemos atualizar esta política ocasionalmente. Quaisquer alterações signific
 
 ## Transparência
 
-Como projeto **open source**, o nosso código está disponível no [GitHub](https://github.com/bcamarneiro/adamastor). Podes verificar exatamente como funciona o site e que dados são recolhidos.
+Como projeto **open source**, o nosso código está disponível no [GitHub](https://github.com/bcamarneiro/debaixo-dolho). Podes verificar exatamente como funciona o site e que dados são recolhidos.
 
 Se tens dúvidas sobre privacidade que não estão respondidas aqui, abre uma *issue* no repositório.
 
@@ -129,7 +129,7 @@ Se tens dúvidas sobre privacidade que não estão respondidas aqui, abre uma *i
 
 Para questões sobre privacidade:
 
-- **GitHub Issues:** [github.com/bcamarneiro/adamastor/issues](https://github.com/bcamarneiro/adamastor/issues)
+- **GitHub Issues:** [github.com/bcamarneiro/debaixo-dolho/issues](https://github.com/bcamarneiro/debaixo-dolho/issues)
 - **Email:** (a definir)
 
 ---

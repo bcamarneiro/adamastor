@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
 
-const REPO = 'https://github.com/bcamarneiro/adamastor';
+const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
 
 interface FooterLink {
   label: string;

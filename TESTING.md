@@ -1,16 +1,16 @@
-# 🧪 Testing Adamastor
+# 🧪 Testing Debaixo d'olho
 
 Para testar a plataforma e reportar problemas, visita:
 
-👉 **[Discussion de Testing & Feedback](https://github.com/bcamarneiro/adamastor/discussions/203)**
+👉 **[Discussion de Testing & Feedback](https://github.com/bcamarneiro/debaixo-dolho/discussions/203)**
 
 Toda a documentação de testing está centralizada na discussion acima.
 
 ## Quick Links
 
-- 🌐 **PRODUÇÃO:** https://adamastor-prod.vercel.app (testa aqui!)
+- 🌐 **PRODUÇÃO:** https://debaixo-dolho.vercel.app (testa aqui!)
 - 🔧 **STAGING:** https://adamastor-staging.vercel.app (validação de correções)
-- 💬 **Reportar bugs:** [GitHub Discussions](https://github.com/bcamarneiro/adamastor/discussions)
+- 💬 **Reportar bugs:** [GitHub Discussions](https://github.com/bcamarneiro/debaixo-dolho/discussions)
 
 ---
 

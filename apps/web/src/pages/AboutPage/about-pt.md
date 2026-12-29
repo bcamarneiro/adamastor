@@ -12,4 +12,4 @@ A informação sobre a Assembleia da República está disponível online, mas di
 
 Este é um projeto **open source**. A primeira fase está focada na organização e visualização das iniciativas parlamentares, mapeando todas as fases do processo legislativo.
 
-Explora o nosso repositório no [GitHub](https://github.com/bcamarneiro/adamastor) e junta-te à discussão!
+Explora o nosso repositório no [GitHub](https://github.com/bcamarneiro/debaixo-dolho) e junta-te à discussão!

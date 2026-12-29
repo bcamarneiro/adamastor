@@ -69,7 +69,7 @@ Os dados são atualizados **diariamente** por um processo automático que consul
 
 O código que recolhe e conta estes dados está no nosso repositório GitHub:
 
-- [Recolha e tratamento dos dados](https://github.com/bcamarneiro/adamastor/tree/main/apps/watcher)
+- [Recolha e tratamento dos dados](https://github.com/bcamarneiro/debaixo-dolho/tree/main/apps/watcher)
 
 Qualquer pessoa pode verificar como se chega a cada número. Se encontrares um erro, [diz-nos](/contribuir).
 

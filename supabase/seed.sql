@@ -1,5 +1,5 @@
 -- ===================
--- ADAMASTOR Seed Data
+-- DEBAIXO D'OLHO Seed Data
 -- ===================
 -- Districts and Parties for Portuguese Parliament
 

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { InitiativeSchema } from '../helpers/schemas';
 
 // Issue #171: Initiatives Page Data Contract Tests
-// @see https://github.com/bcamarneiro/adamastor/issues/171
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/171
 
 test('initiatives page renders API data correctly', async ({ page }) => {
   let apiInitiatives: unknown;

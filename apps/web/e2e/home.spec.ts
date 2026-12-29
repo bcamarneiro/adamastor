@@ -24,7 +24,7 @@ test.describe('Home Page', () => {
   });
 
   // Issue #35: Footer section titles low contrast
-  // @see https://github.com/bcamarneiro/adamastor/issues/35
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/35
   test('footer should have readable section titles', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -44,7 +44,7 @@ test.describe('Home Page', () => {
   });
 
   // Issue #90: Loading string flash
-  // @see https://github.com/bcamarneiro/adamastor/issues/90
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/90
   test('should not flash "assembleia" loading text', async ({ page }) => {
     await page.goto('/');
 
@@ -58,7 +58,7 @@ test.describe('Home Page', () => {
   });
 
   // Issue #92: Homepage tabs broken
-  // @see https://github.com/bcamarneiro/adamastor/issues/92
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/92
   test('should display content sections', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -80,7 +80,7 @@ test.describe('Home Page', () => {
   });
 
   // Issue #92: Homepage tabs broken
-  // @see https://github.com/bcamarneiro/adamastor/issues/92
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/92
   test('tabs should be clickable if present', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -103,7 +103,7 @@ test.describe('Home Page', () => {
   });
 
   // Issue #93: "Começar Agora" button link
-  // @see https://github.com/bcamarneiro/adamastor/issues/93
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/93
   test('"Começar Agora" button should link to /contribuir', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');

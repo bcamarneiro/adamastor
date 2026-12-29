@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Issue #88: Add e2e tests for new content pages
-// @see https://github.com/bcamarneiro/adamastor/issues/88
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/88
 
 test.describe('Content Pages', () => {
   test.describe('Methodology Page (/metodologia)', () => {
@@ -162,7 +162,7 @@ test.describe('Content Pages', () => {
       if (count > 0) {
         // Verify GitHub links point to the correct repository
         const href = await githubLinks.first().getAttribute('href');
-        expect(href).toContain('github.com/bcamarneiro/adamastor');
+        expect(href).toContain('github.com/bcamarneiro/debaixo-dolho');
       }
     });
 
@@ -260,7 +260,7 @@ test.describe('Content Pages', () => {
       if (count > 0) {
         // Verify GitHub links point to the correct repository
         const href = await githubLinks.first().getAttribute('href');
-        expect(href).toContain('github.com/bcamarneiro/adamastor');
+        expect(href).toContain('github.com/bcamarneiro/debaixo-dolho');
       }
     });
 

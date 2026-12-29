@@ -5,7 +5,7 @@ O Debaixo d'Olho é um projeto **open source** e a tua ajuda é bem-vinda! Há v
 ### Reportar Problemas
 Encontraste um erro ou algo que não funciona bem? Ajuda-nos a melhorar:
 
-1. Vai aos [GitHub Issues](https://github.com/bcamarneiro/adamastor/issues)
+1. Vai aos [GitHub Issues](https://github.com/bcamarneiro/debaixo-dolho/issues)
 2. Clica em "New Issue"
 3. Descreve o problema:
    - O que estavas a fazer?
@@ -16,14 +16,14 @@ Encontraste um erro ou algo que não funciona bem? Ajuda-nos a melhorar:
 ### Validar Correções
 Quando corrigimos um problema, precisamos de alguém para confirmar que está resolvido:
 
-1. Vai aos [issues com label "needs validation"](https://github.com/bcamarneiro/adamastor/issues?q=is%3Aissue+label%3A%22needs+validation%22)
+1. Vai aos [issues com label "needs validation"](https://github.com/bcamarneiro/debaixo-dolho/issues?q=is%3Aissue+label%3A%22needs+validation%22)
 2. Segue os passos de validação descritos no issue
 3. Comenta se funcionou ou se ainda há problemas
 
 ### Sugerir Melhorias
 Tens ideias para novas funcionalidades ou melhorias?
 
-1. Cria um [novo issue](https://github.com/bcamarneiro/adamastor/issues/new)
+1. Cria um [novo issue](https://github.com/bcamarneiro/debaixo-dolho/issues/new)
 2. Descreve a tua ideia e porque achas que seria útil
 3. Se possível, inclui exemplos ou mockups
 
@@ -38,7 +38,7 @@ Ajuda-nos a chegar a mais pessoas:
 ### Investigar Issues
 Ajuda a diagnosticar problemas:
 
-1. Escolhe um [issue aberto](https://github.com/bcamarneiro/adamastor/issues?q=is%3Aissue+is%3Aopen)
+1. Escolhe um [issue aberto](https://github.com/bcamarneiro/debaixo-dolho/issues?q=is%3Aissue+is%3Aopen)
 2. Tenta reproduzir o problema
 3. Investiga a causa
 4. Comenta com as tuas descobertas
@@ -98,8 +98,8 @@ Para novas funcionalidades:
 
 ## Dúvidas?
 
-- Abre um [issue de discussão](https://github.com/bcamarneiro/adamastor/issues/new)
-- Consulta a [documentação do projeto](https://github.com/bcamarneiro/adamastor)
+- Abre um [issue de discussão](https://github.com/bcamarneiro/debaixo-dolho/issues/new)
+- Consulta a [documentação do projeto](https://github.com/bcamarneiro/debaixo-dolho)
 
 ---
 

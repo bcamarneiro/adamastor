@@ -35,7 +35,7 @@ export const useFeatureFlags = create<FeatureFlagsStore>()(
         })),
     }),
     {
-      name: 'adamastor-feature-flags',
+      name: 'debaixo-dolho-feature-flags',
     }
   )
 );

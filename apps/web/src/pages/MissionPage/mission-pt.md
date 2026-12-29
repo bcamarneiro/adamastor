@@ -8,7 +8,7 @@ Acreditamos que uma democracia saudável exige cidadãos informados. Não basta 
 
 ### Transparência Total
 
-Somos um projeto **open source**. Todo o nosso código está disponível no [GitHub](https://github.com/bcamarneiro/adamastor). Qualquer pessoa pode verificar como calculamos as métricas, de onde vêm os dados, e sugerir melhorias.
+Somos um projeto **open source**. Todo o nosso código está disponível no [GitHub](https://github.com/bcamarneiro/debaixo-dolho). Qualquer pessoa pode verificar como calculamos as métricas, de onde vêm os dados, e sugerir melhorias.
 
 ### Imparcialidade
 
@@ -73,4 +73,4 @@ Este projeto só faz sentido se for útil para os cidadãos. Se partilhas da nos
 
 Juntos, podemos tornar a democracia portuguesa mais transparente.
 
-[Como Contribuir](/contribuir) | [Metodologia](/metodologia) | [GitHub](https://github.com/bcamarneiro/adamastor)
+[Como Contribuir](/contribuir) | [Metodologia](/metodologia) | [GitHub](https://github.com/bcamarneiro/debaixo-dolho)
