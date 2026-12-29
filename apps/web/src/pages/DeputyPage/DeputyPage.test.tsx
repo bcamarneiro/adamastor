@@ -23,6 +23,9 @@ vi.mock('@/components/Votes/PartyVotesList', () => ({ PartyVotesList: () => null
 vi.mock('@/services/reportCard/useDeputyExtendedInfo', () => ({
   useDeputyExtendedInfo: () => ({ data: null }),
 }));
+vi.mock('@/services/reportCard/useDeputyInterests', () => ({
+  useDeputyInterests: () => ({ data: null }),
+}));
 vi.mock('@/services/reportCard/useDeputyDetail', () => ({
   useDeputyDetail: () => ({
     data: mockDeputy.current,

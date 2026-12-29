@@ -125,6 +125,50 @@ export interface DeputyStatusHistory {
   end_date: string | null;
 }
 
+// Declared interests, positions, and parliamentary organs (RegistoBiografico open data)
+export type ParliamentaryOrganType = 'commission' | 'working_group' | 'subcommission';
+
+export interface DeputyDeclaredProfile {
+  id: string;
+  deputy_id: string;
+  cadastro_id: number;
+  legislature: number;
+  profession: string | null;
+  source_url: string;
+  synced_at: string;
+}
+
+export interface DeputyDeclaredPosition {
+  id: string;
+  deputy_id: string;
+  legislature: number;
+  external_id: number;
+  description: string;
+  is_former: boolean;
+  sort_order: number;
+  synced_at: string;
+}
+
+export interface DeputyParliamentaryOrgan {
+  id: string;
+  deputy_id: string;
+  legislature: number;
+  organ_type: ParliamentaryOrganType;
+  organ_external_id: number;
+  organ_acronym: string | null;
+  organ_name: string;
+  membership_type: string | null;
+  roles: string[];
+  synced_at: string;
+}
+
+export interface DeputyInterestsData {
+  profile: DeputyDeclaredProfile | null;
+  positions: DeputyDeclaredPosition[];
+  organs: DeputyParliamentaryOrgan[];
+  syncedAt: string | null;
+}
+
 // Data source types for traceability
 export interface DataSource {
   id: string;
