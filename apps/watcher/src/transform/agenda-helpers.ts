@@ -162,15 +162,19 @@ export function parseAgendaDate(value: string | null | undefined): string | null
 
   const dmy = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
   if (dmy) {
-    day = Number.parseInt(dmy[1], 10);
-    month = Number.parseInt(dmy[2], 10);
-    year = Number.parseInt(dmy[3], 10);
+    const [, d, m, y] = dmy;
+    if (!d || !m || !y) return null;
+    day = Number.parseInt(d, 10);
+    month = Number.parseInt(m, 10);
+    year = Number.parseInt(y, 10);
   } else {
     const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
     if (!ymd) return null;
-    year = Number.parseInt(ymd[1], 10);
-    month = Number.parseInt(ymd[2], 10);
-    day = Number.parseInt(ymd[3], 10);
+    const [, y, m, d] = ymd;
+    if (!y || !m || !d) return null;
+    year = Number.parseInt(y, 10);
+    month = Number.parseInt(m, 10);
+    day = Number.parseInt(d, 10);
   }
 
   const probe = new Date(Date.UTC(year, month - 1, day));
@@ -195,10 +199,12 @@ export function parseAgendaTime(value: string | null | undefined): string | null
 
   const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(trimmed);
   if (!match) return null;
+  const [, hStr, mStr, sStr] = match;
+  if (!hStr || !mStr) return null;
 
-  const hours = Number.parseInt(match[1], 10);
-  const minutes = Number.parseInt(match[2], 10);
-  const seconds = match[3] ? Number.parseInt(match[3], 10) : 0;
+  const hours = Number.parseInt(hStr, 10);
+  const minutes = Number.parseInt(mStr, 10);
+  const seconds = sStr ? Number.parseInt(sStr, 10) : 0;
 
   if (hours > 23 || minutes > 59 || seconds > 59) return null;
 
