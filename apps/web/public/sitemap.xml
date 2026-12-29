@@ -40,11 +40,32 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Parliamentary Agenda -->
+  <url>
+    <loc>https://debaixo-dolho.vercel.app/agenda</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Approved Diplomas -->
+  <url>
+    <loc>https://debaixo-dolho.vercel.app/diplomas</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- About Page -->
   <url>
     <loc>https://debaixo-dolho.vercel.app/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+  </url>
+
+  <!-- Data Status Page -->
+  <url>
+    <loc>https://debaixo-dolho.vercel.app/dados</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
   </url>
 
   <!-- Districts - Dynamic pages (main ones listed) -->

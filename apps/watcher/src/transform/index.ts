@@ -1,18 +1,26 @@
 import { readFile } from 'node:fs/promises';
+import { CURRENT_LEGISLATURE } from 'shared';
 import { FEATURES, SNAPSHOT_PATH } from '../config.js';
 import { fetchAllAttendance } from '../scrapers/attendance.js';
 import { updateLegislatureFromDetection, validateLegislature } from '../services/legislature.js';
 import { pipelineResult, runStep } from '../utils/pipeline-result.js';
 import { countInterventions, distributeInterventionsToDeputies } from './activities.js';
+import { loadAgendaSnapshotFile, transformAgenda } from './agenda.js';
 import { transformAttendance } from './attendance.js';
 import { transformBiographies } from './biography.js';
 import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './deputies/index.js';
+import { transformDiplomas } from './diplomas.js';
+import { loadDiplomasFile } from './diplomas-helpers.js';
 import { transformDistricts } from './districts.js';
 import { transformInitiatives, upsertPartyVotes } from './initiatives.js';
 import { transformDeputyInterests } from './interests.js';
 import { loadOptionalRegistoBiografico } from './interests-helpers.js';
 import { detectLegislatureFromData } from './legislature-detection.js';
 import { transformParties } from './parties.js';
+import { transformPetitions } from './petitions.js';
+import { stripBom } from './petitions-helpers.js';
+import { transformGovernmentQuestions } from './questions.js';
+import { parseJsonWithBom } from './questions-helpers.js';
 import {
   recalculateAllStats,
   updateDeputyInterventionCounts,
@@ -34,18 +42,31 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   console.log('📂 Loading data files...\n');
   const loadStart = Date.now();
 
-  const [infoBase, iniciativas, atividades, registoBiografico] = await Promise.all([
-    readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
-    readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
-    readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
-    loadOptionalRegistoBiografico(`${snapshotPath}/registo_biografico.json`),
-  ]);
+  const [infoBase, iniciativas, atividades, requerimentos, peticoes, registoBiografico] =
+    await Promise.all([
+      readFile(`${snapshotPath}/informacao_base.json`, 'utf8').then(JSON.parse),
+      readFile(`${snapshotPath}/iniciativas.json`, 'utf8').then(JSON.parse),
+      readFile(`${snapshotPath}/atividades.json`, 'utf8').then(JSON.parse),
+      readFile(`${snapshotPath}/requerimentos.json`, 'utf8')
+        .then((text) => parseJsonWithBom<unknown[]>(text))
+        .catch(() => null),
+      readFile(`${snapshotPath}/peticoes.json`, 'utf8')
+        .then((text) => JSON.parse(stripBom(text)))
+        .catch(() => null),
+      loadOptionalRegistoBiografico(`${snapshotPath}/registo_biografico.json`),
+    ]);
 
   console.log(
     `  informacao_base: ${infoBase.Deputados.length} deputados, ${infoBase.GruposParlamentares.length} parties, ${infoBase.CirculosEleitorais.length} districts`
   );
   console.log(`  iniciativas: ${iniciativas.length} initiatives`);
   console.log(`  atividades: ${atividades.Debates?.length || 0} debates`);
+  console.log(
+    `  requerimentos: ${Array.isArray(requerimentos) ? `${requerimentos.length} records` : 'not present in snapshot'}`
+  );
+  if (Array.isArray(peticoes)) {
+    console.log(`  peticoes: ${peticoes.length} petitions`);
+  }
   console.log(
     `  registo_biografico: ${registoBiografico ? `${registoBiografico.length} records` : 'not present in snapshot'}`
   );
@@ -54,6 +75,7 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
   // ═══════════════════════════════════════════════════════════════════════════
   // LEGISLATURE AUTO-DETECTION (if feature flag enabled)
   // ═══════════════════════════════════════════════════════════════════════════
+  let detectedLegislature = CURRENT_LEGISLATURE;
   if (FEATURES.legislatureAutoDetect) {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('LEGISLATURE AUTO-DETECTION');
@@ -61,6 +83,7 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
 
     try {
       const detected = detectLegislatureFromData(infoBase);
+      detectedLegislature = detected.number;
       const validation = validateLegislature(detected);
 
       console.log(`  📊 Detected legislature: ${detected.number} (${detected.roman})`);
@@ -125,10 +148,6 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
 
   // ═══════════════════════════════════════════════════════════════════════════
   // PHASE 3: Data transforms + scraping (all independent, run in parallel)
-  // - Initiatives transform (CPU-bound)
-  // - Activities transform (CPU-bound)
-  // - Attendance scraping (I/O-bound)
-  // - Biography scraping (I/O-bound)
   // ═══════════════════════════════════════════════════════════════════════════
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('PHASE 3: DATA TRANSFORMS + SCRAPING (in parallel)');
@@ -144,7 +163,11 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
     // Task 1: Initiatives & Votes
     (async () => {
       console.log('  📋 Starting initiatives transform...');
-      const result = await transformInitiatives(iniciativas, deputyMaps.byCadastroId);
+      const result = await transformInitiatives(
+        iniciativas,
+        deputyMaps.byCadastroId,
+        detectedLegislature
+      );
       await upsertPartyVotes(result.partyVotes);
       authorCounts = result.authorCounts;
       questionCounts = result.questionCounts;
@@ -191,7 +214,75 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
       { critical: false }
     ),
 
-    // Task 5: Declared Positions & Parliamentary Organs (Registo Biográfico open data)
+    // Task 5: Parliamentary Agenda (idempotent sync; reports corrupt JSON instead of swallowing)
+    runStep(
+      'Parliamentary Agenda',
+      async () => {
+        const loaded = await loadAgendaSnapshotFile(`${snapshotPath}/agenda.json`);
+        if (loaded.status === 'missing') {
+          console.log('  ⊘ No agenda.json in snapshot, skipping agenda transform');
+          return { processed: 0, failed: 0 };
+        }
+        const result = await transformAgenda(loaded.data);
+        return {
+          processed: result.processed,
+          failed: result.failed,
+          errors: result.errors,
+        };
+      },
+      { critical: false }
+    ),
+
+    // Task 6: Government Questions (Perguntas ao Governo)
+    runStep(
+      'Government Questions',
+      async () => {
+        if (!requerimentos) {
+          console.log('  ⊘ Skipping government questions (requerimentos.json absent in snapshot)');
+          return { processed: 0, failed: 0 };
+        }
+        console.log('  ❓ Starting government questions transform...');
+        const result = await transformGovernmentQuestions(requerimentos, deputyMaps.byCadastroId);
+        return { processed: result.questionsUpserted, failed: result.failedBatches };
+      },
+      { critical: false }
+    ),
+
+    // Task 7: Petitions (when present in snapshot)
+    ...(Array.isArray(peticoes)
+      ? [
+          runStep(
+            'Petitions',
+            async () => {
+              console.log('  📜 Starting petitions transform...');
+              const result = await transformPetitions(peticoes);
+              console.log(
+                `  ✅ Petitions complete (${result.petitionMap.size} petitions, ${result.stepsUpserted} committee steps)`
+              );
+              return { processed: result.petitionMap.size, failed: 0 };
+            },
+            { critical: false }
+          ),
+        ]
+      : []),
+
+    // Task 8: Approved Diplomas (ENOENT skips, corrupt file reports error)
+    runStep(
+      'Approved Diplomas',
+      async () => {
+        const diplomasRaw = await loadDiplomasFile(`${snapshotPath}/diplomas.json`);
+        if (diplomasRaw === null) {
+          console.log('  ⊘ Diplomas file not found in snapshot, skipping');
+          return { processed: 0, failed: 0 };
+        }
+        console.log(`  📜 Starting diplomas transform (${diplomasRaw.length} records)...`);
+        const result = await transformDiplomas(diplomasRaw);
+        return { processed: result.upsertedDiplomas, failed: result.failedBatches };
+      },
+      { critical: false }
+    ),
+
+    // Task 9: Declared Positions & Parliamentary Organs (Registo Biográfico open data)
     runStep(
       'Deputy Interests',
       async () => {
@@ -199,7 +290,9 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
           console.log('  ⊘ Skipping deputy interests (registo_biografico.json not in snapshot)');
           return { processed: 0, failed: 0 };
         }
-        const result = await transformDeputyInterests(registoBiografico, deputyMaps.byCadastroId);
+        const result = await transformDeputyInterests(registoBiografico, deputyMaps.byCadastroId, {
+          legislature: detectedLegislature,
+        });
         return { processed: result.matchedDeputies, failed: result.failed };
       },
       { critical: false }

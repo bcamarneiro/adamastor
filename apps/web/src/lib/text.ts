@@ -34,3 +34,11 @@ export function accentInsensitivePattern(query: string): string {
     .replace(/[aceiou]/g, (letter) => ACCENTED[letter])
     .replace(/\s+/g, ' +');
 }
+
+/**
+ * Wraps a value in double quotes for PostgREST `.or(...)` filter expressions so
+ * commas, parentheses, and dots inside the value are parsed literally.
+ */
+export function postgrestQuote(value: string): string {
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PeticoesXVII",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["PetId", "PetNr", "PetLeg", "PetAssunto", "PetSituacao"],
+    "properties": {
+      "PetId": { "type": ["string", "number"] },
+      "PetNr": { "type": ["string", "number"] },
+      "PetLeg": { "type": ["string", "null"] },
+      "PetSel": { "type": ["string", "number", "null"] },
+      "PetAssunto": { "type": ["string", "null"] },
+      "PetAutor": { "type": ["string", "null"] },
+      "PetDataEntrada": { "type": ["string", "null"] },
+      "PetNrAssinaturas": { "type": ["string", "number", "null"] },
+      "PetNrAssinaturasInicial": { "type": ["string", "number", "null"] },
+      "PetSituacao": { "type": ["string", "null"] },
+      "PetUrlTexto": { "type": ["string", "null"] },
+      "PetObs": { "type": ["string", "null"] },
+      "DataDebate": { "type": ["string", "null"] },
+      "DadosComissao": { "type": ["array", "object", "null"] },
+      "Iniciativasoriginadas": { "type": ["array", "string", "number", "null"] },
+      "Documentos": { "type": ["array", "object", "null"] },
+      "Links": { "type": ["array", "object", "null"] }
+    }
+  }
+}

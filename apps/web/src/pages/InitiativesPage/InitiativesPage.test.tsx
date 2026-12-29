@@ -7,15 +7,24 @@ import InitiativesPage from './InitiativesPage';
 vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null, SEO_CONFIGS: { initiatives: {} } }));
-vi.mock('@/services/initiatives/useInitiatives', () => ({
-  useInitiatives: () => ({
-    initiatives: [],
-    metadata: { total: 0, totalByFase: {}, fasesList: {} },
-    isLoading: false,
-    isError: false,
-    error: null,
-  }),
+vi.mock('@/services/legislature', () => ({
+  useCurrentLegislature: () => ({ data: { number: 17, roman: 'XVII' }, isPending: false }),
 }));
+vi.mock('@/services/initiatives', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/initiatives')>();
+  return {
+    ...actual,
+    useInitiatives: () => ({
+      data: { pages: [{ items: [], totalCount: 0 }] },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }),
+  };
+});
 
 function renderPage() {
   return render(

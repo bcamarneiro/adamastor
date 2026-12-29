@@ -30,6 +30,8 @@ interface ReportCardDetailProps {
   toolbar?: ReactNode;
   /** Follows the indicators, in the main column. */
   votes?: ReactNode;
+  /** Written questions to the Government, in the main column. */
+  questions?: ReactNode;
   /** Closes the side column. */
   related?: ReactNode;
 }
@@ -113,6 +115,7 @@ export function ReportCardDetail({
   onRetryInterests,
   toolbar,
   votes,
+  questions,
   related,
 }: ReportCardDetailProps) {
   const attendanceRate = formatAttendanceRate(deputy);
@@ -258,6 +261,7 @@ export function ReportCardDetail({
             biographyId={officialBid}
           />
           {votes}
+          {questions}
         </div>
 
         <div className="flex min-w-0 flex-col gap-10">

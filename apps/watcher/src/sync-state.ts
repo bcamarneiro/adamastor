@@ -7,7 +7,6 @@
 
 import { stat } from 'node:fs/promises';
 import { sha256 } from './hash.js';
-import { supabase } from './supabase.js';
 import { checkAllDatasetsChangedWith, DEFAULT_OPTIONAL_DATASETS } from './sync-state-helpers.js';
 
 export { checkAllDatasetsChangedWith, type DatasetCheckFn } from './sync-state-helpers.js';
@@ -20,11 +19,25 @@ export interface SyncStateRecord {
   last_changed_at: string;
 }
 
+/** Minimal Supabase-compatible client shape so unit tests can run without a live database. */
+export interface SyncStateDbClient {
+  // biome-ignore lint/suspicious/noExplicitAny: Supabase client builder chain varies per query
+  from(table: string): any;
+}
+
+async function resolveDb(db?: SyncStateDbClient): Promise<SyncStateDbClient> {
+  return db ?? (await import('./supabase.js')).supabase;
+}
+
 /**
  * Get the stored hash for a dataset from the database
  */
-export async function getStoredHash(dataset: string): Promise<string | null> {
-  const { data, error } = await supabase
+export async function getStoredHash(
+  dataset: string,
+  db?: SyncStateDbClient
+): Promise<string | null> {
+  const client = await resolveDb(db);
+  const { data, error } = await client
     .from('sync_state')
     .select('hash')
     .eq('dataset', dataset)
@@ -41,8 +54,9 @@ export async function getStoredHash(dataset: string): Promise<string | null> {
 /**
  * Get all stored sync states
  */
-export async function getAllSyncStates(): Promise<SyncStateRecord[]> {
-  const { data, error } = await supabase.from('sync_state').select('*').order('dataset');
+export async function getAllSyncStates(db?: SyncStateDbClient): Promise<SyncStateRecord[]> {
+  const client = await resolveDb(db);
+  const { data, error } = await client.from('sync_state').select('*').order('dataset');
 
   if (error) {
     console.error('[WARN] Failed to get sync states:', error.message);
@@ -64,8 +78,10 @@ export async function updateStoredHash(
   dataset: string,
   hash: string,
   fileSize?: number,
-  hasChanged = true
+  hasChanged = true,
+  db?: SyncStateDbClient
 ): Promise<void> {
+  const client = await resolveDb(db);
   const now = new Date().toISOString();
 
   const record: Partial<SyncStateRecord> = {
@@ -80,7 +96,7 @@ export async function updateStoredHash(
     record.last_changed_at = now;
   }
 
-  const { error } = await supabase.from('sync_state').upsert(record, {
+  const { error } = await client.from('sync_state').upsert(record, {
     onConflict: 'dataset',
   });
 
@@ -99,13 +115,14 @@ export async function updateStoredHash(
  */
 export async function checkDatasetChanged(
   filePath: string,
-  dataset: string
+  dataset: string,
+  db?: SyncStateDbClient
 ): Promise<{ hasChanged: boolean; currentHash: string; fileSize: number }> {
   // Get file stats and hash in parallel
   const [fileStats, currentHash, storedHash] = await Promise.all([
     stat(filePath),
     sha256(filePath),
-    getStoredHash(dataset),
+    getStoredHash(dataset, db),
   ]);
 
   const fileSize = fileStats.size;
@@ -134,6 +151,7 @@ export async function checkDatasetChanged(
 export async function checkAllDatasetsChanged(
   snapshotPath: string,
   datasetNames: string[],
+  db?: SyncStateDbClient,
   optionalDatasets: ReadonlySet<string> = DEFAULT_OPTIONAL_DATASETS
 ): Promise<Map<string, { hasChanged: boolean; hash: string; fileSize: number }>> {
   console.log('🔍 Checking datasets for changes...\n');
@@ -141,7 +159,7 @@ export async function checkAllDatasetsChanged(
   const results = await checkAllDatasetsChangedWith(
     snapshotPath,
     datasetNames,
-    checkDatasetChanged,
+    (filePath, dataset) => checkDatasetChanged(filePath, dataset, db),
     optionalDatasets
   );
 
@@ -158,10 +176,11 @@ export async function checkAllDatasetsChanged(
  * @param results - Map from checkAllDatasetsChanged
  */
 export async function updateAllSyncStates(
-  results: Map<string, { hasChanged: boolean; hash: string; fileSize: number }>
+  results: Map<string, { hasChanged: boolean; hash: string; fileSize: number }>,
+  db?: SyncStateDbClient
 ): Promise<void> {
   const updates = [...results.entries()].map(([dataset, { hasChanged, hash, fileSize }]) =>
-    updateStoredHash(dataset, hash, fileSize, hasChanged)
+    updateStoredHash(dataset, hash, fileSize, hasChanged, db)
   );
 
   await Promise.all(updates);

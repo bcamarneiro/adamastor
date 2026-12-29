@@ -44,7 +44,6 @@ export function isBiographyStale(
  * scraper module but redeclared here to keep this helper free of imports.
  */
 export interface BiographyLike {
-  birthDate?: string | null;
   profession?: string | null;
   education?: string | null;
 }
@@ -55,23 +54,19 @@ export interface BiographyLike {
  */
 export function summarizeBiographies(bios: BiographyLike[]): {
   scraped: number;
-  withBirthDate: number;
   withProfession: number;
   withEducation: number;
 } {
-  let withBirthDate = 0;
   let withProfession = 0;
   let withEducation = 0;
 
   for (const bio of bios) {
-    if (bio.birthDate) withBirthDate++;
     if (bio.profession) withProfession++;
     if (bio.education) withEducation++;
   }
 
   return {
     scraped: bios.length,
-    withBirthDate,
     withProfession,
     withEducation,
   };

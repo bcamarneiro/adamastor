@@ -47,12 +47,19 @@ const DistrictComparisonPage = lazy(() =>
 const MethodologyPage = lazy(() =>
   import('./pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage }))
 );
+const DataStatusPage = lazy(() => import('./pages/DataStatusPage/DataStatusPage'));
 const ContributePage = lazy(() =>
   import('./pages/ContributePage').then((m) => ({ default: m.ContributePage }))
 );
 const VotesPage = lazy(() => import('./pages/VotesPage/VotesPage'));
 const VoteDetailPage = lazy(() => import('./pages/VotesPage/VoteDetailPage'));
 const ComoVotavasPage = lazy(() => import('./pages/ComoVotavasPage/ComoVotavasPage'));
+const AgendaPage = lazy(() => import('./pages/AgendaPage/AgendaPage'));
+const QuestionsPage = lazy(() => import('./pages/QuestionsPage/QuestionsPage'));
+const PetitionsPage = lazy(() => import('./pages/PetitionsPage/PetitionsPage'));
+const PetitionDetailPage = lazy(() => import('./pages/PetitionsPage/PetitionDetailPage'));
+const DiplomasPage = lazy(() => import('./pages/DiplomasPage/DiplomasPage'));
+const DiplomaDetailPage = lazy(() => import('./pages/DiplomasPage/DiplomaDetailPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -88,6 +95,7 @@ const App = () => {
 
             <Route path="about" element={<AboutPage />} />
             <Route path="metodologia" element={<MethodologyPage />} />
+            <Route path="dados" element={<DataStatusPage />} />
             <Route path="contribuir" element={<ContributePage />} />
             <Route path="missao" element={<MissionPage />} />
 
@@ -117,6 +125,14 @@ const App = () => {
             <Route path="votacoes" element={<VotesPage />} />
             <Route path="votacoes/:voteId" element={<VoteDetailPage />} />
             <Route path="como-votavas" element={<ComoVotavasPage />} />
+            <Route path="agenda" element={<AgendaPage />} />
+            <Route path="perguntas" element={<QuestionsPage />} />
+
+            <Route path="peticoes" element={<PetitionsPage />} />
+            <Route path="peticoes/:petitionId" element={<PetitionDetailPage />} />
+
+            <Route path="diplomas" element={<DiplomasPage />} />
+            <Route path="diplomas/:diplomaId" element={<DiplomaDetailPage />} />
 
             <Route path="privacidade" element={<PrivacidadePage />} />
 
