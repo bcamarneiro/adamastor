@@ -13,9 +13,9 @@ export interface VoteFilters {
   since?: string | null;
 }
 
-const VOTE_COLUMNS =
-  'initiative_id, session_number, voted_at, result, is_unanimous, parties_favor, parties_against, parties_abstain';
-const INITIATIVE_COLUMNS = 'external_id, number, type, title';
+export const VOTE_COLUMNS =
+  'external_id, initiative_id, session_number, voted_at, result, is_unanimous, parties_favor, parties_against, parties_abstain';
+export const INITIATIVE_COLUMNS = 'external_id, number, type, title';
 
 async function fetchVotesPage(
   filters: VoteFilters,

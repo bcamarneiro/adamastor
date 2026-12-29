@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
@@ -6,7 +7,13 @@ import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { formatMoment } from '@/lib/formatMoment';
 import { cn } from '@/lib/utils';
-import { officialUrl, useRecentVotes, useVoteParties, type VoteResult } from '@/services/votes';
+import {
+  officialUrl,
+  useRecentVotes,
+  useVoteParties,
+  type VoteResult,
+  votePath,
+} from '@/services/votes';
 import { FollowTopic } from './FollowTopic';
 
 function Choice({
@@ -176,12 +183,14 @@ export function VotesPage() {
         <div ref={list}>
           {votes.map((v) => (
             <article
-              key={`${v.initiative_id}-${v.voted_at}-${v.session_number}`}
+              key={v.external_id || `${v.initiative_id}-${v.voted_at}-${v.session_number}`}
               className="grid gap-x-8 gap-y-3 border-neutral-12 border-t-2 py-5 md:grid-cols-[1fr_20rem]"
             >
               <div>
                 <h2 tabIndex={-1} className="max-w-[60ch] text-lg leading-snug">
-                  {v.initiatives?.title ?? 'Sem título'}
+                  <Link to={votePath(v.external_id)} className="link">
+                    {v.initiatives?.title ?? 'Sem título'}
+                  </Link>
                 </h2>
                 <p className="mt-1 text-sm">
                   {new Date(v.voted_at).toLocaleDateString('pt-PT')}

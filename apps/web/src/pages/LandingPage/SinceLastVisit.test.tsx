@@ -16,6 +16,7 @@ const { useTopics } = await import('@/services/topics/topics');
 
 const SINCE = '2026-12-20T14:32:00.000Z';
 const vote = (n: number, title: string) => ({
+  external_id: `V-${n}`,
   initiative_id: String(n),
   session_number: 1,
   voted_at: '2026-12-19',
@@ -52,6 +53,10 @@ describe('SinceLastVisit', () => {
     loaded([1, 2, 3, 4].map((n) => vote(n, `Proposta ${n}`)));
     show();
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'Proposta 1' })).toHaveAttribute(
+      'href',
+      '/votacoes/V-1'
+    );
     expect(screen.getAllByText('PS, PSD')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'Ver as 4 votações novas' })).toHaveAttribute(
       'href',
