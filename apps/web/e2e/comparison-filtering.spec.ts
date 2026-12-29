@@ -153,7 +153,8 @@ test.describe('District Comparison - Selection and Filtering', () => {
 
     // Check all comparison results are visible
     const results = await checkComparisonResults(page);
-    expect(results.hasWinnerSection).toBe(true);
+    // Indicators sit side by side; nobody is declared the winner
+    expect(results.hasWinnerSection).toBe(false);
     expect(results.hasComparisonHeading).toBe(true);
     expect(results.hasResetButton).toBe(true);
   });
@@ -269,7 +270,8 @@ test.describe('Party Comparison - Selection and Filtering', () => {
 
     // Check all comparison results are visible
     const results = await checkComparisonResults(page);
-    expect(results.hasWinnerSection).toBe(true);
+    // Indicators sit side by side; nobody is declared the winner
+    expect(results.hasWinnerSection).toBe(false);
     expect(results.hasComparisonHeading).toBe(true);
   });
 

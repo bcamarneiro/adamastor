@@ -75,16 +75,10 @@ export interface DeputyDetail {
   district_name: string | null;
   district_slug: string | null;
   proposal_count: number;
-  intervention_count: number;
-  question_count: number;
   party_votes_favor: number;
   party_votes_against: number;
   party_votes_abstain: number;
   party_total_votes: number;
-  work_score: number;
-  grade: string;
-  national_rank: number;
-  district_rank: number;
   // Attendance
   attendance_rate: number | null;
   meetings_attended: number | null;
@@ -102,18 +96,6 @@ export interface DeputyDetail {
   deputy_source_url: string | null;
   deputy_source_type: 'api' | 'scraper' | null;
   deputy_source_name: string | null;
-}
-
-export interface NationalAverages {
-  legislature: number;
-  avg_attendance_rate: number;
-  avg_proposal_count: number;
-  avg_intervention_count: number;
-  avg_question_count: number;
-  avg_work_score: number;
-  total_deputies: number;
-  total_active_deputies: number;
-  absence_rate: number;
 }
 
 // Extended deputy information types
@@ -161,18 +143,18 @@ export interface PartyStats {
   name: string;
   color: string | null;
   deputy_count: number;
-  avg_work_score: number | null;
+  avg_attendance_rate: number | null;
   total_proposals: number | null;
   total_interventions: number | null;
-  total_questions: number | null;
 }
 
-// District statistics from district_stats view
+// District statistics: the district_stats view plus the initiatives of its deputies
 export interface DistrictStats {
   id: string;
   name: string;
   seat_count: number | null;
   active_deputies: number;
-  avg_work_score: number | null;
   avg_attendance_rate: number | null;
+  /** Sum of `proposal_count` over the district's active deputies; not a column of the view. */
+  total_proposals: number;
 }

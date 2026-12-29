@@ -118,6 +118,7 @@ test('search query parameters match API request', async ({ page }) => {
 
   // Validate other query parameters
   expect(capturedUrl).toContain('is_active=eq.true'); // Only active deputies
-  expect(capturedUrl).toContain('order=work_score.desc'); // Ordered by work_score
+  expect(capturedUrl).toContain('order=short_name.asc'); // Alphabetical, never by score
+  expect(capturedUrl).not.toMatch(/score|grade|rank/);
   expect(capturedUrl).toContain('limit=10'); // Limited to 10 results
 });

@@ -118,9 +118,10 @@ describe('LandingPage', () => {
         expect(screen.getByText('Report Card')).toBeInTheDocument();
       });
 
-      it('should render Ranking feature', () => {
+      it('should render Lista feature instead of a ranking', () => {
         renderLandingPage();
-        expect(screen.getByText('Ranking')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Lista' })).toBeInTheDocument();
+        expect(screen.queryByText(/ranking/i)).toBeNull();
       });
 
       it('should render Todos os Deputados feature', () => {
@@ -149,10 +150,12 @@ describe('LandingPage', () => {
         expect(link).toHaveAttribute('href', '/report-card');
       });
 
-      it('should link Ranking to /ranking', () => {
-        renderLandingPage();
-        const link = screen.getByRole('link', { name: /Ranking/i });
-        expect(link).toHaveAttribute('href', '/ranking');
+      it('should link Lista to /lista', () => {
+        const { container } = renderLandingPage();
+        const link = container.querySelector('a[href="/lista"]');
+        expect(link).toBeInTheDocument();
+        expect(link?.textContent).toContain('por ordem alfabética');
+        expect(container.querySelector('a[href^="/ranking"]')).toBeNull();
       });
 
       it('should link Todos os Deputados to /parliament', () => {

@@ -1,4 +1,3 @@
-import { Trophy } from 'lucide-react';
 import type { ComparisonMetric } from '@/types/comparison';
 
 /**
@@ -15,11 +14,17 @@ function isCssColor(color: string): boolean {
 }
 
 /**
- * Default value formatter - formats numbers with 1 decimal place for "Média" labels.
+ * Default value formatter: the metric says how many decimals and which suffix.
+ * A missing value is written out, never shown as zero.
  */
-function defaultFormatValue(value: number, label: string): string {
-  const decimals = label.includes('Média') ? 1 : 0;
-  return value.toFixed(decimals);
+export function formatMetricValue(value: number | null, metric: ComparisonMetric): string {
+  if (value === null) return 'sem dados';
+  const decimals = metric.decimals ?? 0;
+  const formatted = value.toLocaleString('pt-PT', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return `${formatted}${metric.suffix ?? ''}`;
 }
 
 export interface ComparisonBarsProps {
@@ -31,12 +36,10 @@ export interface ComparisonBarsProps {
   nameB: string;
   /** Color for entity A - can be a CSS color (hex, rgb) or Tailwind class (default: 'bg-accent-9') */
   colorA?: string | null;
-  /** Color for entity B - can be a CSS color (hex, rgb) or Tailwind class (default: 'bg-success-9') */
+  /** Color for entity B - can be a CSS color (hex, rgb) or Tailwind class (default: 'bg-neutral-9') */
   colorB?: string | null;
   /** Tailwind width class for the name column (default: 'w-20') */
   nameColumnWidth?: string;
-  /** Custom value formatter function */
-  formatValue?: (value: number, label: string) => string;
 }
 
 export function ComparisonBars({
@@ -46,7 +49,6 @@ export function ComparisonBars({
   colorA,
   colorB,
   nameColumnWidth = 'w-20',
-  formatValue = defaultFormatValue,
 }: ComparisonBarsProps) {
   // Determine if colors are CSS colors (use inline style) or Tailwind classes
   const colorAIsCss = colorA && isCssColor(colorA);
@@ -54,24 +56,19 @@ export function ComparisonBars({
 
   // Default Tailwind classes when no color is provided
   const colorAClass = colorAIsCss ? '' : colorA || 'bg-accent-9';
-  const colorBClass = colorBIsCss ? '' : colorB || 'bg-success-9';
+  const colorBClass = colorBIsCss ? '' : colorB || 'bg-neutral-9';
 
   return (
     <div className="space-y-4" data-testid="district-comparison-chart">
       {metrics.map((metric) => {
-        const max = Math.max(metric.valueA, metric.valueB, 1);
-        const widthA = (metric.valueA / max) * 100;
-        const widthB = (metric.valueB / max) * 100;
+        const max = Math.max(metric.valueA ?? 0, metric.valueB ?? 0, 1);
+        const widthA = ((metric.valueA ?? 0) / max) * 100;
+        const widthB = ((metric.valueB ?? 0) / max) * 100;
 
         return (
           <div key={metric.label} className="space-y-2" data-testid="chart-item">
             <div className="flex items-center justify-between text-sm">
               <span className="text-neutral-11">{metric.label}</span>
-              {metric.tie && (
-                <span className="text-xs px-2 py-0.5 bg-neutral-3 rounded-full text-neutral-10">
-                  Empate
-                </span>
-              )}
             </div>
 
             {/* Entity A Bar */}
@@ -79,7 +76,7 @@ export function ComparisonBars({
               <div className={`${nameColumnWidth} text-right`}>
                 <span className="text-sm font-medium text-neutral-12 truncate">{nameA}</span>
               </div>
-              <div className="flex-1 h-6 bg-neutral-2 rounded-full overflow-hidden relative">
+              <div className="flex-1 h-6 bg-neutral-2 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${colorAClass}`}
                   style={{
@@ -87,13 +84,10 @@ export function ComparisonBars({
                     ...(colorAIsCss ? { backgroundColor: colorA } : {}),
                   }}
                 />
-                {metric.winnerA && (
-                  <Trophy className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-warning-9" />
-                )}
               </div>
-              <div className="w-16 text-right">
+              <div className="w-20 text-right">
                 <span className="text-sm font-semibold text-neutral-12">
-                  {formatValue(metric.valueA, metric.label)}
+                  {formatMetricValue(metric.valueA, metric)}
                 </span>
               </div>
             </div>
@@ -103,7 +97,7 @@ export function ComparisonBars({
               <div className={`${nameColumnWidth} text-right`}>
                 <span className="text-sm font-medium text-neutral-12 truncate">{nameB}</span>
               </div>
-              <div className="flex-1 h-6 bg-neutral-2 rounded-full overflow-hidden relative">
+              <div className="flex-1 h-6 bg-neutral-2 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${colorBClass}`}
                   style={{
@@ -111,13 +105,10 @@ export function ComparisonBars({
                     ...(colorBIsCss ? { backgroundColor: colorB } : {}),
                   }}
                 />
-                {metric.winnerB && (
-                  <Trophy className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-warning-9" />
-                )}
               </div>
-              <div className="w-16 text-right">
+              <div className="w-20 text-right">
                 <span className="text-sm font-semibold text-neutral-12">
-                  {formatValue(metric.valueB, metric.label)}
+                  {formatMetricValue(metric.valueB, metric)}
                 </span>
               </div>
             </div>

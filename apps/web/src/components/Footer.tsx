@@ -39,7 +39,7 @@ const Footer = () => {
                 { to: '/about', label: 'Sobre' },
                 { to: '/contribuir', label: 'Contribuir' },
                 { to: '/report-card', label: 'Deputados' },
-                { to: '/ranking', label: 'Ranking' },
+                { to: '/lista', label: 'Lista' },
                 { to: '/parliament', label: 'Parlamento' },
                 { to: '/initiatives', label: 'Iniciativas' },
               ].map((item) => (

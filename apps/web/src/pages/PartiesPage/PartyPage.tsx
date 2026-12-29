@@ -1,13 +1,4 @@
-import {
-  ArrowLeft,
-  CheckCircle,
-  ExternalLink,
-  FileText,
-  HelpCircle,
-  MessageSquare,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle, ExternalLink, FileText, MessageSquare, Users } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Footer from '@/components/Footer';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
@@ -26,15 +17,6 @@ export function PartyPage() {
   const party = parties?.find((p) => p.acronym.toLowerCase() === partySlug?.toLowerCase());
 
   const { data: deputies = [], isLoading: deputiesLoading } = useDeputiesByParty(party?.id || null);
-
-  // Calculate additional metrics from deputies
-  // Filter out null attendance_rate values to avoid skewing averages downward
-  const deputiesWithAttendance = deputies.filter((d) => d.attendance_rate != null);
-  const avgAttendance =
-    deputiesWithAttendance.length > 0
-      ? deputiesWithAttendance.reduce((sum, d) => sum + (d.attendance_rate ?? 0), 0) /
-        deputiesWithAttendance.length
-      : null;
 
   if (isLoading) {
     return (
@@ -65,18 +47,14 @@ export function PartyPage() {
     );
   }
 
-  // Calculate party ranking
-  const partyRank = parties ? parties.findIndex((p) => p.id === party.id) + 1 : 0;
+  const avgAttendance =
+    typeof party.avg_attendance_rate === 'number' ? party.avg_attendance_rate : null;
 
   return (
     <div className="min-h-screen bg-neutral-2 flex flex-col">
       <SEO
         title={`${party.acronym} - ${party.name}`}
-        description={`Estatísticas e desempenho do ${party.acronym} na Assembleia da República. ${party.deputy_count} deputados, ${
-          party.avg_work_score != null
-            ? `${party.avg_work_score.toFixed(1)} pontos de média`
-            : 'sem pontuação'
-        }.`}
+        description={`O ${party.acronym} na Assembleia da República: ${party.deputy_count} deputados, ${party.total_proposals ?? 0} iniciativas. Dados oficiais do Parlamento.`}
         url={`/partidos/${partySlug}`}
       />
       <MainNav scrollY={0} />
@@ -102,15 +80,7 @@ export function PartyPage() {
                 <h1 className="text-3xl font-bold text-neutral-12">{party.acronym}</h1>
                 <LegislatureBadge />
               </div>
-              <p className="text-lg text-neutral-11 mb-2">{party.name}</p>
-              {partyRank > 0 && (
-                <div className="flex items-center gap-2 text-sm text-neutral-11">
-                  <TrendingUp className="w-4 h-4 text-accent-9" />
-                  <span>
-                    #{partyRank} no ranking de partidos ({parties?.length ?? 0} partidos)
-                  </span>
-                </div>
-              )}
+              <p className="text-lg text-neutral-11">{party.name}</p>
             </div>
           </div>
         </div>
@@ -123,15 +93,9 @@ export function PartyPage() {
             <div className="text-sm text-neutral-11">Deputados</div>
           </div>
           <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
-            <div className="text-2xl font-bold text-neutral-12">
-              {party.avg_work_score != null ? party.avg_work_score.toFixed(1) : 'sem pontuação'}
-            </div>
-            <div className="text-sm text-neutral-11">Pontuação Média</div>
-          </div>
-          <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
             <FileText className="w-5 h-5 mx-auto mb-1 text-accent-9" />
             <div className="text-2xl font-bold text-neutral-12">{party.total_proposals ?? 0}</div>
-            <div className="text-sm text-neutral-11">Propostas</div>
+            <div className="text-sm text-neutral-11">Iniciativas</div>
           </div>
           <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
             <MessageSquare className="w-5 h-5 mx-auto mb-1 text-accent-9" />
@@ -140,30 +104,15 @@ export function PartyPage() {
             </div>
             <div className="text-sm text-neutral-11">Intervenções</div>
           </div>
-        </div>
-
-        {/* Additional Stats */}
-        <div className="bg-neutral-1 rounded-xl p-6 border border-neutral-5 mb-8">
-          <h2 className="text-xl font-semibold text-neutral-12 mb-4">Estatísticas Adicionais</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-center gap-3">
-              <HelpCircle className="w-5 h-5 text-accent-9" />
-              <div>
-                <div className="text-2xl font-bold text-neutral-12">
-                  {party.total_questions ?? 0}
-                </div>
-                <div className="text-sm text-neutral-11">Perguntas ao Governo</div>
-              </div>
+          <div
+            className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center"
+            data-testid="party-attendance"
+          >
+            <CheckCircle className="w-5 h-5 mx-auto mb-1 text-accent-9" />
+            <div className="text-2xl font-bold text-neutral-12">
+              {avgAttendance != null ? `${avgAttendance.toFixed(1)} %` : 'sem dados'}
             </div>
-            <div className="flex items-center gap-3">
-              <CheckCircle className="w-5 h-5 text-accent-9" />
-              <div>
-                <div className="text-2xl font-bold text-neutral-12">
-                  {avgAttendance != null ? `${avgAttendance.toFixed(1)}%` : 'sem dados'}
-                </div>
-                <div className="text-sm text-neutral-11">Presença Média em Plenário</div>
-              </div>
-            </div>
+            <div className="text-sm text-neutral-11">Presenças em plenário (média)</div>
           </div>
         </div>
 
@@ -184,7 +133,7 @@ export function PartyPage() {
 
           <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5">
             <Link
-              to="/report-card"
+              to="/lista"
               className="inline-flex items-center gap-2 text-accent-9 hover:text-accent-10 transition-colors font-medium"
             >
               <Users className="w-4 h-4" />
@@ -226,7 +175,7 @@ export function PartyPage() {
               <div>
                 <div className="text-neutral-12 font-medium">Comparar Partidos</div>
                 <div className="text-sm text-neutral-11">
-                  Compara o desempenho entre diferentes partidos
+                  Vê os indicadores de dois partidos lado a lado
                 </div>
               </div>
               <ExternalLink className="w-5 h-5 text-neutral-11 group-hover:text-accent-9 transition-colors" />

@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { memoryStorage } from '@/test/memoryStorage';
-import { createMockDeputyDetail } from '@/test/mocks/deputies';
+import { createDeputyWithZeroMeetings, createMockDeputyDetail } from '@/test/mocks/deputies';
+import { expectNoGradeLetter, expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { ShareableCard } from './ShareableCard';
 
 function renderCard(deputy = createMockDeputyDetail()) {
@@ -25,21 +26,28 @@ describe('ShareableCard', () => {
     expect(screen.getByText('PS | Lisboa')).toBeTruthy();
   });
 
-  it('mostra as contagens de propostas e intervenções', () => {
+  it('mostra as presenças e as iniciativas em blocos separados, com a fonte', () => {
     renderCard();
 
-    expect(screen.getByText('Propostas')).toBeTruthy();
-    expect(screen.getByText('15')).toBeTruthy();
-    expect(screen.getByText('Intervenções')).toBeTruthy();
-    expect(screen.getByText('42')).toBeTruthy();
+    expect(screen.getByTestId('share-attendance').textContent).toContain('Presenças em plenário');
+    expect(screen.getByTestId('share-attendance').textContent).toContain('93 %');
+    expect(screen.getByTestId('share-initiatives').textContent).toContain('15');
+    expect(screen.getByText('Fonte: parlamento.pt')).toBeTruthy();
   });
 
-  it('não leva a nota nem a pontuação para a imagem partilhada', () => {
-    renderCard(createMockDeputyDetail({ grade: 'B', work_score: 78.5 }));
+  it('diz «sem dados» quando não há registos de presenças, nunca 0 %', () => {
+    renderCard(createDeputyWithZeroMeetings());
 
-    expect(screen.queryByText('B')).toBeNull();
-    expect(screen.queryByText(/78[.,]5/)).toBeNull();
-    expect(screen.queryByText(/Nota/i)).toBeNull();
+    expect(screen.getByTestId('share-attendance').textContent).toContain('sem dados');
+    expect(screen.getByTestId('share-attendance').textContent).not.toContain('0 %');
+  });
+
+  it('não leva nota, pontos, posição, intervenções nem perguntas para a imagem partilhada', () => {
+    const { container } = renderCard();
+
+    expectNoScoreLanguage(container.textContent);
+    expectNoGradeLetter(container);
+    expect(container.textContent).not.toMatch(/Intervenções|Perguntas/i);
   });
 
   it('diz para onde levar o QR code da ficha', () => {

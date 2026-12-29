@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { forwardRef } from 'react';
-import { useFeatureFlags } from '@/store/useFeatureFlags';
+import { formatAttendanceRate, initiativesLabel } from '../../lib/deputyIndicators';
 import type { DeputyDetail } from '../../lib/supabase';
 
 interface ShareableCardProps {
@@ -8,7 +8,7 @@ interface ShareableCardProps {
 }
 
 export const ShareableCard = forwardRef<HTMLDivElement, ShareableCardProps>(({ deputy }, ref) => {
-  const { flags } = useFeatureFlags();
+  const attendance = formatAttendanceRate(deputy);
   const profileUrl = `${window.location.origin}/deputado/${deputy.id}`;
 
   return (
@@ -49,38 +49,19 @@ export const ShareableCard = forwardRef<HTMLDivElement, ShareableCardProps>(({ d
           {deputy.party_acronym} | {deputy.district_name}
         </p>
 
-        {/* Sem nota: a imagem que se partilha mostra o trabalho, não a classificação. */}
-
-        {/* Metrics */}
-        <div
-          className={`grid ${flags.questionCount ? 'grid-cols-3' : 'grid-cols-2'} gap-8 w-full max-w-2xl mb-10`}
-        >
-          <div className="text-center bg-neutral-2 rounded-xl p-6">
-            <div className="text-lg mb-1">Propostas</div>
+        {/* Dois factos separados, sem nota nem posição. */}
+        <div className="grid grid-cols-2 gap-8 w-full max-w-2xl mb-10">
+          <div className="text-center bg-neutral-2 rounded-xl p-6" data-testid="share-attendance">
+            <div className="text-lg mb-1">Presenças em plenário</div>
+            <div className="text-4xl font-bold text-neutral-12">{attendance ?? 'sem dados'}</div>
+          </div>
+          <div className="text-center bg-neutral-2 rounded-xl p-6" data-testid="share-initiatives">
+            <div className="text-lg mb-1 capitalize">{initiativesLabel(deputy.proposal_count)}</div>
             <div className="text-4xl font-bold text-neutral-12">{deputy.proposal_count}</div>
           </div>
-          <div className="text-center bg-neutral-2 rounded-xl p-6">
-            <div className="text-lg mb-1">Intervenções</div>
-            <div className="text-4xl font-bold text-neutral-12">{deputy.intervention_count}</div>
-          </div>
-          {flags.questionCount && (
-            <div className="text-center bg-neutral-2 rounded-xl p-6">
-              <div className="text-lg mb-1">Perguntas</div>
-              <div className="text-4xl font-bold text-neutral-12">{deputy.question_count}</div>
-            </div>
-          )}
         </div>
 
-        {/* Rankings */}
-        <div className="flex items-center gap-8 text-xl text-neutral-11">
-          <span>
-            <span className="font-bold text-accent-9">#{deputy.national_rank}</span> nacional
-          </span>
-          <span className="text-neutral-7">|</span>
-          <span>
-            <span className="font-bold text-accent-9">#{deputy.district_rank}</span> no distrito
-          </span>
-        </div>
+        <div className="text-xl text-neutral-11">Fonte: parlamento.pt</div>
       </div>
 
       {/* Footer */}

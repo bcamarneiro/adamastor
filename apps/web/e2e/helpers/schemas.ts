@@ -59,16 +59,15 @@ export const DeputySchema = {
   validateWithStats(deputy: unknown) {
     this.validate(deputy);
 
-    // Stats fields (from deputy_stats table)
-    if (getProp(deputy, 'national_rank') !== undefined) {
-      expect(typeof getProp(deputy, 'national_rank')).toBe('number');
+    // The indicators the site shows (from deputy_stats)
+    if (getProp(deputy, 'proposal_count') !== undefined) {
+      expect(typeof getProp(deputy, 'proposal_count')).toBe('number');
     }
-    if (getProp(deputy, 'work_score') !== undefined) {
-      expect(typeof getProp(deputy, 'work_score')).toBe('number');
-    }
-    if (getProp(deputy, 'grade') !== undefined) {
-      expect(typeof getProp(deputy, 'grade')).toBe('string');
-      expect(getProp(deputy, 'grade')).toMatch(/^[A-F]$/);
+    const attendanceRate = getProp(deputy, 'attendance_rate');
+    if (attendanceRate !== undefined && attendanceRate !== null) {
+      expect(typeof attendanceRate).toBe('number');
+      expect(attendanceRate as number).toBeGreaterThanOrEqual(0);
+      expect(attendanceRate as number).toBeLessThanOrEqual(100);
     }
   },
 };
@@ -200,8 +199,6 @@ export const DeputyStatsSchema = {
       'total_votes',
       'votes_cast',
       'proposal_count',
-      'intervention_count',
-      'question_count',
     ];
 
     for (const field of numericFields) {
@@ -213,23 +210,6 @@ export const DeputyStatsSchema = {
     // Decimal fields
     if (getProp(stats, 'attendance_rate') !== undefined) {
       expect(typeof getProp(stats, 'attendance_rate')).toBe('number');
-    }
-    if (getProp(stats, 'work_score') !== undefined) {
-      expect(typeof getProp(stats, 'work_score')).toBe('number');
-    }
-
-    // Grade field
-    if (getProp(stats, 'grade')) {
-      expect(typeof getProp(stats, 'grade')).toBe('string');
-      expect(getProp(stats, 'grade')).toMatch(/^[A-F]$/);
-    }
-
-    // Ranking fields
-    if (getProp(stats, 'district_rank') !== undefined) {
-      expect(typeof getProp(stats, 'district_rank')).toBe('number');
-    }
-    if (getProp(stats, 'national_rank') !== undefined) {
-      expect(typeof getProp(stats, 'national_rank')).toBe('number');
     }
   },
 };

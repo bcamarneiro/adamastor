@@ -22,9 +22,6 @@ vi.mock('@/components/Votes/PartyVotesList', () => ({ PartyVotesList: () => null
 vi.mock('@/services/reportCard/useDeputyExtendedInfo', () => ({
   useDeputyExtendedInfo: () => ({ data: null }),
 }));
-vi.mock('@/services/reportCard/useNationalAverages', () => ({
-  useNationalAverages: () => ({ data: null }),
-}));
 vi.mock('@/services/reportCard/useDeputyDetail', () => ({
   useDeputyDetail: () => ({
     data: mockDeputy.current,
@@ -84,7 +81,7 @@ describe('DeputyPage — descrição do perfil', () => {
     renderPage();
 
     expect(seoProps.current?.description).toBe(
-      'Perfil do deputado João Silva (PS). Presenças, votações do partido, propostas e intervenções, com dados oficiais do Parlamento.'
+      'Perfil do deputado João Silva (PS). Presenças, iniciativas e votações do partido, com dados oficiais do Parlamento.'
     );
   });
 
@@ -94,7 +91,7 @@ describe('DeputyPage — descrição do perfil', () => {
     renderPage();
 
     expect(seoProps.current?.description).toBe(
-      'Perfil do deputado João Silva (Independente). Presenças, votações do partido, propostas e intervenções, com dados oficiais do Parlamento.'
+      'Perfil do deputado João Silva (Independente). Presenças, iniciativas e votações do partido, com dados oficiais do Parlamento.'
     );
   });
 });

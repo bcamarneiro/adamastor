@@ -79,10 +79,10 @@ const Hero = () => {
                 <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
-                to="/ranking"
+                to="/lista"
                 className="inline-flex h-14 items-center justify-center rounded-full border border-neutral-7 px-8 text-base font-semibold text-white hover:bg-white/10 transition-all duration-200"
               >
-                Ver Ranking
+                Ver a lista de deputados
               </Link>
             </motion.div>
 

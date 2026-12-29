@@ -45,14 +45,14 @@ export function useDataName(id: string | null) {
 
 | Service | Description |
 |---------|-------------|
-| `reportCard` | Deputy details, district lookup, national averages |
-| `leaderboard` | Top/bottom workers, full rankings |
+| `reportCard` | Deputy details, district lookup |
+| `deputyList` | Every active deputy, with filter and sort helpers |
 | `initiatives` | Legislative proposals and details |
 | `parliament` | General parliament data |
 
 ## Conventions
 
-- **Naming**: `use<Resource><Action>` (e.g., `useDeputyDetail`, `useTopWorkers`)
+- **Naming**: `use<Resource><Action>` (e.g., `useDeputyDetail`, `useActiveDeputies`)
 - **Query Keys**: Descriptive array keys for cache invalidation
 - **Stale Time**: 5 minutes default for relatively static data
 - **Error Handling**: Throw errors for React Query to catch

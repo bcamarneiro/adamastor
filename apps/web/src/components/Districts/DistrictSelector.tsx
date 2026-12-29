@@ -55,12 +55,6 @@ export function DistrictSelector({ label, selected, onSelect, excludeId }: Distr
             <div className="text-sm text-neutral-11">{selected.active_deputies} deputados</div>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span className="text-neutral-10">Pontuação média: </span>
-          <span className="font-semibold text-neutral-12">
-            {selected.avg_work_score?.toFixed(1) ?? 'sem pontuação'}
-          </span>
-        </div>
       </div>
     );
   }
@@ -105,9 +99,6 @@ export function DistrictSelector({ label, selected, onSelect, excludeId }: Distr
                   <div className="text-xs text-neutral-11">
                     {district.active_deputies} deputados
                   </div>
-                </div>
-                <div className="text-sm font-medium text-neutral-10">
-                  {district.avg_work_score?.toFixed(1) ?? 'sem pontuação'}
                 </div>
               </button>
             ))

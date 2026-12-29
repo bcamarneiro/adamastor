@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DeputyIndicators } from '@/components/ReportCard/DeputyIndicators';
 import {
   Command,
   CommandEmpty,
@@ -113,18 +114,7 @@ export function GlobalSearch({ className, onClose }: GlobalSearchProps) {
                           {deputy.party_acronym} • {deputy.district_name}
                         </div>
                       </div>
-                      <span
-                        className={cn(
-                          'px-2 py-0.5 rounded-full text-xs font-semibold',
-                          deputy.grade === 'A' && 'bg-success-3 text-success-11',
-                          deputy.grade === 'B' && 'bg-accent-3 text-accent-11',
-                          deputy.grade === 'C' && 'bg-warning-3 text-warning-11',
-                          deputy.grade === 'D' && 'bg-danger-3 text-danger-11',
-                          deputy.grade === 'F' && 'bg-danger-4 text-danger-12'
-                        )}
-                      >
-                        {deputy.grade}
-                      </span>
+                      <DeputyIndicators deputy={deputy} />
                     </CommandItem>
                   ))}
                 </CommandGroup>

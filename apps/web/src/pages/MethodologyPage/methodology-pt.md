@@ -1,102 +1,80 @@
 # Metodologia
 
-Esta página explica como calculamos as pontuações, notas e rankings dos deputados no Debaixo d'Olho.
+O Debaixo d'Olho mostra factos sobre a atividade de cada deputado, um de cada vez e com a fonte ao lado. Não dá notas, não soma os números num só valor e não ordena deputados do melhor para o pior.
 
-## Pontuação de Trabalho (pts)
+Esta página explica o que é cada indicador, de onde vem e o que não mede.
 
-A pontuação de trabalho é uma métrica composta que combina quatro indicadores da atividade parlamentar de cada deputado:
+## Os indicadores
 
-| Componente | Peso | Descrição |
-|------------|------|-----------|
-| **Assiduidade** | 40% | Percentagem de presenças nas sessões plenárias |
-| **Propostas** | 30% | Iniciativas legislativas apresentadas (projetos de lei, resoluções, etc.) |
-| **Intervenções** | 20% | Participações em debates parlamentares |
-| **Perguntas** | 10% | Requerimentos e perguntas ao Governo |
+### Presenças em plenário
 
-### Como funciona o cálculo
+**O que é:** a percentagem de reuniões plenárias em que o deputado esteve presente, e o número de reuniões que entram na conta (por exemplo, «presente em 46 de 50»).
 
-Para cada componente (exceto assiduidade), comparamos a atividade do deputado com a **média nacional** de todos os deputados ativos:
+**De onde vem:** dos registos de presenças publicados em parlamento.pt para cada reunião plenária.
 
-- Se um deputado tem o dobro da média de propostas, recebe 200% nesse componente
-- Se tem metade da média, recebe 50%
-- Cada componente é **limitado a 200%** para evitar que outliers distorçam os resultados
+**O que não mede:** o trabalho nas comissões, as reuniões fora do plenário e o motivo das faltas. A percentagem não diz porque é que um deputado faltou.
 
-**Fórmula simplificada:**
-```
-Pontuação = (Assiduidade × 0.40) +
-            (Propostas/Média × 0.30) +
-            (Intervenções/Média × 0.20) +
-            (Perguntas/Média × 0.10)
-```
+Quando não há registos para um deputado, o site escreve **«sem dados»**. Nunca mostra 0 % nesse caso, porque não saber não é o mesmo que faltar sempre.
 
-### Nota sobre as Intervenções em Debates
+### Iniciativas
 
-A API do Parlamento fornece o número total de intervenções em debates apenas ao nível do partido — não por deputado individual. Para obter um valor por deputado, dividimos o total do partido de forma igual por todos os deputados ativos desse partido. Isto significa que o componente de intervenções é uma **estimativa ao nível do partido**, não uma contagem real das intervenções individuais de cada deputado. Um deputado que nunca interveio num debate recebe o mesmo valor que um colega de partido que falou dezenas de vezes.
+**O que é:** o número de iniciativas legislativas (projetos de lei, projetos de resolução e outras) em que o deputado é autor ou coautor na legislatura atual.
 
-## Sistema de Notas
+**De onde vem:** dos dados abertos das iniciativas publicados pelo Parlamento.
 
-As notas de A a F são atribuídas com base na pontuação de trabalho:
+**O que não mede:** a qualidade, a importância ou o resultado de cada iniciativa. Uma iniciativa assinada por vinte deputados conta uma vez para cada um deles. Por isso, o total de um partido ou de um círculo é a soma das contagens dos seus deputados e pode contar a mesma iniciativa mais de uma vez.
 
-| Nota | Pontuação Mínima | Descrição |
-|------|------------------|-----------|
-| **A** | ≥ 85 pts | Excelente - Acima da média em todos os indicadores |
-| **B** | ≥ 70 pts | Bom - Acima da média na maioria dos indicadores |
-| **C** | ≥ 55 pts | Suficiente - Na média ou ligeiramente abaixo |
-| **D** | ≥ 40 pts | Insuficiente - Abaixo da média |
-| **F** | < 40 pts | Fraco - Muito abaixo da média |
+### Votações do partido
 
-## Rankings
+**O que é:** quantas vezes o grupo parlamentar do deputado votou a favor, contra ou se absteve nas votações registadas.
 
-### Ranking Nacional
-Ordenamos todos os 230 deputados ativos por pontuação de trabalho, do mais alto para o mais baixo.
+**De onde vem:** dos resultados das votações publicados pelo Parlamento, que indicam o sentido de voto de cada grupo parlamentar.
 
-### Ranking Distrital
-Dentro de cada círculo eleitoral, ordenamos os deputados locais pela mesma pontuação.
+**O que não mede:** o voto individual do deputado. O voto de cada pessoa só é público nas votações nominais, que são raras.
 
-**Nota:** Apenas deputados ativos são incluídos nos rankings. Deputados suspensos, substituídos ou que deixaram funções não aparecem.
+## O que o site não mostra
 
-## Fontes de Dados
+- **Intervenções por deputado.** O Parlamento só publica o total de intervenções em debates por partido. Dividir esse total em partes iguais pelos deputados seria uma estimativa, não uma contagem. O total aparece apenas ao nível do partido.
+- **Perguntas ao Governo.** Ainda não temos estes dados, por isso o indicador não aparece.
+- **Trabalho em comissões, trabalho no círculo e negociações.** Não estão nos dados que recolhemos.
 
-Todos os dados são obtidos de fontes públicas oficiais:
+## Partidos e círculos eleitorais
+
+Para cada partido e cada círculo eleitoral mostramos o número de deputados em funções, o total de iniciativas e, quando existe, a média das presenças em plenário dos seus deputados. Quem não tem registos de presenças fica fora dessa média.
+
+Os partidos aparecem por número de deputados e, em caso de igualdade, por ordem alfabética. Os círculos eleitorais aparecem por ordem alfabética. No mapa, a cor indica apenas o número de deputados de cada círculo.
+
+As comparações entre dois partidos ou dois círculos põem os mesmos números lado a lado. Não há vencedor.
+
+## A lista de deputados
+
+A [lista](/lista) tem todos os deputados em funções, por ordem alfabética. Podes filtrar por partido e por distrito e, se quiseres, ordenar por nome, por presenças ou por iniciativas. A ordem é uma escolha de quem lê, não uma classificação do site.
+
+Só entram deputados em funções. Quem está suspenso, foi substituído ou deixou o mandato não aparece.
+
+## A nota de A a F que existia antes
+
+Até dezembro de 2026, o site mostrava uma nota de A a F e uma pontuação para cada deputado, e ordenava os deputados por essa pontuação. Retirámos as três coisas por duas razões: a média usada no cálculo incluía pessoas que não eram deputados em funções, e as intervenções eram estimativas (o total do partido a dividir pelos seus deputados). Um número assim não se consegue defender, por isso passámos a mostrar cada indicador em separado, com a sua fonte.
+
+## Fontes de dados
+
+Todos os dados vêm de fontes públicas oficiais:
 
 | Fonte | Dados |
 |-------|-------|
-| **API do Parlamento** | Deputados, partidos, círculos eleitorais |
-| **parlamento.pt** | Iniciativas, votações, intervenções |
-| **Registos Plenários** | Presenças e ausências |
+| **Dados abertos do Parlamento** | Deputados, partidos, círculos eleitorais, iniciativas, votações |
+| **parlamento.pt** | Registos de presenças nas reuniões plenárias, biografias |
 
-### Frequência de Atualização
+Os dados são atualizados **diariamente** por um processo automático que consulta as fontes oficiais e volta a contar as presenças e as iniciativas.
 
-Os dados são atualizados **diariamente** através de um processo automático que:
-1. Consulta as fontes oficiais
-2. Processa e normaliza os dados
-3. Recalcula todas as pontuações e rankings
+## Código aberto
 
-## Limitações
+O código que recolhe e conta estes dados está no nosso repositório GitHub:
 
-É importante compreender o que esta metodologia **não mede**:
+- [Recolha e tratamento dos dados](https://github.com/bcamarneiro/adamastor/tree/main/apps/watcher)
 
-- **Qualidade das propostas** - Apenas contamos quantidade, não avaliamos mérito
-- **Trabalho em comissões** - As comissões parlamentares não estão incluídas nesta versão
-- **Trabalho no círculo** - Atividades locais fora do Parlamento não são captadas
-- **Negociações** - Trabalho de bastidores e negociação entre partidos
-- **Cargos governativos** - Deputados com cargos no Governo têm naturalmente menos atividade parlamentar
-
-### Deputados com pontuação zero
-
-Alguns deputados aparecem com 0 pontos. Isto pode acontecer quando:
-- O deputado foi eleito recentemente e ainda não tem atividade registada
-- O deputado está suspenso ou foi substituído
-- O deputado é suplente e ainda não tomou posse efetiva
-
-## Código Aberto
-
-Todo o código que calcula estas métricas está disponível no nosso repositório GitHub:
-- [Função de cálculo de pontuação](https://github.com/bcamarneiro/adamastor/blob/main/supabase/migrations/20241224000003_functions.sql)
-- [Pipeline de dados](https://github.com/bcamarneiro/adamastor/tree/main/apps/watcher)
-
-Qualquer pessoa pode verificar e auditar a metodologia.
+Qualquer pessoa pode verificar como se chega a cada número. Se encontrares um erro, [diz-nos](/contribuir).
 
 ---
 
-*Última atualização: Dezembro 2025*
+*Última atualização: Dezembro 2026*
