@@ -54,4 +54,13 @@ describe('VotesPage — filtros dizem qual está escolhido', () => {
     expect(pressed('PS')).toBe('true');
     expect(pressed('Todos')).toBe('false');
   });
+
+  it('liga à página «E tu, como votavas?»', () => {
+    renderPage();
+
+    expect(screen.getByRole('link', { name: 'E tu, como votavas?' })).toHaveAttribute(
+      'href',
+      '/como-votavas'
+    );
+  });
 });

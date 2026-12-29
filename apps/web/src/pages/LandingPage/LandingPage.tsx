@@ -119,10 +119,18 @@ const LandingPage = () => {
               Projetos de lei, propostas e resoluções, com o texto oficial.
             </Box>
             <Box
-              to="/metodologia"
-              title="Metodologia"
+              to="/como-votavas"
+              title="E tu, como votavas?"
               className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-4"
               titleClassName="text-3xl"
+            >
+              Vota primeiro em propostas reais e vê só depois como votou cada grupo parlamentar.
+            </Box>
+            <Box
+              to="/metodologia"
+              title="Metodologia"
+              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
+              titleClassName="text-xl"
             >
               De onde vem cada número, o que mede e o que não mostra. Não há notas nem rankings: há
               contagens, com a fonte ao lado.
@@ -130,7 +138,7 @@ const LandingPage = () => {
             <Box
               to="/contribuir"
               title="Contribuir"
-              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-3"
+              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
               titleClassName="text-xl"
             >
               Viste um número errado ou queres ajudar? Começa aqui.
@@ -138,7 +146,7 @@ const LandingPage = () => {
             <Box
               to={REPO}
               title="Código aberto no GitHub"
-              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-3"
+              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
               titleClassName="text-xl"
             >
               Tudo o que faz este site funcionar está à vista, com licença MIT.

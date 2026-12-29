@@ -106,6 +106,7 @@ describe('LandingPage', () => {
 
   it.each([
     ['Votações', '/votacoes'],
+    ['E tu, como votavas\\?', '/como-votavas'],
     ['Partidos', '/partidos'],
     ['Iniciativas', '/initiatives'],
     ['Metodologia', '/metodologia'],

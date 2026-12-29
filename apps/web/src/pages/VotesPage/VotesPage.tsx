@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
@@ -84,6 +85,11 @@ export function VotesPage() {
           <PageHeader
             title="Votações"
             description="Como votou cada partido nas propostas do Parlamento. Os votos são registados por grupo parlamentar; o voto individual de cada deputado só é público em votações nominais."
+            actions={
+              <Link to="/como-votavas" className="btn">
+                E tu, como votavas?
+              </Link>
+            }
           />
         }
       >
