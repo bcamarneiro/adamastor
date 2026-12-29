@@ -1,50 +1,69 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   CURRENT_LEGISLATURE,
   type GovernmentQuestionsSummary,
   summarizeGovernmentQuestions,
 } from 'shared';
 import { supabase } from '@/lib/supabase';
+import { accentInsensitivePattern } from '@/lib/text';
 import {
   buildQuestionItem,
+  buildQuestionListItem,
   type GovernmentQuestionAddresseeRow,
   type GovernmentQuestionItem,
+  type GovernmentQuestionListItem,
+  type GovernmentQuestionListRow,
   type GovernmentQuestionRow,
   isMissingTableError,
+  normalizeSummaryRpcPayload,
+  type QuestionListFilters,
   resolveQuestionsDataDate,
   toQuestionAddresseeInput,
 } from './questions';
 
-const FETCH_PAGE_SIZE = 1000;
+export const QUESTIONS_PAGE_SIZE = 30;
 
-const ADDRESSEE_SELECT = [
+/** Columns fetched for each list page (omits `search_text` so it never crosses the wire). */
+export const QUESTION_LIST_COLUMNS = [
   'id',
   'question_id',
+  'external_id',
+  'number',
+  'legislature',
+  'legislature_roman',
+  'session',
+  'subject',
+  'submitted_at',
+  'document_url',
+  'official_url',
   'addressee_index',
   'entity_name',
   'sent_at',
   'is_extended',
   'extended_at',
   'extension_days',
-  'is_resent',
-  'resent_at',
-  'is_returned',
-  'is_withdrawn',
   'answered_at',
   'answer_entity',
   'answer_url',
-  'answer_count',
-  'updated_at',
-  'question:government_questions!inner(id,external_id,number,legislature,legislature_roman,session,question_type,req_type,subject,submitted_at,sent_at,document_url,official_url,updated_at,authors:government_question_authors(id,question_id,deputy_id,cadastro_id,author_name,party_acronym,author_order))',
+  'deadline_date',
+  'first_author_name',
+  'first_author_group',
+  'author_count',
+  'author_groups',
 ].join(',');
 
-export interface GovernmentQuestionsDataset {
-  items: GovernmentQuestionItem[];
+export interface GovernmentQuestionsSummaryData {
   summary: GovernmentQuestionsSummary;
   dataDate: string | null;
   asOfIso: string;
   partyColors: Record<string, string | null>;
-  /** True when the database tables are not yet deployed or contain no rows. */
+  /** True when the database objects are not yet deployed or contain no counted rows. */
+  isUnavailable: boolean;
+}
+
+export interface GovernmentQuestionsPage {
+  items: GovernmentQuestionListItem[];
+  totalCount: number | null;
   isUnavailable: boolean;
 }
 
@@ -66,73 +85,136 @@ async function fetchQuestionsSyncedAt(): Promise<string | null> {
   const { data, error } = await supabase
     .from('sync_state')
     .select('last_synced_at')
-    .eq('dataset_name', 'requerimentos')
+    .eq('dataset', 'requerimentos')
     .maybeSingle();
 
   if (error || !data) return null;
   return (data as { last_synced_at: string | null }).last_synced_at;
 }
 
-async function fetchGovernmentQuestionsDataset(): Promise<GovernmentQuestionsDataset> {
+async function fetchGovernmentQuestionsSummary(): Promise<GovernmentQuestionsSummaryData> {
   const asOfIso = todayUtcIso();
-  const rows: GovernmentQuestionAddresseeRow[] = [];
 
-  for (let page = 0; page < 20; page++) {
-    const from = page * FETCH_PAGE_SIZE;
-    const to = from + FETCH_PAGE_SIZE - 1;
-    const { data, error } = await supabase
-      .from('government_question_addressees')
-      .select(ADDRESSEE_SELECT)
-      .eq('question.legislature', CURRENT_LEGISLATURE)
-      .eq('question.question_type', 'Pergunta')
-      .order('sent_at', { ascending: false, nullsFirst: false })
-      .order('id', { ascending: true })
-      .range(from, to);
-
-    if (error) {
-      if (isMissingTableError(error)) {
-        return {
-          items: [],
-          summary: summarizeGovernmentQuestions([], asOfIso),
-          dataDate: null,
-          asOfIso,
-          partyColors: {},
-          isUnavailable: true,
-        };
-      }
-      throw error;
-    }
-
-    const batch = (data ?? []) as unknown as GovernmentQuestionAddresseeRow[];
-    rows.push(...batch);
-    if (batch.length < FETCH_PAGE_SIZE) break;
-  }
-
-  const [partyColors, syncedAt] = await Promise.all([
+  const [rpcRes, partyColors, syncedAt] = await Promise.all([
+    supabase.rpc('get_government_questions_summary', {
+      p_legislature: CURRENT_LEGISLATURE,
+      p_as_of: asOfIso,
+    }),
     fetchPartyColors().catch(() => ({})),
     fetchQuestionsSyncedAt().catch(() => null),
   ]);
 
-  const items = rows
-    .map((row) => buildQuestionItem(row, asOfIso))
-    .filter((item): item is GovernmentQuestionItem => item !== null);
-  const summary = summarizeGovernmentQuestions(rows.map(toQuestionAddresseeInput), asOfIso);
-  const dataDate = resolveQuestionsDataDate(items, syncedAt);
+  if (rpcRes.error) {
+    if (isMissingTableError(rpcRes.error)) {
+      return {
+        summary: summarizeGovernmentQuestions([], asOfIso),
+        dataDate: null,
+        asOfIso,
+        partyColors,
+        isUnavailable: true,
+      };
+    }
+    throw rpcRes.error;
+  }
+
+  const { summary, latestRecordDate } = normalizeSummaryRpcPayload(rpcRes.data);
+  const dataDate = resolveQuestionsDataDate(latestRecordDate, syncedAt);
 
   return {
-    items,
     summary,
     dataDate,
     asOfIso,
     partyColors,
-    isUnavailable: items.length === 0,
+    isUnavailable: summary.totals.sent === 0,
   };
 }
 
-export function useGovernmentQuestions() {
+/** Fetch aggregated totals, ministry summary, and group counts in one compact RPC call. */
+export function useGovernmentQuestionsSummary() {
   return useQuery({
-    queryKey: ['government-questions', CURRENT_LEGISLATURE],
-    queryFn: fetchGovernmentQuestionsDataset,
+    queryKey: ['government-questions-summary', CURRENT_LEGISLATURE],
+    queryFn: fetchGovernmentQuestionsSummary,
+    staleTime: 1000 * 60 * 30,
+  });
+}
+
+async function fetchGovernmentQuestionsPage(
+  filters: QuestionListFilters,
+  page: number,
+  pageSize: number
+): Promise<GovernmentQuestionsPage> {
+  const asOfIso = todayUtcIso();
+  const from = page * pageSize;
+  const to = from + pageSize - 1;
+
+  let query = supabase
+    .from('government_question_list_items')
+    .select(QUESTION_LIST_COLUMNS, { count: 'exact' })
+    .eq('legislature', CURRENT_LEGISLATURE)
+    .order('sent_at', { ascending: false })
+    .order('id', { ascending: true })
+    .range(from, to);
+
+  if (filters.status === 'answered') {
+    query = query.not('answered_at', 'is', null);
+  } else if (filters.status === 'overdue') {
+    query = query.is('answered_at', null).lt('deadline_date', asOfIso);
+  } else if (filters.status === 'awaiting') {
+    query = query.is('answered_at', null).gte('deadline_date', asOfIso);
+  }
+
+  if (filters.entity) {
+    query = query.eq('entity_name', filters.entity);
+  }
+
+  if (filters.group) {
+    query = query.contains('author_groups', [filters.group]);
+  }
+
+  const search = filters.search?.trim();
+  if (search) {
+    const words = search.split(/\s+/).filter(Boolean);
+    for (const word of words) {
+      query = query.filter('search_text', 'imatch', accentInsensitivePattern(word));
+    }
+  }
+
+  const { data, error, count } = await query;
+
+  if (error) {
+    if (isMissingTableError(error)) {
+      return { items: [], totalCount: 0, isUnavailable: true };
+    }
+    throw error;
+  }
+
+  const rows = (data ?? []) as unknown as GovernmentQuestionListRow[];
+  return {
+    items: rows.map((row) => buildQuestionListItem(row, asOfIso)),
+    totalCount: count,
+    isUnavailable: false,
+  };
+}
+
+/** Server-paginated, server-filtered questions list (30 items per page). */
+export function useGovernmentQuestionsList(
+  filters: QuestionListFilters,
+  pageSize = QUESTIONS_PAGE_SIZE
+) {
+  return useInfiniteQuery({
+    queryKey: [
+      'government-questions-list',
+      CURRENT_LEGISLATURE,
+      filters.status ?? null,
+      filters.entity ?? null,
+      filters.group ?? null,
+      filters.search ?? '',
+      pageSize,
+    ],
+    queryFn: ({ pageParam }) => fetchGovernmentQuestionsPage(filters, pageParam, pageSize),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) => (last.items.length === pageSize ? all.length : undefined),
+    placeholderData: keepPreviousData,
     staleTime: 1000 * 60 * 30,
   });
 }
@@ -157,7 +239,7 @@ async function fetchDeputyQuestions(deputyId: string): Promise<DeputyQuestionsRe
   const { data, error } = await supabase
     .from('government_question_authors')
     .select(
-      'question:government_questions!inner(id,external_id,number,legislature,legislature_roman,session,question_type,req_type,subject,submitted_at,sent_at,document_url,official_url,addressees:government_question_addressees(id,question_id,addressee_index,entity_name,sent_at,is_extended,extended_at,extension_days,is_resent,resent_at,is_returned,is_withdrawn,answered_at,answer_entity,answer_url,answer_count))'
+      'question:government_questions!inner(id,external_id,number,legislature,legislature_roman,session,question_type,subject,official_url,addressees:government_question_addressees(id,question_id,addressee_index,entity_name,sent_at,is_extended,extended_at,extension_days,is_returned,is_withdrawn,answered_at))'
     )
     .eq('deputy_id', deputyId)
     .eq('question.legislature', CURRENT_LEGISLATURE)

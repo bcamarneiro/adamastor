@@ -3,170 +3,173 @@ import { MemoryRouter } from 'react-router-dom';
 import { summarizeGovernmentQuestions } from 'shared';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  buildQuestionItem,
-  type GovernmentQuestionAddresseeRow,
-  toQuestionAddresseeInput,
+  buildQuestionListItem,
+  type GovernmentQuestionListRow,
+  type QuestionListFilters,
 } from '@/services/questions/questions';
-import type { GovernmentQuestionsDataset } from '@/services/questions/useGovernmentQuestions';
+import type {
+  GovernmentQuestionsPage,
+  GovernmentQuestionsSummaryData,
+} from '@/services/questions/useGovernmentQuestions';
 import { QuestionsPage } from './QuestionsPage';
 
-const mockState = vi.hoisted(() => ({
-  data: undefined as GovernmentQuestionsDataset | undefined,
+const AS_OF = '2026-12-29';
+
+const mockSummaryState = vi.hoisted(() => ({
+  data: undefined as GovernmentQuestionsSummaryData | undefined,
   isLoading: false,
   error: null as Error | null,
   refetch: vi.fn(),
+}));
+
+const mockListCalls = vi.hoisted(() => ({
+  lastFilters: null as QuestionListFilters | null,
+  rows: [] as GovernmentQuestionListRow[],
+  isUnavailable: false,
+  hasNextPage: false,
+  fetchNextPage: vi.fn(),
 }));
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 vi.mock('@/services/questions/useGovernmentQuestions', () => ({
-  useGovernmentQuestions: () => mockState,
+  useGovernmentQuestionsSummary: () => mockSummaryState,
+  useGovernmentQuestionsList: (filters: QuestionListFilters) => {
+    mockListCalls.lastFilters = filters;
+    const items = mockListCalls.rows
+      .map((r) => buildQuestionListItem(r, AS_OF))
+      .filter((item) => {
+        if (filters.status && item.classification.status !== filters.status) return false;
+        if (filters.entity && item.entityName !== filters.entity) return false;
+        if (filters.group && !item.authorGroups.includes(filters.group)) return false;
+        return true;
+      });
+    const page: GovernmentQuestionsPage = {
+      items,
+      totalCount: items.length,
+      isUnavailable: mockListCalls.isUnavailable,
+    };
+    return {
+      data: { pages: [page] },
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+      hasNextPage: mockListCalls.hasNextPage,
+      fetchNextPage: mockListCalls.fetchNextPage,
+      isFetchingNextPage: false,
+    };
+  },
 }));
 
-const AS_OF = '2026-12-29';
-
-function buildDataset(rows: GovernmentQuestionAddresseeRow[]): GovernmentQuestionsDataset {
-  const items = rows
-    .map((r) => buildQuestionItem(r, AS_OF))
-    .filter((x): x is NonNullable<typeof x> => x !== null);
-  return {
-    items,
-    summary: summarizeGovernmentQuestions(rows.map(toQuestionAddresseeInput), AS_OF),
-    dataDate: rows.length > 0 ? '2026-12-29' : null,
-    asOfIso: AS_OF,
-    partyColors: { PS: '#f06292', IL: '#00aeef' },
-    isUnavailable: rows.length === 0,
-  };
-}
-
-const sampleRows: GovernmentQuestionAddresseeRow[] = [
+const sampleListRows: GovernmentQuestionListRow[] = [
   {
     id: 'addr-1',
     question_id: 'q-1',
+    external_id: '187797',
+    number: '50',
+    legislature: 17,
+    legislature_roman: 'XVII',
+    session: 1,
+    subject: 'Gestão de resíduos na área metropolitana',
+    submitted_at: '2026-09-30',
+    document_url: 'https://app.parlamento.pt/webutils/docs/doc.pdf?fich=q1.pdf',
+    official_url:
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePerguntaRequerimento.aspx?BID=187797',
     addressee_index: 0,
     entity_name: 'Ministra do Ambiente e Energia',
     sent_at: '2026-10-01',
     is_extended: false,
     extended_at: null,
     extension_days: null,
-    is_resent: false,
-    resent_at: null,
-    is_returned: false,
-    is_withdrawn: false,
     answered_at: '2026-10-25',
     answer_entity: 'Ministra do Ambiente e Energia',
     answer_url: 'https://app.parlamento.pt/webutils/docs/doc.pdf?fich=resp1.pdf',
-    answer_count: 1,
-    question: {
-      id: 'q-1',
-      external_id: '187797',
-      number: '50',
-      legislature: 17,
-      legislature_roman: 'XVII',
-      session: 1,
-      question_type: 'Pergunta',
-      req_type: 'AC',
-      subject: 'Gestão de resíduos na área metropolitana',
-      submitted_at: '2026-09-30',
-      sent_at: '2026-10-01',
-      document_url: 'https://app.parlamento.pt/webutils/docs/doc.pdf?fich=q1.pdf',
-      official_url:
-        'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePerguntaRequerimento.aspx?BID=187797',
-      authors: [
-        {
-          id: 'aut-1',
-          question_id: 'q-1',
-          deputy_id: 'dep-1',
-          cadastro_id: 5001,
-          author_name: 'Ana Costa',
-          party_acronym: 'PS',
-          author_order: 0,
-        },
-      ],
-    },
+    deadline_date: '2026-10-31',
+    first_author_name: 'Ana Costa',
+    first_author_group: 'PS',
+    author_count: 1,
+    author_groups: ['PS'],
   },
   {
     id: 'addr-2',
     question_id: 'q-2',
+    external_id: '200002',
+    number: '80',
+    legislature: 17,
+    legislature_roman: 'XVII',
+    session: 1,
+    subject: 'Urgências de obstetrícia em Setúbal',
+    submitted_at: '2026-07-31',
+    document_url: null,
+    official_url:
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePerguntaRequerimento.aspx?BID=200002',
     addressee_index: 0,
     entity_name: 'Ministra da Saúde',
     sent_at: '2026-08-01',
     is_extended: false,
     extended_at: null,
     extension_days: null,
-    is_resent: false,
-    resent_at: null,
-    is_returned: false,
-    is_withdrawn: false,
     answered_at: null,
     answer_entity: null,
     answer_url: null,
-    answer_count: 0,
-    question: {
-      id: 'q-2',
-      external_id: '200002',
-      number: '80',
-      legislature: 17,
-      legislature_roman: 'XVII',
-      session: 1,
-      question_type: 'Pergunta',
-      req_type: 'AC',
-      subject: 'Urgências de obstetrícia em Setúbal',
-      submitted_at: '2026-07-31',
-      sent_at: '2026-08-01',
-      document_url: null,
-      official_url:
-        'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePerguntaRequerimento.aspx?BID=200002',
-      authors: [
-        {
-          id: 'aut-2',
-          question_id: 'q-2',
-          deputy_id: 'dep-2',
-          cadastro_id: 5002,
-          author_name: 'João Silva',
-          party_acronym: 'IL',
-          author_order: 0,
-        },
-      ],
-    },
-  },
-  {
-    id: 'addr-3',
-    question_id: 'q-3',
-    addressee_index: 0,
-    entity_name: 'Ministra da Saúde',
-    sent_at: '2026-09-01',
-    is_extended: false,
-    extended_at: null,
-    extension_days: null,
-    is_resent: false,
-    resent_at: null,
-    is_returned: false,
-    is_withdrawn: true,
-    answered_at: null,
-    answer_entity: null,
-    answer_url: null,
-    answer_count: 0,
-    question: {
-      id: 'q-3',
-      external_id: '200003',
-      number: '99',
-      legislature: 17,
-      legislature_roman: 'XVII',
-      session: 1,
-      question_type: 'Pergunta',
-      req_type: 'AC',
-      subject: 'Pergunta retirada que não deve aparecer',
-      submitted_at: '2026-09-01',
-      sent_at: '2026-09-01',
-      document_url: null,
-      official_url:
-        'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePerguntaRequerimento.aspx?BID=200003',
-      authors: [],
-    },
+    deadline_date: '2026-08-31',
+    first_author_name: 'João Silva',
+    first_author_group: 'IL',
+    author_count: 9,
+    author_groups: ['IL'],
   },
 ];
+
+function buildPopulatedSummary(): GovernmentQuestionsSummaryData {
+  return {
+    summary: summarizeGovernmentQuestions(
+      [
+        {
+          questionId: 'q-1',
+          entityName: 'Ministra do Ambiente e Energia',
+          sentAt: '2026-10-01',
+          isExtended: false,
+          extendedAt: null,
+          extensionDays: null,
+          answeredAt: '2026-10-25',
+          isWithdrawn: false,
+          isReturned: false,
+          authorGroups: ['PS'],
+        },
+        {
+          questionId: 'q-2',
+          entityName: 'Ministra da Saúde',
+          sentAt: '2026-08-01',
+          isExtended: false,
+          extendedAt: null,
+          extensionDays: null,
+          answeredAt: null,
+          isWithdrawn: false,
+          isReturned: false,
+          authorGroups: ['IL'],
+        },
+        {
+          questionId: 'q-3',
+          entityName: 'Ministra da Saúde',
+          sentAt: '2026-09-01',
+          isExtended: false,
+          extendedAt: null,
+          extensionDays: null,
+          answeredAt: null,
+          isWithdrawn: true,
+          isReturned: false,
+          authorGroups: [],
+        },
+      ],
+      AS_OF
+    ),
+    dataDate: '2026-12-29',
+    asOfIso: AS_OF,
+    partyColors: { PS: '#f06292', IL: '#00aeef' },
+    isUnavailable: false,
+  };
+}
 
 function renderPage(initialEntry = '/perguntas') {
   return render(
@@ -178,9 +181,18 @@ function renderPage(initialEntry = '/perguntas') {
 
 describe('QuestionsPage', () => {
   it('mostra «sem dados» e nunca zero quando as tabelas estão vazias ou indisponíveis', () => {
-    mockState.data = buildDataset([]);
-    mockState.isLoading = false;
-    mockState.error = null;
+    mockSummaryState.data = {
+      summary: summarizeGovernmentQuestions([], AS_OF),
+      dataDate: null,
+      asOfIso: AS_OF,
+      partyColors: {},
+      isUnavailable: true,
+    };
+    mockSummaryState.isLoading = false;
+    mockSummaryState.error = null;
+    mockListCalls.rows = [];
+    mockListCalls.isUnavailable = true;
+    mockListCalls.hasNextPage = false;
 
     renderPage();
 
@@ -189,16 +201,21 @@ describe('QuestionsPage', () => {
     expect(screen.getByText(/Como estes números são contados/)).toBeTruthy();
   });
 
-  it('mostra o resumo por entidade por ordem alfabética, permite reordenar e filtrar por estado e grupo', () => {
-    mockState.data = buildDataset(sampleRows);
-    mockState.isLoading = false;
-    mockState.error = null;
+  it('mostra o resumo por entidade por ordem alfabética, reordena, usa lista paginada com autores resumidos e filtros no query', () => {
+    mockSummaryState.data = buildPopulatedSummary();
+    mockSummaryState.isLoading = false;
+    mockSummaryState.error = null;
+    mockListCalls.rows = sampleListRows;
+    mockListCalls.isUnavailable = false;
+    mockListCalls.hasNextPage = true;
+    mockListCalls.fetchNextPage.mockClear();
 
     renderPage();
 
-    // Excluded withdrawn question is not listed, and exclusion count is explained in counting rules
-    expect(screen.queryByText('Pergunta retirada que não deve aparecer')).toBeNull();
     expect(screen.getByText(/1 retiradas e 0 devolvidas/)).toBeTruthy();
+
+    // Compact author summary ("e mais N") instead of full co-author dump
+    expect(screen.getByText('Autores: João Silva e mais 8 (IL)')).toBeTruthy();
 
     // Ministry table starts sorted alphabetically (Ministra da Saúde before Ministra do Ambiente)
     const table = screen.getByRole('table');
@@ -207,7 +224,6 @@ describe('QuestionsPage', () => {
       'Ministra da Saúde',
       'Ministra do Ambiente e Energia',
     ]);
-    // Missing median for Ministra da Saúde renders "sem dados", never 0
     expect(bodyRows[0]?.textContent).toContain('sem dados');
 
     // Re-sort by Respondidas descending puts Ministra do Ambiente first
@@ -218,17 +234,23 @@ describe('QuestionsPage', () => {
       'Ministra da Saúde',
     ]);
 
-    // Filter by state "Prazo ultrapassado"
+    // Filter by state "Prazo ultrapassado" passes status to the server-filtered list hook
     const overdueBtn = screen.getByRole('button', { name: 'Prazo ultrapassado', pressed: false });
     fireEvent.click(overdueBtn);
     expect(overdueBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(mockListCalls.lastFilters?.status).toBe('overdue');
     expect(screen.getByText('Urgências de obstetrícia em Setúbal')).toBeTruthy();
     expect(screen.queryByText('Gestão de resíduos na área metropolitana')).toBeNull();
 
     // Clear filters restores both
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    expect(mockListCalls.lastFilters?.status).toBeNull();
     expect(screen.getByText('Gestão de resíduos na área metropolitana')).toBeTruthy();
     expect(screen.getByText('Urgências de obstetrícia em Setúbal')).toBeTruthy();
+
+    // Pagination triggers fetchNextPage
+    fireEvent.click(screen.getByRole('button', { name: 'Ver mais perguntas' }));
+    expect(mockListCalls.fetchNextPage).toHaveBeenCalledTimes(1);
 
     // Official links present
     const officialLinks = screen.getAllByRole('link', { name: /Ver no parlamento\.pt/ });

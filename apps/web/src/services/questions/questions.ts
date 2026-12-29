@@ -2,12 +2,13 @@ import {
   type ActiveQuestionStatus,
   type AddresseeClassification,
   classifyQuestionAddressee,
+  type GovernmentQuestionsSummary,
+  type GroupQuestionSummary,
   type MinistryQuestionSummary,
   type QuestionAddresseeInput,
   type QuestionAddresseeStatus,
   questionOfficialUrl,
 } from 'shared';
-import { matchesQuery } from '@/lib/text';
 
 export interface GovernmentQuestionAuthorRow {
   id: string;
@@ -27,11 +28,11 @@ export interface GovernmentQuestionRow {
   legislature_roman: string;
   session: number | null;
   question_type: string;
-  req_type: string | null;
+  req_type?: string | null;
   subject: string;
-  submitted_at: string | null;
-  sent_at: string | null;
-  document_url: string | null;
+  submitted_at?: string | null;
+  sent_at?: string | null;
+  document_url?: string | null;
   official_url: string;
   updated_at?: string | null;
   authors?: GovernmentQuestionAuthorRow[];
@@ -46,18 +47,77 @@ export interface GovernmentQuestionAddresseeRow {
   is_extended: boolean;
   extended_at: string | null;
   extension_days: number | null;
-  is_resent: boolean;
-  resent_at: string | null;
+  is_resent?: boolean;
+  resent_at?: string | null;
   is_returned: boolean;
   is_withdrawn: boolean;
   answered_at: string | null;
-  answer_entity: string | null;
-  answer_url: string | null;
-  answer_count: number;
+  answer_entity?: string | null;
+  answer_url?: string | null;
+  answer_count?: number;
   updated_at?: string | null;
   question: GovernmentQuestionRow | null;
 }
 
+/** Row returned by the lightweight `government_question_list_items` SQL view. */
+export interface GovernmentQuestionListRow {
+  id: string;
+  question_id: string;
+  external_id: string;
+  number: string;
+  legislature: number;
+  legislature_roman: string;
+  session: number | null;
+  subject: string;
+  submitted_at: string | null;
+  document_url: string | null;
+  official_url: string;
+  addressee_index: number;
+  entity_name: string | null;
+  sent_at: string | null;
+  is_extended: boolean;
+  extended_at: string | null;
+  extension_days: number | null;
+  answered_at: string | null;
+  answer_entity: string | null;
+  answer_url: string | null;
+  deadline_date: string | null;
+  first_author_name: string | null;
+  first_author_group: string | null;
+  author_count: number;
+  author_groups: string[] | null;
+}
+
+/** Display-ready item for the paginated `/perguntas` list. */
+export interface GovernmentQuestionListItem {
+  id: string;
+  questionId: string;
+  externalId: string;
+  number: string;
+  legislature: number;
+  legislatureRoman: string;
+  session: number | null;
+  subject: string;
+  submittedAt: string | null;
+  documentUrl: string | null;
+  officialUrl: string;
+  addresseeIndex: number;
+  entityName: string | null;
+  sentAt: string | null;
+  isExtended: boolean;
+  extendedAt: string | null;
+  extensionDays: number | null;
+  answeredAt: string | null;
+  answerEntity: string | null;
+  answerUrl: string | null;
+  firstAuthorName: string | null;
+  firstAuthorGroup: string | null;
+  authorCount: number;
+  authorGroups: string[];
+  classification: AddresseeClassification;
+}
+
+/** Display-ready item for the deputy profile block. */
 export interface GovernmentQuestionItem {
   id: string;
   questionId: string;
@@ -90,6 +150,10 @@ export interface QuestionListFilters {
   entity?: string | null;
   group?: string | null;
   search?: string;
+}
+
+export interface SummaryRpcPayload extends GovernmentQuestionsSummary {
+  latestRecordDate?: string | null;
 }
 
 export type MinistrySortField = 'entity' | 'sent' | 'answered' | 'overdue' | 'median';
@@ -146,12 +210,20 @@ export function formatLongDatePt(iso: string | null | undefined): string {
   }).format(date);
 }
 
-/** Detect PostgREST / Postgres errors caused by tables not yet existing in the database. */
+/** Detect PostgREST / Postgres errors caused by tables, views, or RPCs not yet existing. */
 export function isMissingTableError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
   const err = error as { code?: unknown; status?: unknown; message?: unknown; details?: unknown };
   const code = typeof err.code === 'string' ? err.code : '';
-  if (code === '42P01' || code === 'PGRST205' || code === 'PGRST200') return true;
+  if (
+    code === '42P01' ||
+    code === '42883' ||
+    code === 'PGRST205' ||
+    code === 'PGRST202' ||
+    code === 'PGRST200'
+  ) {
+    return true;
+  }
   if (err.status === 404) return true;
   const text = `${typeof err.message === 'string' ? err.message : ''} ${
     typeof err.details === 'string' ? err.details : ''
@@ -159,11 +231,12 @@ export function isMissingTableError(error: unknown): boolean {
   return (
     text.includes('does not exist') ||
     text.includes('could not find the table') ||
+    text.includes('could not find the function') ||
     text.includes('schema cache')
   );
 }
 
-/** Convert a joined DB row into the shared counting input shape. */
+/** Convert a joined DB row (used on deputy pages) into the shared counting input shape. */
 export function toQuestionAddresseeInput(
   row: GovernmentQuestionAddresseeRow
 ): QuestionAddresseeInput {
@@ -182,7 +255,7 @@ export function toQuestionAddresseeInput(
   };
 }
 
-/** Build a classified, display-ready item from a joined DB addressee row. */
+/** Build a classified, display-ready item from a joined DB addressee row (deputy page). */
 export function buildQuestionItem(
   row: GovernmentQuestionAddresseeRow,
   asOfIso: string
@@ -200,8 +273,8 @@ export function buildQuestionItem(
     legislatureRoman: q.legislature_roman,
     session: q.session,
     subject: q.subject,
-    submittedAt: q.submitted_at,
-    documentUrl: q.document_url,
+    submittedAt: q.submitted_at ?? null,
+    documentUrl: q.document_url ?? null,
     officialUrl: q.official_url || questionOfficialUrl(q.external_id),
     addresseeIndex: row.addressee_index,
     entityName: row.entity_name,
@@ -212,47 +285,103 @@ export function buildQuestionItem(
     isReturned: row.is_returned,
     isWithdrawn: row.is_withdrawn,
     answeredAt: row.answered_at,
-    answerEntity: row.answer_entity,
-    answerUrl: row.answer_url,
+    answerEntity: row.answer_entity ?? null,
+    answerUrl: row.answer_url ?? null,
     authors,
     classification: classifyQuestionAddressee(input, asOfIso),
   };
 }
 
-/** Filter counted question items by state, ministry, author group, and accent-insensitive text. */
-export function filterGovernmentQuestions(
-  items: readonly GovernmentQuestionItem[],
-  filters: QuestionListFilters
-): GovernmentQuestionItem[] {
-  const search = filters.search?.trim() ?? '';
+/** Build a classified item from the lightweight `government_question_list_items` view row. */
+export function buildQuestionListItem(
+  row: GovernmentQuestionListRow,
+  asOfIso: string
+): GovernmentQuestionListItem {
+  const authorGroups = [...(row.author_groups ?? [])].sort((a, b) => a.localeCompare(b, 'pt-PT'));
+  const classification = classifyQuestionAddressee(
+    {
+      questionId: row.question_id,
+      entityName: row.entity_name,
+      sentAt: row.sent_at,
+      isExtended: row.is_extended,
+      extendedAt: row.extended_at,
+      extensionDays: row.extension_days,
+      answeredAt: row.answered_at,
+      isWithdrawn: false,
+      isReturned: false,
+      authorGroups,
+    },
+    asOfIso
+  );
 
-  return items
-    .filter((item) => {
-      if (!item.classification.counted) return false;
-      if (filters.status && item.classification.status !== filters.status) return false;
-      if (filters.entity && item.entityName !== filters.entity) return false;
-      if (filters.group && !item.authors.some((a) => a.party_acronym === filters.group)) {
-        return false;
-      }
-      if (search) {
-        const searchable = [
-          item.subject,
-          item.number,
-          item.entityName ?? '',
-          ...item.authors.map((a) => `${a.author_name} ${a.party_acronym}`),
-        ].join(' ');
-        if (!matchesQuery(searchable, search)) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      const dateCmp = (b.sentAt ?? '').localeCompare(a.sentAt ?? '');
-      if (dateCmp !== 0) return dateCmp;
-      const numA = Number.parseInt(a.number, 10) || 0;
-      const numB = Number.parseInt(b.number, 10) || 0;
-      if (numB !== numA) return numB - numA;
-      return a.addresseeIndex - b.addresseeIndex;
-    });
+  return {
+    id: row.id,
+    questionId: row.question_id,
+    externalId: row.external_id,
+    number: row.number,
+    legislature: row.legislature,
+    legislatureRoman: row.legislature_roman,
+    session: row.session,
+    subject: row.subject,
+    submittedAt: row.submitted_at,
+    documentUrl: row.document_url,
+    officialUrl: row.official_url || questionOfficialUrl(row.external_id),
+    addresseeIndex: row.addressee_index,
+    entityName: row.entity_name,
+    sentAt: row.sent_at,
+    isExtended: row.is_extended,
+    extendedAt: row.extended_at,
+    extensionDays: row.extension_days,
+    answeredAt: row.answered_at,
+    answerEntity: row.answer_entity,
+    answerUrl: row.answer_url,
+    firstAuthorName: row.first_author_name,
+    firstAuthorGroup: row.first_author_group,
+    authorCount: row.author_count ?? 0,
+    authorGroups,
+    classification,
+  };
+}
+
+/** Normalize the `get_government_questions_summary` RPC JSONB output with pt-PT alphabetical order. */
+export function normalizeSummaryRpcPayload(raw: unknown): {
+  summary: GovernmentQuestionsSummary;
+  latestRecordDate: string | null;
+} {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Partial<SummaryRpcPayload>;
+  const rawTotals = data.totals;
+  const byMinistry: MinistryQuestionSummary[] = Array.isArray(data.byMinistry)
+    ? [...data.byMinistry].sort((a, b) => a.entityName.localeCompare(b.entityName, 'pt-PT'))
+    : [];
+  const byGroup: GroupQuestionSummary[] = Array.isArray(data.byGroup)
+    ? [...data.byGroup].sort((a, b) => a.group.localeCompare(b.group, 'pt-PT'))
+    : [];
+
+  return {
+    summary: {
+      totals: {
+        sent: Number(rawTotals?.sent ?? 0),
+        answered: Number(rawTotals?.answered ?? 0),
+        awaiting: Number(rawTotals?.awaiting ?? 0),
+        overdue: Number(rawTotals?.overdue ?? 0),
+        excludedWithdrawn: Number(rawTotals?.excludedWithdrawn ?? 0),
+        excludedReturned: Number(rawTotals?.excludedReturned ?? 0),
+        excludedUnsent: Number(rawTotals?.excludedUnsent ?? 0),
+        medianAnswerDays:
+          typeof rawTotals?.medianAnswerDays === 'number' &&
+          Number.isFinite(rawTotals.medianAnswerDays)
+            ? rawTotals.medianAnswerDays
+            : null,
+      },
+      byMinistry,
+      byGroup,
+      unattributedEntityCount: Number(data.unattributedEntityCount ?? 0),
+    },
+    latestRecordDate:
+      typeof data.latestRecordDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(data.latestRecordDate)
+        ? data.latestRecordDate.slice(0, 10)
+        : null,
+  };
 }
 
 /** Sort ministry summaries; missing medians always sit at the bottom. Never adds rank numbers. */
@@ -286,23 +415,41 @@ export function sortMinistrySummaries(
   });
 }
 
-/** Determine the most recent data date from sync_state or the records themselves. */
+/** Resolve the data date from sync_state or fallback to the latest record date from the summary RPC. */
 export function resolveQuestionsDataDate(
-  items: readonly GovernmentQuestionItem[],
+  latestRecordDate: string | null | undefined,
   syncedAt: string | null | undefined
 ): string | null {
   if (syncedAt && /^\d{4}-\d{2}-\d{2}/.test(syncedAt)) {
     return syncedAt.slice(0, 10);
   }
-  let latest: string | null = null;
-  for (const item of items) {
-    for (const candidate of [item.answeredAt, item.sentAt, item.submittedAt]) {
-      if (candidate && (!latest || candidate > latest)) {
-        latest = candidate;
-      }
-    }
+  if (latestRecordDate && /^\d{4}-\d{2}-\d{2}/.test(latestRecordDate)) {
+    return latestRecordDate.slice(0, 10);
   }
-  return latest;
+  return null;
+}
+
+/** Format compact author summary ("Ana Costa (PS)", "Ana Costa e mais 8 (IL)", or multi-group). */
+export function formatAuthorsSummary(
+  item: Pick<
+    GovernmentQuestionListItem,
+    'firstAuthorName' | 'firstAuthorGroup' | 'authorCount' | 'authorGroups'
+  >
+): string {
+  if (!item.firstAuthorName || item.authorCount <= 0) {
+    return 'Autores: sem dados';
+  }
+  if (item.authorCount === 1) {
+    const group = item.firstAuthorGroup ? ` (${item.firstAuthorGroup})` : '';
+    return `Autor: ${item.firstAuthorName}${group}`;
+  }
+  const extra = item.authorCount - 1;
+  if (item.authorGroups.length > 1) {
+    const firstGroup = item.firstAuthorGroup ? ` (${item.firstAuthorGroup})` : '';
+    return `Autores: ${item.firstAuthorName}${firstGroup} e mais ${extra} · Grupos: ${item.authorGroups.join(', ')}`;
+  }
+  const singleGroup = item.firstAuthorGroup ?? item.authorGroups[0] ?? null;
+  return `Autores: ${item.firstAuthorName} e mais ${extra}${singleGroup ? ` (${singleGroup})` : ''}`;
 }
 
 /** Build the question reference label (e.g. "Pergunta n.º 50/XVII/1"). */
