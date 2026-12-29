@@ -61,7 +61,7 @@ describe('PartyPage — indicadores do partido', () => {
     expect(screen.getByText('120')).toBeTruthy();
     expect(screen.getByText('340')).toBeTruthy();
     expect(screen.getByTestId('party-attendance').textContent).toBe(
-      '85.0 %Presenças em plenário (média)'
+      'Presenças em plenário (média)85,0 %'
     );
     expect(screen.queryByText('N/A')).toBeNull();
   });

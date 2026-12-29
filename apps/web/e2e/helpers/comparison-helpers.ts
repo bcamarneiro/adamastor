@@ -28,7 +28,7 @@ export const PARTY_CONFIG: SelectorConfig = {
 };
 
 /** CSS selector for option buttons inside the dropdown */
-export const DROPDOWN_BUTTON_SELECTOR = '.bg-neutral-2.rounded-lg button';
+export const DROPDOWN_BUTTON_SELECTOR = '[data-testid="picker-results"] button';
 
 /**
  * Opens a selector dropdown and waits for options to load
@@ -48,13 +48,12 @@ export async function openSelector(
     .nth(selectorIndex);
 
   // Get the parent container of the input (the selector component)
-  const selectorContainer = input.locator('..').locator('..');
+  const selectorContainer = input.locator('..');
 
   await input.click();
 
   // Wait for the dropdown to appear within this specific selector container
-  // The dropdown is a sibling of the input's parent, has mt-2 class and specific styling
-  const dropdown = selectorContainer.locator('div.mt-2.max-h-48');
+  const dropdown = selectorContainer.getByTestId('picker-results');
 
   await dropdown.waitFor({ state: 'visible', timeout: 5000 });
 
@@ -69,7 +68,7 @@ export async function openSelector(
     await page
       .waitForFunction(
         (container) => {
-          const dropdownEl = container.querySelector('div.mt-2.max-h-48');
+          const dropdownEl = container.querySelector('[data-testid="picker-results"]');
           return dropdownEl && !dropdownEl.textContent?.includes('carregar');
         },
         containerHandle,
