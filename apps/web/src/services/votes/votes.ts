@@ -2,6 +2,8 @@ export type VoteResult = 'approved' | 'rejected';
 export type VotePosition = 'favor' | 'contra' | 'abstenção' | 'sem registo';
 
 export interface PartyVote {
+  /** Official Parliament vote identifier (`Votacao.id`), unique and stable across syncs. */
+  external_id: string;
   initiative_id: string;
   session_number: number | null;
   voted_at: string;
@@ -48,6 +50,10 @@ export function resultLabel(vote: Pick<PartyVote, 'result' | 'is_unanimous'>): s
 
 export function officialUrl(externalId: string): string {
   return `https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=${encodeURIComponent(externalId)}`;
+}
+
+export function votePath(externalId: string): string {
+  return `/votacoes/${encodeURIComponent(externalId)}`;
 }
 
 export function formatList(parties: string[] | null | undefined): string {
