@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
   getInitiativeStatus,
+  isUnanimousVote,
   parseInitiativeLegislature,
   parsePartyVoteDetail,
   toDbInitiative,
@@ -139,5 +140,21 @@ describe('toDbInitiative', () => {
 
     expect(row.legislature).toBe(17);
     expect(row.external_id).toBe('315639');
+
+describe('isUnanimousVote', () => {
+  it('reads the value the source uses today', () => {
+    expect(isUnanimousVote('unanime')).toBe(true);
+    expect(isUnanimousVote(' Unânime ')).toBe(true);
+  });
+
+  it('still reads the older "Sim"', () => {
+    expect(isUnanimousVote('Sim')).toBe(true);
+  });
+
+  it('is false when the field is empty or says anything else', () => {
+    expect(isUnanimousVote(null)).toBe(false);
+    expect(isUnanimousVote(undefined)).toBe(false);
+    expect(isUnanimousVote('')).toBe(false);
+    expect(isUnanimousVote('Não')).toBe(false);
   });
 });
