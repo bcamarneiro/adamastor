@@ -29,6 +29,19 @@ function createFakeClient(stored: Map<number, DbAgendaEvent>, failUpsert = false
     from(table: string) {
       expect(table).toBe('agenda_events');
       return {
+        select(column: string, options: { count: 'exact'; head: true }) {
+          expect(column).toBe('external_id');
+          expect(options).toEqual({ count: 'exact', head: true });
+          return {
+            async gte(col: string, minDate: string) {
+              expect(col).toBe('event_date');
+              const futureCount = [...stored.values()].filter(
+                (r) => r.event_date >= minDate
+              ).length;
+              return { count: futureCount, error: null };
+            },
+          };
+        },
         async upsert(rows: DbAgendaEvent[], options: { onConflict: string }) {
           expect(options.onConflict).toBe('external_id');
           if (failUpsert) {
@@ -400,5 +413,165 @@ describe('transformAgenda — sync, pruning cancelled future rows, and updated_a
     expect(failedResult.prunedFuture).toBe(false);
     expect(failDeletes).toHaveLength(0);
     expect(stored.has(88888)).toBe(true);
+  });
+
+  it('skips pruning when the file has fewer than 50% of currently stored future rows', async () => {
+    const stored = new Map<number, DbAgendaEvent>();
+    for (let i = 1; i <= 6; i++) {
+      stored.set(70000 + i, {
+        external_id: 70000 + i,
+        event_date: `2027-01-1${i}`,
+        end_date: `2027-01-1${i}`,
+        start_time: '15:00:00',
+        end_time: null,
+        all_day: false,
+        post_plenary: false,
+        title: `Sessão ${i}`,
+        subtitle: null,
+        event_type: 'plenary',
+        section: 'Plenário',
+        section_id: 4,
+        theme: 'Plenário',
+        theme_id: 7,
+        committee: null,
+        location: null,
+        meeting_number: null,
+        official_url: null,
+        summary: null,
+        initiative_external_ids: [],
+        legislature: 'XVII',
+        order_value: 0,
+      });
+    }
+
+    // Partial file with only 2 future events (< 50% of 6 stored future rows)
+    const partialFile = fixtureData.slice(0, 2);
+    const { client, deleteCalls } = createFakeClient(stored);
+    const result = await transformAgenda(partialFile, {
+      client,
+      now: new Date('2026-12-29T10:00:00Z'),
+    });
+
+    expect(result.processed).toBe(2);
+    expect(result.prunedFuture).toBe(false);
+    expect(result.pruneSkipReason).toBe('partial-file');
+    expect(deleteCalls).toHaveLength(0);
+    expect(stored.has(70001)).toBe(true);
+    expect(stored.has(70006)).toBe(true);
+  });
+
+  it('skips pruning when the newest event date in the file is before today', async () => {
+    const stored = new Map<number, DbAgendaEvent>();
+    stored.set(99001, {
+      external_id: 99001,
+      event_date: '2027-02-01',
+      end_date: '2027-02-01',
+      start_time: '15:00:00',
+      end_time: null,
+      all_day: false,
+      post_plenary: false,
+      title: 'Plenário futuro',
+      subtitle: null,
+      event_type: 'plenary',
+      section: 'Plenário',
+      section_id: 4,
+      theme: 'Plenário',
+      theme_id: 7,
+      committee: null,
+      location: null,
+      meeting_number: null,
+      official_url: null,
+      summary: null,
+      initiative_external_ids: [],
+      legislature: 'XVII',
+      order_value: 0,
+    });
+
+    const { client, deleteCalls } = createFakeClient(stored);
+    // Today is 2027-01-20, after every event date in fixtureData (newest is 2027-01-08)
+    const result = await transformAgenda(fixtureData, {
+      client,
+      now: new Date('2027-01-20T10:00:00Z'),
+    });
+
+    expect(result.processed).toBe(8);
+    expect(result.prunedFuture).toBe(false);
+    expect(result.pruneSkipReason).toBe('stale-file');
+    expect(deleteCalls).toHaveLength(0);
+    expect(stored.has(99001)).toBe(true);
+  });
+
+  it('never prunes rows that failed to parse in the current run', async () => {
+    const stored = new Map<number, DbAgendaEvent>();
+    const baseFutureRow: DbAgendaEvent = {
+      external_id: 88881,
+      event_date: '2027-01-09',
+      end_date: '2027-01-09',
+      start_time: '15:00:00',
+      end_time: null,
+      all_day: false,
+      post_plenary: false,
+      title: 'Evento com falha de parse',
+      subtitle: null,
+      event_type: 'plenary',
+      section: 'Plenário',
+      section_id: 4,
+      theme: 'Plenário',
+      theme_id: 7,
+      committee: null,
+      location: null,
+      meeting_number: null,
+      official_url: null,
+      summary: null,
+      initiative_external_ids: [],
+      legislature: 'XVII',
+      order_value: 0,
+    };
+    // Existing future row whose new payload has a corrupt date (identifiable Id 88881)
+    stored.set(88881, baseFutureRow);
+    // Genuine cancelled event not present in the file at all (88882)
+    stored.set(88882, {
+      ...baseFutureRow,
+      external_id: 88882,
+      title: 'Evento cancelado',
+    });
+
+    const payloadWithIdentifiableFailure = [
+      ...fixtureData,
+      { Id: 88881, EventStartDate: '31/02/2027', ThemeId: 7, Title: 'Plenário' },
+    ];
+    const { client } = createFakeClient(stored);
+    const result = await transformAgenda(payloadWithIdentifiableFailure, {
+      client,
+      now: new Date('2026-12-29T10:00:00Z'),
+    });
+
+    expect(result.parseFailures).toBe(1);
+    expect(result.prunedFuture).toBe(true);
+    // 88881 failed to parse -> MUST NOT be pruned!
+    expect(stored.has(88881)).toBe(true);
+    // 88882 was genuinely removed -> pruned cleanly
+    expect(stored.has(88882)).toBe(false);
+
+    // Also: an unidentifiable parse failure (missing Id) must skip pruning altogether
+    stored.set(88883, {
+      ...baseFutureRow,
+      external_id: 88883,
+      title: 'Outro futuro',
+    });
+    const payloadWithUnidentifiableFailure = [
+      ...fixtureData,
+      { Id: null, EventStartDate: '06/01/2027', ThemeId: 7, Title: 'Sem Id' },
+    ];
+    const { client: client2, deleteCalls: deleteCalls2 } = createFakeClient(stored);
+    const result2 = await transformAgenda(payloadWithUnidentifiableFailure, {
+      client: client2,
+      now: new Date('2026-12-29T10:00:00Z'),
+    });
+
+    expect(result2.prunedFuture).toBe(false);
+    expect(result2.pruneSkipReason).toBe('unidentifiable-parse-failures');
+    expect(deleteCalls2).toHaveLength(0);
+    expect(stored.has(88883)).toBe(true);
   });
 });

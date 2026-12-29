@@ -457,12 +457,41 @@ export function parseAgendaJsonText(rawText: string): DbAgendaEvent[] {
   return normalizeAgendaEvents(parsed);
 }
 
+export interface AgendaPayloadInspection {
+  rows: DbAgendaEvent[];
+  excludedCount: number;
+  parseFailures: number;
+  /** Valid numeric external_ids whose items failed to parse in this run (must never be pruned). */
+  failedExternalIds: number[];
+  /** Count of failed items whose external_id could not be identified (must disable pruning). */
+  unidentifiableFailures: number;
+}
+
+function parseExternalId(rawId: unknown): number | null {
+  const parsed =
+    typeof rawId === 'number'
+      ? rawId
+      : typeof rawId === 'string'
+        ? Number.parseInt(rawId, 10)
+        : Number.NaN;
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
 /**
- * Normalize an array, single object, or null/empty agenda payload.
- * Deduplicates by external_id (last entry wins) to keep batch upserts idempotent.
+ * Inspect and normalize an array, single object, or null/empty agenda payload.
+ * Tracks excluded ThemeId 13 entries separately from genuine parse failures so
+ * rows that fail to parse in a run are never accidentally pruned from the database.
  */
-export function normalizeAgendaEvents(rawInput: unknown): DbAgendaEvent[] {
-  if (!rawInput) return [];
+export function inspectAgendaPayload(rawInput: unknown): AgendaPayloadInspection {
+  if (!rawInput) {
+    return {
+      rows: [],
+      excludedCount: 0,
+      parseFailures: 0,
+      failedExternalIds: [],
+      unidentifiableFailures: 0,
+    };
+  }
 
   const items: unknown[] = Array.isArray(rawInput)
     ? rawInput
@@ -471,13 +500,52 @@ export function normalizeAgendaEvents(rawInput: unknown): DbAgendaEvent[] {
       : [];
 
   const byId = new Map<number, DbAgendaEvent>();
+  let excludedCount = 0;
+  let parseFailures = 0;
+  let unidentifiableFailures = 0;
+  const failedIds = new Set<number>();
+
   for (const item of items) {
-    if (!item || typeof item !== 'object') continue;
-    const normalized = normalizeAgendaEvent(item as ParliamentAgendaEvent);
+    if (!item || typeof item !== 'object') {
+      parseFailures++;
+      unidentifiableFailures++;
+      continue;
+    }
+
+    const raw = item as ParliamentAgendaEvent;
+    if (isExcludedAgendaItem(raw)) {
+      excludedCount++;
+      continue;
+    }
+
+    const normalized = normalizeAgendaEvent(raw);
     if (normalized) {
       byId.set(normalized.external_id, normalized);
+      failedIds.delete(normalized.external_id);
+    } else {
+      parseFailures++;
+      const extId = parseExternalId(raw.Id);
+      if (extId !== null) {
+        failedIds.add(extId);
+      } else {
+        unidentifiableFailures++;
+      }
     }
   }
 
-  return [...byId.values()];
+  return {
+    rows: [...byId.values()],
+    excludedCount,
+    parseFailures,
+    failedExternalIds: [...failedIds],
+    unidentifiableFailures,
+  };
+}
+
+/**
+ * Normalize an array, single object, or null/empty agenda payload.
+ * Deduplicates by external_id (last entry wins) to keep batch upserts idempotent.
+ */
+export function normalizeAgendaEvents(rawInput: unknown): DbAgendaEvent[] {
+  return inspectAgendaPayload(rawInput).rows;
 }
