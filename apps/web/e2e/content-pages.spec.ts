@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 // Issue #88: Add e2e tests for new content pages
 // @see https://github.com/bcamarneiro/adamastor/issues/88

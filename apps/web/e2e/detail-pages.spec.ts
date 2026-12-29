@@ -9,7 +9,7 @@
 // runtime (avoiding hardcoded values that rot), navigates directly to the
 // detail URL, and asserts core fields render.
 
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 // Local Supabase fallbacks match `.github/workflows/ci.yml` e2e job and
 // `apps/web/.env.example`. The anon key is a public test credential.

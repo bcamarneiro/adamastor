@@ -16,7 +16,7 @@ Unlike traditional E2E tests that just check "page loaded" or "button clicked", 
 All data contract tests follow this pattern:
 
 ```typescript
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 import { DeputySchema, validateArray } from '../helpers/schemas';
 
 test('page renders API data correctly', async ({ page }) => {

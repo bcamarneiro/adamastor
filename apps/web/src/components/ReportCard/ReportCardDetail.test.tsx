@@ -429,7 +429,6 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
-        // Node.js without full-icu formats dates as "03/2024" (may appear multiple times)
         expect(screen.getAllByText(/03\/2024 - presente/i).length).toBeGreaterThan(0);
       });
 
@@ -447,7 +446,6 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
-        // Node.js without full-icu formats dates as "03/2022 - 03/2024"
         expect(screen.getByText(/03\/2022 - 03\/2024/i)).toBeTruthy();
       });
 
@@ -531,7 +529,6 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
-        // Node.js without full-icu formats dates as "10/2020 - 06/2022"
         expect(screen.getByText(/10\/2020 - 06\/2022/i)).toBeTruthy();
         // Open date range for current party
         expect(screen.getByText(/06\/2022 - presente/i)).toBeTruthy();
@@ -602,7 +599,6 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />);
 
-        // Node.js without full-icu formats dates as "03/2024" (may appear multiple times)
         expect(screen.getAllByText(/03\/2024 - presente/i).length).toBeGreaterThan(0);
       });
 
@@ -856,7 +852,6 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        // Node.js without full-icu formats dates as "10/2024"
         expect(screen.getByText(/Atualizado:/)).toBeTruthy();
         expect(screen.getByText(/10\/2024/i)).toBeTruthy();
       });
@@ -879,7 +874,6 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        // Node.js without full-icu formats dates as "03/2024"
         expect(screen.getByText(/03\/2024/i)).toBeTruthy();
       });
 
@@ -890,7 +884,6 @@ describe('ReportCardDetail', () => {
 
         renderWithRouter(<ReportCardDetail deputy={deputy} />);
 
-        // Node.js without full-icu formats dates as "12/2023"
         expect(screen.getByText(/12\/2023/i)).toBeTruthy();
       });
     });

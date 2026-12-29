@@ -32,7 +32,7 @@ interface ReportCardDetailProps {
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return 'presente';
   const date = new Date(dateStr);
-  return date.toLocaleDateString('pt-PT', { month: 'short', year: 'numeric' });
+  return date.toLocaleDateString('pt-PT', { month: '2-digit', year: 'numeric' });
 }
 
 /** One indicator of the deputy page: a title, a figure, what it means and where it comes from. */

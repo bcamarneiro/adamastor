@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 // What the old pages printed: a position, points, a grade.
 const SCORE_LANGUAGE = /#\d+|\bpt[s]\b|\bpontos\b|pontua\u00e7|ranking|\bnota\b/i;

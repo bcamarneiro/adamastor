@@ -10,7 +10,7 @@ import { DataFreshnessBanner } from './components/DataFreshnessBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import FourOFour from './components/FourOFour/FourOFour';
 import LoadingScreen from './components/LoadingScreen/LoadingScreen';
-import { OnboardingModal } from './components/Onboarding';
+import { Page } from './components/layout/Page';
 import { ScrollToTop } from './components/ScrollToTop';
 
 // Core pages - loaded eagerly
@@ -55,8 +55,9 @@ const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
 
+/** Keeps the navigation, the cover and the footer in place while a route's code arrives. */
 function PageLoader() {
-  return <div className="min-h-dvh" />;
+  return <Page cover={<div className="min-h-44 bg-yellow" />} />;
 }
 
 const App = () => {
@@ -66,7 +67,6 @@ const App = () => {
     <ErrorBoundary>
       <div className={cn('min-h-dvh bg-neutral-1 text-neutral-12', theme === 'dark' && 'dark')}>
         <ScrollToTop />
-        <OnboardingModal />
         <LoadingScreen />
         <DataFreshnessBanner />
         <Suspense fallback={<PageLoader />}>

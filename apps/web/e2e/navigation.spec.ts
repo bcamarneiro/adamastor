@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Navigation', () => {
   test('should navigate to the deputy list page', async ({ page }) => {

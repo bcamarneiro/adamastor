@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 
 /** The same words the party card prints. */
 function deputyCountText(count: number): string {

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Postal Code Lookup', () => {
   // Issue #116: Postal code 3700 shows wrong district
