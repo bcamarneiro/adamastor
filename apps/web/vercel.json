@@ -46,6 +46,11 @@
       ]
     }
   ],
+  "functions": {
+    "api/share.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  },
   "redirects": [
     {
       "source": "/:path*",
@@ -55,6 +60,38 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/og/:section(votacoes|diplomas|peticoes|deputado|partidos)/:id([A-Za-z0-9_-]{1,64})",
+      "destination": "/api/og?path=/:section/:id"
+    },
+    {
+      "source": "/og/initiatives/:id([A-Za-z0-9_-]{1,64})/details",
+      "destination": "/api/og?path=/initiatives/:id/details"
+    },
+    {
+      "source": "/og/:section(partidos|distritos)/comparar",
+      "destination": "/api/og?path=/:section/comparar"
+    },
+    {
+      "source": "/og/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|initiatives|parliament|report-card|dados|metodologia|missao|about|contribuir|privacidade)",
+      "destination": "/api/og?path=/:page"
+    },
+    {
+      "source": "/:section(votacoes|diplomas|peticoes|deputado|partidos)/:id([A-Za-z0-9_-]{1,64})",
+      "destination": "/api/share?path=/:section/:id"
+    },
+    {
+      "source": "/initiatives/:id([A-Za-z0-9_-]{1,64})/details",
+      "destination": "/api/share?path=/initiatives/:id/details"
+    },
+    {
+      "source": "/:section(partidos|distritos)/comparar",
+      "destination": "/api/share?path=/:section/comparar"
+    },
+    {
+      "source": "/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|initiatives|parliament|report-card|dados|metodologia|missao|about|contribuir|privacidade)",
+      "destination": "/api/share?path=/:page"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
