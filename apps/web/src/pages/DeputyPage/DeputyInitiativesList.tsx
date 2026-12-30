@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_LABEL } from 'shared';
 import { DataSourceBadge } from '@/components/DataSource';
+import { FeedLinks } from '@/components/ListPage';
 import { Section } from '@/components/layout/Section';
 import { INITIATIVES_OPEN_DATA_URL } from '@/services/decrees/decrees';
 import { initiativeDetailsPath } from '@/services/diplomas/diplomas';
@@ -59,6 +60,14 @@ export function DeputyInitiativesList({ deputyId, limit = 5 }: DeputyInitiatives
             <DataSourceBadge
               label="Fonte: parlamento.pt, dados abertos das iniciativas"
               sourceUrl={INITIATIVES_OPEN_DATA_URL}
+            />
+            <FeedLinks
+              feeds={[
+                {
+                  href: `/feeds/deputado/${deputyId}/iniciativas`,
+                  label: 'Novas iniciativas deste deputado',
+                },
+              ]}
             />
           </div>
         </>

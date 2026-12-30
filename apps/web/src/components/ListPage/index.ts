@@ -1,5 +1,6 @@
 export { Choice, ChoiceGroup } from './Choice';
 export { CountLine } from './CountLine';
+export { type Feed, FeedLinks } from './FeedLinks';
 export {
   FilterFields,
   ListFilters,

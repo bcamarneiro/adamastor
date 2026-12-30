@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import FourOFour from '@/components/FourOFour/FourOFour';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
+import { FeedLinks } from '@/components/ListPage';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { pageLabel } from '@/components/layout/siteMap';
 import { SEO } from '@/components/SEO';
@@ -569,6 +570,9 @@ export function ThemeDetailPage() {
         </Section>
 
         <HowWeClassify theme={theme} />
+        <FeedLinks
+          feeds={[{ href: `/feeds/temas/${theme.id}`, label: `Novidades em ${theme.name}` }]}
+        />
       </Page>
     </>
   );

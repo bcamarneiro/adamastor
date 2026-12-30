@@ -15,6 +15,10 @@ describe('DevelopersSection', () => {
       'https://debaixo-dolho.vercel.app/api/mcp'
     );
     expect(screen.getByRole('link', { name: '/llms.txt' })).toHaveAttribute('href', '/llms.txt');
+    expect(screen.getByRole('link', { name: '/feeds/index.json' })).toHaveAttribute(
+      'href',
+      '/feeds/index.json'
+    );
 
     const tools = within(screen.getByTestId('mcp-tools')).getAllByRole('listitem');
     expect(tools).toHaveLength(TOOLS.length);

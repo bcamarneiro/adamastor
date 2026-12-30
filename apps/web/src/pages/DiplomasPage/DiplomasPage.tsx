@@ -7,6 +7,7 @@ import {
   Choice,
   ChoiceGroup,
   CountLine,
+  FeedLinks,
   FilterFields,
   ListFilters,
   ListRow,
@@ -509,6 +510,12 @@ export function DiplomasPage() {
               </Link>
               .
             </p>
+            <FeedLinks
+              feeds={[
+                { href: '/feeds/leis', label: 'Novas leis' },
+                { href: '/feeds/vetos', label: 'Vetos do Presidente da República' },
+              ]}
+            />
           </ListSource>
         </div>
       </Page>

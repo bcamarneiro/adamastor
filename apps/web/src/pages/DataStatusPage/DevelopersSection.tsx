@@ -39,6 +39,19 @@ export function DevelopersSection() {
             </a>
           </dd>
         </div>
+        <div>
+          <dt className="font-semibold text-neutral-10">
+            Feeds Atom de votações, temas, leis, vetos, perguntas e deputados
+          </dt>
+          <dd className="mt-0.5">
+            <a
+              href="/feeds/index.json"
+              className="link inline-flex min-h-11 items-center break-all font-mono"
+            >
+              /feeds/index.json
+            </a>
+          </dd>
+        </div>
       </dl>
 
       <p className="mt-2 max-w-[75ch] text-sm">

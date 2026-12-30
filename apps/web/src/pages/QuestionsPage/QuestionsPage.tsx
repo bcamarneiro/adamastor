@@ -8,6 +8,7 @@ import {
   Choice,
   ChoiceGroup,
   CountLine,
+  FeedLinks,
   FilterFields,
   ListFilters,
   ListRow,
@@ -21,6 +22,7 @@ import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { ministrySlug } from '@/lib/feeds/routes';
 import { STATIC_PAGES } from '@/lib/share/previews';
 import {
   formatDays,
@@ -570,6 +572,16 @@ export function QuestionsPage() {
               />
               <p className="mt-1 text-neutral-10">Data dos dados: {dataDateLabel}</p>
             </div>
+            {entity && entityOptions.includes(entity) && (
+              <FeedLinks
+                feeds={[
+                  {
+                    href: `/feeds/perguntas/prazo-ultrapassado/${ministrySlug(entity)}`,
+                    label: `Perguntas fora do prazo: ${entity}`,
+                  },
+                ]}
+              />
+            )}
           </ListSource>
         </div>
       </Page>

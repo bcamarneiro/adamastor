@@ -8,6 +8,7 @@ import {
   Choice,
   ChoiceGroup,
   CountLine,
+  FeedLinks,
   FilterFields,
   ListFilters,
   ListRow,
@@ -306,6 +307,7 @@ export function VotesPage() {
             </Link>
             .
           </p>
+          <FeedLinks feeds={[{ href: '/feeds/votacoes', label: 'Novas votações' }]} />
         </ListSource>
       </Page>
     </>
