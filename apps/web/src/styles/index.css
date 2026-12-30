@@ -37,9 +37,9 @@
   font-family: "Archivo Fallback";
   font-weight: 100 599;
   src: local("Arial"), local("ArialMT"), local("Liberation Sans");
-  size-adjust: 98%;
-  ascent-override: 89.6%;
-  descent-override: 21.4%;
+  size-adjust: 99%;
+  ascent-override: 88.7%;
+  descent-override: 21.2%;
   line-gap-override: 0%;
 }
 
@@ -55,11 +55,21 @@
 
 @font-face {
   font-family: "Archivo Fallback";
-  font-weight: 700 900;
+  font-weight: 700 725;
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
-  size-adjust: 117%;
-  ascent-override: 75.0%;
-  descent-override: 17.9%;
+  size-adjust: 107%;
+  ascent-override: 82.1%;
+  descent-override: 19.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  font-weight: 726 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 115%;
+  ascent-override: 76.3%;
+  descent-override: 18.2%;
   line-gap-override: 0%;
 }
 

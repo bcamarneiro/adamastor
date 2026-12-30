@@ -605,7 +605,7 @@ function renderHomeCoverHtml(heading: string): string {
   return [
     '<div class="relative overflow-hidden border-ink border-b-[10px] bg-yellow text-ink md:border-b-[14px]">',
     '<div class="page-width relative flex flex-col gap-8 pt-8 pb-8 md:min-h-[34rem] md:justify-center md:pt-10 md:pb-12">',
-    `<h1 class="type-wide max-w-[12ch] text-[min(11.5vw,3.5rem)] leading-[0.98] md:text-[clamp(3.5rem,6.6vw,6rem)]">${escapeHtml(heading)}</h1>`,
+    `<h1 class="type-wide text-[min(11.5vw,3.5rem)] leading-[0.98] md:max-w-[13ch] md:text-[clamp(3.5rem,6.6vw,6rem)]">${escapeHtml(heading)}</h1>`,
     '</div></div>',
   ].join('');
 }

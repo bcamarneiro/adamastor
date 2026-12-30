@@ -12,12 +12,18 @@ import { useLocation } from 'react-router-dom';
 
 import { focusMain } from '@/components/a11y/RouteFocus';
 
-/** The page as the server wrote it, taken out of the root before React clears it. */
+/** The page as the server wrote it, kept on screen while React prepares the interactive app. */
 export interface ServerPageSnapshot {
   pathname: string;
   nodes: ChildNode[];
   /** What the reader had already reached with the keyboard. Moving the nodes drops it. */
   focused: HTMLElement | null;
+  /**
+   * When set, `nodes` stay untouched inside their original parent while React renders into this
+   * hidden sibling container. Swapping removes `nodes` and unhides `mount` in one layout frame,
+   * so the browser never detaches or repaints the server HTML on boot.
+   */
+  mount?: HTMLElement;
 }
 
 /** Null when the root is empty, as in development or when the server had no page to write. */
@@ -27,6 +33,27 @@ export function takeServerPage(root: HTMLElement, pathname: string): ServerPageS
   const focused = active instanceof HTMLElement && root.contains(active) ? active : null;
   // The home page is not split into its own file: it is ready at once and needs no stand-in.
   return nodes.length > 0 && pathname !== '/' ? { pathname, nodes, focused } : null;
+}
+
+/**
+ * Leaves the server's HTML untouched inside `root` and appends a hidden sibling container for
+ * React to boot into. Calling `createRoot(root)` directly empties `#root` and re-inserting the
+ * nodes makes browsers record a second, JS-delayed LCP for text that was already painted.
+ */
+export function prepareServerPage(
+  root: HTMLElement,
+  pathname: string
+): { mount: HTMLElement; snapshot: ServerPageSnapshot | null } {
+  const nodes = [...root.childNodes];
+  if (nodes.length === 0) return { mount: root, snapshot: null };
+
+  const mount = document.createElement('div');
+  mount.hidden = true;
+  root.appendChild(mount);
+  return {
+    mount,
+    snapshot: { pathname, nodes, focused: null, mount },
+  };
 }
 
 /** Gives the focus to the same link in the app, or to the content when there is none. */
@@ -126,6 +153,43 @@ function HeldPage({
   );
 }
 
+function InPlaceHeldPage({
+  snapshot,
+  mount,
+  fallback,
+  children,
+}: {
+  snapshot: ServerPageSnapshot;
+  mount: HTMLElement;
+  fallback: ReactNode;
+  children: ReactNode;
+}) {
+  const [codeReady, setCodeReady] = useState(false);
+  const holding = useHold(snapshot.pathname, codeReady);
+  const swapped = useRef(false);
+  const onReady = useCallback(() => setCodeReady(true), []);
+
+  useLayoutEffect(() => {
+    if (holding || swapped.current) return;
+    swapped.current = true;
+    const active = document.activeElement;
+    const from =
+      active instanceof HTMLElement && snapshot.nodes.some((node) => node.contains(active))
+        ? active
+        : null;
+    for (const node of snapshot.nodes) node.remove();
+    mount.hidden = false;
+    if (from) carryFocus(from, mount);
+  }, [holding, mount, snapshot.nodes]);
+
+  return (
+    <Suspense fallback={fallback}>
+      {children}
+      <Ready onReady={onReady} />
+    </Suspense>
+  );
+}
+
 /**
  * Keeps the server's page on screen while the first route's code and data arrive, and then
  * changes to the app once. Without this the reader sees the list, then loading rows, then
@@ -142,6 +206,13 @@ export function ServerPage({
   children: ReactNode;
 }) {
   if (!snapshot) return <Suspense fallback={fallback}>{children}</Suspense>;
+  if (snapshot.mount) {
+    return (
+      <InPlaceHeldPage snapshot={snapshot} mount={snapshot.mount} fallback={fallback}>
+        {children}
+      </InPlaceHeldPage>
+    );
+  }
   return (
     <HeldPage snapshot={snapshot} fallback={fallback}>
       {children}

@@ -22,7 +22,7 @@ const EMIGRATION_CIRCLES = ['Europa', 'Fora da Europa'];
 
 /** The other way in: every circle in a list, for who has no postcode at hand or votes abroad. */
 function CircleSelect({ onChoose }: { onChoose: (district: SavedDistrict) => void }) {
-  const { data: circles, error } = useDistrictStats();
+  const { data: circles, isLoading, error } = useDistrictStats();
   const [slug, setSlug] = useState('');
   const [isMissing, setIsMissing] = useState(false);
   const select = useRef<HTMLSelectElement>(null);
@@ -34,13 +34,18 @@ function CircleSelect({ onChoose }: { onChoose: (district: SavedDistrict) => voi
       </p>
     );
   }
-  if (!circles?.length) return null;
+  if (!isLoading && !circles?.length) return null;
 
-  const options = circles.map((circle) => ({ slug: slugify(circle.name), name: circle.name }));
+  const options = (circles ?? []).map((circle) => ({
+    slug: slugify(circle.name),
+    name: circle.name,
+  }));
   const hasEmigration = EMIGRATION_CIRCLES.every((name) => options.some((o) => o.name === name));
+  const pending = isLoading || options.length === 0;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (pending) return;
     const chosen = options.find((option) => option.slug === slug);
     if (!chosen) {
       setIsMissing(true);
@@ -60,6 +65,7 @@ function CircleSelect({ onChoose }: { onChoose: (district: SavedDistrict) => voi
           ref={select}
           id="circle-select"
           value={slug}
+          disabled={pending}
           onChange={(event) => {
             setSlug(event.target.value);
             setIsMissing(false);
@@ -79,7 +85,8 @@ function CircleSelect({ onChoose }: { onChoose: (district: SavedDistrict) => voi
         </select>
         <button
           type="submit"
-          className="grid h-11 min-w-24 place-items-center bg-ink px-4 font-bold text-yellow hover:bg-[#35332b]"
+          disabled={pending}
+          className="grid h-11 min-w-24 place-items-center bg-ink px-4 font-bold text-yellow hover:bg-[#35332b] disabled:opacity-60"
         >
           Escolher
         </button>
@@ -89,7 +96,7 @@ function CircleSelect({ onChoose }: { onChoose: (district: SavedDistrict) => voi
           Escolhe um círculo da lista.
         </p>
       )}
-      <p id="circle-select-note" className="mt-2 text-sm">
+      <p id="circle-select-note" className="mt-2 min-h-10 text-sm">
         Por ordem alfabética.
         {hasEmigration && ' Se votas no estrangeiro, escolhe Europa ou Fora da Europa.'}
       </p>

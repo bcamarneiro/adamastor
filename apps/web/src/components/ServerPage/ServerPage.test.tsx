@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MAX_HOLD_MS, ServerPage, takeServerPage } from './ServerPage';
+import { MAX_HOLD_MS, prepareServerPage, ServerPage, takeServerPage } from './ServerPage';
 
 function serverRoot(html: string) {
   const root = document.createElement('div');
@@ -128,5 +128,85 @@ describe('ServerPage', () => {
     renderAt('');
     expect(screen.queryByTestId('server-page')).not.toBeInTheDocument();
     expect(screen.getByText('A carregar')).toBeVisible();
+  });
+
+  describe('prepareServerPage (in-place mount)', () => {
+    it('returns the root directly with no snapshot when the root is empty', () => {
+      const root = serverRoot('');
+      expect(prepareServerPage(root, '/')).toEqual({ mount: root, snapshot: null });
+    });
+
+    it('keeps the server nodes untouched in place, including on /, and swaps once settled', async () => {
+      const root = serverRoot('<main id="conteudo" tabindex="-1">Capa do servidor</main>');
+      document.body.append(root);
+      const serverMain = root.firstChild as HTMLElement;
+      const { mount, snapshot } = prepareServerPage(root, '/');
+
+      expect(snapshot).not.toBeNull();
+      expect(mount).not.toBe(root);
+      expect(mount.hidden).toBe(true);
+      expect(serverMain.parentNode).toBe(root);
+
+      const { unmount } = render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/']}>
+            <ServerPage snapshot={snapshot} fallback={null}>
+              <App />
+            </ServerPage>
+          </MemoryRouter>
+        </QueryClientProvider>,
+        { container: mount }
+      );
+
+      await wait(500);
+      expect(serverMain.isConnected).toBe(true);
+      expect(serverMain.parentNode).toBe(root);
+      expect(mount.hidden).toBe(true);
+
+      answer('Lista');
+      await wait(200);
+      expect(serverMain.isConnected).toBe(false);
+      expect(mount.hidden).toBe(false);
+      expect(screen.getByText('Lista')).toBeVisible();
+
+      unmount();
+      root.remove();
+    });
+
+    it('preserves keyboard focus from the live server DOM across the swap', async () => {
+      const root = serverRoot(
+        '<a href="/temas">Temas</a><main id="conteudo" tabindex="-1"></main>'
+      );
+      document.body.append(root);
+      const serverLink = root.querySelector('a') as HTMLAnchorElement;
+      serverLink.focus();
+
+      const { mount, snapshot } = prepareServerPage(root, '/votacoes');
+      // Focus stays on the untouched server link while the app mounts hidden.
+      expect(document.activeElement).toBe(serverLink);
+
+      const { unmount } = render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/votacoes']}>
+            <ServerPage snapshot={snapshot} fallback={null}>
+              <a href="/temas" data-testid="of-the-app">
+                Temas
+              </a>
+              <main id="conteudo" tabIndex={-1} data-testid="main-of-the-app" />
+            </ServerPage>
+          </MemoryRouter>
+        </QueryClientProvider>,
+        { container: mount }
+      );
+
+      expect(document.activeElement).toBe(serverLink);
+      await wait(200);
+      expect(mount.hidden).toBe(false);
+      expect(serverLink.isConnected).toBe(false);
+      expect(screen.getByTestId('of-the-app')).toHaveFocus();
+
+      unmount();
+      root.remove();
+    });
   });
 });
