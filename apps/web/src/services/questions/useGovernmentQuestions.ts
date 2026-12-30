@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import {
   CURRENT_LEGISLATURE,
   type GovernmentQuestionsSummary,
@@ -294,4 +294,61 @@ export function useDeputyQuestions(deputyId: string | null | undefined) {
     enabled: Boolean(deputyId),
     staleTime: 1000 * 60 * 30,
   });
+}
+
+const AUTHOR_LINKS_CHUNK = 30;
+
+interface QuestionAuthorLinkRow {
+  question_id: string;
+  deputy_id: string | null;
+  author_name: string | null;
+}
+
+/** For each question, the deputy id of each author the Parliament's file matched, by name. */
+async function fetchQuestionAuthorLinks(
+  questionIds: string[]
+): Promise<Record<string, Record<string, string>>> {
+  const { data, error } = await supabase
+    .from('government_question_authors')
+    .select('question_id, deputy_id, author_name')
+    .in('question_id', questionIds)
+    .not('deputy_id', 'is', null);
+  if (error) {
+    if (isMissingTableError(error)) return {};
+    throw error;
+  }
+  const links: Record<string, Record<string, string>> = {};
+  for (const row of (data ?? []) as unknown as QuestionAuthorLinkRow[]) {
+    if (!row.deputy_id || !row.author_name) continue;
+    links[row.question_id] = { ...links[row.question_id], [row.author_name]: row.deputy_id };
+  }
+  return links;
+}
+
+/**
+ * Where the list can link an author to a deputy page: question id, then author name, then
+ * deputy id. Only authors the database already matched to a deputy are here; the others stay
+ * as plain text. Asked 30 questions at a time, as the list grows.
+ */
+export function useQuestionAuthorLinks(
+  questionIds: readonly string[]
+): Map<string, Record<string, string>> {
+  const ids = [...new Set(questionIds)];
+  const chunks: string[][] = [];
+  for (let start = 0; start < ids.length; start += AUTHOR_LINKS_CHUNK) {
+    chunks.push(ids.slice(start, start + AUTHOR_LINKS_CHUNK));
+  }
+  const results = useQueries({
+    queries: chunks.map((chunk) => ({
+      queryKey: ['government-question-author-links', chunk],
+      queryFn: () => fetchQuestionAuthorLinks(chunk),
+      staleTime: 1000 * 60 * 30,
+      retry: false,
+    })),
+  });
+  const links = new Map<string, Record<string, string>>();
+  for (const result of results) {
+    for (const [id, byName] of Object.entries(result.data ?? {})) links.set(id, byName);
+  }
+  return links;
 }

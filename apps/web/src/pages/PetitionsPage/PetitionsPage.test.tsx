@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PetitionFacts, PetitionListItem } from '@/services/petitions';
 import { PetitionsPage } from './PetitionsPage';
 
+// The themes of each row are read apart from the list; these tests are about the list.
+vi.mock('@/services/themes/useThemes', () => ({
+  useRowThemes: () => new Map<string, string[]>(),
+  useThemeFilterReady: () => false,
+}));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/components/DataFreshnessBanner', () => ({ DataFreshnessBanner: () => null }));
@@ -84,10 +89,15 @@ describe('PetitionsPage', () => {
     expect(screen.getByTestId('petitions-total')).toHaveTextContent('297');
     expect(screen.getByTestId('petitions-median-days')).toHaveTextContent('54 dias');
     expect(screen.getByText(/29 de dezembro de 2026/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /parlamento\.pt/i })).toHaveAttribute(
-      'href',
-      'https://www.parlamento.pt/Cidadania/Paginas/DAPeticoes.aspx'
-    );
+    // The source is named with the numbers and again in «Como contamos».
+    const sources = screen.getAllByRole('link', { name: /parlamento\.pt/i });
+    expect(sources.length).toBeGreaterThan(0);
+    for (const source of sources) {
+      expect(source).toHaveAttribute(
+        'href',
+        'https://www.parlamento.pt/Cidadania/Paginas/DAPeticoes.aspx'
+      );
+    }
   });
 
   it('marca os filtros de estado e ano ativos e atualiza ao escolher', () => {

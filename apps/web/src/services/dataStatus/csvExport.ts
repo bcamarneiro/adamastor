@@ -8,9 +8,11 @@ import {
 import { supabase } from '@/lib/supabase';
 import { accentInsensitivePattern } from '@/lib/text';
 import {
+  fetchVotesOfTheme,
   INITIATIVE_COLUMNS,
   VOTE_COLUMNS,
   type VoteFilters,
+  votesThemeOf,
 } from '@/services/votes/useRecentVotes';
 import { type PartyVote, partyFilterExpr } from '@/services/votes/votes';
 import { FILTERED_VOTES_CSV_COLUMNS, type PublicTableExportConfig } from './exportTables';
@@ -93,9 +95,21 @@ export async function exportFilteredVotesCsv(
 ): Promise<ExportResult> {
   const search = filters.search?.trim();
   const join = search ? 'initiatives!inner' : 'initiatives';
+  const theme = votesThemeOf(filters);
 
   const { rows, truncated } = await fetchAllPages<PartyVote>(
     async (from, to, abortSignal) => {
+      if (theme) {
+        try {
+          return await fetchVotesOfTheme(theme, filters, from, to, abortSignal);
+        } catch (error) {
+          if (abortSignal?.aborted) {
+            throw new DOMException('Descarregamento cancelado.', 'AbortError');
+          }
+          const reason = (error as { message?: unknown } | null)?.message;
+          throw new Error(`Erro ao descarregar votações: ${String(reason ?? error)}`);
+        }
+      }
       let query = supabase
         .from('party_votes')
         .select(`${VOTE_COLUMNS}, ${join}(${INITIATIVE_COLUMNS})`)

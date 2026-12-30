@@ -23,6 +23,11 @@ const mockState = vi.hoisted(() => ({
   downloadIcs: vi.fn(),
 }));
 
+// The themes of each row are read apart from the list; these tests are about the list.
+vi.mock('@/services/themes/useThemes', () => ({
+  useRowThemes: () => new Map<string, string[]>(),
+  useThemeFilterReady: () => false,
+}));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));

@@ -270,7 +270,7 @@ test.describe('Petições', () => {
     await expect(page.getByTestId('petition-row')).toHaveCount(2);
 
     // Filter by subject search (accent-insensitive, keeps focus)
-    const search = page.getByLabel('Pesquisar por assunto');
+    const search = page.getByLabel('Pesquisar petições');
     await search.pressSequentially('protecao', { delay: 50 });
     await expect(page).toHaveURL(/q=protecao/);
     await expect(search).toBeFocused();
