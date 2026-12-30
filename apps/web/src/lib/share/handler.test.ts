@@ -14,6 +14,7 @@ import { BASE_URL } from './site';
 
 const SHELL = readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
 const ORIGIN = 'https://sample-preview.vercel.app';
+const DEPUTY_ID = '11111111-2222-4333-8444-555555555555';
 
 const VOTE = {
   external_id: 'V-420',
@@ -23,7 +24,12 @@ const VOTE = {
   parties_favor: ['PSD', 'PS'],
   parties_against: ['CH'],
   parties_abstain: [],
-  initiatives: { number: '123/XVII', type: 'Projeto de Lei', title: 'Regime de exemplo' },
+  initiatives: {
+    external_id: '300123',
+    number: '123/XVII',
+    type: 'Projeto de Lei',
+    title: 'Regime de exemplo',
+  },
 };
 
 function backend(tables: Record<string, unknown>): ShareBackend {
@@ -46,9 +52,12 @@ function get(pathAndQuery: string, headers: Record<string, string> = {}): Reques
 const loadShell = async () => SHELL;
 
 describe('handleShare', () => {
-  it('answers a vote address with the app and the tags of that vote', async () => {
+  it('answers a vote address with head tags, JSON-LD, semantic summary, and the app boot script', async () => {
     const response = await handleShare(get('/api/share?path=/votacoes/V-420'), {
-      backend: backend({ party_votes: [VOTE] }),
+      backend: backend({
+        party_votes: [VOTE],
+        sync_state: [{ last_synced_at: '2026-03-16T07:00:00+00:00' }],
+      }),
       loadShell,
     });
     const html = await response.text();
@@ -64,8 +73,13 @@ describe('handleShare', () => {
       `<link data-rh="true" rel="canonical" href="${BASE_URL}/votacoes/V-420" />`
     );
     expect(html).toContain(`property="og:image" content="${ORIGIN}/og/votacoes/V-420"`);
-    // The same app for a person and for a crawler.
-    expect(html).toContain('<div id="root"></div>');
+    // Semantic summary inside #root for crawlers and no-JS readers, replaced when React boots.
+    expect(html).toContain('<div id="root"><main');
+    expect(html).toContain('<h1 class="mt-2 text-3xl font-bold">Regime de exemplo</h1>');
+    expect(html).toContain('DetalheIniciativa.aspx?BID=300123');
+    expect(html).toContain('16/03/2026');
+    expect(html).toContain('type="application/ld+json"');
+    expect(html).toContain('BreadcrumbList');
     expect(html).toContain('<script type="module" src="/src/main.tsx"></script>');
   });
 
@@ -77,39 +91,68 @@ describe('handleShare', () => {
     }
   });
 
-  it('answers a list page with its fixed text', async () => {
-    const response = await handleShare(get('/api/share?path=/votacoes'), {
-      backend: backend({}),
+  it('answers the home page and list pages with their semantic summary and JSON-LD', async () => {
+    const homeRes = await handleShare(get('/api/share?path=/'), {
+      backend: backend({ sync_state: [{ last_synced_at: '2026-03-16T07:00:00+00:00' }] }),
       loadShell,
     });
-    const html = await response.text();
+    const homeHtml = await homeRes.text();
+    expect(homeRes.status).toBe(200);
+    expect(homeHtml).toContain('O Parlamento debaixo d&#39;olho');
+    expect(homeHtml).toContain('<div id="root"><main');
 
-    expect(response.status).toBe(200);
-    expect(html).toContain('<title>Votações | Debaixo d&#39;olho</title>');
-    expect(html).toContain(`property="og:image" content="${ORIGIN}/og/votacoes"`);
-    expect(html).toContain('<div id="root"></div>');
+    const dadosRes = await handleShare(get('/api/share?path=/dados'), {
+      backend: backend({ sync_state: [{ last_synced_at: '2026-03-16T07:00:00+00:00' }] }),
+      loadShell,
+    });
+    const dadosHtml = await dadosRes.text();
+    expect(dadosRes.status).toBe(200);
+    expect(dadosHtml).toContain('<title>Estado dos dados | Debaixo d&#39;olho</title>');
+    expect(dadosHtml).toContain('"@type":"Dataset"');
+    expect(dadosHtml).toContain('<div id="root"><main');
   });
 
   it.each([
+    ['a vote that does not exist', '/api/share?path=/votacoes/99999999', { party_votes: [] }],
+    ['a diploma that does not exist', '/api/share?path=/diplomas/99999999', { diplomas: [] }],
+    ['a petition that does not exist', '/api/share?path=/peticoes/99999999', { petitions: [] }],
     [
-      'an identifier that is not in the database',
-      '/api/share?path=/votacoes/V-999',
-      { party_votes: [] },
+      'a deputy uuid that does not exist',
+      `/api/share?path=/deputado/${DEPUTY_ID}`,
+      { deputy_details: [] },
     ],
-    ['a lookup that fails', '/api/share?path=/votacoes/V-420', {}],
+    ['a non-uuid deputy id', '/api/share?path=/deputado/123', { deputy_details: [] }],
+    ['a party that does not exist', '/api/share?path=/partidos/inexistente', { party_stats: [] }],
+    ['a party wildcard slug', '/api/share?path=/partidos/p_', { party_stats: [] }],
+    ['a district that does not exist', '/api/share?path=/distrito/inexistente', { districts: [] }],
+    ['an unknown theme', '/api/share?path=/temas/inexistente', {}],
     ['an identifier that is not valid', '/api/share?path=/votacoes/a,b)', { party_votes: [VOTE] }],
-    ['a page without a preview of its own', '/api/share?path=/nao-existe', { party_votes: [VOTE] }],
+    ['an unknown page path', '/api/share?path=/nao-existe', { party_votes: [VOTE] }],
     ['a request without a path', '/api/share', { party_votes: [VOTE] }],
-  ])('answers %s with the untouched app and 200', async (_name, address, tables) => {
+  ])('answers %s with 404 and the app shell', async (_name, address, tables) => {
     const response = await handleShare(get(address), { backend: backend(tables), loadShell });
+    const html = await response.text();
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
     expect(response.headers.get('Cache-Control')).toBe(CACHE_FALLBACK);
-    expect(await response.text()).toBe(SHELL);
+    expect(html).toContain('<meta data-rh="true" name="robots" content="noindex" />');
+    expect(html).toContain('Página não encontrada');
+    expect(html).toContain('<script type="module" src="/src/main.tsx"></script>');
   });
 
-  it('answers with the untouched app when the database is not configured', async () => {
-    const response = await handleShare(get('/api/share?path=/votacoes/V-420'), {
+  it('never answers 404 when the database is unreachable, unconfigured, or throws', async () => {
+    // Database returns 500
+    const dbError = await handleShare(get('/api/share?path=/votacoes/V-420'), {
+      backend: backend({}),
+      loadShell,
+    });
+    expect(dbError.status).toBe(200);
+    expect(dbError.headers.get('Cache-Control')).toBe(CACHE_FALLBACK);
+    expect(await dbError.text()).toBe(SHELL);
+
+    // Database not configured
+    const unconfigured = await handleShare(get('/api/share?path=/votacoes/V-420'), {
       backend: {
         supabaseUrl: undefined,
         supabaseKey: undefined,
@@ -117,13 +160,11 @@ describe('handleShare', () => {
       },
       loadShell,
     });
+    expect(unconfigured.status).toBe(200);
+    expect(await unconfigured.text()).toBe(SHELL);
 
-    expect(response.status).toBe(200);
-    expect(await response.text()).toBe(SHELL);
-  });
-
-  it('answers with the untouched app when the lookup throws', async () => {
-    const response = await handleShare(get('/api/share?path=/votacoes/V-420'), {
+    // Network failure / invalid URL
+    const thrown = await handleShare(get('/api/share?path=/votacoes/V-420'), {
       backend: {
         supabaseUrl: 'not an address',
         supabaseKey: 'sample-public-key',
@@ -131,12 +172,11 @@ describe('handleShare', () => {
       },
       loadShell,
     });
-
-    expect(response.status).toBe(200);
-    expect(await response.text()).toBe(SHELL);
+    expect(thrown.status).toBe(200);
+    expect(await thrown.text()).toBe(SHELL);
   });
 
-  it('writes a hostile title from the database as text, never as markup', async () => {
+  it('writes a hostile title from the database as escaped text in head, JSON-LD and body', async () => {
     const response = await handleShare(get('/api/share?path=/votacoes/V-420'), {
       backend: backend({
         party_votes: [
@@ -144,9 +184,10 @@ describe('handleShare', () => {
             ...VOTE,
             parties_favor: ['"><script>alert(2)</script>'],
             initiatives: {
+              external_id: '300123',
               number: '1',
               type: '<b>Tipo</b>',
-              title: '</title></head><script>alert(1)</script>',
+              title: '</title></head></script><script>alert(1)</script>',
             },
           },
         ],
@@ -155,10 +196,23 @@ describe('handleShare', () => {
     });
     const html = await response.text();
 
-    expect(html.match(/<script\b/g)).toHaveLength(1);
+    // Only the app module script and valid JSON-LD script blocks may exist.
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    expect(scripts.length).toBeGreaterThanOrEqual(2);
+    for (const [, attrs, body] of scripts) {
+      if (attrs.includes('type="module"')) {
+        expect(attrs).toContain('src="/src/main.tsx"');
+      } else {
+        expect(attrs).toContain('type="application/ld+json"');
+        expect(() => JSON.parse(body)).not.toThrow();
+      }
+    }
     expect(html.match(/<\/head>/g)).toHaveLength(1);
     expect(html).not.toContain('<b>');
-    expect(html).toContain('&lt;/title&gt;&lt;/head&gt;&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).not.toContain('<script>alert(');
+    expect(html).toContain(
+      '&lt;/title&gt;&lt;/head&gt;&lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt;'
+    );
   });
 
   it('refuses a method that is not a read', async () => {
@@ -191,6 +245,7 @@ describe('requestedRoute', () => {
       kind: 'diploma',
       id: 'D-900',
     });
+    expect(requestedRoute(get('/api/share?path=/'))).toEqual({ kind: 'home' });
   });
 
   it('falls back to the address of the request, with or without /og', () => {
@@ -250,7 +305,8 @@ describe('loadCard', () => {
     expect(card?.dataDate).toBeNull();
   });
 
-  it('is null for an unknown identifier and for a path that is not valid', async () => {
+  it('is null for the home page, an unknown identifier, and an invalid path', async () => {
+    expect(await loadCard(get('/api/og?path=/'), backend({}))).toBeNull();
     expect(
       await loadCard(get('/api/og?path=/votacoes/V-999'), backend({ party_votes: [] }))
     ).toBeNull();
