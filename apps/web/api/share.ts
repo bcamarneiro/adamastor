@@ -4,12 +4,12 @@ import { handleShare } from '../src/lib/share/handler.js';
 import { backendFromEnv } from '../src/lib/share/load.js';
 
 /**
- * Serves the app's index.html with the title, sentence and image of the page asked for,
+ * Serves the app's page with the title, sentence and image of the page asked for,
  * so a link pasted in a chat or read by a search engine shows that page and not the
  * generic card. `vercel.json` rewrites the public page addresses here with `?path=`.
  *
- * People and crawlers get the same document: only the head tags differ from the
- * static index.html, and the app starts from the same root element and scripts.
+ * People and crawlers get the same document: the built page with these head tags and the
+ * main facts inside the root element, where the app then starts.
  */
 
 let shell: Promise<string> | undefined;
