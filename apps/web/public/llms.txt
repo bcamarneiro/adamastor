@@ -70,6 +70,7 @@ A public, read-only MCP server is available at `https://debaixo-dolho.vercel.app
 
 - [Metodologia](https://debaixo-dolho.vercel.app/metodologia): o que cada indicador conta, o que o site não mostra e porquê.
 - [Estado dos dados](https://debaixo-dolho.vercel.app/dados): quando foi verificado cada conjunto de dados, o que falta, as correções, os CSV e o servidor MCP.
+- [Feeds Atom](https://debaixo-dolho.vercel.app/feeds/index.json): catálogo em JSON dos feeds Atom (votações, temas, novas leis, vetos presidenciais, perguntas com prazo ultrapassado, iniciativas por deputado e pesquisa).
 - [Privacidade](https://debaixo-dolho.vercel.app/privacidade): o que o site regista e o que não regista.
 - [Sobre](https://debaixo-dolho.vercel.app/about): o que é o projeto.
 - [Contribuir](https://debaixo-dolho.vercel.app/contribuir): como ajudar ou apontar um erro.

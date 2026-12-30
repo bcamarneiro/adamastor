@@ -112,22 +112,25 @@ describe('vercel.json', () => {
     });
   });
 
-  it('routes sitemaps to /api/sitemap, /og to /api/og, and pages to /api/share', () => {
+  it('routes sitemaps, images, feeds and pages to their own functions', () => {
     for (const { source, destination } of config.rewrites.slice(0, -1)) {
       if (source === '/sitemap.xml' || source.startsWith('/sitemaps/')) {
         expect(destination).toMatch(/^\/api\/sitemap/);
       } else if (source.startsWith('/og/')) {
         expect(destination).toMatch(/^\/api\/og\?path=\//);
+      } else if (source.startsWith('/feeds/')) {
+        expect(destination).toMatch(/^\/api\/feeds\?path=\/feeds\//);
       } else {
         expect(destination).toMatch(/^\/api\/share\?path=\//);
       }
     }
   });
 
-  it('includes /sitemap.xml, per-kind sitemaps, home, and district routes', () => {
+  it('includes /sitemap.xml, per-kind sitemaps, and district routes', () => {
     expect(sources).toContain('/sitemap.xml');
     expect(sources).toContain('/sitemaps/:kind([a-z0-9-]+).xml');
-    expect(sources).toContain('/');
+    // Vercel serves the static index.html before rewrites, so a rule for '/' would never run.
+    expect(sources).not.toContain('/');
     expect(sources.some((source) => source.includes('|distrito|'))).toBe(true);
   });
 
