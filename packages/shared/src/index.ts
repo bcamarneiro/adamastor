@@ -3,4 +3,5 @@
 
 export * from './compare';
 export * from './government-questions';
+export * from './themes';
 export * from './types';

@@ -6,6 +6,7 @@ import FourOFour from '@/components/FourOFour/FourOFour';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { ThemeLabels } from '@/components/Themes/ThemeLabels';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { votePreview } from '@/lib/share/previews';
 import { officialUrl, resultLabel, useVote, votePath } from '@/services/votes';
@@ -100,6 +101,9 @@ export function VoteDetailPage() {
               <DetailRow label="Data" value={date} />
               <DetailRow label="Resultado" value={result} />
             </dl>
+            <div className="mt-4 empty:hidden">
+              <ThemeLabels initiativeExternalId={vote.initiatives?.external_id} />
+            </div>
           </Section>
 
           <Section

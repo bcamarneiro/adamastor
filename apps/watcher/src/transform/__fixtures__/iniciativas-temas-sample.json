@@ -1,0 +1,546 @@
+[
+  {
+    "IniId": "315524",
+    "IniNr": "178",
+    "IniDescTipo": "Projeto de Lei",
+    "IniLeg": "XVII",
+    "IniTitulo": "Estabelece a redução do IVA na construção de habitação",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-09-10",
+        "Comissao": [
+          {
+            "IdComissao": "8451",
+            "Nome": "Comissão de Orçamento, Finanças e Administração Pública ",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "315039",
+    "IniNr": "3",
+    "IniDescTipo": "Projeto de Lei",
+    "IniLeg": "XVII",
+    "IniTitulo": "Limitação ao aumento de rendas em novos contratos de arrendamento habitacional",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-07-02",
+        "Comissao": [
+          {
+            "IdComissao": "8460",
+            "Nome": "Comissão de Infraestruturas, Mobilidade e Habitação",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "356945",
+    "IniNr": "1081",
+    "IniDescTipo": "Projeto de Resolução",
+    "IniLeg": "XVII",
+    "IniTitulo": "Pela reativação e modernização da linha ferroviária do Corgo",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão para discussão",
+        "DataFase": "2026-06-24",
+        "Comissao": [
+          {
+            "IdComissao": "8460",
+            "Nome": "Comissão de Infraestruturas, Mobilidade e Habitação",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2026-07-17",
+        "Comissao": [
+          {
+            "IdComissao": "8460",
+            "Nome": "Comissão de Infraestruturas, Mobilidade e Habitação",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "315647",
+    "IniNr": "6",
+    "IniDescTipo": "Inquérito Parlamentar",
+    "IniLeg": "XVII",
+    "IniTitulo": "Constituição de uma Comissão Parlamentar de Inquérito aos incêndios rurais de 2025",
+    "IniEventos": []
+  },
+  {
+    "IniId": "377381",
+    "IniNr": "1333",
+    "IniDescTipo": "Projeto de Resolução",
+    "IniLeg": "XVII",
+    "IniTitulo": "Deslocação do Presidente da República a Madrid e Salamanca",
+    "IniEventos": []
+  },
+  {
+    "IniId": "315671",
+    "IniNr": "37",
+    "IniDescTipo": "Proposta de Lei",
+    "IniLeg": "XVII",
+    "IniTitulo": "Orçamento do Estado para 2026",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8451",
+            "Nome": "Comissão de Orçamento, Finanças e Administração Pública ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8448",
+            "Nome": "Comissão de Negócios Estrangeiros e Comunidades Portuguesas ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8449",
+            "Nome": "Comissão de Defesa Nacional ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8450",
+            "Nome": "Comissão de Assuntos Europeus ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8452",
+            "Nome": "Comissão de Economia e Coesão Territorial ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8453",
+            "Nome": "Comissão de Agricultura e Pescas ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8454",
+            "Nome": "Comissão de Educação e Ciência",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8455",
+            "Nome": "Comissão de Saúde ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8456",
+            "Nome": "Comissão de Trabalho, Segurança Social e Inclusão ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8457",
+            "Nome": "Comissão de Ambiente e Energia ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8458",
+            "Nome": "Comissão de Cultura, Comunicação, Juventude e Desporto ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8459",
+            "Nome": "Comissão da Reforma do Estado e Poder Local",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8460",
+            "Nome": "Comissão de Infraestruturas, Mobilidade e Habitação",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-09",
+        "Comissao": [
+          {
+            "IdComissao": "8461",
+            "Nome": "Comissão de Transparência e Estatuto dos Deputados ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2025-10-29",
+        "Comissao": [
+          {
+            "IdComissao": "8451",
+            "Nome": "Comissão de Orçamento, Finanças e Administração Pública ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Envio à Comissão para fixação da Redação final",
+        "DataFase": "2025-12-10",
+        "Comissao": [
+          {
+            "IdComissao": "8451",
+            "Nome": "Comissão de Orçamento, Finanças e Administração Pública ",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "315629",
+    "IniNr": "307",
+    "IniDescTipo": "Projeto de Resolução",
+    "IniLeg": "XVII",
+    "IniTitulo": "Recomenda a valorização profissional dos bombeiros e o reforço do investimento na proteção civil e nos corpos de bombeiros",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2025-09-30",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "N"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "315489",
+    "IniNr": "249",
+    "IniDescTipo": "Projeto de Resolução",
+    "IniLeg": "XVII",
+    "IniTitulo": "Recomenda ao Governo da República um novo regime excecional e transitório de equiparação de bombeiros sapadores recrutados noutras carreiras, por via de um aditamento ao Decreto-Lei n.º 86/2019, de 2 de julho",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão para discussão",
+        "DataFase": "2025-08-28",
+        "Comissao": [
+          {
+            "IdComissao": "8453",
+            "Nome": "Comissão de Agricultura e Pescas ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2025-10-28",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "377368",
+    "IniNr": "1329",
+    "IniDescTipo": "Projeto de Resolução",
+    "IniLeg": "XVII",
+    "IniTitulo": "Recomenda ao Governo a concretização da ampliação do Hospital de Santo André, em Leiria\n",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão para discussão",
+        "DataFase": "2026-10-20",
+        "Comissao": [
+          {
+            "IdComissao": "8455",
+            "Nome": "Comissão de Saúde ",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "315160",
+    "IniNr": "1",
+    "IniDescTipo": "Proposta de Lei",
+    "IniLeg": "XVII",
+    "IniTitulo": "Altera a Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-07-03",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Nova apreciação comissão generalidade",
+        "DataFase": "2025-07-04",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Envio à Comissão para fixação da Redação final",
+        "DataFase": "2025-11-04",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "N"
+          }
+        ]
+      },
+      {
+        "Fase": "Envio à Comissão para fixação da Redação final",
+        "DataFase": "2025-11-04",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "315165",
+    "IniNr": "46",
+    "IniDescTipo": "Projeto de Lei",
+    "IniLeg": "XVII",
+    "IniTitulo": "Aprova regras de transparência aplicáveis a entidades privadas nacionais ou estrangeiras que realizam representação legítima de interesses junto de entidades públicas e procede à criação de um registo de transparência da representação de interesses junto da Assembleia da República",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-07-01",
+        "Comissao": [
+          {
+            "IdComissao": "8461",
+            "Nome": "Comissão de Transparência e Estatuto dos Deputados ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2025-07-11",
+        "Comissao": [
+          {
+            "IdComissao": "8461",
+            "Nome": "Comissão de Transparência e Estatuto dos Deputados ",
+            "Competente": "N"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2025-09-30",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Envio à Comissão para fixação da Redação final",
+        "DataFase": "2025-12-18",
+        "Comissao": [
+          {
+            "IdComissao": "8447",
+            "Nome": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias ",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "315518",
+    "IniNr": "176",
+    "IniDescTipo": "Projeto de Lei",
+    "IniLeg": "XVII",
+    "IniTitulo": "Alargamento da Licença Parental Inicial",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão distribuição inicial generalidade",
+        "DataFase": "2025-10-08",
+        "Comissao": [
+          {
+            "IdComissao": "8456",
+            "Nome": "Comissão de Trabalho, Segurança Social e Inclusão ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2026-01-23",
+        "Comissao": [
+          {
+            "IdComissao": "8456",
+            "Nome": "Comissão de Trabalho, Segurança Social e Inclusão ",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Envio à Comissão para fixação da Redação final",
+        "DataFase": "2026-10-29",
+        "Comissao": [
+          {
+            "IdComissao": "8456",
+            "Nome": "Comissão de Trabalho, Segurança Social e Inclusão ",
+            "Competente": "S"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "IniId": "356381",
+    "IniNr": "719",
+    "IniDescTipo": "Projeto de Resolução",
+    "IniLeg": "XVII",
+    "IniTitulo": "Pela igualdade na qualidade das refeições escolares nos estabelecimentos de ensino com contrato de associação",
+    "IniEventos": [
+      {
+        "Fase": "Baixa comissão para discussão",
+        "DataFase": "2026-03-18",
+        "Comissao": [
+          {
+            "IdComissao": "8454",
+            "Nome": "Comissão de Educação e Ciência",
+            "Competente": "S"
+          }
+        ]
+      },
+      {
+        "Fase": "Baixa comissão especialidade",
+        "DataFase": "2026-05-22",
+        "Comissao": [
+          {
+            "IdComissao": "8454",
+            "Nome": "Comissão de Educação e Ciência",
+            "Competente": "N"
+          }
+        ]
+      },
+      {
+        "Fase": "Envio à Comissão para fixação da Redação final",
+        "DataFase": "2026-07-20",
+        "Comissao": [
+          {
+            "IdComissao": "8454",
+            "Nome": "Comissão de Educação e Ciência",
+            "Competente": "N"
+          }
+        ]
+      }
+    ]
+  }
+]
