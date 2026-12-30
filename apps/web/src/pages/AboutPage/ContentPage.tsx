@@ -9,6 +9,31 @@ function headingId(text: string): string | undefined {
   return /^\p{L}+$/u.test(text) ? text.toLowerCase() : undefined;
 }
 
+interface TextNode {
+  type: string;
+  tagName?: string;
+  value?: string;
+  children?: TextNode[];
+}
+
+const textOf = (node: TextNode): string => node.value ?? (node.children ?? []).map(textOf).join('');
+
+function firstHeader(node: TextNode): TextNode | undefined {
+  if (node.tagName === 'th') return node;
+  for (const child of node.children ?? []) {
+    const found = firstHeader(child);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** Several tables on one page are told apart by their first column: «Tabela: Comissão». */
+function tableLabel(node: unknown): string {
+  const header = node ? firstHeader(node as TextNode) : undefined;
+  const text = header ? textOf(header).trim() : '';
+  return text ? `Tabela: ${text}` : 'Tabela';
+}
+
 /** Whatever scrolls sideways can also be reached and scrolled with the keyboard. */
 const components: Components = {
   // A section named by a single word can be linked to: «## Temas» answers to #temas.
@@ -21,9 +46,9 @@ const components: Components = {
     // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
     <pre tabIndex={0} {...props} />
   ),
-  table: ({ node: _node, ...props }) => (
+  table: ({ node, ...props }) => (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
-    <section className="table-scroll" tabIndex={0} aria-label="Tabela">
+    <section className="table-scroll" tabIndex={0} aria-label={tableLabel(node)}>
       <table {...props} />
     </section>
   ),
