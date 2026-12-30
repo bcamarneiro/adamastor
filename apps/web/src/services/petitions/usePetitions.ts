@@ -5,7 +5,6 @@ import { accentInsensitivePattern } from '@/lib/text';
 import {
   computePetitionFacts,
   isMissingTableError,
-  type OriginatedInitiative,
   type PetitionCommitteeStep,
   type PetitionDetail,
   type PetitionFactRow,
@@ -133,7 +132,6 @@ export function usePetitionFacts() {
 export interface PetitionDetailResult {
   petition: PetitionDetail;
   steps: PetitionCommitteeStep[];
-  originatedInitiatives: OriginatedInitiative[];
 }
 
 async function fetchPetitionDetail(externalId: string): Promise<PetitionDetailResult | null> {
@@ -151,22 +149,12 @@ async function fetchPetitionDetail(externalId: string): Promise<PetitionDetailRe
 
   const petition = petitionRow as unknown as PetitionDetail;
 
-  const stepsPromise = supabase
+  // The initiatives a petition gave rise to are read by the path of the proposal.
+  const stepsRes = await supabase
     .from('petition_committee_steps')
     .select(STEP_COLUMNS)
     .eq('petition_id', petition.id)
     .order('step_order', { ascending: true });
-
-  const initiativeIds = petition.originated_initiative_external_ids ?? [];
-  const initiativesPromise =
-    initiativeIds.length > 0
-      ? supabase
-          .from('initiatives')
-          .select('external_id, number, type, title, status')
-          .in('external_id', initiativeIds)
-      : Promise.resolve({ data: [], error: null });
-
-  const [stepsRes, initiativesRes] = await Promise.all([stepsPromise, initiativesPromise]);
 
   const steps =
     stepsRes.error && isMissingTableError(stepsRes.error)
@@ -176,16 +164,7 @@ async function fetchPetitionDetail(externalId: string): Promise<PetitionDetailRe
     throw stepsRes.error;
   }
 
-  const originatedInitiatives =
-    initiativesRes.error || !initiativesRes.data
-      ? []
-      : (initiativesRes.data as unknown as OriginatedInitiative[]);
-
-  return {
-    petition,
-    steps,
-    originatedInitiatives,
-  };
+  return { petition, steps };
 }
 
 export function usePetitionDetail(externalId: string | null) {
