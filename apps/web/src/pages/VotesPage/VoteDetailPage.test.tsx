@@ -18,6 +18,8 @@ const seoProps = vi.hoisted(() => ({
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
+// The theme labels fetch on their own and have their own test.
+vi.mock('@/components/Themes/ThemeLabels', () => ({ ThemeLabels: () => null }));
 vi.mock('@/components/SEO', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/components/SEO')>();
   return {

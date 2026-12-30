@@ -6,6 +6,7 @@ import { ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
+import { ThemeLabels } from '@/components/Themes/ThemeLabels';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { readableName } from '@/lib/names';
 import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
@@ -115,6 +116,7 @@ const InitiativeDetails: React.FC = () => {
       >
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
           <div className="flex min-w-0 flex-col gap-10">
+            <ThemeLabels initiativeExternalId={initiative.external_id} />
             <Section title="Votações">
               {initiative.party_votes.length > 0 ? (
                 <>

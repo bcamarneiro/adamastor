@@ -5,8 +5,18 @@ import remarkGfm from 'remark-gfm';
 import { Page } from '@/components/layout/Page';
 import { PageHeader } from '@/components/layout/PageHeader';
 
+function headingId(text: string): string | undefined {
+  return /^\p{L}+$/u.test(text) ? text.toLowerCase() : undefined;
+}
+
 /** Whatever scrolls sideways can also be reached and scrolled with the keyboard. */
 const components: Components = {
+  // A section named by a single word can be linked to: «## Temas» answers to #temas.
+  h2: ({ node: _node, children, ...props }) => (
+    <h2 id={typeof children === 'string' ? headingId(children) : undefined} {...props}>
+      {children}
+    </h2>
+  ),
   pre: ({ node: _node, ...props }) => (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
     <pre tabIndex={0} {...props} />

@@ -40,6 +40,8 @@ vi.mock('@/services/diplomas', async () => {
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
+// The theme labels fetch on their own and have their own test.
+vi.mock('@/components/Themes/ThemeLabels', () => ({ ThemeLabels: () => null }));
 
 function renderDetails(id = '314501') {
   return render(
