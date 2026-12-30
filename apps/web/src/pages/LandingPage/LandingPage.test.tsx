@@ -55,7 +55,7 @@ describe('LandingPage', () => {
       renderLandingPage();
       expect(screen.getByText('Quem te representa no Parlamento?')).toBeInTheDocument();
       expect(screen.getByLabelText('O teu código postal')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'escolhe-o na lista' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'escolhe-o no mapa' })).toHaveAttribute(
         'href',
         '/distritos'
       );

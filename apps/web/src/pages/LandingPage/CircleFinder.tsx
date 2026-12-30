@@ -202,12 +202,11 @@ export function CircleFinder({ choice, isKept, choose, skip, forget }: CircleFin
         <>
           <p className="mt-1 font-semibold">Quem te representa no Parlamento?</p>
           <p className="mb-4">
-            Diz-nos onde votas e vês primeiro os deputados eleitos pelo teu círculo. Se preferires o
-            mapa,{' '}
+            Diz-nos onde votas e vês primeiro os deputados eleitos pelo teu círculo. Se preferires,{' '}
             <Link to="/distritos" className="link font-semibold">
-              escolhe-o na lista
-            </Link>{' '}
-            de todos os círculos.
+              escolhe-o no mapa
+            </Link>
+            .
           </p>
           <PostalCodeInput
             onSubmit={(code) => {
