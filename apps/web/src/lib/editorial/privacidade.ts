@@ -36,6 +36,8 @@ Para não contar a mesma pessoa duas vezes no mesmo dia, o PostHog junta o ender
 
 Não gravamos o ecrã, os movimentos do rato nem o que escreves. Se o teu navegador pedir para não ser seguido (*Do Not Track* ou *Global Privacy Control*), o PostHog não é sequer carregado.
 
+Também contamos os pedidos de assistentes de IA e motores de busca que se identificam como tal (por exemplo, GPTBot, ClaudeBot ou Googlebot). Guardamos só o nome do agente, para que serve, o tipo de página e o domínio. Não guardamos o endereço IP, a página exata, a pesquisa nem o texto do pedido. Como qualquer programa pode usar um destes nomes, o número é aproximado.
+
 ### Dados que não recolhemos
 
 **Não recolhemos:**
