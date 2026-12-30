@@ -64,6 +64,12 @@ describe('ThemesPage', () => {
     );
   });
 
+  it('ends without a generic list of other pages', () => {
+    renderPage();
+
+    expect(screen.queryByText('Ver também')).toBeNull();
+  });
+
   it('shows the counts with their scope, date and source', () => {
     renderPage();
 

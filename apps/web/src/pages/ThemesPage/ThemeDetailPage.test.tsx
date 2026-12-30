@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { pageLabel } from '@/components/layout/siteMap';
 import { summariseThemeCounts } from '@/services/themes/themes';
 import { ThemeDetailPage } from './ThemeDetailPage';
 
@@ -130,6 +131,24 @@ describe('ThemeDetailPage', () => {
     expect(screen.getByText('Diplomas publicados em Diário da República')).toBeInTheDocument();
     expect(screen.getByTestId('theme-count-questions')).toHaveTextContent('sem dados');
     expect(screen.getByText(/Temas calculados a 30 de dezembro de 2026/)).toBeInTheDocument();
+  });
+
+  it('names each kind as the tabs of the site name its page, and has no generic «Ver também»', () => {
+    renderPage();
+
+    const choices = screen.getByRole('group', { name: 'O que queres ver' });
+    expect(
+      within(choices)
+        .getAllByRole('button')
+        .map((button) => button.textContent)
+    ).toEqual(
+      ['/votacoes', '/initiatives', '/diplomas', '/agenda', '/peticoes', '/perguntas'].map(
+        pageLabel
+      )
+    );
+    expect(screen.getByRole('button', { name: 'Leis e diplomas' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Perguntas ao Governo' })).toBeInTheDocument();
+    expect(screen.queryByText('Ver também')).toBeNull();
   });
 
   it('switches list and filter through the address', () => {

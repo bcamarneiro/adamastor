@@ -190,7 +190,9 @@ Solid and blunt: a black block with a 650 weight label, at least 2.75rem tall. O
 Bordered narrow-type toggles. Pressed is ink with paper text; hover is yellow.
 
 ### Navigation
-On yellow. The active section is a full-height ink tab with yellow text, like a thumb index; hover is yellow-deep. On phones the menu is a full yellow sheet of large ruled entries.
+On yellow. The active section is a full-height ink tab with yellow text, like a thumb index; hover is yellow-deep. On phones the menu is a full yellow sheet of large ruled entries. Each section lists its pages indented under it.
+
+Under the cover, a section with more than one page shows its pages as a row of links (`SectionTabs`): the current one is ink with paper text, the row ends in a 2px ink rule, and it wraps rather than scrolls. They are links to pages, not ARIA tabs. Sections, pages and their names live in `src/components/layout/siteMap.ts` and nowhere else.
 
 ### Boxes
 The boxed notices of the directory: one 2px ink frame around a grid, fills of yellow, ink or paper, title at the top in a size that matches the box, one sentence at the bottom. Hover underlines the title. No photos, no icons.
