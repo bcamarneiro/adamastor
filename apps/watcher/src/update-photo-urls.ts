@@ -1,5 +1,12 @@
 import { supabase } from './supabase.js';
 
+const EXTENSION_PRIORITY: Record<string, number> = {
+  webp: 3,
+  png: 2,
+  jpg: 1,
+  jpeg: 1,
+};
+
 async function main() {
   console.log('Updating deputy photo URLs in database...\n');
 
@@ -25,16 +32,29 @@ async function main() {
     process.exit(1);
   }
 
-  // Create a map of external_id to photo filename
-  const photoFiles = new Set(photos?.map((p) => p.name.replace('.jpg', '')) || []);
+  // Map external_id -> preferred filename in storage (preferring .webp over .png/.jpg)
+  const photoFiles = new Map<string, string>();
+  for (const photo of photos || []) {
+    const match = photo.name.match(/^(\d+)\.(webp|png|jpe?g)$/i);
+    if (!match?.[1] || !match[2]) continue;
+    const extId = match[1];
+    const ext = match[2].toLowerCase();
+    const existing = photoFiles.get(extId);
+    if (!existing) {
+      photoFiles.set(extId, photo.name);
+      continue;
+    }
+    const existingExt = existing.split('.').pop()?.toLowerCase() ?? '';
+    if ((EXTENSION_PRIORITY[ext] ?? 0) > (EXTENSION_PRIORITY[existingExt] ?? 0)) {
+      photoFiles.set(extId, photo.name);
+    }
+  }
 
   let updateCount = 0;
   for (const deputy of deputies || []) {
-    if (photoFiles.has(deputy.external_id)) {
-      // Get public URL
-      const { data } = supabase.storage
-        .from('deputy-photos')
-        .getPublicUrl(`${deputy.external_id}.jpg`);
+    const fileName = photoFiles.get(deputy.external_id);
+    if (fileName) {
+      const { data } = supabase.storage.from('deputy-photos').getPublicUrl(fileName);
 
       const { error: updateError } = await supabase
         .from('deputies')
