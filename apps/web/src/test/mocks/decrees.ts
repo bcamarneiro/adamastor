@@ -46,7 +46,7 @@ export function createDecree(overrides: Partial<DecreeProcess> = {}): DecreeProc
     is_awaiting_promulgation: false,
     is_confirmed_after_veto: false,
     first_step_at: steps[0]?.date ?? null,
-    last_step_at: steps.at(-1)?.date ?? null,
+    last_step_at: steps[steps.length - 1]?.date ?? null,
     ...overrides,
     steps,
   };
