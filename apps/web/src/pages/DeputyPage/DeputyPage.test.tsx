@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { DeputyPage } from './DeputyPage';
@@ -17,7 +18,25 @@ vi.mock('@/components/SEO', () => ({
   },
   getDeputySchema: () => ({}),
 }));
-vi.mock('@/components/ReportCard/ReportCardDetail', () => ({ ReportCardDetail: () => null }));
+vi.mock('@/components/ReportCard/ReportCardDetail', () => ({
+  ReportCardDetail: ({
+    initiatives,
+    related,
+  }: {
+    initiatives?: ReactNode;
+    related?: ReactNode;
+  }) => (
+    <>
+      {initiatives}
+      {related}
+    </>
+  ),
+}));
+vi.mock('./DeputyInitiativesList', () => ({
+  DeputyInitiativesList: ({ deputyId }: { deputyId: string }) => (
+    <p data-testid="deputy-initiatives-stub">{deputyId}</p>
+  ),
+}));
 vi.mock('@/components/ReportCard/ShareButton', () => ({ ShareButton: () => null }));
 vi.mock('@/components/Votes/PartyVotesList', () => ({ PartyVotesList: () => null }));
 vi.mock('@/components/Questions/DeputyQuestionsList', () => ({ DeputyQuestionsList: () => null }));
@@ -110,5 +129,26 @@ describe('DeputyPage — descrição do perfil', () => {
     expect(seoProps.current?.description).toBe(
       'João Silva. Partido: sem dados. Círculo eleitoral: Lisboa. Presenças em plenário, iniciativas e votações do partido, com dados oficiais do Parlamento.'
     );
+  });
+});
+
+describe('DeputyPage: links to specific pages', () => {
+  it('lists the initiatives of this deputy and leaves the general lists to the menu', () => {
+    mockDeputy.current = { ...deputyBase, party_acronym: 'PS' };
+    mockError.current = null;
+    renderPage();
+
+    expect(screen.getByTestId('deputy-initiatives-stub')).toHaveTextContent('1');
+    const links = screen.getAllByRole('link').map((el) => el.getAttribute('href'));
+    expect(links).toEqual(['/partidos/ps', '/distrito/lisboa']);
+    expect(screen.queryByRole('heading', { name: 'Ver também' })).toBeNull();
+  });
+
+  it('leaves the related block out when neither party nor district is known', () => {
+    mockDeputy.current = { ...deputyBase, district_name: null, party_acronym: null };
+    mockError.current = null;
+    renderPage();
+
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
   });
 });

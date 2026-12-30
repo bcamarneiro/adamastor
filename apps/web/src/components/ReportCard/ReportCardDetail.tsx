@@ -28,7 +28,9 @@ interface ReportCardDetailProps {
   onRetryInterests?: () => void;
   /** Sits above the name, on the yellow cover. */
   toolbar?: ReactNode;
-  /** Follows the indicators, in the main column. */
+  /** The deputy's latest initiatives, each linked to its page. Follows the indicators. */
+  initiatives?: ReactNode;
+  /** Follows the initiatives, in the main column. */
   votes?: ReactNode;
   /** Written questions to the Government, in the main column. */
   questions?: ReactNode;
@@ -114,6 +116,7 @@ export function ReportCardDetail({
   interestsLoading,
   onRetryInterests,
   toolbar,
+  initiatives,
   votes,
   questions,
   related,
@@ -260,6 +263,7 @@ export function ReportCardDetail({
             onRetry={onRetryInterests}
             biographyId={officialBid}
           />
+          {initiatives}
           {votes}
           {questions}
         </div>
