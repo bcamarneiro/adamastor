@@ -179,7 +179,9 @@ test.describe('Vote detail page', () => {
     await expect(page.getByText('BE, PCP')).toBeVisible();
     await expect(page.getByText('PS, PSD, CH, IL')).toBeVisible();
 
-    await expect(page).toHaveTitle(/Recomendação sobre a rede escolar pública/);
+    await expect(page).toHaveTitle(
+      "Votação de 10/03/2026 — Recomendação sobre a rede escolar… | Debaixo d'olho"
+    );
     await expect(page.locator('link[rel="canonical"][data-rh="true"]')).toHaveAttribute(
       'href',
       /\/votacoes\/V-1002$/
