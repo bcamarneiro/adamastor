@@ -1,0 +1,1575 @@
+{
+  "iniciativas": [
+    {
+      "IniId": "315506",
+      "IniNr": "28",
+      "IniDescTipo": "Proposta de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Introduz o regime de grupos de IVA, que consiste na consolidação dos saldos do IVA a pagar ou recuperar por parte dos membros de um grupo de entidades, unidas por vínculos financeiros, económicos e organizacionais",
+      "IniEventos": [
+        {
+          "OevId": "1641556",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2025-10-17",
+          "ObsFase": "Texto Final, apresentado pela Comissão de Orçamento, Finanças e Administração Pública, relativo à Proposta de Lei n.º 28/XVII/1ª (GOV)",
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "139958",
+              "data": "2025-10-17",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "27",
+              "pubdt": "2025-10-18",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/027/2025-10-18/61?pgs=61&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1641492",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2025-10-17",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641615",
+          "CodigoFase": "380",
+          "Fase": "Promulgação",
+          "DataFase": "2025-10-17",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641491",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2025-10-20",
+          "ObsFase": null,
+          "TextosAprovados": "105124",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641616",
+          "CodigoFase": "390",
+          "Fase": "Referenda",
+          "DataFase": "2025-10-22",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641617",
+          "CodigoFase": "400",
+          "Fase": "Envio INCM",
+          "DataFase": "2025-10-23",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641647",
+          "CodigoFase": "580",
+          "Fase": "Lei (Publicação DR)",
+          "DataFase": "2025-10-27",
+          "ObsFase": null,
+          "TextosAprovados": "105149",
+          "Votacao": null,
+          "PublicacaoFase": null
+        }
+      ]
+    },
+    {
+      "IniId": "315160",
+      "IniNr": "1",
+      "IniDescTipo": "Proposta de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Altera a Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade",
+      "IniEventos": [
+        {
+          "OevId": "1641824",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2025-10-28",
+          "ObsFase": "**Maioria absoluta dos Deputados em efetividade de funções, com recurso a votação eletrónica, nos termos da alínea f) do artigo 164.º, do n.º 2 do artigo 166.º e n.º 5 do artigo 168.º da CRP e n.º 4 do artigo 94.º do RAR.",
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "140052",
+              "data": "2025-10-28",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "29",
+              "pubdt": "2025-10-29",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/029/2025-10-29/183?pgs=183-184&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1641825",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2025-10-28",
+          "ObsFase": "**Maioria absoluta dos Deputados em efetividade de funções, com recurso a votação eletrónica, nos termos da alínea f) do artigo 164.º, do n.º 2 do artigo 166.º e n.º 5 do artigo 168.º da CRP e n.º 4 do artigo 94.º do RAR.",
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "140053",
+              "data": "2025-10-28",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "29",
+              "pubdt": "2025-10-29",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/029/2025-10-29/184?pgs=184&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1641880",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2025-11-05",
+          "ObsFase": null,
+          "TextosAprovados": "105163",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641881",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2025-11-05",
+          "ObsFase": null,
+          "TextosAprovados": "105164",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641909",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2025-11-11",
+          "ObsFase": "Decreto n.º 17/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641910",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2025-11-11",
+          "ObsFase": "Decreto n.º 18/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1642799",
+          "CodigoFase": "409",
+          "Fase": "Veto (Receção)",
+          "DataFase": "2025-12-19",
+          "ObsFase": "Decreto n.º 17/XVII - Acórdão do Tribunal Constitucional n.º 1133/2025",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1642798",
+          "CodigoFase": "409",
+          "Fase": "Veto (Receção)",
+          "DataFase": "2025-12-19",
+          "ObsFase": "Decreto n.º 18/XVII - Acórdão do Tribunal Constitucional n.º 1134/2025",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1663150",
+          "CodigoFase": "410",
+          "Fase": "Veto (Leitura)",
+          "DataFase": "2026-01-07",
+          "ObsFase": "Decreto n.º 17/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1663151",
+          "CodigoFase": "410",
+          "Fase": "Veto (Leitura)",
+          "DataFase": "2026-01-07",
+          "ObsFase": "Decreto n.º 18/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1663188",
+          "CodigoFase": "415",
+          "Fase": "Veto (Publicação)",
+          "DataFase": "2026-01-07",
+          "ObsFase": "Decreto n.º 17/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR II série A",
+              "pubNr": "121",
+              "pubdt": "2026-01-07",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/01/121S1/2026-01-07/2?pgs=2&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1663159",
+          "CodigoFase": "415",
+          "Fase": "Veto (Publicação)",
+          "DataFase": "2026-01-07",
+          "ObsFase": "Decreto n.º 18/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR II série A",
+              "pubNr": "121",
+              "pubdt": "2026-01-07",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/01/121S1/2026-01-07/2?pgs=2&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1716795",
+          "CodigoFase": "441",
+          "Fase": "Reapreciação do decreto",
+          "DataFase": "2026-04-01",
+          "ObsFase": "Reapreciação do Decreto da Assembleia da República n.º 17/XVII - \"Alteração à Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade\" e do Decreto da\nAssembleia da República n.º 18/XVII - \"Altera o Código Penal, criando a pena acessória de perda da nacionalidade\"",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "73",
+              "pubdt": "2026-04-02",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/073/2026-04-02/51?pgs=51-65&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1716940",
+          "CodigoFase": "511",
+          "Fase": "Votação novo decreto",
+          "DataFase": "2026-04-01",
+          "ObsFase": "Votação do novo Decreto da Assembleia da República sobre \"Alteração à Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade\"",
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "171299",
+              "data": "2026-04-01",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1716942",
+          "CodigoFase": "511",
+          "Fase": "Votação novo decreto",
+          "DataFase": "2026-04-01",
+          "ObsFase": "Votação do novo Decreto da Assembleia da República que \"Altera o Código Penal, criando a pena acessória de perda da nacionalidade\"",
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "171301",
+              "data": "2026-04-01",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1716968",
+          "CodigoFase": "519",
+          "Fase": "Decreto (2ª versão) (Publicação)",
+          "DataFase": "2026-04-07",
+          "ObsFase": null,
+          "TextosAprovados": "125427",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1716969",
+          "CodigoFase": "519",
+          "Fase": "Decreto (2ª versão) (Publicação)",
+          "DataFase": "2026-04-07",
+          "ObsFase": null,
+          "TextosAprovados": "125428",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1717271",
+          "CodigoFase": "520",
+          "Fase": "Envio para promulgação (2ª versão)",
+          "DataFase": "2026-04-13",
+          "ObsFase": "Decreto n.º 48/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1717272",
+          "CodigoFase": "520",
+          "Fase": "Envio para promulgação (2ª versão)",
+          "DataFase": "2026-04-13",
+          "ObsFase": "Decreto n.º 49/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1728457",
+          "CodigoFase": "526",
+          "Fase": "Promulgação (2ª versão)",
+          "DataFase": "2026-05-03",
+          "ObsFase": "Decreto n.º 48/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1728458",
+          "CodigoFase": "527",
+          "Fase": "Referenda (2ª versão)",
+          "DataFase": "2026-05-04",
+          "ObsFase": "Decreto n.º 48/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1728986",
+          "CodigoFase": "409",
+          "Fase": "Veto (Receção)",
+          "DataFase": "2026-05-13",
+          "ObsFase": "Decreto n.º 49/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1729012",
+          "CodigoFase": "410",
+          "Fase": "Veto (Leitura)",
+          "DataFase": "2026-05-14",
+          "ObsFase": "Decreto n.º 49/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1729013",
+          "CodigoFase": "415",
+          "Fase": "Veto (Publicação)",
+          "DataFase": "2026-05-14",
+          "ObsFase": "Decreto n.º 49/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR II série A",
+              "pubNr": "206",
+              "pubdt": "2026-05-14",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/01/206S1/2026-05-14/2?pgs=2&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1729179",
+          "CodigoFase": "580",
+          "Fase": "Lei (Publicação DR)",
+          "DataFase": "2026-05-18",
+          "ObsFase": "Declaração de Retificação n.º 17/2026/1, de 18 de maio, Retifica a Lei Orgânica n.º 1/2026, de 18 de maio, que altera a Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade",
+          "TextosAprovados": "135585",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1730967",
+          "CodigoFase": "441",
+          "Fase": "Reapreciação do decreto",
+          "DataFase": "2026-07-03",
+          "ObsFase": "Reapreciação do Decreto da Assembleia da República n.º 49/XVII/1.ª - \"Altera o Código Penal, criando a pena acessória de perda da nacionalidade\"",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "111",
+              "pubdt": "2026-07-04",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/111/2026-07-04/4?pgs=4-15&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1731321",
+          "CodigoFase": "512",
+          "Fase": "Confirmação do decreto",
+          "DataFase": "2026-07-03",
+          "ObsFase": "Decreto da Assembleia da República n.º 49/XVII/1.ª  - \"Altera o Código Penal, criando a pena acessória de perda da nacionalidade\"",
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "172424",
+              "data": "2026-07-03",
+              "resultado": "Rejeitado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "111",
+              "pubdt": "2026-07-04",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/111/2026-07-04/79?pgs=79-81&org=PLC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "IniId": "315209",
+      "IniNr": "61",
+      "IniDescTipo": "Projeto de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Restringe as normas em matéria de entrada e permanência em território nacional, alterando a Lei n.º 23/2007, de 04 de julho\n\n",
+      "IniEventos": [
+        {
+          "OevId": "1629125",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2025-07-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "139248",
+              "data": "2025-07-16",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "13",
+              "pubdt": "2025-07-17",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/013/2025-07-17/57?pgs=57&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1629096",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2025-07-17",
+          "ObsFase": null,
+          "TextosAprovados": "105048",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629097",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2025-07-17",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629552",
+          "CodigoFase": "409",
+          "Fase": "Veto (Receção)",
+          "DataFase": "2025-08-12",
+          "ObsFase": "Acórdão do Tribunal Constitucional n.º 785/2025 ",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629604",
+          "CodigoFase": "410",
+          "Fase": "Veto (Leitura)",
+          "DataFase": "2025-08-27",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629792",
+          "CodigoFase": "415",
+          "Fase": "Veto (Publicação)",
+          "DataFase": "2025-08-27",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR II série A",
+              "pubNr": "52",
+              "pubdt": "2025-08-27",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/01/052/2025-08-27/2?pgs=2&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1630780",
+          "CodigoFase": "441",
+          "Fase": "Reapreciação do decreto",
+          "DataFase": "2025-09-30",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1631021",
+          "CodigoFase": "511",
+          "Fase": "Votação novo decreto",
+          "DataFase": "2025-09-30",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "139832",
+              "data": "2025-09-30",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "24",
+              "pubdt": "2025-10-01",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/024/2025-10-01/60?pgs=60,61-62&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1631011",
+          "CodigoFase": "519",
+          "Fase": "Decreto (2ª versão) (Publicação)",
+          "DataFase": "2025-10-02",
+          "ObsFase": null,
+          "TextosAprovados": "105084",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1631047",
+          "CodigoFase": "520",
+          "Fase": "Envio para promulgação (2ª versão)",
+          "DataFase": "2025-10-08",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641507",
+          "CodigoFase": "526",
+          "Fase": "Promulgação (2ª versão)",
+          "DataFase": "2025-10-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641508",
+          "CodigoFase": "527",
+          "Fase": "Referenda (2ª versão)",
+          "DataFase": "2025-10-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641578",
+          "CodigoFase": "580",
+          "Fase": "Lei (Publicação DR)",
+          "DataFase": "2025-10-22",
+          "ObsFase": null,
+          "TextosAprovados": "105136",
+          "Votacao": null,
+          "PublicacaoFase": null
+        }
+      ]
+    },
+    {
+      "IniId": "315162",
+      "IniNr": "3",
+      "IniDescTipo": "Proposta de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Altera a Lei n.º 23/2007, de 4 de julho, que aprova o regime jurídico de entrada, permanência, saída e afastamento de estrangeiros do território nacional",
+      "IniEventos": [
+        {
+          "OevId": "1629121",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2025-07-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "139245",
+              "data": "2025-07-16",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "13",
+              "pubdt": "2025-07-17",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/013/2025-07-17/61?pgs=61&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1629094",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2025-07-17",
+          "ObsFase": null,
+          "TextosAprovados": "105048",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629095",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2025-07-17",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629551",
+          "CodigoFase": "409",
+          "Fase": "Veto (Receção)",
+          "DataFase": "2025-08-12",
+          "ObsFase": "Acórdão do Tribunal Constitucional n.º 785/2025 ",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629603",
+          "CodigoFase": "410",
+          "Fase": "Veto (Leitura)",
+          "DataFase": "2025-08-27",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1629791",
+          "CodigoFase": "415",
+          "Fase": "Veto (Publicação)",
+          "DataFase": "2025-08-27",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR II série A",
+              "pubNr": "52",
+              "pubdt": "2025-08-27",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/01/052/2025-08-27/2?pgs=2&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1630779",
+          "CodigoFase": "441",
+          "Fase": "Reapreciação do decreto",
+          "DataFase": "2025-09-30",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1631020",
+          "CodigoFase": "511",
+          "Fase": "Votação novo decreto",
+          "DataFase": "2025-09-30",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "139831",
+              "data": "2025-09-30",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "24",
+              "pubdt": "2025-10-01",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/024/2025-10-01/60?pgs=60,61-62&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1631010",
+          "CodigoFase": "519",
+          "Fase": "Decreto (2ª versão) (Publicação)",
+          "DataFase": "2025-10-02",
+          "ObsFase": null,
+          "TextosAprovados": "105084",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1631046",
+          "CodigoFase": "520",
+          "Fase": "Envio para promulgação (2ª versão)",
+          "DataFase": "2025-10-08",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641504",
+          "CodigoFase": "526",
+          "Fase": "Promulgação (2ª versão)",
+          "DataFase": "2025-10-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641505",
+          "CodigoFase": "527",
+          "Fase": "Referenda (2ª versão)",
+          "DataFase": "2025-10-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1641577",
+          "CodigoFase": "580",
+          "Fase": "Lei (Publicação DR)",
+          "DataFase": "2025-10-22",
+          "ObsFase": null,
+          "TextosAprovados": "105136",
+          "Votacao": null,
+          "PublicacaoFase": null
+        }
+      ]
+    },
+    {
+      "IniId": "315680",
+      "IniNr": "255",
+      "IniDescTipo": "Projeto de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Estabelece as regras de Utilização de Bandeiras em Edifícios de caráter público",
+      "IniEventos": [
+        {
+          "OevId": "1717732",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2026-04-17",
+          "ObsFase": "Texto de substituição relativo ao Projeto de Lei n.º 255/XVII/1.ª (CDS-PP) – Estabelece as regras de Utilização de Bandeiras em Edifícios de caráter público",
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "171506",
+              "data": "2026-04-17",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "80",
+              "pubdt": "2026-04-18",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/080/2026-04-18/64?pgs=64&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1729192",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2026-05-15",
+          "ObsFase": null,
+          "TextosAprovados": "135586",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1729302",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2026-05-21",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1730150",
+          "CodigoFase": "409",
+          "Fase": "Veto (Receção)",
+          "DataFase": "2026-06-11",
+          "ObsFase": "Decreto 70/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1730151",
+          "CodigoFase": "410",
+          "Fase": "Veto (Leitura)",
+          "DataFase": "2026-06-11",
+          "ObsFase": "Decreto 70/XVII",
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1730302",
+          "CodigoFase": "415",
+          "Fase": "Veto (Publicação)",
+          "DataFase": "2026-06-15",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR II série A",
+              "pubNr": "224",
+              "pubdt": "2026-06-15",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/01/224S1/2026-06-15/2?pgs=2-3&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1752810",
+          "CodigoFase": "441",
+          "Fase": "Reapreciação do decreto",
+          "DataFase": "2026-09-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "1",
+              "pubdt": "2026-09-17",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/02/001/2026-09-17/51?pgs=51-63&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1752985",
+          "CodigoFase": "511",
+          "Fase": "Votação novo decreto",
+          "DataFase": "2026-09-18",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "182813",
+              "data": "2026-09-18",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "3",
+              "pubdt": "2026-09-19",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/02/003/2026-09-19/75?pgs=75&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1753440",
+          "CodigoFase": "519",
+          "Fase": "Decreto (2ª versão) (Publicação)",
+          "DataFase": "2026-09-25",
+          "ObsFase": null,
+          "TextosAprovados": "135957",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1753686",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2026-10-01",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1754127",
+          "CodigoFase": "380",
+          "Fase": "Promulgação",
+          "DataFase": "2026-10-09",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1754128",
+          "CodigoFase": "390",
+          "Fase": "Referenda",
+          "DataFase": "2026-10-13",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1754129",
+          "CodigoFase": "400",
+          "Fase": "Envio INCM",
+          "DataFase": "2026-10-15",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1754176",
+          "CodigoFase": "580",
+          "Fase": "Lei (Publicação DR)",
+          "DataFase": "2026-10-19",
+          "ObsFase": null,
+          "TextosAprovados": "136003",
+          "Votacao": null,
+          "PublicacaoFase": null
+        }
+      ]
+    },
+    {
+      "IniId": "315518",
+      "IniNr": "176",
+      "IniDescTipo": "Projeto de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Alargamento da Licença Parental Inicial",
+      "IniEventos": [
+        {
+          "OevId": "1754237",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2026-10-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "193164",
+              "data": "2026-10-16",
+              "resultado": "Aprovado",
+              "unanime": "unanime"
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "13",
+              "pubdt": "2026-10-17",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/02/013/2026-10-17/88?pgs=88-92&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1754914",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2026-12-04",
+          "ObsFase": null,
+          "TextosAprovados": "136071",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1755157",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2026-12-11",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        }
+      ]
+    },
+    {
+      "IniId": "357056",
+      "IniNr": "90",
+      "IniDescTipo": "Proposta de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Autoriza o Governo a alterar o artigo 63.º D da Lei Geral Tributária",
+      "IniEventos": [
+        {
+          "OevId": "1755463",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2026-12-18",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "193651",
+              "data": "2026-12-18",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1755369",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2026-12-18",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1755370",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2026-12-18",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        }
+      ]
+    },
+    {
+      "IniId": "356278",
+      "IniNr": "62",
+      "IniDescTipo": "Proposta de Lei",
+      "IniLeg": "XVII",
+      "IniTitulo": "Altera a Lei Eleitoral do Presidente da República e a Lei Eleitoral para a Assembleia da República, no sentido de alargar a emissão do direito de antena nas rádios locais a todos os processos eleitorais, bem como o Regime Jurídico das Autarquias Locais, em matéria de publicidade das deliberações",
+      "IniEventos": [
+        {
+          "OevId": "1730426",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2026-06-12",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "172171",
+              "data": "2026-06-12",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "102",
+              "pubdt": "2026-06-15",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/102/2026-06-15/70?pgs=70&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1730823",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2026-06-25",
+          "ObsFase": null,
+          "TextosAprovados": "135721",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1730997",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2026-07-01",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1731789",
+          "CodigoFase": "380",
+          "Fase": "Promulgação",
+          "DataFase": "2026-07-14",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1731790",
+          "CodigoFase": "390",
+          "Fase": "Referenda",
+          "DataFase": "2026-07-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1731791",
+          "CodigoFase": "400",
+          "Fase": "Envio INCM",
+          "DataFase": "2026-07-17",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1732009",
+          "CodigoFase": "580",
+          "Fase": "Lei (Publicação DR)",
+          "DataFase": "2026-07-23",
+          "ObsFase": null,
+          "TextosAprovados": "135837",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1754226",
+          "CodigoFase": "320",
+          "Fase": "Votação final global",
+          "DataFase": "2026-10-16",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": [
+            {
+              "id": "193157",
+              "data": "2026-10-16",
+              "resultado": "Aprovado",
+              "unanime": null
+            }
+          ],
+          "PublicacaoFase": [
+            {
+              "pubTipo": "DAR I série",
+              "pubNr": "13",
+              "pubdt": "2026-10-17",
+              "URLDiario": "https://debates.parlamento.pt/catalogo/r3/dar/01/17/02/013/2026-10-17/68?pgs=68&org=PLC"
+            }
+          ]
+        },
+        {
+          "OevId": "1754495",
+          "CodigoFase": "350",
+          "Fase": "Decreto (Publicação)",
+          "DataFase": "2026-11-05",
+          "ObsFase": null,
+          "TextosAprovados": "136047",
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1754519",
+          "CodigoFase": "370",
+          "Fase": "Envio para promulgação",
+          "DataFase": "2026-11-12",
+          "ObsFase": null,
+          "TextosAprovados": null,
+          "Votacao": null,
+          "PublicacaoFase": null
+        },
+        {
+          "OevId": "1754582",
+          "CodigoFase": "580",
+          "Fase": "Lei (Publicação DR)",
+          "DataFase": "2026-11-23",
+          "ObsFase": null,
+          "TextosAprovados": "136062",
+          "Votacao": null,
+          "PublicacaoFase": null
+        }
+      ]
+    }
+  ],
+  "diplomas": [
+    {
+      "Id": "105164",
+      "Numero": "18",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Altera o Código Penal, criando a pena acessória de perda da nacionalidade",
+      "AnoCivil": "2025",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315160",
+          "IniNr": "1",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "125428",
+      "Numero": "49",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Altera o Código Penal, criando a pena acessória de perda da nacionalidade",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315160",
+          "IniNr": "1",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "105048",
+      "Numero": "6",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Altera a Lei n.º 23/2007, de 4 de julho, que aprova o regime jurídico de entrada, permanência, saída e afastamento de estrangeiros do território nacional",
+      "AnoCivil": "2025",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315162",
+          "IniNr": "3",
+          "IniTipo": "P"
+        },
+        {
+          "IniId": "315209",
+          "IniNr": "61",
+          "IniTipo": "J"
+        }
+      ]
+    },
+    {
+      "Id": "105084",
+      "Numero": "11",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Altera a Lei n.º 23/2007, de 4 de julho, que aprova o regime jurídico de entrada, permanência, saída e afastamento de estrangeiros do território nacional",
+      "AnoCivil": "2025",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315162",
+          "IniNr": "3",
+          "IniTipo": "P"
+        },
+        {
+          "IniId": "315209",
+          "IniNr": "61",
+          "IniTipo": "J"
+        }
+      ]
+    },
+    {
+      "Id": "135586",
+      "Numero": "70",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Regras de utilização de bandeiras em edifícios públicos",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315680",
+          "IniNr": "255",
+          "IniTipo": "J"
+        }
+      ]
+    },
+    {
+      "Id": "125427",
+      "Numero": "48",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Alteração à Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315160",
+          "IniNr": "1",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "105149",
+      "Numero": "62",
+      "Numero2": null,
+      "Tipo": "Lei",
+      "Tp": "L",
+      "Titulo": "Introduz o regime de grupos de IVA, que consiste na consolidação dos saldos do IVA a pagar ou recuperar por parte dos membros de um grupo de entidades, unidas por vínculos financeiros, económicos e organizacionais.",
+      "AnoCivil": "2025",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315506",
+          "IniNr": "28",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "105136",
+      "Numero": "61",
+      "Numero2": null,
+      "Tipo": "Lei",
+      "Tp": "L",
+      "Titulo": "Altera a Lei n.º 23/2007, de 4 de julho, que aprova o regime jurídico de entrada, permanência, saída e afastamento de estrangeiros do território nacional",
+      "AnoCivil": "2025",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315162",
+          "IniNr": "3",
+          "IniTipo": "P"
+        },
+        {
+          "IniId": "315209",
+          "IniNr": "61",
+          "IniTipo": "J"
+        }
+      ]
+    },
+    {
+      "Id": "136003",
+      "Numero": "63",
+      "Numero2": null,
+      "Tipo": "Lei",
+      "Tp": "L",
+      "Titulo": "Regras de utilização de bandeiras em edifícios públicos",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315680",
+          "IniNr": "255",
+          "IniTipo": "J"
+        }
+      ]
+    },
+    {
+      "Id": "136047",
+      "Numero": "119",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Altera o Regime Jurídico das Autarquias Locais, em matéria de publicidade das deliberações",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "356278",
+          "IniNr": "62",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "136062",
+      "Numero": "70",
+      "Numero2": null,
+      "Tipo": "Lei",
+      "Tp": "L",
+      "Titulo": "Altera o Regime Jurídico das Autarquias Locais, em matéria de publicidade das deliberações",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "356278",
+          "IniNr": "62",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "135957",
+      "Numero": "110",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Regras de utilização de bandeiras em edifícios públicos",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315680",
+          "IniNr": "255",
+          "IniTipo": "J"
+        }
+      ]
+    },
+    {
+      "Id": "135837",
+      "Numero": "2",
+      "Numero2": null,
+      "Tipo": "Lei Orgânica",
+      "Tp": "O",
+      "Titulo": "Alarga a emissão do direito de antena nas rádios locais a todos os processos eleitorais, alterando a Lei Eleitoral do Presidente da República, a Lei Eleitoral para a Assembleia da República e a Lei Orgânica do Regime do Referendo",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "356278",
+          "IniNr": "62",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "105163",
+      "Numero": "17",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Alteração à Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade",
+      "AnoCivil": "2025",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315160",
+          "IniNr": "1",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "105124",
+      "Numero": "13",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Introduz o regime de grupos de IVA, que consiste na consolidação dos saldos do IVA a pagar ou recuperar por parte dos membros de um grupo de entidades, unidas por vínculos financeiros, económicos e organizacionais",
+      "AnoCivil": "2025",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315506",
+          "IniNr": "28",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "135721",
+      "Numero": "78",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Alarga a emissão do direito de antena nas rádios locais a todos os processos eleitorais, alterando a Lei Eleitoral do Presidente da República, a Lei Eleitoral para a Assembleia da República e a Lei Orgânica do Regime do Referendo",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "356278",
+          "IniNr": "62",
+          "IniTipo": "P"
+        }
+      ]
+    },
+    {
+      "Id": "136071",
+      "Numero": "122",
+      "Numero2": null,
+      "Tipo": "Decreto da Assembleia da República",
+      "Tp": "D",
+      "Titulo": "Alarga a licença parental inicial, alterando o Código do Trabalho e os Decretos-Leis n.os 89/2009, de 9 de abril, e 91/2009, de 9 de abril ",
+      "AnoCivil": null,
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315518",
+          "IniNr": "176",
+          "IniTipo": "J"
+        }
+      ]
+    },
+    {
+      "Id": "135585",
+      "Numero": "1",
+      "Numero2": null,
+      "Tipo": "Lei Orgânica",
+      "Tp": "O",
+      "Titulo": "Alteração à Lei n.º 37/81, de 3 de outubro, que aprova a Lei da Nacionalidade",
+      "AnoCivil": "2026",
+      "Legislatura": "XVII",
+      "Iniciativas": [
+        {
+          "IniId": "315160",
+          "IniNr": "1",
+          "IniTipo": "P"
+        }
+      ]
+    }
+  ]
+}

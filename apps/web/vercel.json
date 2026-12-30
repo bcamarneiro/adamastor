@@ -61,7 +61,7 @@
   ],
   "rewrites": [
     {
-      "source": "/og/:section(votacoes|diplomas|peticoes|deputado|partidos)/:id([A-Za-z0-9_-]{1,64})",
+      "source": "/og/:section(votacoes|diplomas|peticoes|deputado|partidos|temas)/:id([A-Za-z0-9_-]{1,64})",
       "destination": "/api/og?path=/:section/:id"
     },
     {
@@ -73,11 +73,11 @@
       "destination": "/api/og?path=/:section/comparar"
     },
     {
-      "source": "/og/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|initiatives|parliament|report-card|dados|metodologia|missao|about|contribuir|privacidade)",
+      "source": "/og/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|temas|initiatives|parliament|report-card|dados|metodologia|missao|about|contribuir|privacidade)",
       "destination": "/api/og?path=/:page"
     },
     {
-      "source": "/:section(votacoes|diplomas|peticoes|deputado|partidos)/:id([A-Za-z0-9_-]{1,64})",
+      "source": "/:section(votacoes|diplomas|peticoes|deputado|partidos|temas)/:id([A-Za-z0-9_-]{1,64})",
       "destination": "/api/share?path=/:section/:id"
     },
     {
@@ -89,7 +89,7 @@
       "destination": "/api/share?path=/:section/comparar"
     },
     {
-      "source": "/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|initiatives|parliament|report-card|dados|metodologia|missao|about|contribuir|privacidade)",
+      "source": "/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|temas|initiatives|parliament|report-card|dados|metodologia|missao|about|contribuir|privacidade)",
       "destination": "/api/share?path=/:page"
     },
     {

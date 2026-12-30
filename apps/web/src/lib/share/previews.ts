@@ -452,6 +452,11 @@ export const STATIC_PAGES = {
     description:
       'Introduz o teu código postal e descobre quem são os deputados eleitos pelo teu círculo eleitoral. Vê as presenças e as iniciativas de quem te representa.',
   },
+  '/temas': {
+    title: 'Temas',
+    description:
+      'O que a Assembleia da República tem feito sobre habitação, impostos, saúde, educação, trabalho e outros assuntos: iniciativas, votações, diplomas, petições e perguntas ao Governo.',
+  },
   '/dados': {
     title: 'Estado dos dados',
     description:
@@ -506,4 +511,108 @@ export function staticPagePreview(path: StaticPagePath): SharePreview {
 export function staticPageSeo(path: StaticPagePath) {
   const { title, description, image } = staticPagePreview(path);
   return { title, description, url: path, image };
+}
+
+/**
+ * The themes of `packages/shared/src/themes.ts`, name and line only. Copied because the
+ * functions in `api/` do not load the workspace package; a test keeps the two equal.
+ */
+export const THEME_TEXT: Record<string, { name: string; description: string }> = {
+  agricultura: {
+    name: 'Agricultura, florestas e pescas',
+    description: 'Agricultura, floresta, pescas, mundo rural e animais.',
+  },
+  ambiente: {
+    name: 'Ambiente e energia',
+    description: 'Ambiente, clima, água, resíduos e energia.',
+  },
+  cultura: {
+    name: 'Cultura, juventude e desporto',
+    description: 'Cultura, património, comunicação social, juventude e desporto.',
+  },
+  defesa: {
+    name: 'Defesa',
+    description: 'Forças Armadas, defesa nacional e antigos combatentes.',
+  },
+  direitos: {
+    name: 'Direitos, liberdades e garantias',
+    description: 'Direitos fundamentais, igualdade, Constituição e eleições.',
+  },
+  economia: {
+    name: 'Economia',
+    description: 'Empresas, comércio, turismo, indústria e consumidores.',
+  },
+  educacao: {
+    name: 'Educação e ciência',
+    description: 'Creches, escolas, professores, ensino superior e ciência.',
+  },
+  estado: {
+    name: 'Estado e autarquias',
+    description: 'Organização do Estado, municípios e freguesias.',
+  },
+  financas: {
+    name: 'Finanças e administração pública',
+    description: 'Orçamento do Estado, contas públicas, banca e funcionários públicos.',
+  },
+  habitacao: {
+    name: 'Habitação',
+    description: 'Casas, rendas, arrendamento, crédito à habitação e alojamento local.',
+  },
+  imigracao: {
+    name: 'Imigração e nacionalidade',
+    description: 'Entrada e permanência de estrangeiros, asilo e nacionalidade.',
+  },
+  impostos: {
+    name: 'Impostos',
+    description: 'IRS, IRC, IVA, IMI e os outros impostos.',
+  },
+  justica: {
+    name: 'Justiça',
+    description: 'Tribunais, leis penais e civis, prisões e profissões da justiça.',
+  },
+  'relacoes-internacionais': {
+    name: 'Relações internacionais e comunidades portuguesas',
+    description: 'Política externa, acordos internacionais e portugueses no estrangeiro.',
+  },
+  saude: {
+    name: 'Saúde',
+    description: 'SNS, hospitais, centros de saúde, profissionais e medicamentos.',
+  },
+  seguranca: {
+    name: 'Segurança e proteção civil',
+    description: 'Polícias, bombeiros, incêndios e resposta a catástrofes.',
+  },
+  trabalho: {
+    name: 'Trabalho e segurança social',
+    description: 'Emprego, salários, pensões, apoios sociais e inclusão.',
+  },
+  transparencia: {
+    name: 'Transparência e cargos políticos',
+    description: 'Regras para deputados e titulares de cargos, partidos e corrupção.',
+  },
+  transportes: {
+    name: 'Transportes e obras públicas',
+    description: 'Comboios, estradas, portagens, aeroportos e outras infraestruturas.',
+  },
+  'uniao-europeia': {
+    name: 'União Europeia',
+    description: 'Assuntos europeus e a posição de Portugal na União.',
+  },
+};
+
+export function isThemeId(id: string): boolean {
+  return Object.keys(THEME_TEXT).includes(id);
+}
+
+export function themePreview(id: string): SharePreview {
+  const theme = THEME_TEXT[id];
+  const path = `/temas/${id}`;
+  return {
+    title: `${theme.name} — Temas`,
+    description: `${theme.description} O que a Assembleia da República tem feito sobre este assunto, com dados oficiais.`,
+    path,
+    image: ogImagePath(path),
+    type: 'website',
+    card: { section: 'Tema', title: theme.name, facts: [{ label: '', value: theme.description }] },
+  };
 }

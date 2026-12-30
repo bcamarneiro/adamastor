@@ -1,10 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { legislatureToRoman } from 'shared';
+import { DecreeStepsSection } from '@/components/Decrees/DecreeStepsSection';
 import { ErrorState, LoadingState } from '@/components/data';
 import FourOFour from '@/components/FourOFour/FourOFour';
 import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { diplomaPreview } from '@/lib/share/previews';
+import { useDecreeSummary, useDecreesByDiploma } from '@/services/decrees';
 import {
   computeTimelineMetrics,
   DIPLOMAS_OPEN_DATA_URL,
@@ -28,6 +30,9 @@ const CRUMBS = [
   { label: 'Diploma' },
 ];
 
+/** Acts that start as a decree sent for promulgation; resolutions and deliberations do not. */
+const DECREE_BASED_TYPES = new Set(['Lei', 'Lei Orgânica', 'Decreto da Assembleia da República']);
+
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)]">
@@ -49,6 +54,10 @@ function formatVoteLinkLabel(vote: DiplomaRelatedVote, index: number, totalVotes
 export function DiplomaDetailPage() {
   const { diplomaId } = useParams<{ diplomaId: string }>();
   const { data, isError, isFetching, refetch } = useDiplomaDetail(diplomaId);
+  const { data: decrees, isLoading: isDecreesLoading } = useDecreesByDiploma(
+    data?.diploma.external_id
+  );
+  const { data: decreeSummary } = useDecreeSummary();
 
   if (!data && isFetching) {
     return (
@@ -470,6 +479,19 @@ export function DiplomaDetailPage() {
                   </li>
                 </ol>
               </Section>
+
+              {!isDecreesLoading && (
+                <DecreeStepsSection
+                  decrees={decrees}
+                  lastSyncedAt={decreeSummary?.last_synced_at}
+                  currentDiplomaId={diploma.external_id}
+                  emptyText={
+                    DECREE_BASED_TYPES.has(diploma.type)
+                      ? 'sem dados (o ficheiro oficial de iniciativas não regista passos depois da votação para este diploma).'
+                      : undefined
+                  }
+                />
+              )}
 
               {diploma.observations && (
                 <Section title="Observações oficiais">

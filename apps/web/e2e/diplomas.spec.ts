@@ -218,6 +218,209 @@ const VOTES = [
   },
 ];
 
+type StepKind =
+  | 'decree_published'
+  | 'sent'
+  | 'promulgated'
+  | 'countersigned'
+  | 'veto_received'
+  | 'veto_read'
+  | 'veto_published'
+  | 'reexamined'
+  | 'new_decree_voted'
+  | 'confirmation_voted'
+  | 'law_published';
+
+const PHASES: Record<StepKind, [string, string]> = {
+  decree_published: ['350', 'Decreto (Publicação)'],
+  sent: ['370', 'Envio para promulgação'],
+  promulgated: ['380', 'Promulgação'],
+  countersigned: ['390', 'Referenda'],
+  veto_received: ['409', 'Veto (Receção)'],
+  veto_read: ['410', 'Veto (Leitura)'],
+  veto_published: ['415', 'Veto (Publicação)'],
+  reexamined: ['441', 'Reapreciação do decreto'],
+  new_decree_voted: ['511', 'Votação novo decreto'],
+  confirmation_voted: ['512', 'Confirmação do decreto'],
+  law_published: ['580', 'Lei (Publicação DR)'],
+};
+
+function step(kind: StepKind, date: string, extra: Record<string, string> = {}) {
+  const [code, phase] = PHASES[kind];
+  return { kind, code, phase, date, vote_result: null, court_ruling: null, url: null, ...extra };
+}
+
+function decree(
+  key: string,
+  number: string | null,
+  title: string | null,
+  steps: ReturnType<typeof step>[],
+  extra: Record<string, unknown> = {}
+) {
+  return {
+    decree_key: key,
+    decree_external_id: key.startsWith('evento-') ? null : key,
+    legislature: 17,
+    decree_number: number,
+    title,
+    version: 1,
+    previous_decree_key: null,
+    next_decree_key: null,
+    law_external_id: null,
+    initiative_external_ids: [] as string[],
+    related_diploma_external_ids: key.startsWith('evento-') ? [] : [key],
+    steps,
+    is_vetoed: false,
+    is_promulgated: false,
+    is_awaiting_promulgation: false,
+    is_confirmed_after_veto: false,
+    first_step_at: steps[0]?.date ?? null,
+    last_step_at: steps[steps.length - 1]?.date ?? null,
+    ...extra,
+  };
+}
+
+// Shaped like the rows the watcher derives from the initiatives dataset.
+const DECREES = [
+  decree(
+    'evento-1755369',
+    null,
+    null,
+    [step('decree_published', '2026-12-18'), step('sent', '2026-12-18')],
+    { initiative_external_ids: ['357056'], is_awaiting_promulgation: true }
+  ),
+  decree(
+    '136109',
+    '124',
+    'Orçamento do Estado para 2027',
+    [
+      step('decree_published', '2026-12-11', {
+        url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11',
+      }),
+      step('sent', '2026-12-16'),
+    ],
+    { initiative_external_ids: ['315700'], is_awaiting_promulgation: true }
+  ),
+  decree(
+    '125428',
+    '49',
+    'Altera o código de exemplo',
+    [
+      step('decree_published', '2026-04-10'),
+      step('sent', '2026-04-16'),
+      step('veto_received', '2026-05-13'),
+      step('veto_read', '2026-05-14'),
+      step('veto_published', '2026-05-15'),
+      step('reexamined', '2026-07-03'),
+      step('confirmation_voted', '2026-07-03', { vote_result: 'Rejeitado' }),
+    ],
+    { version: 2, initiative_external_ids: ['315160'], is_vetoed: true }
+  ),
+  decree(
+    '125427',
+    '48',
+    'Altera a lei de exemplo',
+    [
+      step('decree_published', '2026-04-10'),
+      step('sent', '2026-04-16'),
+      step('promulgated', '2026-05-03'),
+      step('countersigned', '2026-05-06'),
+      step('law_published', '2026-05-18'),
+    ],
+    {
+      version: 2,
+      previous_decree_key: '105163',
+      law_external_id: '135585',
+      initiative_external_ids: ['315160'],
+      related_diploma_external_ids: ['105163', '125427', '135585'],
+      is_promulgated: true,
+    }
+  ),
+  decree(
+    '105163',
+    '17',
+    'Altera a lei de exemplo',
+    [
+      step('decree_published', '2025-10-30'),
+      step('sent', '2025-11-06'),
+      step('veto_received', '2025-12-17', {
+        court_ruling: 'Acórdão do Tribunal Constitucional n.º 1133/2025',
+      }),
+      step('veto_read', '2025-12-17'),
+      step('veto_published', '2025-12-19'),
+      step('reexamined', '2026-04-01'),
+      step('new_decree_voted', '2026-04-01', { vote_result: 'Aprovado' }),
+    ],
+    {
+      next_decree_key: '125427',
+      initiative_external_ids: ['315160'],
+      related_diploma_external_ids: ['105163', '125427', '135585'],
+      is_vetoed: true,
+    }
+  ),
+  decree(
+    '125270',
+    '34',
+    'Registo de Transparência da Representação de Interesses',
+    [
+      step('decree_published', '2026-01-08', {
+        url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/01/122/2026-01-08',
+      }),
+      step('sent', '2026-01-14'),
+      step('promulgated', '2026-01-21'),
+      step('countersigned', '2026-01-23'),
+      step('law_published', '2026-01-28'),
+    ],
+    {
+      law_external_id: '125303',
+      initiative_external_ids: ['315165'],
+      related_diploma_external_ids: ['125270', '125303'],
+      is_promulgated: true,
+    }
+  ),
+  // Enough promulgated decrees for a second page of the list.
+  ...Array.from({ length: 30 }, (_, index) => {
+    const day = String(28 - (index % 27)).padStart(2, '0');
+    return decree(
+      String(104000 + index),
+      String(200 + index),
+      `Diploma de exemplo número ${index + 1} com um título oficial longo para ocupar duas linhas`,
+      [
+        step('decree_published', `2025-09-${day}`),
+        step('sent', `2025-10-${day}`),
+        step('promulgated', `2025-11-${day}`),
+        step('countersigned', `2025-11-${day}`),
+        step('law_published', `2025-12-${day}`),
+      ],
+      { initiative_external_ids: [String(316000 + index)], is_promulgated: true }
+    );
+  }),
+].sort((a, b) => (b.last_step_at ?? '').localeCompare(a.last_step_at ?? ''));
+
+const DECREE_SUMMARY = {
+  legislature: 17,
+  total_decrees: DECREES.length,
+  sent_count: DECREES.length,
+  promulgated_count: DECREES.filter((d) => d.is_promulgated).length,
+  vetoed_count: DECREES.filter((d) => d.is_vetoed).length,
+  awaiting_promulgation_count: DECREES.filter((d) => d.is_awaiting_promulgation).length,
+  confirmed_after_veto_count: 0,
+  unidentified_count: 1,
+  last_synced_at: '2026-12-30T07:00:00.000Z',
+};
+
+const EMPTY_DECREE_SUMMARY = {
+  legislature: 17,
+  total_decrees: 0,
+  sent_count: 0,
+  promulgated_count: 0,
+  vetoed_count: 0,
+  awaiting_promulgation_count: 0,
+  confirmed_after_veto_count: 0,
+  unidentified_count: 0,
+  last_synced_at: null,
+};
+
 interface MockOptions {
   missingTables?: boolean;
   emptyTables?: boolean;
@@ -260,6 +463,69 @@ async function mockDiplomasApi(page: Page, options: MockOptions = {}) {
       status: 200,
       contentType: 'application/json',
       json: options.emptyTables ? EMPTY_SUMMARY : SUMMARY,
+    });
+  });
+
+  await page.route('**/rest/v1/rpc/get_decree_processes_summary*', async (route) => {
+    if (options.missingTables) {
+      await route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        json: {
+          code: 'PGRST202',
+          message:
+            'Could not find the function public.get_decree_processes_summary in the schema cache',
+        },
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      json: options.emptyTables ? EMPTY_DECREE_SUMMARY : DECREE_SUMMARY,
+    });
+  });
+
+  await page.route('**/rest/v1/decree_processes*', async (route) => {
+    if (options.missingTables) {
+      await route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        json: {
+          code: 'PGRST205',
+          message: "Could not find the table 'public.decree_processes' in the schema cache",
+        },
+      });
+      return;
+    }
+    const url = new URL(route.request().url());
+    let rows = options.emptyTables ? [] : DECREES;
+    for (const flag of [
+      'is_vetoed',
+      'is_awaiting_promulgation',
+      'is_confirmed_after_veto',
+    ] as const) {
+      if (url.searchParams.get(flag) === 'eq.true') rows = rows.filter((d) => d[flag]);
+    }
+    for (const column of ['related_diploma_external_ids', 'initiative_external_ids'] as const) {
+      const contains = url.searchParams.get(column);
+      if (contains?.startsWith('cs.{')) {
+        const wanted = contains.slice(4, -1).replaceAll('"', '');
+        rows = rows.filter((d) => d[column].includes(wanted));
+      }
+    }
+    const offset = Number(url.searchParams.get('offset') ?? 0);
+    const limit = Number(url.searchParams.get('limit') ?? rows.length);
+    const pageRows = rows.slice(offset, offset + limit);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: {
+        // PostgREST exposes the range to the browser; without this the client sees no count.
+        'access-control-expose-headers': 'Content-Range',
+        'content-range': `${offset}-${Math.max(offset, offset + pageRows.length - 1)}/${rows.length}`,
+      },
+      json: pageRows,
     });
   });
 
@@ -546,4 +812,233 @@ test.describe('Do voto à lei (/diplomas)', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
   }
+});
+
+test.describe('Depois da votação', () => {
+  test('shows counts, a dated timeline per decree, the three filters and pages of 30', async ({
+    page,
+  }) => {
+    let apiBytes = 0;
+    page.on('response', async (response) => {
+      if (!response.url().includes('/rest/v1/')) return;
+      apiBytes += (await response.body().catch(() => Buffer.alloc(0))).length;
+    });
+    await mockDiplomasApi(page);
+    await page.goto('/diplomas');
+
+    const section = page.locator('section#depois-da-votacao');
+    await expect(
+      section.getByRole('heading', { level: 2, name: 'Depois da votação' })
+    ).toBeVisible();
+    await expect(page.getByTestId('decrees-total')).toHaveText('36');
+    await expect(page.getByTestId('decrees-sent')).toHaveText('36');
+    await expect(page.getByTestId('decrees-promulgated')).toHaveText('32');
+    await expect(page.getByTestId('decrees-vetoed')).toHaveText('2');
+    await expect(page.getByTestId('decrees-awaiting')).toHaveText('2');
+    await expect(page.getByTestId('decrees-confirmed')).toHaveText('0');
+    await expect(section).toContainText('XVII Legislatura');
+    await expect(section).toContainText('Dados atualizados a 30 de dezembro de 2026');
+    await expect(
+      section.getByRole('link', { name: 'Iniciativas no parlamento.pt' })
+    ).toHaveAttribute('href', 'https://www.parlamento.pt/Cidadania/Paginas/DAIniciativas.aspx');
+
+    // First render: 30 decrees, and well under 300 kB of API data in total.
+    await expect(section.getByTestId('decree-process')).toHaveCount(30);
+    await expect(section.getByRole('status')).toContainText('A mostrar 30 de 36 decretos');
+    expect(apiBytes).toBeGreaterThan(0);
+    expect(apiBytes).toBeLessThan(150_000);
+
+    // A decree the file does not number says so.
+    await expect(
+      section.getByRole('heading', {
+        name: 'Decreto da Assembleia da República (número: sem dados)',
+      })
+    ).toBeVisible();
+
+    await section.getByRole('button', { name: 'Ver mais decretos' }).click();
+    await expect(section.getByTestId('decree-process')).toHaveCount(36);
+    await expect(section.getByRole('button', { name: 'Ver mais decretos' })).toHaveCount(0);
+
+    await section.getByRole('button', { name: 'Vetados' }).click();
+    await expect(page).toHaveURL(/decreto=vetados/);
+    await expect(section.getByTestId('decree-process')).toHaveCount(2);
+    const vetoed = section
+      .getByTestId('decree-process')
+      .filter({ hasText: 'Decreto da Assembleia da República n.º 17/XVII' });
+    await expect(vetoed.getByTestId('decree-state')).toHaveText(
+      'Vetado; seguiu-se um novo decreto'
+    );
+    await expect(vetoed.locator('ol > li')).toHaveCount(7);
+    await expect(vetoed).toContainText('17/12/2025');
+    await expect(vetoed).toContainText('41 dias depois do passo anterior');
+    await expect(vetoed).toContainText(
+      'O registo refere: Acórdão do Tribunal Constitucional n.º 1133/2025'
+    );
+    await expect(vetoed.getByRole('link', { name: /ver o novo decreto/ })).toHaveAttribute(
+      'href',
+      '/diplomas/125427'
+    );
+    await expect(
+      vetoed.getByRole('link', { name: /Iniciativa 315160 no parlamento.pt/ })
+    ).toHaveAttribute(
+      'href',
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=315160'
+    );
+    // The other vetoed decree names no ruling, so none is shown for it.
+    const other = section
+      .getByTestId('decree-process')
+      .filter({ hasText: 'Decreto da Assembleia da República n.º 49/XVII' });
+    await expect(other).not.toContainText('Tribunal Constitucional');
+    await expect(other).toContainText('Resultado da votação: Rejeitado');
+    await expect(section).not.toContainText(/veto político/i);
+
+    await section.getByRole('button', { name: 'À espera de promulgação' }).click();
+    await expect(page).toHaveURL(/decreto=a-espera/);
+    await expect(section.getByTestId('decree-process')).toHaveCount(2);
+    await expect(section.getByTestId('decree-state').first()).toHaveText(
+      'Enviado para promulgação; sem resposta registada'
+    );
+
+    await section.getByRole('button', { name: 'Confirmados depois de veto' }).click();
+    await expect(page).toHaveURL(/decreto=confirmados/);
+    await expect(section.getByTestId('decree-process')).toHaveCount(0);
+    await expect(section.getByText('Não há decretos com este filtro.')).toBeVisible();
+
+    // A filtered address can be opened directly.
+    await page.goto('/diplomas?decreto=vetados');
+    await expect(section.getByRole('button', { name: 'Vetados' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(section.getByTestId('decree-process')).toHaveCount(2);
+  });
+
+  for (const state of ['emptyTables', 'missingTables'] as const) {
+    test(`says «sem dados», never zero, with ${state}`, async ({ page }) => {
+      await mockDiplomasApi(page, { [state]: true });
+      await page.goto('/diplomas');
+
+      for (const id of [
+        'decrees-total',
+        'decrees-sent',
+        'decrees-promulgated',
+        'decrees-vetoed',
+        'decrees-awaiting',
+        'decrees-confirmed',
+      ]) {
+        await expect(page.getByTestId(id)).toHaveText('sem dados');
+      }
+      await expect(
+        page.getByText('Sem dados de decretos disponíveis nesta base de dados.')
+      ).toBeVisible();
+      await expect(page.getByTestId('decree-process')).toHaveCount(0);
+      await expect(page.getByRole('alert')).toHaveCount(0);
+    });
+  }
+
+  test('shows the steps of the decree on the diploma page and on the initiative page', async ({
+    page,
+  }) => {
+    await mockDiplomasApi(page);
+    await page.goto('/diplomas/125303');
+
+    const section = page.locator('section#depois-da-votacao');
+    await expect(
+      section.getByRole('heading', { level: 2, name: 'Depois da votação' })
+    ).toBeVisible();
+    await expect(section.getByTestId('decree-process')).toHaveCount(1);
+    await expect(section).toContainText('Decreto da Assembleia da República n.º 34/XVII');
+    await expect(section.locator('ol > li')).toHaveText([
+      /08\/01\/2026.*Decreto \(Publicação\)/,
+      /14\/01\/2026.*6 dias depois do passo anterior.*Envio para promulgação/,
+      /21\/01\/2026.*7 dias depois do passo anterior.*Promulgação/,
+      /23\/01\/2026.*2 dias depois do passo anterior.*Referenda/,
+      /28\/01\/2026.*5 dias depois do passo anterior.*Lei \(Publicação DR\)/,
+    ]);
+    await expect(section).toContainText('Dados atualizados a 30 de dezembro de 2026');
+    await expect(
+      section.getByRole('link', { name: /Iniciativa 315165 no parlamento.pt/ })
+    ).toHaveAttribute(
+      'href',
+      'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=315165'
+    );
+
+    await page.goto('/initiatives/315165/details');
+    await expect(
+      section.getByRole('heading', { level: 2, name: 'Depois da votação' })
+    ).toBeVisible();
+    await expect(section.getByTestId('decree-state')).toHaveText('Publicado como lei');
+    await expect(section.locator('ol > li')).toHaveCount(5);
+  });
+
+  test('leaves the initiative page as it was when the table is missing', async ({ page }) => {
+    await mockDiplomasApi(page, { missingTables: true });
+    await page.goto('/initiatives/315165/details');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Depois da votação' })).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  const ROUTES = ['/diplomas?decreto=vetados', '/diplomas/125303', '/initiatives/315165/details'];
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no axe violations with decree timelines in ${colorScheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await mockDiplomasApi(page);
+
+      for (const route of ROUTES) {
+        await page.goto(route);
+        await expect(page.getByTestId('decree-process').first()).toBeVisible();
+        await expect(page.getByRole('main').getByText('A carregar')).toHaveCount(0);
+
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(
+          violations.map(
+            ({ id, nodes }) => `${id}: ${nodes.map((n) => n.target.join(' ')).join(', ')}`
+          )
+        ).toEqual([]);
+      }
+    });
+  }
+
+  for (const route of ROUTES) {
+    test(`${route} with decree timelines fits a 390px phone at 200% text`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await mockDiplomasApi(page);
+      await page.goto(route);
+      await expect(page.getByTestId('decree-process').first()).toBeVisible();
+      await expect(page.getByRole('main').getByText('A carregar')).toHaveCount(0);
+
+      await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+      await page.waitForTimeout(300);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('the filters and the list work by keyboard', async ({ page }) => {
+    await mockDiplomasApi(page);
+    await page.goto('/diplomas');
+    const section = page.locator('section#depois-da-votacao');
+    await expect(section.getByTestId('decree-process')).toHaveCount(30);
+
+    const vetoed = section.getByRole('button', { name: 'Vetados' });
+    await vetoed.focus();
+    await page.keyboard.press('Enter');
+    await expect(vetoed).toHaveAttribute('aria-pressed', 'true');
+    await expect(vetoed).toBeFocused();
+    await expect(section.getByTestId('decree-process')).toHaveCount(2);
+
+    await section.getByRole('button', { name: 'Todos' }).focus();
+    await page.keyboard.press('Space');
+    await expect(section.getByTestId('decree-process')).toHaveCount(30);
+    const more = section.getByRole('button', { name: 'Ver mais decretos' });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(section.getByTestId('decree-process')).toHaveCount(36);
+    // Focus lands on the first decree that was added.
+    await expect(section.locator('h3').nth(30)).toBeFocused();
+  });
 });

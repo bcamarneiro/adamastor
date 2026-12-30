@@ -63,6 +63,7 @@ A public, read-only MCP server is available at `https://debaixo-dolho.vercel.app
 - [Diplomas](https://debaixo-dolho.vercel.app/diplomas): do voto à lei, os diplomas aprovados e a sua publicação em Diário da República.
 - [Perguntas ao Governo](https://debaixo-dolho.vercel.app/perguntas): perguntas escritas dos deputados, o destinatário, o prazo e a resposta.
 - [Petições](https://debaixo-dolho.vercel.app/peticoes): petições entregues à Assembleia, o seu estado e o número de assinaturas.
+- [Temas](https://debaixo-dolho.vercel.app/temas): iniciativas, votações, diplomas, petições e perguntas por assunto, com a regra de classificação publicada.
 - [Parlamento](https://debaixo-dolho.vercel.app/parliament): a atividade do Parlamento, com sessões, votações e o trabalho dos deputados.
 
 ## Dados e métodos

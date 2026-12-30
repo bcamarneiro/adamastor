@@ -1,9 +1,12 @@
-import { isStaticPagePath, type StaticPagePath } from './previews.js';
+import { isStaticPagePath, isThemeId, type StaticPagePath } from './previews.js';
 
 /** A page whose preview has its own title, sentence and image. */
 export type ShareRoute =
   | { kind: 'static'; path: StaticPagePath }
-  | { kind: 'vote' | 'initiative' | 'deputy' | 'party' | 'diploma' | 'petition'; id: string };
+  | {
+      kind: 'vote' | 'initiative' | 'deputy' | 'party' | 'diploma' | 'petition' | 'theme';
+      id: string;
+    };
 
 /**
  * What an identifier in a path may be: the Parliament's numbers, the database's
@@ -23,6 +26,7 @@ const DETAIL_ROUTES: Array<{ kind: Exclude<ShareRoute['kind'], 'static'>; patter
   { kind: 'party', pattern: new RegExp(`^/partidos/(${ID})$`) },
   { kind: 'diploma', pattern: new RegExp(`^/diplomas/(${ID})$`) },
   { kind: 'petition', pattern: new RegExp(`^/peticoes/(${ID})$`) },
+  { kind: 'theme', pattern: new RegExp(`^/temas/(${ID})$`) },
 ];
 
 /** Leading slash, no trailing slash, no query: the path as the app's router sees it. */
@@ -42,6 +46,7 @@ export function matchShareRoute(rawPath: string | null | undefined): ShareRoute 
     if (!match) continue;
     // A deputy's address holds the database's uuid, and nothing else is looked up.
     if (kind === 'deputy' && !isUuid(match[1])) return null;
+    if (kind === 'theme' && !isThemeId(match[1])) return null;
     return { kind, id: match[1] };
   }
   return null;

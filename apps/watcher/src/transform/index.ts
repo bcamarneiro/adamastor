@@ -8,6 +8,7 @@ import { countInterventions, distributeInterventionsToDeputies } from './activit
 import { loadAgendaSnapshotFile, transformAgenda } from './agenda.js';
 import { transformAttendance } from './attendance.js';
 import { transformBiographies } from './biography.js';
+import { transformDecreeSteps } from './decree-steps.js';
 import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './deputies/index.js';
 import { transformDiplomas } from './diplomas.js';
 import { loadDiplomasFile } from './diplomas-helpers.js';
@@ -300,6 +301,22 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
           agenda: agenda.status === 'missing' ? null : agenda.data,
           legislature: detectedLegislature,
         });
+        return { processed: result.upserted, failed: result.failedBatches };
+      },
+      { critical: false }
+    ),
+
+    // Task 8b: What happened to each decree after approval (from initiative events;
+    // the diplomas file only supplies each decree's number and title)
+    runStep(
+      'Decree Steps',
+      async () => {
+        const diplomasRaw = await loadDiplomasFile(`${snapshotPath}/diplomas.json`);
+        if (diplomasRaw === null) {
+          console.log('  ⊘ Diplomas file not found in snapshot, skipping decree steps');
+          return { processed: 0, failed: 0 };
+        }
+        const result = await transformDecreeSteps(iniciativas, diplomasRaw, detectedLegislature);
         return { processed: result.upserted, failed: result.failedBatches };
       },
       { critical: false }

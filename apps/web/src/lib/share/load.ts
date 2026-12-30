@@ -11,6 +11,7 @@ import {
   petitionPreview,
   type SharePreview,
   staticPagePreview,
+  themePreview,
   type VoteFacts,
   votePreview,
 } from './previews.js';
@@ -85,6 +86,7 @@ const DATASET: Record<ShareRoute['kind'], string | null> = {
   party: 'informacao_base',
   diploma: 'diplomas',
   petition: 'peticoes',
+  theme: 'iniciativas',
 };
 
 /** When the data behind a page was last read from the Parliament, or null. */
@@ -111,6 +113,9 @@ export async function loadPreview(
   switch (route.kind) {
     case 'static':
       return staticPagePreview(route.path);
+
+    case 'theme':
+      return themePreview(route.id);
 
     case 'vote': {
       const row = await selectOne<VoteFacts>(backend, 'party_votes', {

@@ -4,6 +4,7 @@ import { ErrorState, LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { STATIC_PAGES, staticPageSeo } from '@/lib/share/previews';
 import {
   countsOf,
   findThemeInfo,
@@ -14,9 +15,6 @@ import {
 } from '@/services/themes';
 import { ThemeFigures, ThemeScopeNote } from './ThemeFigures';
 
-const DESCRIPTION =
-  'O que a Assembleia da República tem feito sobre habitação, impostos, saúde, educação, trabalho e outros assuntos: iniciativas, votações, diplomas, petições e perguntas ao Governo.';
-
 export function ThemesPage() {
   const { data: summary, isLoading, error, refetch } = useThemeCounts();
   const other = findThemeInfo(OTHER_THEME) as ThemeInfo;
@@ -24,13 +22,13 @@ export function ThemesPage() {
 
   return (
     <>
-      <SEO title="Temas" description={DESCRIPTION} url="/temas" />
+      <SEO {...staticPageSeo('/temas')} />
       <Page
         cover={
           <PageHeader
             title="Temas"
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description={DESCRIPTION}
+            description={STATIC_PAGES['/temas'].description}
           />
         }
       >
