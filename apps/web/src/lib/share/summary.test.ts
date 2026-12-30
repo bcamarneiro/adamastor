@@ -240,6 +240,12 @@ describe('semantic page summaries', () => {
     expect(html).toContain('https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx');
   });
 
+  it('offers to skip the navigation before any other link', () => {
+    const html = renderNotFoundSummaryHtml();
+    expect(html.match(/<a [^>]*>[^<]*/)?.[0]).toContain('href="#conteudo">Saltar para o conteúdo');
+    expect(html).toContain('<main id="conteudo" tabindex="-1"');
+  });
+
   it('renders a clean semantic 404 summary', () => {
     const html = renderNotFoundSummaryHtml();
     expect(html).toContain('Página não encontrada');

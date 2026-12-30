@@ -136,11 +136,11 @@ describe('ServerPage', () => {
       expect(prepareServerPage(root, '/')).toEqual({ mount: root, snapshot: null });
     });
 
-    it('keeps the server nodes untouched in place, including on /, and swaps once settled', async () => {
+    it('keeps the server nodes untouched in place and swaps once settled', async () => {
       const root = serverRoot('<main id="conteudo" tabindex="-1">Capa do servidor</main>');
       document.body.append(root);
       const serverMain = root.firstChild as HTMLElement;
-      const { mount, snapshot } = prepareServerPage(root, '/');
+      const { mount, snapshot } = prepareServerPage(root, '/lista');
 
       expect(snapshot).not.toBeNull();
       expect(mount).not.toBe(root);
@@ -149,7 +149,7 @@ describe('ServerPage', () => {
 
       const { unmount } = render(
         <QueryClientProvider client={new QueryClient()}>
-          <MemoryRouter initialEntries={['/']}>
+          <MemoryRouter initialEntries={['/lista']}>
             <ServerPage snapshot={snapshot} fallback={null}>
               <App />
             </ServerPage>
@@ -168,6 +168,29 @@ describe('ServerPage', () => {
       expect(serverMain.isConnected).toBe(false);
       expect(mount.hidden).toBe(false);
       expect(screen.getByText('Lista')).toBeVisible();
+
+      unmount();
+      root.remove();
+    });
+
+    it('does not make the home page wait for data', async () => {
+      const root = serverRoot('<main id="conteudo" tabindex="-1">Capa do servidor</main>');
+      document.body.append(root);
+      const { mount, snapshot } = prepareServerPage(root, '/');
+      const { unmount } = render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/']}>
+            <ServerPage snapshot={snapshot} fallback={null}>
+              <App />
+            </ServerPage>
+          </MemoryRouter>
+        </QueryClientProvider>,
+        { container: mount }
+      );
+
+      await wait(200);
+      expect(screen.queryByText('Capa do servidor')).not.toBeInTheDocument();
+      expect(mount.hidden).toBe(false);
 
       unmount();
       root.remove();

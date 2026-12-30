@@ -94,11 +94,19 @@ function useHold(pathname: string, codeReady: boolean): boolean {
     return () => clearTimeout(limit);
   }, [holding]);
 
+  // The home page exists for its postcode field, which needs no data: it never waits for any.
+  const needsData = pathname !== '/';
+  const waiting = needsData && fetching > 0;
+
   useEffect(() => {
-    if (!holding || !codeReady || fetching > 0) return;
+    if (!holding || !codeReady || waiting) return;
+    if (!needsData) {
+      setReleased(true);
+      return;
+    }
     const settled = setTimeout(() => setReleased(true), SETTLE_MS);
     return () => clearTimeout(settled);
-  }, [holding, codeReady, fetching]);
+  }, [holding, codeReady, waiting, needsData]);
 
   return holding;
 }

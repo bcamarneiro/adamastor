@@ -564,9 +564,16 @@ function renderNavHtml(): string {
   ].join('');
 }
 
-/** `main` has the id of the app's (MAIN_ID), so its skip link works before the page changes. */
+/**
+ * Same address and words as the app's SkipLink. The first Tab may come before the app does, and
+ * the focus then moves to the link in the app that matches this one.
+ */
+const SKIP_LINK_HTML =
+  '<a class="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60" href="#conteudo">Saltar para o conteúdo</a>';
+
+/** `main` has the id of the app's (MAIN_ID), so the skip link works before the page changes. */
 function renderShellHtml(mainHtml: string): string {
-  return `<div class="flex min-h-dvh flex-col bg-neutral-1 text-neutral-12">${renderNavHtml()}<main id="conteudo" tabindex="-1" class="flex-1 focus:outline-none">${mainHtml}</main></div>`;
+  return `<div class="flex min-h-dvh flex-col bg-neutral-1 text-neutral-12">${SKIP_LINK_HTML}${renderNavHtml()}<main id="conteudo" tabindex="-1" class="flex-1 focus:outline-none">${mainHtml}</main></div>`;
 }
 
 function renderCrumbsHtml(crumbs: SummaryCrumb[] | undefined): string {
