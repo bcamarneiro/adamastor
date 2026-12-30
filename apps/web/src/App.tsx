@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
 const PrivacidadePage = lazy(() => import('./pages/PrivacidadePage/PrivacidadePage'));
 
@@ -12,6 +12,7 @@ import LoadingScreen from './components/LoadingScreen/LoadingScreen';
 import { Page } from './components/layout/Page';
 import { Measurement } from './components/Measurement';
 import { ScrollToTop } from './components/ScrollToTop';
+import { ServerPage, type ServerPageSnapshot } from './components/ServerPage/ServerPage';
 // Core pages - loaded eagerly
 import LandingPage from './pages/LandingPage/LandingPage';
 import { useTrackVisit } from './services/visit/visit';
@@ -74,7 +75,7 @@ function PageLoader() {
   return <Page cover={<div className="min-h-44 bg-yellow" />} />;
 }
 
-const App = () => {
+const App = ({ serverPage = null }: { serverPage?: ServerPageSnapshot | null }) => {
   useApplyTheme();
   useTrackVisit();
 
@@ -86,7 +87,7 @@ const App = () => {
         <Measurement />
         <RouteFocus />
         <LoadingScreen />
-        <Suspense fallback={<PageLoader />}>
+        <ServerPage snapshot={serverPage} fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
 
@@ -149,7 +150,7 @@ const App = () => {
 
             <Route path="*" element={<FourOFour />} />
           </Routes>
-        </Suspense>
+        </ServerPage>
       </div>
     </ErrorBoundary>
   );

@@ -131,6 +131,8 @@ test.describe('keyboard and focus', () => {
   test('typing in a filter does not lose the focus', async ({ page }) => {
     await page.goto('/votacoes');
     const field = page.getByLabel('Pesquisar votações');
+    // The field exists before the page of the server gives way: type when a reader could.
+    await field.click();
     await field.pressSequentially('saude', { delay: 80 });
     await expect(page).toHaveURL(/q=saude/);
     await page.waitForLoadState('networkidle');
