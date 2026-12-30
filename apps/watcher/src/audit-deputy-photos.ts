@@ -1,28 +1,25 @@
 /**
  * Deputy Photo Audit & Fix Script
  *
- * This script audits all deputy photo URLs in the Supabase database and fixes
- * missing or incorrect URLs by setting them to the correct Parliament API format.
- *
- * Features:
- * - Queries all 230 deputies from Supabase
- * - Identifies missing (null/empty) photo URLs
- * - Identifies incorrect photo URLs (wrong format or broken links)
- * - Validates URLs return 200 status from Parliament API
- * - Updates database with correct URLs
- * - Generates detailed audit report
+ * Audits deputy photo URLs in Supabase and optionally repairs missing or wrong
+ * `parlamento.pt` fallback URLs using `biography_id` (never `external_id`),
+ * while preserving stored Supabase Storage photo URLs.
  *
  * Usage:
  *   bun run src/audit-deputy-photos.ts [--dry-run] [--fix] [--verbose]
- *
- * Options:
- *   --dry-run   Only audit, don't make any changes (default)
- *   --fix       Apply fixes to database
- *   --verbose   Show detailed output for each deputy
  */
 
+import { POLITENESS_UA } from './config.js';
 import { supabase } from './supabase.js';
-import { getPhotoUrl } from './transform/deputies/helpers.js';
+import { getPhotoUrl, isStoredPhotoUrl } from './transform/deputies/helpers.js';
+import {
+  DEFAULT_PHOTO_DELAY_MS,
+  formatRefusalStopLine,
+  formatRefusalWarning,
+  isPlaceholderRedirect,
+  isRefusalStatus,
+  MAX_CONSECUTIVE_REFUSALS,
+} from './transform/photos-helpers.js';
 
 interface AuditOptions {
   dryRun: boolean;
@@ -34,7 +31,8 @@ interface DeputyRecord {
   id: string;
   name: string;
   short_name: string;
-  external_id: number;
+  external_id: string;
+  biography_id: number | null;
   photo_url: string | null;
   legislature: number;
   is_active: boolean;
@@ -43,29 +41,20 @@ interface DeputyRecord {
 interface AuditResult {
   deputyId: string;
   name: string;
-  externalId: number;
-  issue: 'missing' | 'incorrect' | 'valid' | 'unavailable';
+  externalId: string;
+  biographyId: number | null;
+  issue: 'stored' | 'missing' | 'incorrect' | 'valid' | 'unavailable' | 'refused';
   currentUrl: string | null;
-  expectedUrl: string;
+  expectedUrl: string | null;
   httpStatus?: number;
   fixed: boolean;
   error?: string;
 }
 
-interface AuditSummary {
-  total: number;
-  missing: number;
-  incorrect: number;
-  valid: number;
-  unavailable: number;
-  fixed: number;
-  errors: number;
-}
-
 function parseArgs(): AuditOptions {
   const args = process.argv.slice(2);
   const options: AuditOptions = {
-    dryRun: true, // Default to dry-run for safety
+    dryRun: true,
     fix: false,
     verbose: false,
   };
@@ -90,7 +79,7 @@ async function fetchAllDeputies(): Promise<DeputyRecord[]> {
 
   const { data, error } = await supabase
     .from('deputies')
-    .select('id, name, short_name, external_id, photo_url, legislature, is_active')
+    .select('id, name, short_name, external_id, biography_id, photo_url, legislature, is_active')
     .order('name');
 
   if (error) {
@@ -98,41 +87,78 @@ async function fetchAllDeputies(): Promise<DeputyRecord[]> {
   }
 
   console.log(`✅ Fetched ${data?.length || 0} deputies\n`);
-  return data || [];
+  return (data || []) as DeputyRecord[];
 }
 
-async function validatePhotoUrl(url: string): Promise<{ valid: boolean; status?: number }> {
+async function checkRemotePhotoUrl(
+  url: string
+): Promise<{ status: 'ok' | 'no_photo' | 'refused' | 'error'; httpStatus?: number }> {
   try {
-    const response = await fetch(url, { method: 'HEAD', redirect: 'manual' });
+    const response = await fetch(url, {
+      method: 'HEAD',
+      redirect: 'manual',
+      headers: { 'User-Agent': POLITENESS_UA },
+    });
 
-    // Check for redirects to nophoto.jpg (indicates no photo available)
-    const location = response.headers.get('location');
-    if (location?.includes('nophoto.jpg') || response.status === 302) {
-      return { valid: false, status: 302 };
+    if (isRefusalStatus(response.status)) {
+      return { status: 'refused', httpStatus: response.status };
     }
 
-    return { valid: response.status === 200, status: response.status };
-  } catch (_error) {
-    return { valid: false };
+    const location = response.headers.get('location');
+    if (isPlaceholderRedirect(response.status, location) || response.status === 404) {
+      return { status: 'no_photo', httpStatus: response.status };
+    }
+
+    if (response.status === 200) {
+      return { status: 'ok', httpStatus: 200 };
+    }
+
+    return { status: 'error', httpStatus: response.status };
+  } catch {
+    return { status: 'error' };
   }
 }
 
 async function auditDeputy(deputy: DeputyRecord, options: AuditOptions): Promise<AuditResult> {
-  const expectedUrl = getPhotoUrl(deputy.external_id);
   const currentUrl = deputy.photo_url;
+  const expectedUrl = getPhotoUrl(deputy.biography_id);
 
-  // Check if URL is missing
-  if (!currentUrl || currentUrl.trim() === '') {
-    if (options.verbose) {
-      console.log(`❌ [MISSING] ${deputy.name} (ID: ${deputy.external_id})`);
-      console.log(`   Current: ${currentUrl || 'null'}`);
-      console.log(`   Expected: ${expectedUrl}`);
-    }
-
+  // Stored Supabase Storage URLs are always preserved and never replaced by parlamento.pt.
+  if (isStoredPhotoUrl(currentUrl)) {
     return {
       deputyId: deputy.id,
       name: deputy.name,
       externalId: deputy.external_id,
+      biographyId: deputy.biography_id,
+      issue: 'stored',
+      currentUrl,
+      expectedUrl,
+      fixed: false,
+    };
+  }
+
+  if (!expectedUrl) {
+    return {
+      deputyId: deputy.id,
+      name: deputy.name,
+      externalId: deputy.external_id,
+      biographyId: deputy.biography_id,
+      issue: 'unavailable',
+      currentUrl,
+      expectedUrl: null,
+      fixed: false,
+    };
+  }
+
+  if (!currentUrl || currentUrl.trim() === '') {
+    if (options.verbose) {
+      console.log(`❌ [MISSING] ${deputy.name} (BID: ${deputy.biography_id})`);
+    }
+    return {
+      deputyId: deputy.id,
+      name: deputy.name,
+      externalId: deputy.external_id,
+      biographyId: deputy.biography_id,
       issue: 'missing',
       currentUrl,
       expectedUrl,
@@ -140,18 +166,17 @@ async function auditDeputy(deputy: DeputyRecord, options: AuditOptions): Promise
     };
   }
 
-  // Check if URL has incorrect format
   if (currentUrl !== expectedUrl) {
     if (options.verbose) {
-      console.log(`⚠️  [INCORRECT] ${deputy.name} (ID: ${deputy.external_id})`);
+      console.log(`⚠️  [INCORRECT] ${deputy.name} (BID: ${deputy.biography_id})`);
       console.log(`   Current: ${currentUrl}`);
       console.log(`   Expected: ${expectedUrl}`);
     }
-
     return {
       deputyId: deputy.id,
       name: deputy.name,
       externalId: deputy.external_id,
+      biographyId: deputy.biography_id,
       issue: 'incorrect',
       currentUrl,
       expectedUrl,
@@ -159,36 +184,40 @@ async function auditDeputy(deputy: DeputyRecord, options: AuditOptions): Promise
     };
   }
 
-  // Validate URL returns 200 status
-  const validation = await validatePhotoUrl(expectedUrl);
-
-  if (!validation.valid) {
-    if (options.verbose) {
-      console.log(`🚫 [UNAVAILABLE] ${deputy.name} (ID: ${deputy.external_id})`);
-      console.log(`   URL: ${expectedUrl}`);
-      console.log(`   Status: ${validation.status || 'error'}`);
-    }
-
+  const check = await checkRemotePhotoUrl(expectedUrl);
+  if (check.status === 'refused') {
     return {
       deputyId: deputy.id,
       name: deputy.name,
       externalId: deputy.external_id,
-      issue: 'unavailable',
+      biographyId: deputy.biography_id,
+      issue: 'refused',
       currentUrl,
       expectedUrl,
-      httpStatus: validation.status,
+      httpStatus: check.httpStatus,
       fixed: false,
     };
   }
 
-  if (options.verbose) {
-    console.log(`✅ [VALID] ${deputy.name} (ID: ${deputy.external_id})`);
+  if (check.status !== 'ok') {
+    return {
+      deputyId: deputy.id,
+      name: deputy.name,
+      externalId: deputy.external_id,
+      biographyId: deputy.biography_id,
+      issue: 'unavailable',
+      currentUrl,
+      expectedUrl,
+      httpStatus: check.httpStatus,
+      fixed: false,
+    };
   }
 
   return {
     deputyId: deputy.id,
     name: deputy.name,
     externalId: deputy.external_id,
+    biographyId: deputy.biography_id,
     issue: 'valid',
     currentUrl,
     expectedUrl,
@@ -197,103 +226,32 @@ async function auditDeputy(deputy: DeputyRecord, options: AuditOptions): Promise
   };
 }
 
-async function fixDeputyPhoto(result: AuditResult): Promise<boolean> {
-  // Only fix missing or incorrect URLs, not unavailable ones
-  if (result.issue !== 'missing' && result.issue !== 'incorrect') {
-    return false;
+async function fixDeputyPhoto(result: AuditResult): Promise<'fixed' | 'skipped' | 'refused'> {
+  if ((result.issue !== 'missing' && result.issue !== 'incorrect') || !result.expectedUrl) {
+    return 'skipped';
   }
 
-  // Validate the URL first
-  const validation = await validatePhotoUrl(result.expectedUrl);
-  if (!validation.valid) {
-    console.log(`   ⚠️  Skipping fix - URL returns status ${validation.status || 'error'}`);
-    return false;
+  const check = await checkRemotePhotoUrl(result.expectedUrl);
+  if (check.status === 'refused') {
+    result.httpStatus = check.httpStatus;
+    return 'refused';
+  }
+  if (check.status !== 'ok') {
+    return 'skipped';
   }
 
-  try {
-    const { error } = await supabase
-      .from('deputies')
-      .update({ photo_url: result.expectedUrl })
-      .eq('id', result.deputyId);
+  const { error } = await supabase
+    .from('deputies')
+    .update({ photo_url: result.expectedUrl })
+    .eq('id', result.deputyId);
 
-    if (error) {
-      throw error;
-    }
-
-    console.log(`   ✅ Fixed: ${result.name}`);
-    return true;
-  } catch (error) {
-    const errorMsg = error instanceof Error ? error.message : String(error);
-    console.log(`   ❌ Failed to fix: ${errorMsg}`);
-    result.error = errorMsg;
-    return false;
-  }
-}
-
-function printSummary(results: AuditResult[], summary: AuditSummary, options: AuditOptions) {
-  console.log(`\n${'='.repeat(80)}`);
-  console.log('AUDIT SUMMARY');
-  console.log('='.repeat(80));
-  console.log(`Total deputies audited: ${summary.total}`);
-  console.log(
-    `✅ Valid URLs: ${summary.valid} (${((summary.valid / summary.total) * 100).toFixed(1)}%)`
-  );
-  console.log(
-    `❌ Missing URLs: ${summary.missing} (${((summary.missing / summary.total) * 100).toFixed(1)}%)`
-  );
-  console.log(
-    `⚠️  Incorrect URLs: ${summary.incorrect} (${((summary.incorrect / summary.total) * 100).toFixed(1)}%)`
-  );
-  console.log(
-    `🚫 Unavailable photos: ${summary.unavailable} (${((summary.unavailable / summary.total) * 100).toFixed(1)}%)`
-  );
-
-  if (options.fix) {
-    console.log(`\n🔧 Fixed: ${summary.fixed} deputies`);
-    console.log(`❌ Errors: ${summary.errors} deputies`);
+  if (error) {
+    result.error = error.message;
+    return 'skipped';
   }
 
-  // Print list of deputies with missing URLs
-  const missingDeputies = results.filter((r) => r.issue === 'missing');
-  if (missingDeputies.length > 0) {
-    console.log(`\n${'-'.repeat(80)}`);
-    console.log(`MISSING PHOTO URLs (${missingDeputies.length})`);
-    console.log('-'.repeat(80));
-    for (const deputy of missingDeputies) {
-      console.log(`- ${deputy.name} (ID: ${deputy.externalId})`);
-    }
-  }
-
-  // Print list of deputies with incorrect URLs
-  const incorrectDeputies = results.filter((r) => r.issue === 'incorrect');
-  if (incorrectDeputies.length > 0) {
-    console.log(`\n${'-'.repeat(80)}`);
-    console.log(`INCORRECT PHOTO URLs (${incorrectDeputies.length})`);
-    console.log('-'.repeat(80));
-    for (const deputy of incorrectDeputies) {
-      console.log(`- ${deputy.name} (ID: ${deputy.externalId})`);
-      console.log(`  Current: ${deputy.currentUrl}`);
-      console.log(`  Expected: ${deputy.expectedUrl}`);
-    }
-  }
-
-  // Print list of deputies without available photos
-  const unavailableDeputies = results.filter((r) => r.issue === 'unavailable');
-  if (unavailableDeputies.length > 0) {
-    console.log(`\n${'-'.repeat(80)}`);
-    console.log(`UNAVAILABLE PHOTOS (${unavailableDeputies.length})`);
-    console.log('-'.repeat(80));
-    console.log(
-      'These deputies have correct URL format but photos are not available from Parliament API:'
-    );
-    for (const deputy of unavailableDeputies) {
-      console.log(
-        `- ${deputy.name} (ID: ${deputy.externalId}) - Status: ${deputy.httpStatus || 'error'}`
-      );
-    }
-  }
-
-  console.log(`\n${'='.repeat(80)}`);
+  result.fixed = true;
+  return 'fixed';
 }
 
 async function main() {
@@ -305,13 +263,11 @@ async function main() {
   console.log(`Verbose: ${options.verbose ? 'ON' : 'OFF'}`);
   console.log(`${'='.repeat(80)}\n`);
 
-  // Step 1: Fetch all deputies
   const deputies = await fetchAllDeputies();
-
-  // Step 2: Audit each deputy
-  console.log(`🔍 Auditing ${deputies.length} deputies...\n`);
   const results: AuditResult[] = [];
-  const startTime = Date.now();
+  let consecutiveRefusals = 0;
+  let stoppedAfterRefusals = false;
+  let lastRefusalStatus: number | undefined;
 
   for (let i = 0; i < deputies.length; i++) {
     const deputy = deputies[i];
@@ -319,58 +275,69 @@ async function main() {
     const result = await auditDeputy(deputy, options);
     results.push(result);
 
-    // Show progress every 50 deputies
-    if ((i + 1) % 50 === 0 || i === deputies.length - 1) {
-      const elapsed = Math.round((Date.now() - startTime) / 1000);
-      const rate = (i + 1) / elapsed;
-      const remaining = Math.round((deputies.length - i - 1) / rate);
-      console.log(
-        `Progress: ${i + 1}/${deputies.length} (${Math.round(((i + 1) / deputies.length) * 100)}%) - ${elapsed}s elapsed, ~${remaining}s remaining`
-      );
-    }
-
-    // Small delay to avoid rate limiting
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-
-  // Step 3: Fix issues if --fix flag is set
-  if (options.fix) {
-    console.log('\n🔧 Applying fixes...\n');
-
-    const toFix = results.filter((r) => r.issue === 'missing' || r.issue === 'incorrect');
-    console.log(`Found ${toFix.length} deputies to fix`);
-
-    for (const result of toFix) {
-      const fixed = await fixDeputyPhoto(result);
-      if (fixed) {
-        result.fixed = true;
+    if (result.issue === 'refused') {
+      consecutiveRefusals++;
+      lastRefusalStatus = result.httpStatus;
+      if (consecutiveRefusals >= MAX_CONSECUTIVE_REFUSALS) {
+        stoppedAfterRefusals = true;
+        console.log(formatRefusalStopLine(MAX_CONSECUTIVE_REFUSALS, lastRefusalStatus));
+        break;
       }
-
-      // Small delay to avoid overwhelming database
-      await new Promise((resolve) => setTimeout(resolve, 100));
+    } else if (result.issue === 'valid' || result.issue === 'unavailable') {
+      consecutiveRefusals = 0;
+      await new Promise((resolve) => setTimeout(resolve, DEFAULT_PHOTO_DELAY_MS));
     }
   }
 
-  // Step 4: Generate summary
-  const summary: AuditSummary = {
-    total: results.length,
-    missing: results.filter((r) => r.issue === 'missing').length,
-    incorrect: results.filter((r) => r.issue === 'incorrect').length,
-    valid: results.filter((r) => r.issue === 'valid').length,
-    unavailable: results.filter((r) => r.issue === 'unavailable').length,
-    fixed: results.filter((r) => r.fixed).length,
-    errors: results.filter((r) => r.error).length,
-  };
-
-  printSummary(results, summary, options);
-
-  // Exit code based on issues found
-  if (!options.fix && (summary.missing > 0 || summary.incorrect > 0)) {
-    console.log('\n💡 Run with --fix flag to apply fixes');
-    process.exit(1);
+  if (options.fix && !stoppedAfterRefusals) {
+    const toFix = results.filter((r) => r.issue === 'missing' || r.issue === 'incorrect');
+    console.log(`\n🔧 Applying fixes for ${toFix.length} deputies...\n`);
+    for (const result of toFix) {
+      const outcome = await fixDeputyPhoto(result);
+      if (outcome === 'refused') {
+        result.issue = 'refused';
+        consecutiveRefusals++;
+        lastRefusalStatus = result.httpStatus;
+        if (consecutiveRefusals >= MAX_CONSECUTIVE_REFUSALS) {
+          stoppedAfterRefusals = true;
+          console.log(formatRefusalStopLine(MAX_CONSECUTIVE_REFUSALS, lastRefusalStatus));
+          break;
+        }
+      } else {
+        consecutiveRefusals = 0;
+      }
+      await new Promise((resolve) => setTimeout(resolve, DEFAULT_PHOTO_DELAY_MS));
+    }
   }
 
-  process.exit(0);
+  const stored = results.filter((r) => r.issue === 'stored').length;
+  const valid = results.filter((r) => r.issue === 'valid').length;
+  const missing = results.filter((r) => r.issue === 'missing').length;
+  const incorrect = results.filter((r) => r.issue === 'incorrect').length;
+  const unavailable = results.filter((r) => r.issue === 'unavailable').length;
+  const refused = results.filter((r) => r.issue === 'refused').length;
+  const fixed = results.filter((r) => r.fixed).length;
+
+  console.log('\nAUDIT SUMMARY');
+  console.log(`Stored (Supabase): ${stored}`);
+  console.log(`Valid fallback URLs: ${valid}`);
+  console.log(`Missing URLs: ${missing}`);
+  console.log(`Incorrect URLs: ${incorrect}`);
+  console.log(`No photo at source: ${unavailable}`);
+  console.log(`Refused: ${refused}`);
+  if (options.fix) {
+    console.log(`Fixed: ${fixed}`);
+  }
+
+  const warning = formatRefusalWarning({
+    refused,
+    stored: stored + fixed,
+    noPhotoAtSource: unavailable,
+    stoppedAfterRefusals,
+  });
+  if (warning) {
+    console.log(warning);
+  }
 }
 
 main().catch((error) => {
