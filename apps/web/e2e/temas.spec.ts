@@ -236,6 +236,11 @@ async function mockApi(page: Page, mode: Mode = 'populated'): Promise<ApiLog> {
     log.bytes += (await response.body().catch(() => Buffer.alloc(0))).length;
   });
 
+  // The static e2e server answers Vercel's script URLs with index.html.
+  await page.route('**/_vercel/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
+  );
+
   // Everything else the shell asks for: empty, never an error.
   await page.route('**/rest/v1/**', async (route) => {
     const single = route.request().headers().accept?.includes('vnd.pgrst.object+json');

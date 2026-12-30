@@ -1,4 +1,4 @@
-import { diplomaRef } from '../../lib/share/previews';
+import { diplomaRef } from '../../lib/share/previews.js';
 import type { VoteResult } from '../votes/votes';
 
 export const DIPLOMAS_OPEN_DATA_URL =

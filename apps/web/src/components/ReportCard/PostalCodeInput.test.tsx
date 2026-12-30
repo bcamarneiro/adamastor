@@ -18,6 +18,11 @@ describe('PostalCodeInput', () => {
     expect(screen.getByRole('button', { name: 'Ver' })).toBeTruthy();
   });
 
+  it('keeps a name on the button while it looks the code up', () => {
+    render(<PostalCodeInput onSubmit={() => {}} isLoading />);
+    expect(screen.getByRole('button', { name: 'A procurar' })).toBeTruthy();
+  });
+
   describe('input formatting', () => {
     it('should format input with hyphen after 4 digits', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);

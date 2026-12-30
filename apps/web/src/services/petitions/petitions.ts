@@ -1,4 +1,4 @@
-import { petitionCode } from '../../lib/share/previews';
+import { petitionCode } from '../../lib/share/previews.js';
 
 export interface PetitionDocument {
   title: string;

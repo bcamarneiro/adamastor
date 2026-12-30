@@ -1,4 +1,4 @@
-import { voteResultLabel } from '../../lib/share/previews';
+import { voteResultLabel } from '../../lib/share/previews.js';
 
 export type VoteResult = 'approved' | 'rejected';
 export type VotePosition = 'favor' | 'contra' | 'abstenção' | 'sem registo';
