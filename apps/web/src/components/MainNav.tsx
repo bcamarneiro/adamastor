@@ -1,31 +1,16 @@
 import { Menu, Search, X } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { type FeatureFlags, useFeatureFlags } from '../store/useFeatureFlags';
+import {
+  currentFor,
+  findSection,
+  isOnPage,
+  PROJECT_PAGES,
+  pagesUnder,
+  SECTIONS,
+} from './layout/siteMap';
 import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
-
-interface NavItem {
-  path: string;
-  label: string;
-  /** Pages of this section that live under another address. */
-  also?: string[];
-  featureFlag?: keyof FeatureFlags;
-}
-
-const allNavItems: NavItem[] = [
-  { path: '/lista', label: 'Deputados', also: ['/deputado'] },
-  { path: '/report-card', label: 'O teu círculo', also: ['/distritos', '/distrito'] },
-  { path: '/partidos', label: 'Partidos' },
-  { path: '/votacoes', label: 'Votações', also: ['/como-votavas'] },
-  { path: '/temas', label: 'Temas' },
-  { path: '/agenda', label: 'Agenda' },
-  { path: '/initiatives', label: 'Iniciativas' },
-  { path: '/diplomas', label: 'Diplomas' },
-  { path: '/perguntas', label: 'Perguntas' },
-  { path: '/peticoes', label: 'Petições' },
-  { path: '/about', label: 'Sobre' },
-];
 
 /** The search and its data only load when somebody opens it. */
 const GlobalSearch = lazy(() =>
@@ -38,19 +23,11 @@ const MainNav = () => {
   const menuButton = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
-  const { flags } = useFeatureFlags();
   const menuOpen = open === 'menu';
   const searchOpen = open === 'search';
 
-  const isActive = ({ path, also = [] }: NavItem) =>
-    [path, ...also].some(
-      (base) => location.pathname === base || location.pathname.startsWith(`${base}/`)
-    );
-  // «page» is only for the link to this very page; inside a section it is «true».
-  const ariaCurrent = (item: NavItem) => {
-    if (location.pathname === item.path) return 'page';
-    return isActive(item) ? 'true' : undefined;
-  };
+  const { pathname } = location;
+  const currentSection = findSection(pathname);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: location.pathname is the trigger; the effect must re-run on navigation
   useEffect(() => {
@@ -93,11 +70,6 @@ const MainNav = () => {
     };
   }, [open]);
 
-  const navItems = useMemo(
-    () => allNavItems.filter((item) => !item.featureFlag || flags[item.featureFlag]),
-    [flags]
-  );
-
   return (
     <header ref={header} className="sticky top-0 z-40 bg-yellow text-ink">
       <div className="page-width">
@@ -115,17 +87,17 @@ const MainNav = () => {
             <div className="flex items-stretch gap-1">
               {/* The active page is a thumb-index tab: black, cut into the yellow. */}
               <nav aria-label="Principal" className="hidden items-stretch @3xl:flex">
-                {navItems.map((item) => (
+                {SECTIONS.map((section) => (
                   <Link
-                    key={item.path}
-                    to={item.path}
-                    aria-current={ariaCurrent(item)}
+                    key={section.id}
+                    to={section.path}
+                    aria-current={currentFor(pathname, section.path, section === currentSection)}
                     className={cn(
-                      'type-narrow flex items-center px-2.5 font-semibold @5xl:px-3.5',
-                      isActive(item) ? 'bg-ink text-yellow' : 'hover:bg-yellow-deep'
+                      'type-narrow flex items-center whitespace-nowrap px-2.5 font-semibold @5xl:px-3.5',
+                      section === currentSection ? 'bg-ink text-yellow' : 'hover:bg-yellow-deep'
                     )}
                   >
-                    {item.label}
+                    {section.label}
                   </Link>
                 ))}
               </nav>
@@ -181,21 +153,61 @@ const MainNav = () => {
           id="mobile-navigation"
           className="fixed inset-x-0 top-(--header-height) bottom-0 overflow-y-auto bg-yellow"
         >
-          <nav aria-label="Principal" className="flex flex-col px-4 pt-2 pb-8">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setOpen(null)}
-                aria-current={ariaCurrent(item)}
-                className={cn(
-                  '-mx-4 border-ink border-t px-4 py-3 font-bold text-2xl tracking-tight',
-                  isActive(item) && 'bg-ink text-yellow'
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav aria-label="Principal" className="px-4 pt-2 pb-8">
+            <ul>
+              {SECTIONS.map((section) => (
+                <li key={section.id} className="-mx-4 border-ink border-t">
+                  <Link
+                    to={section.path}
+                    onClick={() => setOpen(null)}
+                    aria-current={currentFor(pathname, section.path, section === currentSection)}
+                    className={cn(
+                      'block px-4 py-3 font-bold text-2xl tracking-tight',
+                      section === currentSection && 'bg-ink text-yellow'
+                    )}
+                  >
+                    {section.label}
+                  </Link>
+                  {pagesUnder(section).length > 0 && (
+                    <ul className="type-narrow pb-2 pl-8">
+                      {pagesUnder(section).map((page) => (
+                        <li key={page.path}>
+                          <Link
+                            to={page.path}
+                            onClick={() => setOpen(null)}
+                            aria-current={currentFor(pathname, page.path, isOnPage(pathname, page))}
+                            className={cn(
+                              'flex min-h-11 items-center pr-4 font-semibold text-lg',
+                              isOnPage(pathname, page) &&
+                                'underline decoration-2 underline-offset-4'
+                            )}
+                          >
+                            {page.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <ul className="type-narrow -mx-4 border-ink border-t px-4 pt-2">
+              {PROJECT_PAGES.filter((page) => page.menu).map((page) => (
+                <li key={page.path}>
+                  <Link
+                    to={page.path}
+                    onClick={() => setOpen(null)}
+                    aria-current={pathname === page.path ? 'page' : undefined}
+                    className={cn(
+                      'flex min-h-11 items-center font-semibold text-lg',
+                      pathname === page.path && 'underline decoration-2 underline-offset-4'
+                    )}
+                  >
+                    {page.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { backendFromEnv, loadDataDate, loadPreview, type ShareBackend } from './load';
+import { backendFromEnv, loadDataDate, loadPageData, loadPreview, type ShareBackend } from './load';
 import { matchShareRoute, type ShareRoute } from './routes';
 
 const SUPABASE_URL = 'https://sample-project.supabase.co';
@@ -238,14 +238,14 @@ describe('deputy', () => {
     expect(requests[0].url.searchParams.get('id')).toBe(`eq.${DEPUTY_ID}`);
   });
 
-  it('asks for no grade, score, rank or photo', async () => {
+  it('asks for no grade, score, rank, photo or birth date', async () => {
     const { backend, requests } = restApi({ deputy_details: [DEPUTY] });
 
     await loadPreview(route(`/deputado/${DEPUTY_ID}`), backend);
 
-    expect(requests[0].url.searchParams.get('select')).toBe(
-      'id,name,short_name,party_acronym,district_name'
-    );
+    const select = requests[0].url.searchParams.get('select') ?? '';
+    expect(select).toContain('id,name,short_name,party_acronym,district_name');
+    expect(select).not.toMatch(/work_score|grade|rank|photo|birth_date/);
   });
 
   it('writes "sem dados" for a missing party or district', async () => {
@@ -503,5 +503,39 @@ describe('loadDataDate', () => {
 
     expect(await loadDataDate(route('/diplomas/D-900'), empty.backend)).toBeNull();
     expect(await loadDataDate(route('/diplomas/D-900'), never.backend)).toBeNull();
+  });
+});
+
+describe('district and loadPageData outcomes', () => {
+  it('loads a district by slug and distinguishes missing records from database failures', async () => {
+    const found = restApi({
+      districts: [{ name: 'Braga', slug: 'braga', deputy_count: 19 }],
+      sync_state: [{ last_synced_at: '2026-03-16T07:00:00+00:00' }],
+    });
+    const res = await loadPageData(route('/distrito/braga'), found.backend);
+    expect(res.status).toBe('found');
+    if (res.status === 'found') {
+      expect(res.data.preview.title).toBe('Deputados de Braga');
+      expect(res.data.dataDate).toBe('2026-03-16T07:00:00+00:00');
+    }
+
+    const missing = restApi({ districts: [], sync_state: [] });
+    expect((await loadPageData(route('/distrito/nao-existe'), missing.backend)).status).toBe(
+      'not_found'
+    );
+
+    const down = restApi({});
+    expect((await loadPageData(route('/distrito/braga'), down.backend)).status).toBe('unavailable');
+  });
+
+  it('still returns found when sync_state fails on an existing record', async () => {
+    const partial = restApi({
+      districts: [{ name: 'Porto', slug: 'porto', deputy_count: 40 }],
+    });
+    const res = await loadPageData(route('/distrito/porto'), partial.backend);
+    expect(res.status).toBe('found');
+    if (res.status === 'found') {
+      expect(res.data.dataDate).toBeNull();
+    }
   });
 });

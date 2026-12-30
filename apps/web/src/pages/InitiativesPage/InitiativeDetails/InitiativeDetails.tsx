@@ -1,18 +1,17 @@
 import type React from 'react';
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { legislatureToRoman } from 'shared';
 import { OfficialSource } from '@/components/DataSource';
-import { DecreeStepsSection } from '@/components/Decrees/DecreeStepsSection';
 import { ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
+import { ProposalPath } from '@/components/ProposalPath';
 import { SEO } from '@/components/SEO';
 import { ThemeLabels } from '@/components/Themes/ThemeLabels';
-import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { readableName } from '@/lib/names';
 import { initiativePreview } from '@/lib/share/previews';
-import { useDecreeSummary, useDecreesByInitiative } from '@/services/decrees';
-import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
+import { initiativeDetailsPath } from '@/services/diplomas/diplomas';
 import {
   initiativeOfficialUrl,
   initiativeTypeLabel,
@@ -37,12 +36,12 @@ const InitiativeDetails: React.FC = () => {
     isError,
     refetch,
   } = useInitiativeDetail(selectedInitiativeId);
-  const { data: relatedDiplomas } = useDiplomasByInitiative(
-    initiative?.external_id ?? selectedInitiativeId
+  // The path below reuses the initiative and the votes this page already has.
+  const pathIds = useMemo(() => (initiative ? [initiative.external_id] : []), [initiative]);
+  const pathSeed = useMemo(
+    () => (initiative ? [{ ...initiative, votes: initiative.party_votes }] : []),
+    [initiative]
   );
-
-  const { data: decrees } = useDecreesByInitiative(initiative?.external_id);
-  const { data: decreeSummary } = useDecreeSummary();
 
   if (isLoading) {
     return (
@@ -118,50 +117,18 @@ const InitiativeDetails: React.FC = () => {
           />
         }
       >
+        <div className="mb-10 flex flex-col gap-6">
+          <ProposalPath
+            initiativeIds={pathIds}
+            seedInitiatives={pathSeed}
+            currentPath={initiativeDetailsPath(initiative.external_id)}
+            emptyText="Sem passos registados para esta iniciativa."
+          />
+          <ThemeLabels initiativeExternalId={initiative.external_id} />
+        </div>
+
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
           <div className="flex min-w-0 flex-col gap-10">
-            <ThemeLabels initiativeExternalId={initiative.external_id} />
-            <Section title="Votações">
-              {initiative.party_votes.length > 0 ? (
-                <>
-                  <p className="mb-4 max-w-[65ch] text-neutral-10 text-sm">
-                    Os votos são registados por grupo parlamentar; o voto individual de cada
-                    deputado só é público em votações nominais.
-                  </p>
-                  <ul>
-                    {initiative.party_votes.map((vote) => (
-                      <li
-                        key={vote.id}
-                        className="grid gap-x-6 gap-y-2 border-neutral-5 border-t py-4 first:border-t-0 first:pt-0 sm:grid-cols-[8rem_minmax(0,1fr)]"
-                      >
-                        <div className="text-neutral-10 text-sm tabular-nums">
-                          <p className="font-semibold text-neutral-12">
-                            {formatDate(vote.voted_at)}
-                          </p>
-                          {vote.session_number != null && <p>Reunião n.º {vote.session_number}</p>}
-                        </div>
-                        <VoteOutcome vote={vote} />
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <p className="max-w-[65ch] text-neutral-10">
-                  Sem votações registadas nos dados disponíveis. Consulta o registo completo no{' '}
-                  <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="link">
-                    parlamento.pt
-                  </a>
-                  .
-                </p>
-              )}
-            </Section>
-
-            <DecreeStepsSection
-              decrees={decrees}
-              lastSyncedAt={decreeSummary?.last_synced_at}
-              currentInitiativeId={initiative.external_id}
-            />
-
             {authors.length > 0 && (
               <Section title="Autores">
                 <ul className="type-narrow border-neutral-5 border-t">
@@ -205,34 +172,6 @@ const InitiativeDetails: React.FC = () => {
                 <OfficialSource />
               </p>
             </Section>
-
-            {relatedDiplomas && relatedDiplomas.length > 0 && (
-              <Section title="Deu origem a">
-                <ul className="space-y-3">
-                  {relatedDiplomas.map((diploma) => (
-                    <li
-                      key={diploma.external_id}
-                      className="border-neutral-5 border-t pt-3 first:border-t-0 first:pt-0"
-                    >
-                      <Link
-                        to={diplomaPath(diploma.external_id)}
-                        className="link block break-words font-bold"
-                      >
-                        {formatDiplomaRef(diploma)}
-                      </Link>
-                      <p className="mt-0.5 break-words text-sm">{diploma.title}</p>
-                      <p className="mt-1 text-neutral-10 text-sm">
-                        {diploma.is_published_dr && diploma.published_at
-                          ? `Publicado em Diário da República a ${formatDate(diploma.published_at)}`
-                          : diploma.dar_published_at
-                            ? `Sem publicação em Diário da República registada (DAR a ${formatDate(diploma.dar_published_at)})`
-                            : 'Sem publicação em Diário da República registada'}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            )}
           </div>
         </div>
       </Page>

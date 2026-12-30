@@ -85,14 +85,6 @@ export interface PetitionCommitteeStep {
   documents: PetitionDocument[];
 }
 
-export interface OriginatedInitiative {
-  external_id: string;
-  number: string | null;
-  type: string | null;
-  title: string | null;
-  status: string | null;
-}
-
 export interface PetitionFactRow {
   status: string | null;
   entered_at: string | null;

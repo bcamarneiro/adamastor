@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Timeline } from '@/components/ProposalPath/Timeline';
 import {
   type DecreeProcess,
   decreeLabel,
@@ -14,7 +15,6 @@ import {
   initiativeDetailsPath,
 } from '@/services/diplomas/diplomas';
 import { officialUrl } from '@/services/votes/votes';
-import { formatDate } from '@/utils/dateUtils';
 
 interface DecreeTimelineProps {
   decree: DecreeProcess;
@@ -32,6 +32,49 @@ function intervalLabel(days: number): string {
   return days === 0
     ? 'no mesmo dia do passo anterior'
     : `${formatDurationDays(days)} depois do passo anterior`;
+}
+
+/** Links between a vetoed decree and the one approved after it, when the file records both. */
+export function DecreeChainLinks({
+  decree,
+}: {
+  decree: Pick<
+    DecreeProcess,
+    'previous_decree_key' | 'next_decree_key' | 'decree_number' | 'legislature'
+  >;
+}) {
+  if (!decree.previous_decree_key && !decree.next_decree_key) return null;
+  const label = decreeLabel(decree);
+  return (
+    <p className="mt-1 text-neutral-10 text-sm">
+      {decree.previous_decree_key &&
+        (hasDiplomaRecord(decree.previous_decree_key) ? (
+          <>
+            Aprovado depois do veto de outro decreto:{' '}
+            <Link to={diplomaPath(decree.previous_decree_key)} className="link">
+              ver o decreto vetado
+              <span className="sr-only"> antes de {label}</span>
+            </Link>
+            .{' '}
+          </>
+        ) : (
+          'Aprovado depois do veto de outro decreto. '
+        ))}
+      {decree.next_decree_key &&
+        (hasDiplomaRecord(decree.next_decree_key) ? (
+          <>
+            Depois do veto foi aprovado outro decreto:{' '}
+            <Link to={diplomaPath(decree.next_decree_key)} className="link">
+              ver o novo decreto
+              <span className="sr-only"> que se seguiu a {label}</span>
+            </Link>
+            .
+          </>
+        ) : (
+          'Depois do veto foi aprovado outro decreto.'
+        ))}
+    </p>
+  );
 }
 
 /**
@@ -55,18 +98,15 @@ export function DecreeTimeline({
   const stepsBlock = (
     <>
       {steps.length > 0 ? (
-        <ol className="mt-3">
-          {steps.map((step) => (
-            <li
-              key={`${step.code}-${step.date}`}
-              className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 sm:grid-cols-[9rem_minmax(0,1fr)]"
-            >
-              <div className="type-narrow text-neutral-10 text-sm">
-                <p className="font-bold text-neutral-12">{formatDate(step.date)}</p>
-                {step.daysSincePrevious !== null && <p>{intervalLabel(step.daysSincePrevious)}</p>}
-              </div>
-              <div className="min-w-0 break-words">
-                <p className="font-semibold">{step.phase}</p>
+        <Timeline
+          className="mt-3"
+          entries={steps.map((step) => ({
+            key: `${step.code}-${step.date}`,
+            date: step.date,
+            dateNote: step.daysSincePrevious !== null && intervalLabel(step.daysSincePrevious),
+            title: step.phase,
+            children: (
+              <>
                 <p className="text-neutral-10 text-sm">{stepDescription(step)}</p>
                 {step.vote_result && (
                   <p className="text-sm">Resultado da votação: {step.vote_result}</p>
@@ -87,10 +127,10 @@ export function DecreeTimeline({
                     </span>
                   </a>
                 )}
-              </div>
-            </li>
-          ))}
-        </ol>
+              </>
+            ),
+          }))}
+        />
       ) : (
         <p className="mt-3 text-neutral-10 text-sm">Passos depois da votação: sem dados.</p>
       )}
@@ -119,36 +159,7 @@ export function DecreeTimeline({
         {decreeStateLabel(decree)}
       </p>
 
-      {(decree.previous_decree_key || decree.next_decree_key) && (
-        <p className="mt-1 text-neutral-10 text-sm">
-          {decree.previous_decree_key &&
-            (hasDiplomaRecord(decree.previous_decree_key) ? (
-              <>
-                Aprovado depois do veto de outro decreto:{' '}
-                <Link to={diplomaPath(decree.previous_decree_key)} className="link">
-                  ver o decreto vetado
-                  <span className="sr-only"> antes de {label}</span>
-                </Link>
-                .{' '}
-              </>
-            ) : (
-              'Aprovado depois do veto de outro decreto. '
-            ))}
-          {decree.next_decree_key &&
-            (hasDiplomaRecord(decree.next_decree_key) ? (
-              <>
-                Depois do veto foi aprovado outro decreto:{' '}
-                <Link to={diplomaPath(decree.next_decree_key)} className="link">
-                  ver o novo decreto
-                  <span className="sr-only"> que se seguiu a {label}</span>
-                </Link>
-                .
-              </>
-            ) : (
-              'Depois do veto foi aprovado outro decreto.'
-            ))}
-        </p>
-      )}
+      <DecreeChainLinks decree={decree} />
 
       {collapsed && steps.length > 0 ? (
         <details className="mt-1">

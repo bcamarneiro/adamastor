@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react';
 import { DecreeStepsSource } from '@/components/Decrees/DecreeStepsSection';
 import { DecreeTimeline } from '@/components/Decrees/DecreeTimeline';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
+import { Choice } from '@/components/ListPage';
 import { Section } from '@/components/layout';
 import { useUrlFilters } from '@/hooks/useUrlFilters';
 import { DECREE_FILTERS, useDecreeSummary, useDecreesList } from '@/services/decrees';
-import { Choice } from './Choice';
 
 function Fact({
   label,

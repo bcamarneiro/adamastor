@@ -8,6 +8,7 @@ const UUID = '11111111-2222-4333-8444-555555555555';
 
 describe('matchShareRoute', () => {
   it('recognises each page that has a preview of its own', () => {
+    expect(matchShareRoute('/')).toEqual({ kind: 'home' });
     expect(matchShareRoute('/votacoes/V-420')).toEqual({ kind: 'vote', id: 'V-420' });
     expect(matchShareRoute('/initiatives/300123/details')).toEqual({
       kind: 'initiative',
@@ -15,6 +16,7 @@ describe('matchShareRoute', () => {
     });
     expect(matchShareRoute(`/deputado/${UUID}`)).toEqual({ kind: 'deputy', id: UUID });
     expect(matchShareRoute('/partidos/ps')).toEqual({ kind: 'party', id: 'ps' });
+    expect(matchShareRoute('/distrito/braga')).toEqual({ kind: 'district', id: 'braga' });
     expect(matchShareRoute('/diplomas/D-900')).toEqual({ kind: 'diploma', id: 'D-900' });
     expect(matchShareRoute('/peticoes/P-77')).toEqual({ kind: 'petition', id: 'P-77' });
   });
@@ -55,6 +57,7 @@ describe('matchShareRoute', () => {
     ]) {
       expect(matchShareRoute(`/votacoes/${id}`), id).toBeNull();
       expect(matchShareRoute(`/diplomas/${id}`), id).toBeNull();
+      expect(matchShareRoute(`/distrito/${id}`), id).toBeNull();
     }
   });
 
@@ -69,17 +72,15 @@ describe('matchShareRoute', () => {
     expect(matchShareRoute('/deputado/maria-exemplo')).toBeNull();
   });
 
-  it('has nothing for the pages without a preview of their own, and for anything else', () => {
+  it('has nothing for unknown routes or empty inputs', () => {
     for (const other of [
       null,
       undefined,
       '',
-      '/',
       '/nao-existe',
       '/votacoes/V-420/extra',
       '/initiatives/300123',
       '/api/share',
-      '/distrito/braga',
       '/../etc/passwd',
       'https://example.com/votacoes/V-420',
     ]) {
@@ -111,12 +112,26 @@ describe('vercel.json', () => {
     });
   });
 
-  it('sends pages to the page function and /og addresses to the image function', () => {
+  it('routes sitemaps, images, feeds and pages to their own functions', () => {
     for (const { source, destination } of config.rewrites.slice(0, -1)) {
-      expect(destination).toMatch(
-        source.startsWith('/og/') ? /^\/api\/og\?path=\// : /^\/api\/share\?path=\//
-      );
+      if (source === '/sitemap.xml' || source.startsWith('/sitemaps/')) {
+        expect(destination).toMatch(/^\/api\/sitemap/);
+      } else if (source.startsWith('/og/')) {
+        expect(destination).toMatch(/^\/api\/og\?path=\//);
+      } else if (source.startsWith('/feeds/')) {
+        expect(destination).toMatch(/^\/api\/feeds\?path=\/feeds\//);
+      } else {
+        expect(destination).toMatch(/^\/api\/share\?path=\//);
+      }
     }
+  });
+
+  it('includes /sitemap.xml, per-kind sitemaps, and district routes', () => {
+    expect(sources).toContain('/sitemap.xml');
+    expect(sources).toContain('/sitemaps/:kind([a-z0-9-]+).xml');
+    // Vercel serves the static index.html before rewrites, so a rule for '/' would never run.
+    expect(sources).not.toContain('/');
+    expect(sources.some((source) => source.includes('|distrito|'))).toBe(true);
   });
 
   it('names every list page that has a preview, for the page and for its image', () => {

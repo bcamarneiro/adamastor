@@ -102,6 +102,27 @@ const MOCK_ORGANS = [
   },
 ];
 
+const MOCK_DEPUTY_INITIATIVES = [
+  {
+    external_id: '9001',
+    title: 'Regime de apoio às bibliotecas escolares',
+    number: '101/XVII',
+    type: 'J',
+    type_desc: 'Projeto de Lei',
+    status: 'Votação na generalidade',
+    submitted_at: '2026-01-12',
+  },
+  {
+    external_id: '9003',
+    title: 'Programa de leitura nas escolas do interior',
+    number: '103/XVII',
+    type: 'J',
+    type_desc: 'Projeto de Lei',
+    status: null,
+    submitted_at: null,
+  },
+];
+
 type MockMode =
   | 'populated'
   | 'empty-tables'
@@ -138,6 +159,16 @@ async function mockDeputyPageApi(page: Page, mode: MockMode = 'populated') {
   await page.route('**/rest/v1/party_votes*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', json: [] })
   );
+  // The latest initiatives the deputy signs: asked by deputy, never the whole table.
+  await page.route('**/rest/v1/initiatives*', async (route) => {
+    const url = new URL(route.request().url());
+    const byDeputy = url.searchParams.get('initiative_authors.deputy_id') === `eq.${DEPUTY_ID}`;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      json: byDeputy && url.searchParams.get('limit') === '5' ? MOCK_DEPUTY_INITIATIVES : [],
+    });
+  });
 
   await page.route('**/rest/v1/sync_state*', async (route) => {
     const url = new URL(route.request().url());
@@ -295,6 +326,29 @@ test.describe('Deputy biographical register section (/deputado/:deputyId)', () =
     );
 
     expect(pageErrors).toEqual([]);
+  });
+
+  test('links each of the latest initiatives of the deputy to its own page', async ({ page }) => {
+    await mockDeputyPageApi(page);
+    await page.goto(`/deputado/${DEPUTY_ID}`);
+
+    const list = page.getByTestId('deputy-initiatives');
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await expect(
+      list.getByRole('link', { name: 'Regime de apoio às bibliotecas escolares' })
+    ).toHaveAttribute('href', '/initiatives/9001/details');
+    await expect(
+      list.getByRole('link', { name: 'Programa de leitura nas escolas do interior' })
+    ).toHaveAttribute('href', '/initiatives/9003/details');
+    // A column the record leaves empty is said to be missing.
+    await expect(list.getByRole('listitem').nth(1)).toContainText('sem data');
+    await expect(list.getByRole('listitem').nth(1)).toContainText('sem dados');
+    // The general lists stay in the menu and in the section tabs: the page does not repeat
+    // them as «Ver também».
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { name: 'Ver também' })).toHaveCount(0);
+    await expect(main.locator('a[href="/initiatives"]')).toHaveCount(0);
+    await expect(main.locator('a[href="/perguntas"]:not(nav a)')).toHaveCount(0);
   });
 
   test('shows plain "Sem dados" for empty/unmigrated tables and absence message with date only when legislature has synced profiles', async ({

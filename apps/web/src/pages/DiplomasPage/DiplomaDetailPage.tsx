@@ -1,27 +1,26 @@
+import { type ReactNode, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { legislatureToRoman } from 'shared';
-import { DecreeStepsSection } from '@/components/Decrees/DecreeStepsSection';
 import { ErrorState, LoadingState } from '@/components/data';
 import FourOFour from '@/components/FourOFour/FourOFour';
-import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
+import { Page, PageHeader, Section } from '@/components/layout';
+import { ProposalPath } from '@/components/ProposalPath';
 import { SEO } from '@/components/SEO';
+import { ThemeLabels } from '@/components/Themes/ThemeLabels';
 import { diplomaPreview } from '@/lib/share/previews';
-import { useDecreeSummary, useDecreesByDiploma } from '@/services/decrees';
 import {
   computeTimelineMetrics,
   DIPLOMAS_OPEN_DATA_URL,
-  type DiplomaRelatedVote,
+  type DiplomaPublication,
+  type DiplomaTimelineData,
   diplomaPath,
-  filterRelevantVotes,
   formatDaysLabel,
   formatDiplomaRef,
   formatDurationDays,
-  initiativeDetailsPath,
-  initiativeTypeName,
   useDiplomaDetail,
 } from '@/services/diplomas';
 import { formatPortugueseDate } from '@/services/freshness/freshness';
-import { officialUrl, resultLabel, votePath } from '@/services/votes/votes';
+import type { PathDiploma, PathInitiative } from '@/services/proposalPath';
 import { formatDate } from '@/utils/dateUtils';
 
 const CRUMBS = [
@@ -33,7 +32,7 @@ const CRUMBS = [
 /** Acts that start as a decree sent for promulgation; resolutions and deliberations do not. */
 const DECREE_BASED_TYPES = new Set(['Lei', 'Lei Orgânica', 'Decreto da Assembleia da República']);
 
-function DetailRow({ label, value }: { label: string; value: string }) {
+function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)]">
       <dt className="text-neutral-10 text-sm">{label}</dt>
@@ -42,22 +41,78 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function formatVoteLinkLabel(vote: DiplomaRelatedVote, index: number, totalVotes: number): string {
-  const base = `${formatDate(vote.voted_at)} — ${resultLabel(vote)}`;
-  const sessionSuffix = vote.session_number ? ` (reunião n.º ${vote.session_number})` : '';
-  if (totalVotes > 1) {
-    return `${index + 1}.ª votação — ${base}${sessionSuffix}`;
-  }
-  return `${base}${sessionSuffix}`;
+function PublicationList({
+  publications,
+  fallbackType,
+}: {
+  publications: DiplomaPublication[];
+  fallbackType: string;
+}) {
+  return (
+    <ul className="space-y-2 text-sm">
+      {publications.map((pub, index) => {
+        const label = `${pub.type ?? fallbackType}${pub.number ? ` n.º ${pub.number}` : ''}${pub.date ? ` (${formatDate(pub.date)})` : ''}`;
+        return (
+          <li key={`${pub.date ?? 'nodate'}-${pub.number ?? index}`}>
+            {pub.url ? (
+              <a
+                href={pub.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link inline-flex min-h-9 items-center"
+              >
+                {label}
+              </a>
+            ) : (
+              <span>{label}</span>
+            )}
+            {pub.observations && <p className="text-neutral-10">{pub.observations}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** What the page already loaded, in the shape the path reads. */
+function pathInput(data: DiplomaTimelineData | null | undefined) {
+  if (!data) return { ids: [] as string[], seed: undefined, own: undefined };
+  const { diploma } = data;
+  const ids = diploma.diploma_initiatives.map((ref) => ref.initiative_external_id).filter(Boolean);
+  const seed: PathInitiative[] = data.initiatives.map((initiative) => ({
+    external_id: initiative.external_id,
+    title: initiative.title,
+    number: initiative.number,
+    type: initiative.type,
+    status: initiative.status,
+    submitted_at: initiative.submitted_at,
+    votes: data.votes.filter((vote) => vote.initiative_id === initiative.id),
+  }));
+  const own: PathDiploma = {
+    external_id: diploma.external_id,
+    type: diploma.type,
+    number: diploma.number,
+    civil_year: diploma.civil_year,
+    title: diploma.title,
+    is_published_dr: diploma.is_published_dr,
+    published_at: diploma.published_at,
+    dr_url: diploma.dr_url,
+    dar_published_at: diploma.dar_published_at,
+    dar_number: diploma.dar_number,
+    dar_url: diploma.dar_url,
+    decree_external_id: diploma.decree_external_id,
+    decree_number: diploma.decree_number,
+    decree_year: diploma.decree_year,
+    superseded_by_external_id: diploma.superseded_by_external_id,
+    initiative_external_ids: ids,
+  };
+  return { ids, seed, own };
 }
 
 export function DiplomaDetailPage() {
   const { diplomaId } = useParams<{ diplomaId: string }>();
   const { data, isError, isFetching, refetch } = useDiplomaDetail(diplomaId);
-  const { data: decrees, isLoading: isDecreesLoading } = useDecreesByDiploma(
-    data?.diploma.external_id
-  );
-  const { data: decreeSummary } = useDecreeSummary();
+  const path = useMemo(() => pathInput(data), [data]);
 
   if (!data && isFetching) {
     return (
@@ -92,32 +147,23 @@ export function DiplomaDetailPage() {
     return <FourOFour />;
   }
 
-  const { diploma, supersededBy, initiatives, lastSyncedAt } = data;
-  const relevantVotes = filterRelevantVotes(data);
+  const { diploma, supersededBy, lastSyncedAt } = data;
   const metrics = computeTimelineMetrics(data);
   const diplomaRef = formatDiplomaRef(diploma);
   const legislatureRoman = legislatureToRoman(diploma.legislature);
   const canonicalPath = diplomaPath(diploma.external_id);
   // The same title and sentence the server writes into the link preview of this address.
   const preview = diplomaPreview(diploma);
-  const initiativesByExt = new Map(initiatives.map((ini) => [ini.external_id, ini]));
   const syncDateLabel = lastSyncedAt ? formatPortugueseDate(new Date(lastSyncedAt)) : 'sem dados';
 
   const drPublications = diploma.publications.filter((p) => p.is_dr);
   const darPublications = diploma.publications.filter((p) => p.is_dar);
-
-  const darEntryLabel =
-    diploma.decree_number && diploma.decree_year
-      ? `Decreto da Assembleia da República n.º ${diploma.decree_number}/${diploma.decree_year}`
-      : diploma.decree_number
-        ? `Decreto da Assembleia da República n.º ${diploma.decree_number}`
-        : diploma.type === 'Decreto da Assembleia da República' ||
-            diploma.type === 'Resolução' ||
-            diploma.type === 'Deliberação'
-          ? diplomaRef
-          : diploma.dar_published_at
-            ? 'Texto publicado no DAR'
-            : null;
+  const drIssue = [diploma.dr_type, diploma.dr_number ? `n.º ${diploma.dr_number}` : null]
+    .filter(Boolean)
+    .join(' ');
+  const dateOrNoData = (value: string | null) => (value ? formatDate(value) : 'sem dados');
+  const daysOrNoData = (value: number | null) =>
+    value !== null ? formatDurationDays(value) : 'sem dados';
 
   return (
     <>
@@ -164,6 +210,23 @@ export function DiplomaDetailPage() {
         }
       >
         <div className="space-y-10">
+          <div className="flex flex-col gap-6">
+            <ProposalPath
+              initiativeIds={path.ids}
+              seedInitiatives={path.seed}
+              seedRefs={diploma.diploma_initiatives}
+              ownDiploma={path.own}
+              currentPath={canonicalPath}
+              emptyText="sem dados (este diploma não tem iniciativa legislativa associada no ficheiro oficial)."
+              noDecreeText={
+                DECREE_BASED_TYPES.has(diploma.type)
+                  ? 'sem dados (o ficheiro oficial de iniciativas não regista passos depois da votação para este diploma).'
+                  : undefined
+              }
+            />
+            <ThemeLabels item={{ type: 'diploma', externalId: diploma.external_id }} />
+          </div>
+
           {supersededBy && (
             <div className="border-2 border-neutral-12 bg-neutral-2 p-4">
               <p className="font-semibold">
@@ -180,14 +243,13 @@ export function DiplomaDetailPage() {
 
           <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
             <div className="min-w-0 space-y-10">
-              {/* Plain 4-step timeline */}
               <Section
-                title="Percurso do voto à lei"
+                title="Datas e prazos deste diploma"
                 note={
                   <>
-                    Datas oficiais registadas na Assembleia da República e no Diário da República.
-                    Passos sem data registada mostram «sem dados». Dados atualizados a{' '}
-                    {syncDateLabel}. Fonte:{' '}
+                    Datas oficiais registadas na Assembleia da República e no Diário da República. A
+                    votação final é a última votação aprovada antes da publicação. Dados atualizados
+                    a {syncDateLabel}. Fonte:{' '}
                     <a
                       href={DIPLOMAS_OPEN_DATA_URL}
                       target="_blank"
@@ -200,298 +262,73 @@ export function DiplomaDetailPage() {
                   </>
                 }
               >
-                <ol className="space-y-0">
-                  {/* Step 1: Initiative submitted */}
-                  <li className="grid gap-x-6 gap-y-2 border-neutral-12 border-t-2 py-5 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)]">
-                    <div className="type-narrow text-neutral-10 text-sm">
-                      <p className="font-bold text-neutral-12">1. Iniciativa</p>
-                      <p className="mt-1">
-                        {metrics.submittedAt ? formatDate(metrics.submittedAt) : 'sem dados'}
-                      </p>
-                    </div>
-                    <div className="min-w-0 space-y-2">
-                      <h3 className="text-base">Iniciativa apresentada</h3>
-                      {diploma.diploma_initiatives.length > 0 ? (
-                        <ul className="space-y-2">
-                          {diploma.diploma_initiatives.map((ref) => {
-                            const matched = initiativesByExt.get(ref.initiative_external_id);
-                            const label = matched?.title
-                              ? matched.title
-                              : `${initiativeTypeName(ref.initiative_type)}${ref.initiative_number ? ` n.º ${ref.initiative_number}` : ''} (ID ${ref.initiative_external_id})`;
-                            return (
-                              <li
-                                key={ref.initiative_external_id}
-                                className="border-neutral-5 border-t pt-2 first:border-t-0 first:pt-0"
-                              >
-                                <p className="break-words font-semibold">
-                                  {matched ? (
-                                    <Link
-                                      to={initiativeDetailsPath(ref.initiative_external_id)}
-                                      className="link"
-                                    >
-                                      {label}
-                                    </Link>
-                                  ) : (
-                                    label
-                                  )}
-                                </p>
-                                <p className="mt-0.5 text-neutral-10 text-sm">
-                                  {matched?.type || initiativeTypeName(ref.initiative_type)}
-                                  {ref.initiative_number ? ` n.º ${ref.initiative_number}` : ''}
-                                  {' · '}
-                                  Entrada:{' '}
-                                  {matched?.submitted_at
-                                    ? formatDate(matched.submitted_at)
-                                    : 'sem dados'}
-                                </p>
-                                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                                  {matched && (
-                                    <Link
-                                      to={initiativeDetailsPath(ref.initiative_external_id)}
-                                      className="link inline-flex min-h-9 items-center"
-                                    >
-                                      Ver iniciativa
-                                      <span className="sr-only">: {label}</span>
-                                    </Link>
-                                  )}
-                                  <a
-                                    href={officialUrl(ref.initiative_external_id)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="link inline-flex min-h-9 items-center"
-                                  >
-                                    Ver no parlamento.pt
-                                    <span className="sr-only">: {label}</span>
-                                  </a>
-                                  {ref.initiative_text_url && (
-                                    <a
-                                      href={ref.initiative_text_url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="link inline-flex min-h-9 items-center"
-                                    >
-                                      Texto da iniciativa
-                                      <span className="sr-only">: {label}</span>
-                                    </a>
-                                  )}
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      ) : (
-                        <p className="text-neutral-10 text-sm">
-                          sem dados (este diploma não tem iniciativa legislativa associada no
-                          ficheiro oficial).
-                        </p>
-                      )}
-                    </div>
-                  </li>
+                <dl data-testid="diploma-dates">
+                  <DetailRow
+                    label="Entrada da iniciativa"
+                    value={dateOrNoData(metrics.submittedAt)}
+                  />
+                  <DetailRow
+                    label="Votação final"
+                    value={
+                      metrics.finalVoteAt
+                        ? formatDate(metrics.finalVoteAt)
+                        : 'sem dados (sem votações em plenário associadas a este diploma na nossa base de dados)'
+                    }
+                  />
+                  <DetailRow
+                    label="Da entrada à votação final"
+                    value={daysOrNoData(metrics.daysSubmittedToVote)}
+                  />
+                  <DetailRow
+                    label="Publicação no Diário da Assembleia da República"
+                    value={
+                      metrics.darPublishedAt
+                        ? `${formatDate(metrics.darPublishedAt)}${diploma.dar_number ? `, DAR II série A n.º ${diploma.dar_number}` : ''}`
+                        : 'sem dados'
+                    }
+                  />
+                  <DetailRow
+                    label="Da votação final ao DAR"
+                    value={daysOrNoData(metrics.daysVoteToDar)}
+                  />
+                  <DetailRow
+                    label="Publicação em Diário da República"
+                    value={
+                      diploma.is_published_dr
+                        ? `${dateOrNoData(metrics.publishedAt)}${drIssue ? `, ${drIssue}` : ''}`
+                        : diploma.type === 'Deliberação'
+                          ? 'Não aplicável: as deliberações são decisões internas publicadas apenas no Diário da Assembleia da República.'
+                          : 'Sem publicação em Diário da República registada (sem dados).'
+                    }
+                  />
+                  <DetailRow
+                    label="Do DAR ao DR"
+                    value={
+                      metrics.darAfterDr
+                        ? 'sem dados (o DAR foi publicado após o Diário da República)'
+                        : daysOrNoData(metrics.daysDarToDr)
+                    }
+                  />
+                  <DetailRow
+                    label="Da votação final ao DR"
+                    value={
+                      metrics.daysVoteToPublished !== null
+                        ? formatDaysLabel(metrics.daysVoteToPublished)
+                        : 'sem dados'
+                    }
+                  />
+                </dl>
 
-                  {/* Step 2: Plenary votes */}
-                  <li className="grid gap-x-6 gap-y-2 border-neutral-12 border-t-2 py-5 sm:grid-cols-[9rem_minmax(0,1fr)]">
-                    <div className="type-narrow text-neutral-10 text-sm">
-                      <p className="font-bold text-neutral-12">2. Votações</p>
-                      <p className="mt-1">
-                        {metrics.finalVoteAt ? formatDate(metrics.finalVoteAt) : 'sem dados'}
-                      </p>
-                      {metrics.daysSubmittedToVote !== null && (
-                        <p className="mt-1">
-                          {formatDurationDays(metrics.daysSubmittedToVote)} após a entrega
-                        </p>
-                      )}
-                    </div>
-                    <div className="min-w-0 space-y-2">
-                      <h3 className="text-base">Votações em plenário</h3>
-                      {relevantVotes.length > 0 ? (
-                        <>
-                          <ul className="space-y-2">
-                            {relevantVotes.map((vote, index) => (
-                              <li
-                                key={vote.external_id}
-                                className="border-neutral-5 border-t pt-2 first:border-t-0 first:pt-0"
-                              >
-                                <Link
-                                  to={votePath(vote.external_id)}
-                                  className="link inline-flex min-h-9 items-center font-semibold"
-                                >
-                                  {formatVoteLinkLabel(vote, index, relevantVotes.length)}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                          <p className="text-neutral-10 text-sm">
-                            Os votos são registados por grupo parlamentar; o voto individual só é
-                            público em votações nominais.
-                          </p>
-                        </>
-                      ) : (
-                        <p className="text-neutral-10 text-sm">
-                          sem votações registadas (sem dados de votações em plenário associadas a
-                          este diploma na nossa base de dados).
-                        </p>
-                      )}
-                    </div>
-                  </li>
-
-                  {/* Step 3: Publication in Diário da Assembleia da República (DAR II série A) */}
-                  <li className="grid gap-x-6 gap-y-2 border-neutral-12 border-t-2 py-5 sm:grid-cols-[9rem_minmax(0,1fr)]">
-                    <div className="type-narrow text-neutral-10 text-sm">
-                      <p className="font-bold text-neutral-12">3. Publicação no DAR</p>
-                      <p className="mt-1">
-                        {metrics.darPublishedAt ? formatDate(metrics.darPublishedAt) : 'sem dados'}
-                      </p>
-                      {metrics.daysVoteToDar !== null && (
-                        <p className="mt-1">
-                          {formatDurationDays(metrics.daysVoteToDar)} entre a votação final e o DAR
-                        </p>
-                      )}
-                    </div>
-                    <div className="min-w-0 space-y-2">
-                      <h3 className="text-base">Publicação no Diário da Assembleia da República</h3>
-                      {darEntryLabel ? (
-                        <>
-                          <p className="font-semibold">{darEntryLabel}</p>
-                          <p className="text-neutral-10 text-sm">
-                            {diploma.dar_published_at
-                              ? `Publicado em DAR II série A${diploma.dar_number ? ` n.º ${diploma.dar_number}` : ''} a ${formatDate(diploma.dar_published_at)}.`
-                              : 'Data de publicação no Diário da Assembleia da República: sem dados.'}
-                          </p>
-                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                            {diploma.dar_url && (
-                              <a
-                                href={diploma.dar_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="link inline-flex min-h-9 items-center"
-                              >
-                                Ver no Diário da Assembleia
-                              </a>
-                            )}
-                            {diploma.decree_external_id &&
-                              diploma.decree_external_id !== diploma.external_id && (
-                                <Link
-                                  to={diplomaPath(diploma.decree_external_id)}
-                                  className="link inline-flex min-h-9 items-center"
-                                >
-                                  Ver registo do decreto/resolução
-                                </Link>
-                              )}
-                          </div>
-                        </>
-                      ) : (
-                        <p className="text-neutral-10 text-sm">sem dados</p>
-                      )}
-                    </div>
-                  </li>
-
-                  {/* Step 4: Published in Diário da República */}
-                  <li className="grid gap-x-6 gap-y-2 border-neutral-12 border-t-2 py-5 sm:grid-cols-[9rem_minmax(0,1fr)]">
-                    <div className="type-narrow text-neutral-10 text-sm">
-                      <p className="font-bold text-neutral-12">4. Publicação em DR</p>
-                      <p className="mt-1">
-                        {metrics.publishedAt ? formatDate(metrics.publishedAt) : 'sem dados'}
-                      </p>
-                      {metrics.daysDarToDr !== null && (
-                        <p className="mt-1">{formatDurationDays(metrics.daysDarToDr)} após o DAR</p>
-                      )}
-                      {metrics.darAfterDr && (
-                        <p className="mt-1">
-                          Intervalo DAR → DR: sem dados (o DAR foi publicado após o Diário da
-                          República)
-                        </p>
-                      )}
-                      {metrics.daysVoteToPublished !== null && (
-                        <p className="mt-1 font-semibold text-neutral-12">
-                          {formatDaysLabel(metrics.daysVoteToPublished)} desde a votação final
-                        </p>
-                      )}
-                    </div>
-                    <div className="min-w-0 space-y-2">
-                      <h3 className="text-base">Publicado em Diário da República</h3>
-                      {diploma.is_published_dr ? (
-                        <>
-                          <p className="font-semibold">
-                            {diplomaRef}
-                            {diploma.published_at ? `, a ${formatDate(diploma.published_at)}` : ''}
-                          </p>
-                          <p className="text-neutral-10 text-sm">
-                            {[
-                              diploma.dr_type,
-                              diploma.dr_number ? `n.º ${diploma.dr_number}` : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' ') || 'Diário da República'}
-                          </p>
-                          {drPublications.length > 0 ? (
-                            <ul className="space-y-1 text-sm">
-                              {drPublications.map((pub, index) => (
-                                <li
-                                  key={`${pub.date ?? 'nodate'}-${pub.number ?? index}`}
-                                  className="border-neutral-5 border-t pt-1.5 first:border-t-0 first:pt-0"
-                                >
-                                  {pub.url ? (
-                                    <a
-                                      href={pub.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="link inline-flex min-h-9 items-center font-semibold"
-                                    >
-                                      {pub.type ?? 'Diário da República'}
-                                      {pub.number ? ` n.º ${pub.number}` : ''}
-                                      {pub.date ? ` (${formatDate(pub.date)})` : ''}
-                                    </a>
-                                  ) : (
-                                    <span>
-                                      {pub.type ?? 'Diário da República'}
-                                      {pub.number ? ` n.º ${pub.number}` : ''}
-                                      {pub.date ? ` (${formatDate(pub.date)})` : ''}
-                                    </span>
-                                  )}
-                                  {pub.observations && (
-                                    <p className="text-neutral-10">{pub.observations}</p>
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : diploma.dr_url ? (
-                            <a
-                              href={diploma.dr_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link inline-flex min-h-9 items-center text-sm"
-                            >
-                              Abrir no Diário da República
-                            </a>
-                          ) : null}
-                        </>
-                      ) : diploma.type === 'Deliberação' ? (
-                        <p className="text-neutral-10 text-sm">
-                          Não aplicável — as deliberações são decisões internas publicadas apenas no
-                          Diário da Assembleia da República.
-                        </p>
-                      ) : (
-                        <p className="text-neutral-10 text-sm">
-                          Sem publicação em Diário da República registada (sem dados).
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                </ol>
+                {drPublications.length > 0 && (
+                  <div className="mt-5 border-neutral-5 border-t pt-4">
+                    <h3 className="mb-2 text-base">Publicações em Diário da República</h3>
+                    <PublicationList
+                      publications={drPublications}
+                      fallbackType="Diário da República"
+                    />
+                  </div>
+                )}
               </Section>
-
-              {!isDecreesLoading && (
-                <DecreeStepsSection
-                  decrees={decrees}
-                  lastSyncedAt={decreeSummary?.last_synced_at}
-                  currentDiplomaId={diploma.external_id}
-                  emptyText={
-                    DECREE_BASED_TYPES.has(diploma.type)
-                      ? 'sem dados (o ficheiro oficial de iniciativas não regista passos depois da votação para este diploma).'
-                      : undefined
-                  }
-                />
-              )}
 
               {diploma.observations && (
                 <Section title="Observações oficiais">
@@ -515,47 +352,13 @@ export function DiplomaDetailPage() {
                     value={diploma.session ? `${diploma.session}.ª sessão` : 'sem dados'}
                   />
                   <DetailRow label="Legislatura" value={`${legislatureRoman} Legislatura`} />
-                  <DetailRow
-                    label="Da votação final ao DR"
-                    value={
-                      metrics.daysVoteToPublished !== null
-                        ? formatDaysLabel(metrics.daysVoteToPublished)
-                        : 'sem dados'
-                    }
-                  />
                   <DetailRow label="Dados atualizados a" value={syncDateLabel} />
                 </dl>
 
                 {darPublications.length > 0 && (
                   <div className="mt-5 border-neutral-5 border-t pt-4">
                     <h3 className="mb-2 text-base">Publicações no DAR</h3>
-                    <ul className="space-y-2 text-sm">
-                      {darPublications.map((pub, index) => (
-                        <li key={`${pub.date ?? 'nodate'}-${pub.number ?? index}`}>
-                          {pub.url ? (
-                            <a
-                              href={pub.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link inline-flex min-h-9 items-center"
-                            >
-                              {pub.type ?? 'DAR'}
-                              {pub.number ? ` n.º ${pub.number}` : ''}
-                              {pub.date ? ` (${formatDate(pub.date)})` : ''}
-                            </a>
-                          ) : (
-                            <span>
-                              {pub.type ?? 'DAR'}
-                              {pub.number ? ` n.º ${pub.number}` : ''}
-                              {pub.date ? ` (${formatDate(pub.date)})` : ''}
-                            </span>
-                          )}
-                          {pub.observations && (
-                            <p className="text-neutral-10">{pub.observations}</p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                    <PublicationList publications={darPublications} fallbackType="DAR" />
                   </div>
                 )}
 
@@ -575,14 +378,6 @@ export function DiplomaDetailPage() {
             </div>
           </div>
         </div>
-
-        <SeeAlso
-          links={[
-            { to: '/diplomas', label: 'Todos os diplomas' },
-            { to: '/votacoes', label: 'Votações' },
-            { to: '/initiatives', label: 'Iniciativas' },
-          ]}
-        />
       </Page>
     </>
   );

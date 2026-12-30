@@ -1,11 +1,12 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { CURRENT_LEGISLATURE } from 'shared';
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import { CURRENT_LEGISLATURE, OTHER_THEME } from 'shared';
 import { supabase } from '@/lib/supabase';
 import { accentInsensitivePattern } from '@/lib/text';
 import { todayInLisbon } from '@/services/agenda/agenda';
 import { isMissingTableError } from '@/services/petitions/petitions';
 import type { VoteResult } from '@/services/votes/votes';
 import {
+  type CountedKind,
   type ItemTheme,
   sortItemThemes,
   summariseThemeCounts,
@@ -200,13 +201,92 @@ async function fetchItemThemes(itemType: string, externalId: string): Promise<It
   return rows.length > 0 ? sortItemThemes(rows) : null;
 }
 
-/** A vote has the themes of the initiative that was voted, so both pages ask by initiative. */
-export function useInitiativeThemes(initiativeExternalId: string | null | undefined) {
+export type ThemedItemType = 'initiative' | 'diploma' | 'petition';
+
+/**
+ * The themes shown on the page of one record. A vote has the themes of the
+ * initiative that was voted, so the vote page asks by initiative.
+ */
+export function useItemThemes(itemType: ThemedItemType, externalId: string | null | undefined) {
   return useQuery({
-    queryKey: ['item-themes', 'initiative', initiativeExternalId],
-    queryFn: () => fetchItemThemes('initiative', initiativeExternalId as string),
-    enabled: Boolean(initiativeExternalId),
+    queryKey: ['item-themes', itemType, externalId],
+    queryFn: () => fetchItemThemes(itemType, externalId as string),
+    enabled: Boolean(externalId),
     staleTime: STALE_TIME,
     retry: false,
   });
+}
+
+/** What `theme_items` calls each kind of item. */
+export type ThemeItemType = 'initiative' | 'diploma' | 'petition' | 'question' | 'agenda';
+
+const ROW_THEMES_CHUNK = 30;
+
+async function fetchRowThemes(
+  itemType: ThemeItemType,
+  externalIds: string[]
+): Promise<Record<string, string[]>> {
+  const { data, error } = await supabase
+    .from('theme_items')
+    .select('external_id, theme, official_signal, keyword')
+    .eq('item_type', itemType)
+    .in('external_id', externalIds);
+  if (error) {
+    if (isMissingTableError(error)) return {};
+    throw error;
+  }
+  const byItem = new Map<string, ItemTheme[]>();
+  for (const row of (data ?? []) as unknown as (ItemTheme & { external_id: string })[]) {
+    const id = String(row.external_id);
+    byItem.set(id, [...(byItem.get(id) ?? []), row]);
+  }
+  return Object.fromEntries(
+    [...byItem].map(([id, themes]) => [id, sortItemThemes(themes).map(({ theme }) => theme)])
+  );
+}
+
+/**
+ * The themes of the rows a list is showing, asked for 30 ids at a time, so a longer list
+ * only asks for the rows that just arrived. An item that was never classified is simply
+ * absent: the row then writes no theme. The catch-all "outros" is left out of a row, since
+ * it says only that no theme was found.
+ */
+export function useRowThemes(
+  itemType: ThemeItemType,
+  externalIds: readonly (string | number | null | undefined)[]
+): Map<string, string[]> {
+  const ids = [
+    ...new Set(externalIds.flatMap((id) => (id === null || id === undefined ? [] : [String(id)]))),
+  ];
+  const chunks: string[][] = [];
+  for (let start = 0; start < ids.length; start += ROW_THEMES_CHUNK) {
+    chunks.push(ids.slice(start, start + ROW_THEMES_CHUNK));
+  }
+  const results = useQueries({
+    queries: chunks.map((chunk) => ({
+      queryKey: ['row-themes', itemType, chunk],
+      queryFn: () => fetchRowThemes(itemType, chunk),
+      staleTime: STALE_TIME,
+      retry: false,
+    })),
+  });
+
+  const themes = new Map<string, string[]>();
+  for (const result of results) {
+    for (const [id, list] of Object.entries(result.data ?? {})) {
+      const named = list.filter((theme) => theme !== OTHER_THEME);
+      if (named.length > 0) themes.set(id, named);
+    }
+  }
+  return themes;
+}
+
+/**
+ * Whether a list can be filtered by theme: `false` until that kind has been classified, so
+ * the control never offers a filter that would empty the list for want of data.
+ */
+export function useThemeFilterReady(kind: CountedKind): boolean {
+  const { data } = useThemeCounts();
+  if (!data) return false;
+  return [...data.byTheme.values()].some((counts) => counts[kind] !== null);
 }

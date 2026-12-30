@@ -14,6 +14,7 @@ import { slugify } from '@/lib/slug';
 import { useDeputyDetail } from '@/services/reportCard/useDeputyDetail';
 import { useDeputyExtendedInfo } from '@/services/reportCard/useDeputyExtendedInfo';
 import { useDeputyInterests } from '@/services/reportCard/useDeputyInterests';
+import { DeputyInitiativesList } from './DeputyInitiativesList';
 
 export function DeputyPage() {
   const { deputyId } = useParams<{ deputyId: string }>();
@@ -90,8 +91,6 @@ export function DeputyPage() {
       to: `/distrito/${slugify(deputy.district_name)}`,
       label: `Deputados de ${deputy.district_name}`,
     },
-    { to: '/initiatives', label: 'Todas as iniciativas legislativas' },
-    { to: '/perguntas', label: 'Perguntas ao Governo' },
   ].filter((item) => !!item);
 
   return (
@@ -119,6 +118,7 @@ export function DeputyPage() {
                 <ShareButton deputy={deputy} />
               </>
             }
+            initiatives={<DeputyInitiativesList deputyId={deputy.id} />}
             votes={
               deputy.party_acronym ? (
                 <PartyVotesList partyAcronym={deputy.party_acronym} />
@@ -131,17 +131,19 @@ export function DeputyPage() {
               />
             }
             related={
-              <Section title="Ver também">
-                <ul>
-                  {related.map((item) => (
-                    <li key={item.to}>
-                      <Link to={item.to} className="link inline-block py-2">
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Section>
+              related.length > 0 ? (
+                <Section title="Do mesmo partido e círculo">
+                  <ul>
+                    {related.map((item) => (
+                      <li key={item.to}>
+                        <Link to={item.to} className="link inline-block py-2">
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              ) : undefined
             }
           />
         }

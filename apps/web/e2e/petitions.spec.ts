@@ -204,6 +204,20 @@ async function mockPetitionsApi(page: Page, mode: 'populated' | 'missing' = 'pop
     });
   });
 
+  // Records the path of a proposal also asks for; none in this sample.
+  for (const table of ['agenda_events', 'decree_processes', 'diplomas', 'theme_items', 'parties']) {
+    await page.route(`**/rest/v1/${table}*`, async (route) => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+  }
+  await page.route('**/rest/v1/rpc/get_decree_processes_summary*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ legislature: 17, last_synced_at: '2026-12-29T07:00:00Z' }),
+    });
+  });
+
   await page.route('**/rest/v1/petition_committee_steps*', async (route) => {
     await route.fulfill({
       status: 200,
@@ -256,7 +270,7 @@ test.describe('Petições', () => {
     await expect(page.getByTestId('petition-row')).toHaveCount(2);
 
     // Filter by subject search (accent-insensitive, keeps focus)
-    const search = page.getByLabel('Pesquisar por assunto');
+    const search = page.getByLabel('Pesquisar petições');
     await search.pressSequentially('protecao', { delay: 50 });
     await expect(page).toHaveURL(/q=protecao/);
     await expect(search).toBeFocused();
@@ -270,7 +284,7 @@ test.describe('Petições', () => {
     await expect(page.getByTestId('petition-row')).toHaveCount(1);
   });
 
-  test('página da petição mostra cronologia sem datas ISO, texto oficial, iniciativas originadas e nunca expõe o peticionário', async ({
+  test('página da petição mostra o percurso das iniciativas originadas, cronologia sem datas ISO, texto oficial e nunca expõe o peticionário', async ({
     page,
   }) => {
     const requestedSelects: string[] = [];
@@ -303,17 +317,32 @@ test.describe('Petições', () => {
       page.getByRole('link', { name: 'Ler texto oficial da petição (PDF)' })
     ).toHaveAttribute('href', 'https://app.parlamento.pt/webutils/docs/doc.pdf?example=34251');
 
-    // Originated initiative linked internally when in DB, plain link without internal ID when not
+    // The path comes right after the cover: one group per initiative the petition gave rise to,
+    // in the order of the official record, with this petition as the current step of each.
+    const path = page.getByTestId('proposal-path');
+    await expect(path.getByTestId('path-incomplete')).toHaveCount(0);
+    const groups = path.getByTestId('path-group');
+    await expect(groups).toHaveCount(2);
     await expect(
-      page.getByRole('link', { name: 'Recomenda ao Governo medidas de proteção animal' })
+      groups
+        .nth(0)
+        .getByRole('heading', { name: 'Recomenda ao Governo medidas de proteção animal' })
+    ).toBeVisible();
+    await expect(groups.nth(0).locator('[aria-current="step"]')).toContainText(
+      'Petição que deu origem à iniciativa'
+    );
+    await expect(path.locator('a[href="/peticoes/34251"]')).toHaveCount(0);
+    // Linked internally when we hold the initiative, to the official record when we do not.
+    await expect(
+      groups.nth(0).getByRole('link', { name: /^Entrada na Assembleia da República/ })
     ).toHaveAttribute('href', '/initiatives/377432/details');
-    await expect(page.getByTestId('originated-initiatives')).not.toContainText('377475');
-    await expect(
-      page.getByRole('link', { name: 'Consultar iniciativa originada no parlamento.pt' })
-    ).toHaveAttribute(
+    await expect(groups.nth(1)).toContainText('Sem registo desta iniciativa nos nossos dados.');
+    await expect(groups.nth(1).locator('a[href^="/initiatives/"]')).toHaveCount(0);
+    await expect(groups.nth(1).getByRole('link', { name: /Ver no parlamento.pt/ })).toHaveAttribute(
       'href',
       'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377475'
     );
+    await expect(page.getByRole('heading', { name: 'Iniciativas originadas' })).toHaveCount(0);
 
     // Petitioner is off by default: never requested, never rendered, never in title/meta
     expect(requestedSelects.length).toBeGreaterThan(0);

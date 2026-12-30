@@ -1,13 +1,27 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_LABEL } from 'shared';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
+import {
+  Choice,
+  ChoiceGroup,
+  CountLine,
+  FilterFields,
+  ListFilters,
+  ListRow,
+  ListSource,
+  LoadMore,
+  readTheme,
+  SearchField,
+  THEME_PARAM,
+  ThemeSelect,
+  useFocusFirstNew,
+} from '@/components/ListPage';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { STATIC_PAGES } from '@/lib/share/previews';
-import { cn } from '@/lib/utils';
 import {
   formatPetitionCode,
   formatSignaturesLabel,
@@ -16,32 +30,9 @@ import {
   usePetitionFacts,
   usePetitionsList,
 } from '@/services/petitions';
+import { THEMES_METHODOLOGY_PATH, useRowThemes, useThemeFilterReady } from '@/services/themes';
 import { formatDate } from '@/utils/dateUtils';
 import { PetitionsFacts } from './PetitionsFacts';
-
-function Choice({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'type-narrow min-h-11 border-2 border-neutral-12 px-3 font-semibold',
-        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 export function PetitionsPage() {
   const { get, set } = useUrlFilters();
@@ -54,7 +45,10 @@ export function PetitionsPage() {
   const parsedYear = /^\d{4}$/.test(yearRaw) ? Number.parseInt(yearRaw, 10) : null;
   const year = parsedYear && parsedYear >= 1975 ? parsedYear : null;
 
-  const hasFilters = Boolean(search || status || year);
+  const theme = readTheme(get(THEME_PARAM));
+  const themeReady = useThemeFilterReady('petitions');
+
+  const hasFilters = Boolean(search || status || year || theme);
 
   const { data: factsResult, isLoading: factsLoading } = usePetitionFacts();
   const facts = factsResult?.facts ?? null;
@@ -67,23 +61,22 @@ export function PetitionsPage() {
   }, [facts?.years, year]);
 
   const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    usePetitionsList({ search, status, year });
+    usePetitionsList({ search, status, year, theme });
 
   const petitions = data?.pages.flat() ?? [];
   const noDataAtAll = !isLoading && !error && !hasFilters && petitions.length === 0;
 
-  // Move focus to the first newly loaded item when "Ver mais" expands the list.
-  const firstNew = useRef<number | null>(null);
+  const rowThemes = useRowThemes(
+    'petition',
+    petitions.map((petition) => petition.external_id)
+  );
+
   const list = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (firstNew.current === null || petitions.length <= firstNew.current) return;
-    list.current?.querySelectorAll('h2')[firstNew.current]?.focus();
-    firstNew.current = null;
-  }, [petitions.length]);
+  const rememberFirstNew = useFocusFirstNew(list, petitions.length);
 
   const clearFilters = () => {
     setInput('');
-    set({ q: null, estado: null, ano: null });
+    set({ q: null, estado: null, ano: null, [THEME_PARAM]: null });
   };
 
   const countLabel = petitions.length === 1 ? '1 petição' : `${petitions.length} petições`;
@@ -100,80 +93,65 @@ export function PetitionsPage() {
           />
         }
       >
-        <PetitionsFacts facts={facts} dataDate={dataDate} isLoading={factsLoading} />
+        <ListFilters>
+          <SearchField
+            id="petition-search"
+            label="Pesquisar petições"
+            hint="Procura apenas no assunto da petição, com ou sem acentos. Os nomes dos peticionários não entram na pesquisa."
+            value={input}
+            onChange={setInput}
+          />
 
-        <div className="mb-10 space-y-5">
-          <div className="max-w-xl">
-            <label htmlFor="petition-search" className="mb-1 block font-semibold text-sm">
-              Pesquisar por assunto
-            </label>
-            <input
-              id="petition-search"
-              type="search"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              aria-describedby="petition-search-hint"
-              className="field"
-            />
-            <p id="petition-search-hint" className="mt-1 text-neutral-10 text-sm">
-              Procura apenas no assunto da petição, com ou sem acentos. Os nomes dos peticionários
-              não entram na pesquisa.
-            </p>
-          </div>
+          {(themeReady || theme) && (
+            <FilterFields>
+              <ThemeSelect
+                id="petition-theme"
+                value={theme}
+                onChange={(next) => set({ [THEME_PARAM]: next })}
+              />
+            </FilterFields>
+          )}
 
-          <fieldset>
-            <legend className="mb-1 font-semibold text-sm">Filtrar por estado</legend>
-            <div className="flex flex-wrap gap-2">
-              {PETITION_STATUS_OPTIONS.map((option) => (
-                <Choice
-                  key={option.label}
-                  active={status === option.value}
-                  onClick={() => set({ estado: option.param })}
-                >
-                  {option.label}
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
+          <ChoiceGroup legend="Filtrar por estado">
+            {PETITION_STATUS_OPTIONS.map((option) => (
+              <Choice
+                key={option.label}
+                active={status === option.value}
+                onClick={() => set({ estado: option.param })}
+              >
+                {option.label}
+              </Choice>
+            ))}
+          </ChoiceGroup>
 
           {availableYears.length > 0 && (
-            <fieldset>
-              <legend className="mb-1 font-semibold text-sm">Filtrar por ano de entrada</legend>
-              <div className="flex flex-wrap gap-2">
-                <Choice active={year === null} onClick={() => set({ ano: null })}>
-                  Todos os anos
+            <ChoiceGroup legend="Filtrar por ano de entrada">
+              <Choice active={year === null} onClick={() => set({ ano: null })}>
+                Todos os anos
+              </Choice>
+              {availableYears.map((y) => (
+                <Choice
+                  key={y}
+                  active={year === y}
+                  onClick={() => set({ ano: year === y ? null : String(y) })}
+                >
+                  {String(y)}
                 </Choice>
-                {availableYears.map((y) => (
-                  <Choice
-                    key={y}
-                    active={year === y}
-                    onClick={() => set({ ano: year === y ? null : String(y) })}
-                  >
-                    {String(y)}
-                  </Choice>
-                ))}
-              </div>
-            </fieldset>
+              ))}
+            </ChoiceGroup>
           )}
-        </div>
+        </ListFilters>
 
-        <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5">
-          <p role="status" className="font-semibold">
-            {isLoading && 'A carregar petições…'}
-            {!isLoading &&
-              !error &&
-              (noDataAtAll
-                ? 'Sem dados de petições disponíveis'
-                : petitions.length === 0
-                  ? 'Nenhuma petição encontrada'
-                  : `${hasNextPage ? 'A mostrar ' : ''}${countLabel}, da entrada mais recente para a mais antiga`)}
-          </p>
-          {hasFilters && (
-            <button type="button" onClick={clearFilters} className="link min-h-11">
-              Limpar filtros
-            </button>
-          )}
-        </div>
+        <CountLine onClear={hasFilters ? clearFilters : null}>
+          {isLoading && 'A carregar petições…'}
+          {!isLoading &&
+            !error &&
+            (noDataAtAll
+              ? 'Sem dados de petições disponíveis'
+              : petitions.length === 0
+                ? 'Nenhuma petição encontrada'
+                : `${hasNextPage ? 'A mostrar ' : ''}${countLabel}, da entrada mais recente para a mais antiga`)}
+        </CountLine>
 
         {isLoading && <LoadingState count={10} />}
         {error && (
@@ -202,65 +180,82 @@ export function PetitionsPage() {
         {!isLoading && !error && hasFilters && petitions.length === 0 && (
           <EmptyState
             title="Não há petições com estes filtros."
-            description="Experimenta outro estado, outro ano ou menos palavras no assunto."
+            description="Experimenta outro estado, outro ano, outro tema ou menos palavras no assunto."
           />
         )}
 
         <div ref={list}>
           {petitions.map((petition) => (
-            <article
+            <ListRow
               key={petition.external_id}
               data-testid="petition-row"
-              className="grid gap-x-8 gap-y-2 border-neutral-12 border-t-2 py-5 md:grid-cols-[minmax(0,1fr)_14rem]"
+              title={petition.subject}
+              to={`/peticoes/${petition.external_id}`}
+              date={`Entrada: ${petition.entered_at ? formatDate(petition.entered_at) : 'sem dados'}`}
+              kind={formatPetitionCode(petition)}
+              state={petition.status}
+              themes={rowThemes.get(String(petition.external_id))}
+              aside={
+                <div className="type-narrow">
+                  <p className="font-semibold text-lg">
+                    {formatSignaturesLabel(petition.signatures)}
+                  </p>
+                  <p className="text-neutral-10 text-sm">Segundo os dados da AR</p>
+                </div>
+              }
             >
-              <div className="min-w-0">
-                <p className="type-narrow text-neutral-10 text-sm">
-                  <span className="font-semibold text-neutral-12">
-                    {formatPetitionCode(petition)}
-                  </span>{' '}
-                  · {petition.status}
-                </p>
-                <h2 tabIndex={-1} className="mt-1 max-w-[65ch] text-lg leading-snug">
-                  <Link
-                    to={`/peticoes/${petition.external_id}`}
-                    className="link inline-block max-w-full py-1 [overflow-wrap:anywhere]"
-                  >
-                    {petition.subject}
-                  </Link>
-                </h2>
+              {(petition.debate_at || petition.archived_at) && (
                 <p className="mt-1 text-neutral-10 text-sm">
-                  Entrada: {petition.entered_at ? formatDate(petition.entered_at) : 'sem dados'}
-                  {petition.debate_at
-                    ? ` · Debate em plenário: ${formatDate(petition.debate_at)}`
-                    : ''}
-                  {petition.archived_at ? ` · Arquivo: ${formatDate(petition.archived_at)}` : ''}
+                  {[
+                    petition.debate_at
+                      ? `Debate em plenário: ${formatDate(petition.debate_at)}`
+                      : null,
+                    petition.archived_at ? `Arquivo: ${formatDate(petition.archived_at)}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
-              </div>
-
-              <div className="type-narrow md:text-right">
-                <p className="font-semibold text-lg">
-                  {formatSignaturesLabel(petition.signatures)}
-                </p>
-                <p className="text-neutral-10 text-sm">Segundo os dados da AR</p>
-              </div>
-            </article>
+              )}
+            </ListRow>
           ))}
         </div>
 
         {hasNextPage && (
-          <button
-            type="button"
+          <LoadMore
+            label="Ver mais petições"
+            loading={isFetchingNextPage}
             onClick={() => {
-              if (isFetchingNextPage) return;
-              firstNew.current = petitions.length;
+              rememberFirstNew();
               fetchNextPage();
             }}
-            aria-disabled={isFetchingNextPage}
-            className="btn-outline mt-4 w-full"
-          >
-            {isFetchingNextPage ? 'A carregar…' : 'Ver mais petições'}
-          </button>
+          />
         )}
+
+        <PetitionsFacts facts={facts} dataDate={dataDate} isLoading={factsLoading} />
+
+        <ListSource>
+          <p>
+            A lista tem as petições entradas na {CURRENT_LEGISLATURE_LABEL}, com o estado, as datas
+            e o número de assinaturas que a Assembleia da República publica. O nome de quem assina
+            não é pedido nem mostrado na lista. Fonte:{' '}
+            <a
+              href={PETITIONS_OPEN_DATA_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link"
+            >
+              parlamento.pt (Dados Abertos — Petições)
+            </a>
+            .
+          </p>
+          <p>
+            O tema vem da comissão que aprecia a petição e das palavras do assunto.{' '}
+            <Link to={THEMES_METHODOLOGY_PATH} className="link">
+              Como classificamos por tema
+            </Link>
+            .
+          </p>
+        </ListSource>
       </Page>
     </>
   );

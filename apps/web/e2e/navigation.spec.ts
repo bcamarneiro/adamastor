@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
 
 test.describe('Navigation', () => {
   test('should navigate to the deputy list page', async ({ page }) => {
@@ -178,4 +179,222 @@ test.describe('Navigation', () => {
       test.skip();
     }
   });
+});
+
+/** Every list is empty: the menu and the tabs come from the address, not from the data. */
+async function mockEmptyBackend(page: Page) {
+  // The static e2e server answers Vercel's script addresses with index.html.
+  await page.route('**/_vercel/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
+  );
+  await page.route('**/rest/v1/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: {
+        'access-control-allow-origin': '*',
+        'access-control-expose-headers': 'content-range',
+        'content-range': '*/0',
+      },
+      body: (route.request().headers().accept ?? '').includes('vnd.pgrst.object') ? 'null' : '[]',
+    })
+  );
+}
+
+const PROPOSALS = ['Iniciativas', 'Votações', 'Leis e diplomas', 'Petições'];
+const DEPUTIES = ['Lista', 'Partidos', 'Perguntas ao Governo'];
+const CIRCLES = ['O teu círculo', 'Todos os círculos'];
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+test.describe('Menu and section tabs', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockEmptyBackend(page);
+  });
+
+  test('the menu has five entries, and «Sobre» is in the footer', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const menu = page.getByRole('banner').getByRole('navigation', { name: 'Principal' });
+    await expect(menu.getByRole('link')).toHaveText([
+      'O teu círculo',
+      'Propostas',
+      'Deputados',
+      'Temas',
+      'Agenda',
+    ]);
+    await expect(menu.locator('[aria-current]')).toHaveCount(0);
+    await expect(
+      page.getByRole('contentinfo').getByRole('link', { name: 'Sobre', exact: true })
+    ).toHaveAttribute('href', '/about');
+  });
+
+  for (const [path, section, tabs, tab, current] of [
+    ['/initiatives', 'Propostas', PROPOSALS, 'Iniciativas', 'page'],
+    ['/votacoes', 'Propostas', PROPOSALS, 'Votações', 'page'],
+    ['/votacoes/E2E-1', 'Propostas', PROPOSALS, 'Votações', 'true'],
+    ['/diplomas', 'Propostas', PROPOSALS, 'Leis e diplomas', 'page'],
+    ['/diplomas/1', 'Propostas', PROPOSALS, 'Leis e diplomas', 'true'],
+    ['/peticoes', 'Propostas', PROPOSALS, 'Petições', 'page'],
+    ['/peticoes/1', 'Propostas', PROPOSALS, 'Petições', 'true'],
+    ['/lista', 'Deputados', DEPUTIES, 'Lista', 'page'],
+    ['/partidos', 'Deputados', DEPUTIES, 'Partidos', 'page'],
+    ['/partidos/aaa', 'Deputados', DEPUTIES, 'Partidos', 'true'],
+    ['/perguntas', 'Deputados', DEPUTIES, 'Perguntas ao Governo', 'page'],
+    ['/report-card', 'O teu círculo', CIRCLES, 'O teu círculo', 'page'],
+    ['/distritos', 'O teu círculo', CIRCLES, 'Todos os círculos', 'page'],
+    ['/distrito/porto', 'O teu círculo', CIRCLES, 'Todos os círculos', 'true'],
+  ] as const) {
+    test(`${path} is in «${section}», on the tab «${tab}»`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(path);
+
+      const menu = page.getByRole('banner').getByRole('navigation', { name: 'Principal' });
+      await expect(menu.locator('[aria-current]')).toHaveText([section]);
+
+      const nav = page.getByRole('navigation', { name: `Páginas de «${section}»` });
+      await expect(nav).toHaveCount(1);
+      await expect(nav.getByRole('link')).toHaveText([...tabs]);
+      await expect(nav.locator('[aria-current]')).toHaveText([tab]);
+      await expect(nav.getByRole('link', { name: tab, exact: true })).toHaveAttribute(
+        'aria-current',
+        current
+      );
+      // Links, not ARIA tabs: each one leads to another page.
+      await expect(page.getByRole('tablist')).toHaveCount(0);
+    });
+  }
+
+  for (const [path, section] of [
+    ['/temas', 'Temas'],
+    ['/temas/habitacao', 'Temas'],
+    ['/agenda', 'Agenda'],
+    ['/como-votavas', 'Propostas'],
+  ] as const) {
+    test(`${path} is in «${section}» and has no tabs`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(path);
+
+      const menu = page.getByRole('banner').getByRole('navigation', { name: 'Principal' });
+      await expect(menu.locator('[aria-current]')).toHaveText([section]);
+      await expect(page.getByTestId('section-tabs')).toHaveCount(0);
+    });
+  }
+
+  test('a tab leads to its page by keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/initiatives');
+
+    const tab = page
+      .getByRole('navigation', { name: 'Páginas de «Propostas»' })
+      .getByRole('link', { name: 'Leis e diplomas' });
+    await tab.focus();
+    await expect(tab).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL(/\/diplomas$/);
+    await expect(
+      page.getByTestId('section-tabs').getByRole('link', { name: 'Leis e diplomas' })
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('the small-screen menu lists the pages under each section', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/diplomas');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
+
+    const menu = page.locator('#mobile-navigation');
+    await expect(menu.getByRole('link')).toHaveText([
+      'O teu círculo',
+      'Todos os círculos',
+      'Propostas',
+      'Iniciativas',
+      'Votações',
+      'Leis e diplomas',
+      'Petições',
+      'E tu, como votavas?',
+      'Deputados',
+      'Lista',
+      'Partidos',
+      'Perguntas ao Governo',
+      'Parlamento',
+      'Temas',
+      'Agenda',
+      'Sobre',
+      'Metodologia',
+      'Estado dos dados',
+    ]);
+    await expect(menu.getByRole('link', { name: 'Leis e diplomas' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+
+    // A page sits further in than the section it belongs to.
+    const left = async (name: string) =>
+      (await menu.getByRole('link', { name, exact: true }).evaluate((link) => {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        return range.getBoundingClientRect().left;
+      })) as number;
+    expect(await left('Votações')).toBeGreaterThan(await left('Propostas'));
+    expect(await left('Sobre')).toBe(await left('Propostas'));
+
+    await menu.getByRole('link', { name: 'Perguntas ao Governo' }).click();
+    await expect(page).toHaveURL(/\/perguntas$/);
+    await expect(menu).toHaveCount(0);
+  });
+
+  for (const path of ['/votacoes', '/perguntas', '/distritos']) {
+    test(`the tabs of ${path} fit 390 px, also with text at 200%`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      const nav = page.getByTestId('section-tabs');
+      await expect(nav).toBeVisible();
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      for (const link of await nav.getByRole('link').all()) {
+        const box = await link.boundingBox();
+        expect(box?.x).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
+        expect(box?.height).toBeGreaterThanOrEqual(24);
+      }
+    });
+  }
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`menu, tabs and footer pass axe (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('/votacoes');
+      await expect(page.getByTestId('section-tabs')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+      const check = async (scope?: string) => {
+        const axe = new AxeBuilder({ page }).withTags([
+          'wcag2a',
+          'wcag2aa',
+          'wcag21a',
+          'wcag21aa',
+          'wcag22aa',
+          'best-practice',
+        ]);
+        const { violations } = await (scope ? axe.include(scope) : axe).analyze();
+        expect(
+          violations.map(
+            ({ id, nodes }) => `${id}: ${nodes.map((n) => n.target.join(' ')).join(', ')}`
+          )
+        ).toEqual([]);
+      };
+
+      await check();
+      await page.getByRole('button', { name: 'Abrir menu' }).click();
+      await expect(page.locator('#mobile-navigation')).toBeVisible();
+      await check('header');
+    });
+  }
 });

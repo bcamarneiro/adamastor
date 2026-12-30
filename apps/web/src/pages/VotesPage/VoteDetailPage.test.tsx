@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PartyVote } from '@/services/votes';
+import { pathSources, resetPathSources } from '@/test/mocks/proposalPath';
 import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { VoteDetailPage } from './VoteDetailPage';
 
@@ -30,10 +31,23 @@ vi.mock('@/components/SEO', async (importOriginal) => {
     },
   };
 });
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+// The path asks for its records on its own: here they come from `pathSources`.
+vi.mock('@/services/proposalPath/useProposalPath', async () => {
+  const { fakeUseProposalPath } = await import('@/test/mocks/proposalPath');
+  return { useProposalPath: fakeUseProposalPath };
+});
+vi.mock('@/services/decrees/useDecrees', () => ({
+  useDecreeSummary: () => ({ data: null, isLoading: false }),
+}));
+vi.mock('@/services/votes/useRecentVotes', () => ({
+  useVoteParties: () => ({ data: ['PS', 'PSD', 'IL', 'CH', 'L'] }),
+}));
 vi.mock('@/services/votes', async () => {
   const helpers = await import('@/services/votes/votes');
   return {
     ...helpers,
+    useVoteParties: () => ({ data: ['PS', 'PSD', 'IL', 'CH', 'L'] }),
     useVote: () => ({
       data: mockState.data,
       isFetching: mockState.isFetching,
@@ -81,6 +95,20 @@ describe('VoteDetailPage', () => {
     mockState.isError = false;
     mockState.refetch = vi.fn();
     seoProps.current = null;
+    resetPathSources();
+    pathSources.initiatives = [
+      {
+        external_id: 'INI-777',
+        title: 'Cria medidas de apoio ao transporte público regional',
+        number: '123/XVII',
+        type: 'J',
+        type_desc: 'Projeto de Lei',
+        status: 'Votação na generalidade',
+        submitted_at: '2026-02-01',
+        source_url: null,
+        votes: [sampleVote],
+      },
+    ];
   });
 
   afterEach(() => {
@@ -142,14 +170,41 @@ describe('VoteDetailPage', () => {
       })
     ).toBeInTheDocument();
 
-    expect(screen.getByText('Projeto de Lei')).toBeInTheDocument();
-    expect(screen.getByText('123/XVII')).toBeInTheDocument();
-    expect(screen.getByText('15/03/2026')).toBeInTheDocument();
-    expect(screen.getAllByText('Aprovado').length).toBeGreaterThanOrEqual(1);
+    // The cover names the initiative, links it, and keeps the facts of the vote.
+    const facts = screen.getByTestId('vote-cover-facts');
+    expect(facts).toHaveTextContent(
+      'Votação de Projeto de Lei n.º 123/XVII. Data: 15/03/2026. Resultado: Aprovado.'
+    );
+    expect(
+      within(facts).getByRole('link', { name: 'Projeto de Lei n.º 123/XVII' })
+    ).toHaveAttribute('href', '/initiatives/INI-777/details');
 
-    expect(screen.getByText('PS, PSD, IL')).toBeInTheDocument();
-    expect(screen.getByText('CH, BE')).toBeInTheDocument();
-    expect(screen.getByText('PCP, L')).toBeInTheDocument();
+    // The path comes first, with this vote marked and not linked.
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
+    expect(headings).toEqual(['O percurso desta proposta', 'Como votou cada grupo parlamentar']);
+    expect(pathSources.lastInput?.initiativeIds).toEqual(['INI-777']);
+    const path = screen.getByTestId('proposal-path');
+    const current = path.querySelectorAll('[aria-current="step"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent('Votação: Aprovado');
+    expect(path.querySelector('a[href="/votacoes/V-420"]')).toBeNull();
+    expect(
+      within(path).getByRole('link', { name: /^Entrada na Assembleia da República/ })
+    ).toHaveAttribute('href', '/initiatives/INI-777/details');
+
+    // Each group links to its party; a name without a page stays text.
+    const sides = screen
+      .getByRole('heading', { level: 2, name: 'Como votou cada grupo parlamentar' })
+      .closest('section') as HTMLElement;
+    expect(sides).toHaveTextContent('PS, PSD, IL');
+    expect(sides).toHaveTextContent('CH, BE');
+    expect(sides).toHaveTextContent('PCP, L');
+    expect(within(sides).getByRole('link', { name: 'PSD' })).toHaveAttribute(
+      'href',
+      '/partidos/psd'
+    );
+    expect(within(sides).queryByRole('link', { name: 'BE' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Ver também' })).toBeNull();
 
     expect(
       screen.getByText(/«A favor» apoia a proposta, «contra» rejeita-a e «abstenção»/)
@@ -184,7 +239,21 @@ describe('VoteDetailPage', () => {
 
     renderPage();
 
-    expect(screen.getAllByText('sem dados')).toHaveLength(2);
+    expect(screen.getByTestId('vote-cover-facts')).toHaveTextContent(
+      'Tipo: sem dados. Número: sem dados. Data: 15/03/2026.'
+    );
+  });
+
+  it('says so when the record links the vote to no initiative', () => {
+    mockState.data = { ...sampleVote, initiatives: null };
+
+    renderPage();
+
+    expect(pathSources.lastInput?.initiativeIds).toEqual([]);
+    expect(
+      screen.getByText('O registo oficial não liga esta votação a nenhuma iniciativa.')
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('vote-cover-facts').querySelector('a')).toBeNull();
   });
 
   it('uses navigator.share when available and announces the result', async () => {

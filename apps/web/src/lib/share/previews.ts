@@ -8,6 +8,8 @@
  * for a vote, because the records hold the position of each group and not a tally.
  */
 
+import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE } from './site.js';
+
 export const NO_DATA = 'sem dados';
 
 export interface CardFact {
@@ -33,9 +35,24 @@ export interface SharePreview {
   };
 }
 
-/** The image of a page lives at the page's own path, under /og. */
+/** The image of a page lives at the page's own path, under /og (the home uses the site card). */
 export function ogImagePath(path: string): string {
-  return `/og${path}`;
+  return path === '/' ? DEFAULT_OG_IMAGE : `/og${path}`;
+}
+
+export function homePreview(): SharePreview {
+  return {
+    title: '',
+    description: DEFAULT_DESCRIPTION,
+    path: '/',
+    image: DEFAULT_OG_IMAGE,
+    type: 'website',
+    card: {
+      section: '',
+      title: "O Parlamento debaixo d'olho",
+      facts: [{ label: '', value: DEFAULT_DESCRIPTION }],
+    },
+  };
 }
 
 /** 2026-03-15 (or a timestamp that starts with it) becomes 15/03/2026. */
@@ -67,6 +84,7 @@ export interface VoteFacts {
   parties_against: string[] | null;
   parties_abstain: string[] | null;
   initiatives: {
+    external_id?: string | null;
     number: string | null;
     type: string | null;
     title: string | null;
@@ -152,6 +170,8 @@ export interface InitiativeFacts {
   type_desc: string | null;
   status: string | null;
   submitted_at: string | null;
+  legislature?: number | null;
+  source_url?: string | null;
 }
 
 export function initiativePreview(initiative: InitiativeFacts): SharePreview {
@@ -189,6 +209,13 @@ export interface DeputyFacts {
   short_name?: string | null;
   party_acronym: string | null;
   district_name: string | null;
+  district_slug?: string | null;
+  deputy_source_url?: string | null;
+  legislature?: number | null;
+  attendance_rate?: number | null;
+  meetings_attended?: number | null;
+  meetings_total?: number | null;
+  proposal_count?: number | null;
 }
 
 export function deputyPreview(deputy: DeputyFacts): SharePreview {
@@ -254,6 +281,36 @@ export function partyPreview(party: PartyFacts): SharePreview {
 }
 
 // ---------------------------------------------------------------------------
+// Districts
+// ---------------------------------------------------------------------------
+
+export interface DistrictFacts {
+  name: string;
+  slug: string;
+  deputy_count: number | null;
+}
+
+export function districtPreview(district: DistrictFacts): SharePreview {
+  const name = text(district.name) ?? NO_DATA;
+  const slug = district.slug.trim();
+  const path = `/distrito/${encodeURIComponent(slug)}`;
+  const count = typeof district.deputy_count === 'number' ? String(district.deputy_count) : NO_DATA;
+
+  return {
+    title: `Deputados de ${name}`,
+    description: `Lista de deputados eleitos pelo círculo eleitoral de ${name}. Presenças em plenário e iniciativas de cada deputado, com dados oficiais do Parlamento.`,
+    path,
+    image: ogImagePath(path),
+    type: 'website',
+    card: {
+      section: 'Círculo eleitoral',
+      title: name,
+      facts: [{ label: 'Deputados eleitos', value: count }],
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Diplomas
 // ---------------------------------------------------------------------------
 
@@ -268,6 +325,10 @@ export interface DiplomaFacts {
   dr_number: string | null;
   dr_type: string | null;
   dar_published_at: string | null;
+  legislature?: number | null;
+  text_url?: string | null;
+  dr_url?: string | null;
+  dar_url?: string | null;
 }
 
 export function diplomaRef(diploma: Pick<DiplomaFacts, 'type' | 'number' | 'civil_year'>): string {

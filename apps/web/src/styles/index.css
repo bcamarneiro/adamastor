@@ -506,7 +506,9 @@
   ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Not 0.01ms: with the default transition-property that starts a chain of transitions
+       through every nested element when the theme changes, and colours arrive late. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

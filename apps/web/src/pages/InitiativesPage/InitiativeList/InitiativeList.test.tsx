@@ -25,6 +25,11 @@ let hookState: HookState;
 let legislatureState: { data: ActiveLegislature | null | undefined; isPending: boolean };
 let lastFilters: InitiativeFilters | undefined;
 
+// The themes of each row are read apart from the list; these tests are about the list.
+vi.mock('@/services/themes/useThemes', () => ({
+  useRowThemes: () => new Map<string, string[]>(),
+  useThemeFilterReady: () => false,
+}));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
@@ -56,7 +61,7 @@ function renderList(search = '') {
 }
 
 const address = () => screen.getByTestId('address').textContent;
-const searchField = () => screen.getByLabelText('Palavras do título') as HTMLInputElement;
+const searchField = () => screen.getByLabelText('Pesquisar iniciativas') as HTMLInputElement;
 const typeField = () => screen.getByLabelText('Tipo') as HTMLSelectElement;
 const stopTyping = () => act(() => vi.advanceTimersByTime(300));
 
@@ -177,6 +182,7 @@ describe('InitiativeList', () => {
         type: 'Proposta de Lei',
         status: 'Anúncio',
         withVotes: true,
+        theme: null,
       });
     });
 
@@ -212,7 +218,7 @@ describe('InitiativeList', () => {
       expect(hookState.fetchNextPage).toHaveBeenCalledTimes(1);
     });
 
-    it('moves focus to the first newly appended initiative heading button', () => {
+    it('moves focus to the first newly appended initiative heading', () => {
       const page1 = createInitiativesList(2);
       const page2 = [
         createMockInitiative({
@@ -249,25 +255,21 @@ describe('InitiativeList', () => {
       );
 
       expect(document.activeElement).toBe(
-        screen.getByRole('button', { name: 'Terceira iniciativa carregada' })
+        screen.getByRole('heading', { level: 2, name: 'Terceira iniciativa carregada' })
       );
     });
   });
 
-  it('opens and closes multiple initiatives independently', () => {
+  it('links each title to the page of that initiative, with nothing to open in the list', () => {
     setInitiatives(createInitiativesList(2));
     renderList();
 
-    const first = screen.getByRole('button', { name: 'Iniciativa legislativa de teste 1' });
-    const second = screen.getByRole('button', { name: 'Iniciativa legislativa de teste 2' });
-
-    fireEvent.click(first);
-    fireEvent.click(second);
-    expect(first.getAttribute('aria-expanded')).toBe('true');
-    expect(second.getAttribute('aria-expanded')).toBe('true');
-
-    fireEvent.click(first);
-    expect(first.getAttribute('aria-expanded')).toBe('false');
-    expect(second.getAttribute('aria-expanded')).toBe('true');
+    const rows = screen.getAllByTestId('initiative-row');
+    expect(rows).toHaveLength(2);
+    expect(
+      screen.getByRole('link', { name: 'Iniciativa legislativa de teste 1' }).getAttribute('href')
+    ).toMatch(/^\/initiatives\/.+\/details$/);
+    expect(screen.queryByRole('button', { name: 'Iniciativa legislativa de teste 1' })).toBeNull();
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
   });
 });

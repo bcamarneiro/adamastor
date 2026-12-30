@@ -30,11 +30,21 @@ const mockListCalls = vi.hoisted(() => ({
   fetchNextPage: vi.fn(),
 }));
 
+const mockAuthorLinks = vi.hoisted(() => ({
+  current: new Map<string, Record<string, string>>(),
+}));
+
+// The themes of each row are read apart from the list; these tests are about the list.
+vi.mock('@/services/themes/useThemes', () => ({
+  useRowThemes: () => new Map<string, string[]>(),
+  useThemeFilterReady: () => false,
+}));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 vi.mock('@/services/questions/useGovernmentQuestions', () => ({
   useGovernmentQuestionsSummary: () => mockSummaryState,
+  useQuestionAuthorLinks: () => mockAuthorLinks.current,
   useGovernmentQuestionsList: (filters: QuestionListFilters) => {
     mockListCalls.lastFilters = filters;
     const items = mockListCalls.rows
@@ -198,7 +208,7 @@ describe('QuestionsPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Perguntas ao Governo' })).toBeTruthy();
     expect(screen.getAllByText('sem dados').length).toBeGreaterThanOrEqual(5);
-    expect(screen.getByText(/Como estes números são contados/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Como contamos' })).toBeTruthy();
   });
 
   it('mostra o resumo por entidade por ordem alfabética, reordena, usa lista paginada com autores resumidos e filtros no query', () => {
@@ -215,7 +225,13 @@ describe('QuestionsPage', () => {
     expect(screen.getByText(/1 retiradas e 0 devolvidas/)).toBeTruthy();
 
     // Compact author summary ("e mais N") instead of full co-author dump
-    expect(screen.getByText('Autores: João Silva e mais 8 (IL)')).toBeTruthy();
+    // The party is now a link, so the sentence is read from the whole paragraph.
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === 'P' && element.textContent === 'Autores: João Silva e mais 8 (IL)'
+      )
+    ).toBeTruthy();
 
     // Ministry table starts sorted alphabetically (Ministra da Saúde before Ministra do Ambiente)
     const table = screen.getByRole('table');

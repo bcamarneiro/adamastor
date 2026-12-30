@@ -1,15 +1,17 @@
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_LABEL } from 'shared';
 import { OfficialSource } from '@/components/DataSource';
 import { ErrorState, LoadingState } from '@/components/data';
 import FourOFour from '@/components/FourOFour/FourOFour';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
-import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
+import { Page, PageHeader, Section } from '@/components/layout';
+import { ProposalPath, VoteSides } from '@/components/ProposalPath';
 import { SEO } from '@/components/SEO';
 import { ThemeLabels } from '@/components/Themes/ThemeLabels';
-import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { votePreview } from '@/lib/share/previews';
-import { officialUrl, resultLabel, useVote, votePath } from '@/services/votes';
+import { initiativeDetailsPath } from '@/services/diplomas/diplomas';
+import { officialUrl, resultLabel, useVote, useVoteParties, votePath } from '@/services/votes';
 import { formatDate } from '@/utils/dateUtils';
 import { VoteShareButton } from './VoteShareButton';
 
@@ -19,18 +21,12 @@ const CRUMBS = [
   { label: 'Votação' },
 ];
 
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)]">
-      <dt className="text-neutral-10 text-sm">{label}</dt>
-      <dd className="min-w-0 break-words font-semibold">{value}</dd>
-    </div>
-  );
-}
-
 export function VoteDetailPage() {
   const { voteId } = useParams<{ voteId: string }>();
   const { data: vote, isError, isFetching, refetch } = useVote(voteId);
+  const { data: parties } = useVoteParties(Boolean(vote));
+  const initiativeId = vote?.initiatives?.external_id ?? null;
+  const pathIds = useMemo(() => (initiativeId ? [initiativeId] : []), [initiativeId]);
 
   if (!vote && isFetching) {
     return (
@@ -66,14 +62,13 @@ export function VoteDetailPage() {
   }
 
   const title = vote.initiatives?.title?.trim() || 'Sem título';
-  const type = vote.initiatives?.type?.trim() || 'sem dados';
-  const number = vote.initiatives?.number?.trim() || 'sem dados';
+  const type = vote.initiatives?.type?.trim() || null;
+  const number = vote.initiatives?.number?.trim() || null;
   const date = vote.voted_at ? formatDate(vote.voted_at) : 'sem dados';
   const result = resultLabel(vote);
   const canonicalPath = votePath(vote.external_id);
-  const officialHref = vote.initiatives?.external_id
-    ? officialUrl(vote.initiatives.external_id)
-    : null;
+  const officialHref = initiativeId ? officialUrl(initiativeId) : null;
+  const initiativeName = `${type ?? 'Iniciativa'}${number ? ` n.º ${number}` : ''}`;
 
   // The same sentence the server writes into the link preview of this address.
   const { description } = votePreview(vote);
@@ -86,31 +81,43 @@ export function VoteDetailPage() {
           <PageHeader
             breadcrumbs={CRUMBS}
             title={<span className="block break-words text-2xl md:text-4xl">{title}</span>}
+            description={
+              <span data-testid="vote-cover-facts">
+                Votação de{' '}
+                {initiativeId ? (
+                  <Link to={initiativeDetailsPath(initiativeId)} className="link">
+                    {initiativeName}
+                  </Link>
+                ) : (
+                  'iniciativa sem registo nos dados oficiais'
+                )}
+                . {/* The name above already says both, unless the record lacks one. */}
+                {!(initiativeId && type && number) &&
+                  `Tipo: ${type ?? 'sem dados'}. Número: ${number ?? 'sem dados'}. `}
+                Data: {date}. Resultado: {result}.
+              </span>
+            }
             actions={<VoteShareButton title={title} path={canonicalPath} />}
           />
         }
       >
         <div className="max-w-3xl space-y-10">
-          <Section
-            title="Dados da votação"
-            aside={<LegislatureBadge className="text-neutral-10 text-sm" />}
-          >
-            <dl>
-              <DetailRow label="Tipo" value={type} />
-              <DetailRow label="Número" value={number} />
-              <DetailRow label="Data" value={date} />
-              <DetailRow label="Resultado" value={result} />
-            </dl>
-            <div className="mt-4 empty:hidden">
-              <ThemeLabels initiativeExternalId={vote.initiatives?.external_id} />
-            </div>
-          </Section>
+          <div className="flex flex-col gap-6">
+            <ProposalPath
+              initiativeIds={pathIds}
+              currentPath={canonicalPath}
+              emptyText="O registo oficial não liga esta votação a nenhuma iniciativa."
+            />
+            <ThemeLabels initiativeExternalId={initiativeId} />
+          </div>
 
           <Section
             title="Como votou cada grupo parlamentar"
+            aside={<LegislatureBadge className="text-neutral-10 text-sm" />}
             note="Os votos são registados por grupo parlamentar; o voto individual de cada deputado só é público em votações nominais."
           >
-            <VoteOutcome vote={vote} />
+            <p className="mb-1 font-bold">{result}</p>
+            <VoteSides vote={vote} parties={parties} />
             <p className="mt-4 max-w-[65ch] text-neutral-10 text-sm">
               «A favor» apoia a proposta, «contra» rejeita-a e «abstenção» significa não votar nem a
               favor nem contra.
@@ -131,14 +138,6 @@ export function VoteDetailPage() {
             </div>
           </Section>
         </div>
-
-        <SeeAlso
-          links={[
-            { to: '/votacoes', label: 'Todas as votações' },
-            { to: '/partidos', label: 'Partidos' },
-            { to: '/initiatives', label: 'Iniciativas' },
-          ]}
-        />
       </Page>
     </>
   );

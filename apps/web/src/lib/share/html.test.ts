@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildHeadTags, DESCRIPTION_MAX, escapeHtml, injectHead, truncate } from './html';
+import {
+  buildHeadTags,
+  DESCRIPTION_MAX,
+  escapeHtml,
+  injectHead,
+  injectNotFound,
+  injectPage,
+  injectRootHtml,
+  truncate,
+} from './html';
 import type { SharePreview } from './previews';
 import { BASE_URL } from './site';
 
@@ -176,5 +185,34 @@ describe('injectHead', () => {
 
   it('returns a document without a head as it came', () => {
     expect(injectHead('<p>sem cabeçalho</p>', preview())).toBe('<p>sem cabeçalho</p>');
+  });
+});
+
+describe('injectRootHtml, injectPage and injectNotFound', () => {
+  it('places summary HTML inside #root without corrupting $ replacement patterns', () => {
+    const html = injectRootHtml(SHELL, '<main><h1>Custo $&amp; $&#39; $1</h1></main>');
+    expect(html).toContain('<div id="root"><main><h1>Custo $&amp; $&#39; $1</h1></main></div>');
+    expect(html).toContain('<script type="module" src="/src/main.tsx"></script>');
+  });
+
+  it('injects head tags, JSON-LD and body summary in injectPage', () => {
+    const html = injectPage(SHELL, {
+      preview: preview(),
+      jsonLdHtml: '<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>',
+      bodyHtml: '<main><h1>Regime de exemplo</h1></main>',
+    });
+    expect(html).toContain(
+      '<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>'
+    );
+    expect(html).toContain('<div id="root"><main><h1>Regime de exemplo</h1></main></div>');
+  });
+
+  it('marks 404 pages noindex and keeps the app shell script intact', () => {
+    const html = injectNotFound(SHELL, '<main><h1>Página não encontrada</h1></main>');
+    expect(html).toContain('<title>Página não encontrada | Debaixo d&#39;olho</title>');
+    expect(html).toContain('<meta data-rh="true" name="robots" content="noindex" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).toContain('<div id="root"><main><h1>Página não encontrada</h1></main></div>');
+    expect(html).toContain('<script type="module" src="/src/main.tsx"></script>');
   });
 });

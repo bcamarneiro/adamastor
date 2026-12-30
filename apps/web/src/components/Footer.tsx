@@ -1,59 +1,17 @@
 import { Link } from 'react-router-dom';
 import { type Theme, useAppSettingsStore } from '@/store/useAppSettingsStore';
+import { PROJECT_PAGES, type ProjectPage, pagesUnder, SECTIONS } from './layout/siteMap';
 import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
 
-const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
-
-interface FooterLink {
-  label: string;
-  /** A route of this site, or the full address of another one. */
-  to: string;
-}
-
-const groups: { title: string; links: FooterLink[] }[] = [
+const SOURCES: ProjectPage[] = [
+  { path: 'https://www.parlamento.pt/', label: 'Assembleia da República' },
   {
-    title: 'Consultar',
-    links: [
-      { to: '/report-card', label: 'Deputados do teu círculo' },
-      { to: '/lista', label: 'Deputados' },
-      { to: '/distritos', label: 'Círculos' },
-      { to: '/partidos', label: 'Partidos' },
-      { to: '/votacoes', label: 'Votações' },
-      { to: '/como-votavas', label: 'E tu, como votavas?' },
-      { to: '/temas', label: 'Temas' },
-      { to: '/agenda', label: 'Agenda' },
-      { to: '/initiatives', label: 'Iniciativas' },
-      { to: '/diplomas', label: 'Do voto à lei (Diplomas)' },
-      { to: '/perguntas', label: 'Perguntas ao Governo' },
-      { to: '/peticoes', label: 'Petições' },
-      { to: '/parliament', label: 'Parlamento' },
-    ],
+    path: 'https://www.parlamento.pt/DeputadoGP/Paginas/Deputados.aspx',
+    label: 'Lista oficial de deputados',
   },
   {
-    title: 'O projeto',
-    links: [
-      { to: '/missao', label: 'A nossa missão' },
-      { to: '/about', label: 'Sobre' },
-      { to: '/metodologia', label: 'Metodologia' },
-      { to: '/dados', label: 'Estado dos dados' },
-      { to: '/contribuir', label: 'Contribuir' },
-      { to: '/privacidade', label: 'Privacidade' },
-      { to: REPO, label: 'Código fonte (GitHub)' },
-    ],
-  },
-  {
-    title: 'Fontes oficiais',
-    links: [
-      { to: 'https://www.parlamento.pt/', label: 'Assembleia da República' },
-      {
-        to: 'https://www.parlamento.pt/DeputadoGP/Paginas/Deputados.aspx',
-        label: 'Lista oficial de deputados',
-      },
-      {
-        to: 'https://www.parlamento.pt/Legislacao/Paginas/ConstituicaoRepublicaPortuguesa.aspx',
-        label: 'Constituição da República',
-      },
-    ],
+    path: 'https://www.parlamento.pt/Legislacao/Paginas/ConstituicaoRepublicaPortuguesa.aspx',
+    label: 'Constituição da República',
   },
 ];
 
@@ -64,6 +22,33 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Claro' },
   { value: 'dark', label: 'Escuro' },
 ];
+
+function FooterLink({ path, label }: ProjectPage) {
+  return path.startsWith('http') ? (
+    <a href={path} target="_blank" rel="noopener noreferrer" className={linkClass}>
+      {label}
+    </a>
+  ) : (
+    <Link to={path} className={linkClass}>
+      {label}
+    </Link>
+  );
+}
+
+function LinkGroup({ title, links }: { title: string; links: ProjectPage[] }) {
+  return (
+    <div>
+      <h2 className="mb-2 font-bold text-white">{title}</h2>
+      <ul className="type-narrow">
+        {links.map((link) => (
+          <li key={link.path}>
+            <FooterLink {...link} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function ThemeChoice() {
   const { theme, setTheme } = useAppSettingsStore();
@@ -109,31 +94,27 @@ const Footer = () => {
             </p>
           </div>
 
-          {groups.map((group) => (
-            <div key={group.title}>
-              <h2 className="mb-2 font-bold text-white">{group.title}</h2>
-              <ul className="type-narrow">
-                {group.links.map((link) => (
-                  <li key={link.to}>
-                    {link.to.startsWith('http') ? (
-                      <a
-                        href={link.to}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={linkClass}
-                      >
-                        {link.label}
-                      </a>
-                    ) : (
-                      <Link to={link.to} className={linkClass}>
-                        {link.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div>
+            <h2 className="mb-2 font-bold text-white">Consultar</h2>
+            <ul className="type-narrow">
+              {SECTIONS.map((section) => (
+                <li key={section.id}>
+                  <FooterLink path={section.path} label={section.label} />
+                  {pagesUnder(section).length > 0 && (
+                    <ul className="flex flex-wrap gap-x-4 pb-1.5 pl-4">
+                      {pagesUnder(section).map((page) => (
+                        <li key={page.path}>
+                          <FooterLink path={page.path} label={page.label} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <LinkGroup title="O projeto" links={PROJECT_PAGES} />
+          <LinkGroup title="Fontes oficiais" links={SOURCES} />
         </div>
 
         <ThemeChoice />

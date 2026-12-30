@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { OTHER_THEME, OTHER_THEME_NAME, THEMES } from 'shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStorage } from '../../test/memoryStorage';
 
@@ -29,6 +30,7 @@ vi.mock('@/services/districts', () => ({
   }),
 }));
 
+import { COMO_VOTAVAS_PATH, SECTIONS, tabsOf } from '@/components/layout/siteMap';
 import LandingPage from './LandingPage';
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -117,6 +119,36 @@ describe('LandingPage', () => {
       'href',
       href
     );
+  });
+
+  it('offers each theme as a way in, in the order of the themes page', () => {
+    renderLandingPage();
+    const list = screen.getByTestId('landing-themes');
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')])
+    ).toEqual([
+      ...THEMES.map((theme) => [theme.name, `/temas/${theme.id}`]),
+      [OTHER_THEME_NAME, `/temas/${OTHER_THEME}`],
+    ]);
+    expect(screen.getByText(/Por ordem alfabética, com «/)).toBeInTheDocument();
+  });
+
+  it('has one directory with every section and each of its tabs, under the names of the menu', () => {
+    renderLandingPage();
+    const directory = screen.getByTestId('landing-directory');
+    const linked = within(directory)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+    for (const section of SECTIONS) {
+      expect(
+        within(directory).getByRole('link', { name: new RegExp(`^${section.label}`) })
+      ).toHaveAttribute('href', section.path);
+      for (const page of tabsOf(section)) expect(linked).toContain(page.path);
+    }
+    expect(linked).toContain(COMO_VOTAVAS_PATH);
+    expect(screen.getAllByRole('heading', { name: 'O que podes consultar' })).toHaveLength(1);
   });
 
   it('links to the source code', () => {

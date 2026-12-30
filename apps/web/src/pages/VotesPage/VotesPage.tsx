@@ -1,7 +1,25 @@
 import { Download, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CURRENT_LEGISLATURE_LABEL } from 'shared';
+import { OfficialSource } from '@/components/DataSource/OfficialSource';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
+import {
+  Choice,
+  ChoiceGroup,
+  CountLine,
+  FeedLinks,
+  FilterFields,
+  ListFilters,
+  ListRow,
+  ListSource,
+  LoadMore,
+  readTheme,
+  SearchField,
+  THEME_PARAM,
+  ThemeSelect,
+  useFocusFirstNew,
+} from '@/components/ListPage';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
@@ -9,8 +27,8 @@ import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { MAX_EXPORT_ROWS } from '@/lib/csv';
 import { formatMoment } from '@/lib/formatMoment';
 import { STATIC_PAGES } from '@/lib/share/previews';
-import { cn } from '@/lib/utils';
 import { exportFilteredVotesCsv, formatCount } from '@/services/dataStatus';
+import { THEMES_METHODOLOGY_PATH, useRowThemes, useThemeFilterReady } from '@/services/themes';
 import {
   officialUrl,
   useRecentVotes,
@@ -19,30 +37,6 @@ import {
   votePath,
 } from '@/services/votes';
 import { FollowTopic } from './FollowTopic';
-
-function Choice({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'type-narrow min-h-11 border-2 border-neutral-12 px-3 font-semibold',
-        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 /** `param` is the word in the address. */
 const RESULTS: { value: VoteResult | null; param: string; label: string }[] = [
@@ -59,26 +53,27 @@ export function VotesPage() {
   // Rewritten in full: the browser reads dates that the database would refuse.
   const sinceMs = Date.parse(get('desde'));
   const since = Number.isFinite(sinceMs) ? new Date(sinceMs).toISOString() : null;
-  const hasFilters = Boolean(party || result || search || since);
+  // The theme view does not know when a vote reached the site: no theme while `desde` is on.
+  const themeReady = useThemeFilterReady('votes');
+  const theme = since ? null : readTheme(get(THEME_PARAM));
+  const hasFilters = Boolean(party || result || search || since || theme);
 
   const { data: parties } = useVoteParties();
   const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useRecentVotes({ party, result, search, since });
+    useRecentVotes({ party, result, search, since, theme });
   const votes = data?.pages.flat() ?? [];
 
-  // «Ver mais» takes the reader to the first of the new votes: the button moves down the
-  // page, or disappears, and would take the focus with it.
-  const firstNew = useRef<number | null>(null);
+  const rowThemes = useRowThemes(
+    'initiative',
+    votes.map((vote) => vote.initiatives?.external_id)
+  );
+
   const list = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (firstNew.current === null || votes.length <= firstNew.current) return;
-    list.current?.querySelectorAll('h2')[firstNew.current]?.focus();
-    firstNew.current = null;
-  }, [votes.length]);
+  const rememberFirstNew = useFocusFirstNew(list, votes.length);
 
   const clearFilters = () => {
     setInput('');
-    set({ q: null, partido: null, resultado: null, desde: null });
+    set({ q: null, partido: null, resultado: null, desde: null, [THEME_PARAM]: null });
   };
 
   type ExportState =
@@ -105,7 +100,7 @@ export function VotesPage() {
 
     try {
       const { count: exported, truncated } = await exportFilteredVotesCsv(
-        { party, result, search, since },
+        { party, result, search, since, theme },
         {
           signal: controller.signal,
           onProgress: (loaded) => setExportState({ status: 'downloading', loaded }),
@@ -147,54 +142,48 @@ export function VotesPage() {
           />
         }
       >
-        <div className="mb-10 space-y-5">
-          <div className="max-w-xl">
-            <label htmlFor="vote-search" className="mb-1 block font-semibold text-sm">
-              Pesquisar votações
-            </label>
-            <input
-              id="vote-search"
-              type="search"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              aria-describedby="vote-search-hint"
-              className="field"
-            />
-            <p id="vote-search-hint" className="mt-1 text-neutral-10 text-sm">
-              Procura no título da proposta, com ou sem acentos.
-            </p>
-          </div>
-          <fieldset>
-            <legend className="mb-1 font-semibold text-sm">Filtrar por partido</legend>
-            <div className="flex flex-wrap gap-2">
-              <Choice active={party === null} onClick={() => set({ partido: null })}>
-                Todos
+        <ListFilters>
+          <SearchField
+            id="vote-search"
+            label="Pesquisar votações"
+            hint="Procura no título da proposta, com ou sem acentos."
+            value={input}
+            onChange={setInput}
+          />
+          {!since && (themeReady || theme) && (
+            <FilterFields>
+              <ThemeSelect
+                id="vote-theme"
+                value={theme}
+                onChange={(next) => set({ [THEME_PARAM]: next })}
+              />
+            </FilterFields>
+          )}
+          <ChoiceGroup legend="Filtrar por partido">
+            <Choice active={party === null} onClick={() => set({ partido: null })}>
+              Todos
+            </Choice>
+            {parties?.map((p) => (
+              <Choice
+                key={p}
+                active={party === p}
+                onClick={() => set({ partido: party === p ? null : p })}
+              >
+                {p}
               </Choice>
-              {parties?.map((p) => (
-                <Choice
-                  key={p}
-                  active={party === p}
-                  onClick={() => set({ partido: party === p ? null : p })}
-                >
-                  {p}
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="mb-1 font-semibold text-sm">Filtrar por resultado</legend>
-            <div className="flex flex-wrap gap-2">
-              {RESULTS.map(({ value, param, label }) => (
-                <Choice
-                  key={label}
-                  active={result === value}
-                  onClick={() => set({ resultado: param })}
-                >
-                  {label}
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
+            ))}
+          </ChoiceGroup>
+          <ChoiceGroup legend="Filtrar por resultado">
+            {RESULTS.map(({ value, param, label }) => (
+              <Choice
+                key={label}
+                active={result === value}
+                onClick={() => set({ resultado: param })}
+              >
+                {label}
+              </Choice>
+            ))}
+          </ChoiceGroup>
           {since && (
             <p className="flex flex-wrap items-center gap-x-4">
               <span>Só as que chegaram ao site depois de {formatMoment(since)}.</span>
@@ -203,55 +192,54 @@ export function VotesPage() {
               </button>
             </p>
           )}
-        </div>
+        </ListFilters>
 
-        <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2">
-          <p role="status" className="font-semibold">
-            {isLoading && 'A carregar votações…'}
-            {!isLoading &&
-              !error &&
-              (votes.length === 0
-                ? 'Nenhuma votação encontrada'
-                : `${hasNextPage ? 'A mostrar ' : ''}${count}, da mais recente para a mais antiga`)}
-          </p>
-          {hasFilters && (
-            <button type="button" onClick={clearFilters} className="link min-h-11">
-              Limpar filtros
-            </button>
-          )}
-          <FollowTopic topic={search} />
-          {!isLoading && !error && votes.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {exportState.status === 'downloading' ? (
-                <button
-                  type="button"
-                  onClick={handleCancelCsv}
-                  className="link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
-                >
-                  <X className="size-4" aria-hidden="true" />
-                  Cancelar ({formatCount(exportState.loaded)})
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleDownloadCsv}
-                  className="link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
-                >
-                  <Download className="size-4" aria-hidden="true" />
-                  Descarregar CSV
-                </button>
+        <CountLine
+          onClear={hasFilters ? clearFilters : null}
+          actions={
+            <>
+              <FollowTopic topic={search} />
+              {!isLoading && !error && votes.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  {exportState.status === 'downloading' ? (
+                    <button
+                      type="button"
+                      onClick={handleCancelCsv}
+                      className="link inline-flex min-h-11 items-center gap-1.5 font-semibold text-sm"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                      Cancelar ({formatCount(exportState.loaded)})
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleDownloadCsv}
+                      className="link inline-flex min-h-11 items-center gap-1.5 font-semibold text-sm"
+                    >
+                      <Download className="size-4" aria-hidden="true" />
+                      Descarregar CSV
+                    </button>
+                  )}
+                  <span role="status" aria-live="polite" className="text-neutral-10 text-sm">
+                    {exportState.status === 'done' &&
+                      (exportState.truncated
+                        ? `CSV pronto (${formatCount(exportState.count)} registos — limite de segurança de ${formatCount(MAX_EXPORT_ROWS)} registos atingido).`
+                        : `CSV pronto (${formatCount(exportState.count)} ${exportState.count === 1 ? 'registo' : 'registos'}).`)}
+                    {exportState.status === 'cancelled' && 'Descarregamento cancelado.'}
+                    {exportState.status === 'error' && 'Não foi possível gerar o CSV.'}
+                  </span>
+                </div>
               )}
-              <span role="status" aria-live="polite" className="text-neutral-10 text-sm">
-                {exportState.status === 'done' &&
-                  (exportState.truncated
-                    ? `CSV pronto (${formatCount(exportState.count)} registos — limite de segurança de ${formatCount(MAX_EXPORT_ROWS)} registos atingido).`
-                    : `CSV pronto (${formatCount(exportState.count)} ${exportState.count === 1 ? 'registo' : 'registos'}).`)}
-                {exportState.status === 'cancelled' && 'Descarregamento cancelado.'}
-                {exportState.status === 'error' && 'Não foi possível gerar o CSV.'}
-              </span>
-            </div>
-          )}
-        </div>
+            </>
+          }
+        >
+          {isLoading && 'A carregar votações…'}
+          {!isLoading &&
+            !error &&
+            (votes.length === 0
+              ? 'Nenhuma votação encontrada'
+              : `${hasNextPage ? 'A mostrar ' : ''}${count}, da mais recente para a mais antiga`)}
+        </CountLine>
 
         {isLoading && <LoadingState count={10} />}
         {error && (
@@ -260,58 +248,67 @@ export function VotesPage() {
         {!isLoading && !error && votes.length === 0 && (
           <EmptyState
             title="Não há votações com estes filtros."
-            description="Experimenta outro partido, outro resultado ou menos palavras."
+            description="Experimenta outro partido, outro resultado, outro tema ou menos palavras."
           />
         )}
 
         <div ref={list}>
           {votes.map((v) => (
-            <article
+            <ListRow
               key={v.external_id || `${v.initiative_id}-${v.voted_at}-${v.session_number}`}
-              className="grid gap-x-8 gap-y-3 border-neutral-12 border-t-2 py-5 md:grid-cols-[1fr_20rem]"
+              title={v.initiatives?.title ?? 'Sem título'}
+              to={votePath(v.external_id)}
+              date={new Date(v.voted_at).toLocaleDateString('pt-PT')}
+              kind={
+                v.initiatives?.type
+                  ? `${v.initiatives.type}${v.initiatives.number ? ` ${v.initiatives.number}` : ''}`
+                  : (v.initiatives?.number ?? null)
+              }
+              themes={rowThemes.get(v.initiatives?.external_id ?? '')}
+              aside={<VoteOutcome vote={v} />}
             >
-              <div>
-                <h2 tabIndex={-1} className="max-w-[60ch] text-lg leading-snug">
-                  <Link to={votePath(v.external_id)} className="link">
-                    {v.initiatives?.title ?? 'Sem título'}
-                  </Link>
-                </h2>
-                <p className="mt-1 text-sm">
-                  {new Date(v.voted_at).toLocaleDateString('pt-PT')}
-                  {v.initiatives?.type ? `, ${v.initiatives.type}` : ''}
-                  {v.initiatives?.number ? ` ${v.initiatives.number}` : ''}
-                </p>
-                {v.initiatives?.external_id && (
-                  <a
-                    href={officialUrl(v.initiatives.external_id)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link mt-1 inline-flex min-h-10 items-center text-sm"
-                  >
-                    Ver no parlamento.pt
-                    <span className="sr-only">: {v.initiatives.title}</span>
-                  </a>
-                )}
-              </div>
-              <VoteOutcome vote={v} />
-            </article>
+              {v.initiatives?.external_id && (
+                <a
+                  href={officialUrl(v.initiatives.external_id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link mt-1 inline-flex min-h-10 items-center text-sm"
+                >
+                  Ver no parlamento.pt
+                  <span className="sr-only">: {v.initiatives.title}</span>
+                </a>
+              )}
+            </ListRow>
           ))}
         </div>
 
         {hasNextPage && (
-          <button
-            type="button"
+          <LoadMore
+            label="Ver mais votações"
+            loading={isFetchingNextPage}
             onClick={() => {
-              if (isFetchingNextPage) return;
-              firstNew.current = votes.length;
+              rememberFirstNew();
               fetchNextPage();
             }}
-            aria-disabled={isFetchingNextPage}
-            className="btn-outline mt-4 w-full"
-          >
-            {isFetchingNextPage ? 'A carregar…' : 'Ver mais votações'}
-          </button>
+          />
         )}
+
+        <ListSource>
+          <p>
+            A lista tem as votações da {CURRENT_LEGISLATURE_LABEL} que constam nos dados abertos do
+            Parlamento, cada uma ligada à iniciativa votada. O resultado e a posição de cada grupo
+            parlamentar são os que o Parlamento registou: os votos são registados por grupo
+            parlamentar, não por deputado. <OfficialSource />
+          </p>
+          <p>
+            O tema de uma votação é o da iniciativa votada.{' '}
+            <Link to={THEMES_METHODOLOGY_PATH} className="link">
+              Como classificamos por tema
+            </Link>
+            .
+          </p>
+          <FeedLinks feeds={[{ href: '/feeds/votacoes', label: 'Novas votações' }]} />
+        </ListSource>
       </Page>
     </>
   );

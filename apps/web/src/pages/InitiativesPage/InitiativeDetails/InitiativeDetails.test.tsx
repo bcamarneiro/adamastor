@@ -1,7 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DiplomaBrief } from '@/services/diplomas';
 import type { InitiativeRecord } from '@/services/initiatives';
 import {
   CONFIRMATION_REJECTED_DECREE,
@@ -13,6 +12,7 @@ import {
   createMockInitiative,
   createMockInitiativeAuthor,
 } from '@/test/mocks/initiatives';
+import { pathDiploma, pathSources, resetPathSources } from '@/test/mocks/proposalPath';
 import { expectNoGradeLetter, expectNoScoreLanguage } from '@/test/scoreLanguage';
 import InitiativeDetails from './InitiativeDetails';
 
@@ -24,7 +24,9 @@ type DetailHookState = {
 };
 
 let mockHookState: DetailHookState;
-const mockDiplomas = vi.hoisted(() => ({ current: [] as DiplomaBrief[] }));
+const mockDecreeSummary = vi.hoisted(() => ({
+  current: null as import('@/services/decrees').DecreeProcessSummary | null,
+}));
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/services/initiatives', async (importOriginal) => {
@@ -34,50 +36,17 @@ vi.mock('@/services/initiatives', async (importOriginal) => {
     useInitiativeDetail: () => mockHookState,
   };
 });
-vi.mock('@/services/diplomas', async () => {
-  const helpers = await import('@/services/diplomas/diplomas');
-  return {
-    ...helpers,
-    useDiplomasByInitiative: () => ({ data: mockDiplomas.current }),
-  };
+// The path asks for its records on its own: here they come from `pathSources`.
+vi.mock('@/services/proposalPath/useProposalPath', async () => {
+  const { fakeUseProposalPath } = await import('@/test/mocks/proposalPath');
+  return { useProposalPath: fakeUseProposalPath };
 });
-
-const mockDecrees = vi.hoisted(() => ({
-  rows: [] as import('@/services/decrees').DecreeProcess[],
-  summary: null as import('@/services/decrees').DecreeProcessSummary | null,
-  totalCount: null as number | null,
-  unavailable: false,
-  lastFilter: null as string | null,
+vi.mock('@/services/decrees/useDecrees', () => ({
+  useDecreeSummary: () => ({ data: mockDecreeSummary.current, isLoading: false }),
 }));
-vi.mock('@/services/decrees', async () => {
-  const helpers = await import('@/services/decrees/decrees');
-  return {
-    ...helpers,
-    useDecreeSummary: () => ({ data: mockDecrees.summary, isLoading: false }),
-    useDecreesByDiploma: () => ({ data: mockDecrees.rows, isLoading: false }),
-    useDecreesByInitiative: () => ({ data: mockDecrees.rows, isLoading: false }),
-    useDecreesList: (filter: string | null) => {
-      mockDecrees.lastFilter = filter;
-      return {
-        data: {
-          pages: [
-            {
-              items: mockDecrees.rows,
-              totalCount: mockDecrees.totalCount,
-              unavailable: mockDecrees.unavailable,
-            },
-          ],
-        },
-        isLoading: false,
-        error: null,
-        hasNextPage: false,
-        fetchNextPage: vi.fn(),
-        isFetchingNextPage: false,
-        refetch: vi.fn(),
-      };
-    },
-  };
-});
+vi.mock('@/services/votes/useRecentVotes', () => ({
+  useVoteParties: () => ({ data: ['PS', 'PSD'] }),
+}));
 
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
@@ -97,11 +66,8 @@ function renderDetails(id = '314501') {
 
 describe('InitiativeDetails', () => {
   beforeEach(() => {
-    mockDecrees.rows = [];
-    mockDecrees.summary = null;
-    mockDecrees.totalCount = null;
-    mockDecrees.unavailable = false;
-    mockDiplomas.current = [];
+    resetPathSources();
+    mockDecreeSummary.current = null;
     mockHookState = {
       data: null,
       isLoading: false,
@@ -157,7 +123,7 @@ describe('InitiativeDetails', () => {
       screen.getByRole('heading', { level: 1, name: 'Altera o Código do Trabalho' })
     ).toBeTruthy();
     expect(screen.getAllByText(/XVIII Legislatura/).length).toBeGreaterThan(0);
-    expect(screen.getByText('Aprovado por unanimidade')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Votação: Aprovado por unanimidade/ })).toBeTruthy();
     expect(screen.getByText(/por grupo parlamentar/)).toBeTruthy();
 
     const authorLink = screen.getByRole('link', { name: /Ana Silva/ });
@@ -174,7 +140,7 @@ describe('InitiativeDetails', () => {
     expectNoGradeLetter(container);
   });
 
-  it('shows "sem dados" for missing columns and a note when no votes are recorded', () => {
+  it('shows "sem dados" for missing columns and says so when only the entry is known', () => {
     mockHookState = {
       data: createMockInitiative({
         number: null,
@@ -191,49 +157,61 @@ describe('InitiativeDetails', () => {
     renderDetails();
 
     expect(screen.getAllByText('sem dados')).toHaveLength(3);
-    expect(screen.getByText(/Sem votações registadas nos dados disponíveis/)).toBeTruthy();
+    const path = screen.getByTestId('proposal-path');
+    expect(within(path).getByText('sem data')).toBeInTheDocument();
+    expect(within(path).getByTestId('path-only-entry')).toHaveTextContent(
+      'Sem mais passos registados depois da entrada.'
+    );
     expect(screen.queryByRole('heading', { name: 'Autores' })).toBeNull();
   });
 
-  it('mostra o bloco «Deu origem a» com ligação ao diploma quando existe', () => {
+  it('puts the path directly after the cover and marks the entry as this page', () => {
     mockHookState = {
-      data: createMockInitiative({ external_id: '315165' }),
+      data: createInitiativeWithVotes({ external_id: '314599' }),
       isLoading: false,
       isError: false,
       refetch: vi.fn(),
     };
-    mockDiplomas.current = [
-      {
-        external_id: '125303',
-        type: 'Lei',
-        number: '5-A',
-        civil_year: 2026,
-        title: 'Registo de Transparência da Representação de Interesses',
-        is_published_dr: true,
-        published_at: '2026-01-28',
-        dar_published_at: '2026-01-08',
-      },
-    ];
 
-    renderDetails('315165');
+    renderDetails('314599');
 
-    expect(screen.getByRole('heading', { name: 'Deu origem a' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lei n.º 5-A/2026' })).toHaveAttribute(
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
+    expect(headings[0]).toBe('O percurso desta proposta');
+    expect(pathSources.lastInput?.initiativeIds).toEqual(['314599']);
+
+    const path = screen.getByTestId('proposal-path');
+    const current = path.querySelectorAll('[aria-current="step"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent('Entrada na Assembleia da República');
+    expect(current[0]?.querySelector('a[href="/initiatives/314599/details"]')).toBeNull();
+    // The vote is a step with its own page, and each group links to its party.
+    expect(within(path).getByRole('link', { name: /Votação: Aprovado/ })).toBeInTheDocument();
+    expect(within(path).getByRole('link', { name: 'PSD' })).toHaveAttribute(
       'href',
-      '/diplomas/125303'
+      '/partidos/psd'
     );
+    // On its own page the initiative is not named again above its steps.
+    expect(within(path).queryByRole('heading', { level: 3 })).toBeNull();
   });
 
-  it('omite o bloco «Deu origem a» quando a iniciativa não tem diplomas associados', () => {
+  it('shows the diploma the initiative gave rise to as a step that links to it', () => {
     mockHookState = {
       data: createMockInitiative({ external_id: '315165' }),
       isLoading: false,
       isError: false,
       refetch: vi.fn(),
     };
+    pathSources.diplomas = [pathDiploma({ initiative_external_ids: ['315165'] })];
 
     renderDetails('315165');
 
+    const path = screen.getByTestId('proposal-path');
+    expect(path).toHaveTextContent('Lei n.º 5-A/2026');
+    const links = Array.from(path.querySelectorAll('a[href="/diplomas/125303"]'));
+    expect(links.map((el) => el.textContent)).toEqual([
+      expect.stringContaining('Publicação no Diário da Assembleia da República'),
+      expect.stringContaining('Publicação em Diário da República'),
+    ]);
     expect(screen.queryByRole('heading', { name: 'Deu origem a' })).not.toBeInTheDocument();
   });
 
@@ -244,13 +222,11 @@ describe('InitiativeDetails', () => {
       isError: false,
       refetch: vi.fn(),
     };
-    mockDecrees.summary = DECREE_SUMMARY;
-    mockDecrees.rows = [SECOND_VERSION_DECREE, CONFIRMATION_REJECTED_DECREE];
+    mockDecreeSummary.current = DECREE_SUMMARY;
+    pathSources.decrees = [SECOND_VERSION_DECREE, CONFIRMATION_REJECTED_DECREE];
     const { container } = renderDetails('315160');
 
-    const section = screen
-      .getByRole('heading', { level: 2, name: 'Depois da votação' })
-      .closest('section') as HTMLElement;
+    const section = screen.getByTestId('proposal-path');
     const states = Array.from(section.querySelectorAll('[data-testid="decree-state"]')).map(
       (el) => el.textContent
     );
@@ -263,22 +239,29 @@ describe('InitiativeDetails', () => {
     // Already on this initiative: only the official link is offered.
     expect(section.querySelector('a[href="/initiatives/315160/details"]')).toBeNull();
     expect(
-      section.querySelector(
+      container.querySelector(
         'a[href="https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=315160"]'
       )
     ).not.toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Depois da votação' })).toBeNull();
     expectNoScoreLanguage(container.textContent);
     expectNoGradeLetter(container);
   });
 
-  it('leaves «Depois da votação» out when the initiative produced no decree', () => {
+  it('says the path may be incomplete when a secondary request fails', () => {
     mockHookState = {
-      data: createMockInitiative({ external_id: '315160' }),
+      data: createInitiativeWithVotes({ external_id: '314599' }),
       isLoading: false,
       isError: false,
       refetch: vi.fn(),
     };
-    renderDetails('315160');
-    expect(screen.queryByRole('heading', { name: 'Depois da votação' })).toBeNull();
+    pathSources.failed = ['agenda'];
+
+    renderDetails('314599');
+
+    expect(screen.getByTestId('path-incomplete')).toHaveTextContent(
+      'Não foi possível carregar: agenda. O percurso pode estar incompleto.'
+    );
+    expect(screen.getByRole('link', { name: /Votação: Aprovado/ })).toBeInTheDocument();
   });
 });

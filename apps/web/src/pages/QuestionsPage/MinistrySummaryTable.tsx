@@ -66,7 +66,7 @@ export function MinistrySummaryTable({
     <div className="min-w-0">
       <p className="mb-3 text-neutral-10 text-sm">
         Ordenado por {orderDescription}. Clica num cabeçalho para reordenar; clica numa entidade
-        para filtrar a lista abaixo. Sem posições nem classificação.
+        para filtrar a lista de perguntas, mais acima. Sem posições nem classificação.
       </p>
 
       <div className="max-w-full overflow-x-auto border-neutral-12 border-t-2">

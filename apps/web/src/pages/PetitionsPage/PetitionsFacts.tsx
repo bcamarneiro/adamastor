@@ -27,7 +27,7 @@ export function PetitionsFacts({ facts, dataDate, isLoading }: PetitionsFactsPro
   return (
     <Section
       title="Em números"
-      className="mb-10"
+      className="mt-12"
       note={
         <>
           Âmbito: {CURRENT_LEGISLATURE_LABEL}. Dados atualizados a {formattedDate}. Fonte:{' '}

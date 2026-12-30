@@ -305,7 +305,7 @@ async function mockSupabaseInitiatives(
 }
 
 const rows = (page: Page) => page.getByRole('list', { name: 'Iniciativas' }).getByRole('listitem');
-const toggles = (page: Page) => rows(page).getByRole('heading', { level: 2 }).getByRole('button');
+const titles = (page: Page) => rows(page).getByRole('heading', { level: 2 });
 
 async function expectNoViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -340,7 +340,7 @@ test.describe('Initiatives (database-backed)', () => {
       '35 iniciativas, da mais recente para a mais antiga'
     );
     await expect(loadMore).toHaveCount(0);
-    await expect(toggles(page).nth(30)).toBeFocused();
+    await expect(titles(page).nth(30)).toBeFocused();
   });
 
   test('the title filter ignores accents, lives in the address, and survives reload', async ({
@@ -350,13 +350,13 @@ test.describe('Initiatives (database-backed)', () => {
     await page.goto('/initiatives');
     await expect(rows(page)).toHaveCount(30);
 
-    await page.getByLabel('Palavras do título').fill('habitacao');
+    await page.getByLabel('Pesquisar iniciativas').fill('habitacao');
     await expect(page).toHaveURL(/\?q=habitacao$/);
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).first()).toContainText('Lei de Bases da Habitação Acessível');
 
     await page.reload();
-    await expect(page.getByLabel('Palavras do título')).toHaveValue('habitacao');
+    await expect(page.getByLabel('Pesquisar iniciativas')).toHaveValue('habitacao');
     await expect(rows(page)).toHaveCount(1);
 
     await page.getByRole('button', { name: 'Limpar filtros' }).click();
@@ -391,27 +391,28 @@ test.describe('Initiatives (database-backed)', () => {
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
     await expect(rows(page)).toHaveCount(30);
 
-    await page.getByLabel('Palavras do título').fill('zzzzqqqq');
+    await page.getByLabel('Pesquisar iniciativas').fill('zzzzqqqq');
     await expect(page.getByText('Não há iniciativas com esses critérios.')).toBeVisible();
   });
 
-  test('a row opens and closes with the keyboard and shows party votes', async ({ page }) => {
+  test('a row has nothing to open: the title leads by keyboard to the page with the party votes', async ({
+    page,
+  }) => {
     await mockSupabaseInitiatives(page);
     await page.goto('/initiatives');
 
-    const first = toggles(page).first();
-    await expect(first).toHaveAttribute('aria-expanded', 'false');
+    await expect(rows(page)).toHaveCount(30);
+    await expect(page.getByRole('main').locator('[aria-expanded]')).toHaveCount(0);
+    await expect(rows(page).first()).toContainText(/votaç(ão|ões) registadas?/);
 
+    const first = titles(page).first().getByRole('link');
     await first.focus();
     await page.keyboard.press('Enter');
-    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(page).toHaveURL(/\/initiatives\/315001\/details$/);
     await expect(
-      page.getByRole('heading', { level: 3, name: 'Votações registadas' })
+      page.getByRole('heading', { level: 2, name: 'O percurso desta proposta' })
     ).toBeVisible();
     await expect(page.getByText('PSD, CDS-PP, PS')).toBeVisible();
-
-    await page.keyboard.press('Enter');
-    await expect(first).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('each row leads to its detail page, and an old unmatched id shows not-found', async ({
@@ -420,10 +421,7 @@ test.describe('Initiatives (database-backed)', () => {
     await mockSupabaseInitiatives(page);
     await page.goto('/initiatives');
 
-    await rows(page)
-      .first()
-      .getByRole('link', { name: /^Detalhes/ })
-      .click();
+    await titles(page).first().getByRole('link').click();
 
     await expect(page).toHaveURL(/\/initiatives\/315001\/details$/);
     await expect(
@@ -450,17 +448,12 @@ test.describe('Initiatives (database-backed)', () => {
   });
 
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`meets WCAG 2.2 AA in ${colorScheme} mode (list, expanded row, and details)`, async ({
-      page,
-    }) => {
+    test(`meets WCAG 2.2 AA in ${colorScheme} mode (list and details)`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await mockSupabaseInitiatives(page);
 
       await page.goto('/initiatives');
       await expect(rows(page)).toHaveCount(30);
-      await expectNoViolations(page);
-
-      await toggles(page).first().click();
       await expectNoViolations(page);
 
       await page.goto('/initiatives/315001/details');

@@ -1,16 +1,30 @@
 import { ExternalLink } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_LABEL, PARLAMENTO_QUESTIONS_SOURCE_URL } from 'shared';
 import { DataSourceBadge } from '@/components/DataSource';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
+import {
+  Choice,
+  ChoiceGroup,
+  CountLine,
+  FeedLinks,
+  FilterFields,
+  ListFilters,
+  ListRow,
+  ListSource,
+  LoadMore,
+  SearchField,
+  SelectField,
+  useFocusFirstNew,
+} from '@/components/ListPage';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { ministrySlug } from '@/lib/feeds/routes';
 import { STATIC_PAGES } from '@/lib/share/previews';
-import { cn } from '@/lib/utils';
 import {
-  formatAuthorsSummary,
   formatDays,
   formatIsoDatePt,
   formatLongDatePt,
@@ -20,30 +34,70 @@ import {
   STATUS_OPTIONS,
   useGovernmentQuestionsList,
   useGovernmentQuestionsSummary,
+  useQuestionAuthorLinks,
 } from '@/services/questions';
+import { THEMES_METHODOLOGY_PATH, useRowThemes } from '@/services/themes';
 import { MinistrySummaryTable } from './MinistrySummaryTable';
 
-function Choice({
-  active,
-  onClick,
-  children,
+/** Who signed, as the official source lists it; a name or a group is a link where the site has its page. */
+function AuthorsLine({
+  item,
+  deputyIds,
+  knownParties,
 }: {
-  active: boolean;
-  onClick: () => void;
-  children: string;
+  item: GovernmentQuestionListItem;
+  deputyIds: Record<string, string> | undefined;
+  knownParties: Record<string, string | null>;
 }) {
+  if (!item.firstAuthorName || item.authorCount <= 0) return <>Autores: sem dados</>;
+
+  const deputyId = deputyIds?.[item.firstAuthorName];
+  const author = deputyId ? (
+    <Link to={`/deputado/${deputyId}`} className="link">
+      {item.firstAuthorName}
+    </Link>
+  ) : (
+    item.firstAuthorName
+  );
+  const groupLink = (group: string) =>
+    group in knownParties ? (
+      <Link to={`/partidos/${group.toLowerCase()}`} className="link">
+        {group}
+      </Link>
+    ) : (
+      group
+    );
+  const extra = item.authorCount - 1;
+
+  if (item.authorCount === 1) {
+    return (
+      <>
+        Autor: {author}
+        {item.firstAuthorGroup && <> ({groupLink(item.firstAuthorGroup)})</>}
+      </>
+    );
+  }
+  if (item.authorGroups.length > 1) {
+    return (
+      <>
+        Autores: {author}
+        {item.firstAuthorGroup && <> ({groupLink(item.firstAuthorGroup)})</>} e mais {extra} ·
+        Grupos:{' '}
+        {item.authorGroups.map((group, index) => (
+          <Fragment key={group}>
+            {index > 0 && ', '}
+            {groupLink(group)}
+          </Fragment>
+        ))}
+      </>
+    );
+  }
+  const singleGroup = item.firstAuthorGroup ?? item.authorGroups[0] ?? null;
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'type-narrow min-h-11 max-w-full border-2 border-neutral-12 px-3 text-left font-semibold',
-        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
-      )}
-    >
-      {children}
-    </button>
+    <>
+      Autores: {author} e mais {extra}
+      {singleGroup && <> ({groupLink(singleGroup)})</>}
+    </>
   );
 }
 
@@ -126,14 +180,23 @@ export function QuestionsPage() {
   const listUnavailable = Boolean(listData?.pages[0]?.isUnavailable) || isSummaryUnavailable;
   const totalMatching = listData?.pages[0]?.totalCount ?? items.length;
 
-  // Move focus to the first newly revealed heading when loading more items.
-  const firstNew = useRef<number | null>(null);
+  const rowThemes = useRowThemes(
+    'question',
+    items.map((item) => item.externalId)
+  );
+  const authorLinks = useQuestionAuthorLinks(items.map((item) => item.questionId));
+  const knownParties = summaryData?.partyColors ?? {};
+
   const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (firstNew.current === null || items.length <= firstNew.current) return;
-    listRef.current?.querySelectorAll('h3')[firstNew.current]?.focus();
-    firstNew.current = null;
-  }, [items.length]);
+  const rememberFirstNew = useFocusFirstNew(listRef, items.length);
+
+  /** The tables under the list filter it: take the reader back up to see the result. */
+  const filterByEntity = (next: string | null) => {
+    set({ entidade: next });
+    const field = document.getElementById('question-entity');
+    field?.scrollIntoView({ block: 'center' });
+    field?.focus({ preventScroll: true });
+  };
 
   const clearFilters = () => {
     setInput('');
@@ -205,161 +268,77 @@ export function QuestionsPage() {
             )}
           </section>
 
-          {/* Summary by ministry */}
-          {!summaryLoading && !summaryError && (
-            <Section
-              title="Resumo por entidade"
-              note="Contagem por destinatário (apenas tipo «Pergunta»; retiradas e devolvidas excluídas)."
-            >
-              {!hasData || !summary || summary.byMinistry.length === 0 ? (
-                <p className="text-neutral-10">
-                  <span className="font-semibold text-neutral-12">sem dados</span> — ainda não há
-                  perguntas ao Governo carregadas.
-                </p>
-              ) : (
-                <MinistrySummaryTable
-                  rows={summary.byMinistry}
-                  selectedEntity={entity}
-                  onSelectEntity={(next) => set({ entidade: next })}
-                  unattributedEntityCount={summary.unattributedEntityCount}
-                />
-              )}
-            </Section>
-          )}
-
-          {/* Summary by parliamentary group */}
-          {!summaryLoading && !summaryError && (
-            <Section
-              title="Perguntas por grupo parlamentar"
-              note="Por ordem alfabética. Conta o número de perguntas com pelo menos um autor desse grupo parlamentar."
-            >
-              {!hasData || !summary || summary.byGroup.length === 0 ? (
-                <p className="text-neutral-10">
-                  <span className="font-semibold text-neutral-12">sem dados</span> — ainda não há
-                  perguntas por grupo parlamentar.
-                </p>
-              ) : (
-                <ul className="grid gap-x-10 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-                  {summary.byGroup.map((row) => (
-                    <li
-                      key={row.group}
-                      className="type-narrow flex min-h-11 items-baseline gap-2 border-neutral-5 border-b py-1.5"
-                    >
-                      <span className="font-semibold">
-                        <PartyMark
-                          acronym={row.group}
-                          color={summaryData?.partyColors[row.group] ?? null}
-                        />
-                      </span>
-                      <span className="leader" aria-hidden="true" />
-                      <span className="tabular-nums">
-                        {row.questions} {row.questions === 1 ? 'pergunta' : 'perguntas'}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-          )}
-
           {/* Filterable questions list (paginated 30 at a time from the database) */}
           {!summaryLoading && !summaryError && (
             <Section title="Lista de perguntas" id="lista-perguntas">
-              <div className="mb-8 space-y-5">
-                <div className="max-w-xl">
-                  <label htmlFor="question-search" className="mb-1 block font-semibold text-sm">
-                    Pesquisar perguntas
-                  </label>
-                  <input
-                    id="question-search"
-                    type="search"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    aria-describedby="question-search-hint"
-                    className="field"
-                  />
-                  <p id="question-search-hint" className="mt-1 text-neutral-10 text-sm">
-                    Procura no assunto, número, entidade ou nome dos autores, com ou sem acentos.
-                  </p>
-                </div>
+              <ListFilters>
+                <SearchField
+                  id="question-search"
+                  label="Pesquisar perguntas"
+                  hint="Procura no assunto, número, entidade ou nome dos autores, com ou sem acentos."
+                  value={input}
+                  onChange={setInput}
+                />
 
-                <fieldset>
-                  <legend className="mb-1 font-semibold text-sm">Filtrar por estado</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {STATUS_OPTIONS.map((opt) => (
-                      <Choice
-                        key={opt.label}
-                        active={status === opt.value}
-                        onClick={() => set({ estado: opt.param || null })}
-                      >
-                        {opt.label}
-                      </Choice>
-                    ))}
-                  </div>
-                </fieldset>
-
-                {entityOptions.length > 0 && (
-                  <div className="max-w-xl">
-                    <label htmlFor="question-entity" className="mb-1 block font-semibold text-sm">
-                      Filtrar por entidade
-                    </label>
-                    <select
+                {(entityOptions.length > 0 || entity) && (
+                  <FilterFields>
+                    <SelectField
                       id="question-entity"
+                      label="Filtrar por entidade"
                       value={entity ?? ''}
-                      onChange={(e) => set({ entidade: e.target.value || null })}
-                      className="field"
-                    >
-                      <option value="">Todas as entidades</option>
-                      {entityOptions.map((name) => (
-                        <option key={name} value={name}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                      onChange={(next) => set({ entidade: next || null })}
+                      options={[
+                        { value: '', label: 'Todas as entidades' },
+                        ...(entity && !entityOptions.includes(entity)
+                          ? [{ value: entity, label: entity }]
+                          : []),
+                        ...entityOptions.map((name) => ({ value: name, label: name })),
+                      ]}
+                    />
+                  </FilterFields>
                 )}
+
+                <ChoiceGroup legend="Filtrar por estado">
+                  {STATUS_OPTIONS.map((opt) => (
+                    <Choice
+                      key={opt.label}
+                      active={status === opt.value}
+                      onClick={() => set({ estado: opt.param || null })}
+                    >
+                      {opt.label}
+                    </Choice>
+                  ))}
+                </ChoiceGroup>
 
                 {groupOptions.length > 0 && (
-                  <fieldset>
-                    <legend className="mb-1 font-semibold text-sm">
-                      Filtrar por grupo parlamentar dos autores
-                    </legend>
-                    <div className="flex flex-wrap gap-2">
-                      <Choice active={group === null} onClick={() => set({ grupo: null })}>
-                        Todos
+                  <ChoiceGroup legend="Filtrar por grupo parlamentar dos autores">
+                    <Choice active={group === null} onClick={() => set({ grupo: null })}>
+                      Todos
+                    </Choice>
+                    {groupOptions.map((g) => (
+                      <Choice
+                        key={g}
+                        active={group === g}
+                        onClick={() => set({ grupo: group === g ? null : g })}
+                      >
+                        {g}
                       </Choice>
-                      {groupOptions.map((g) => (
-                        <Choice
-                          key={g}
-                          active={group === g}
-                          onClick={() => set({ grupo: group === g ? null : g })}
-                        >
-                          {g}
-                        </Choice>
-                      ))}
-                    </div>
-                  </fieldset>
+                    ))}
+                  </ChoiceGroup>
                 )}
-              </div>
+              </ListFilters>
 
-              <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2">
-                <p role="status" className="font-semibold">
-                  {listLoading
-                    ? 'A carregar perguntas…'
-                    : listError
-                      ? 'Não foi possível carregar a lista de perguntas.'
-                      : listUnavailable || !hasData
-                        ? 'sem dados'
-                        : items.length === 0
-                          ? 'Nenhuma pergunta encontrada'
-                          : `${hasNextPage ? `A mostrar ${items.length} de ` : ''}${countLabel}, da mais recente para a mais antiga`}
-                </p>
-                {hasFilters && (
-                  <button type="button" onClick={clearFilters} className="link min-h-11">
-                    Limpar filtros
-                  </button>
-                )}
-              </div>
+              <CountLine onClear={hasFilters ? clearFilters : null}>
+                {listLoading
+                  ? 'A carregar perguntas…'
+                  : listError
+                    ? 'Não foi possível carregar a lista de perguntas.'
+                    : listUnavailable || !hasData
+                      ? 'sem dados'
+                      : items.length === 0
+                        ? 'Nenhuma pergunta encontrada'
+                        : `${hasNextPage ? `A mostrar ${items.length} de ` : ''}${countLabel}, da mais recente para a mais antiga`}
+              </CountLine>
 
               {listLoading ? (
                 <LoadingState count={6} />
@@ -381,26 +360,52 @@ export function QuestionsPage() {
               ) : (
                 <div ref={listRef}>
                   {items.map((item) => (
-                    <article key={item.id} className="border-neutral-12 border-t-2 py-5">
-                      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                        <h3 tabIndex={-1} className="max-w-[65ch] text-lg leading-snug">
-                          {item.subject}
-                        </h3>
-                        <span className="type-narrow shrink-0 border-2 border-neutral-12 px-2 py-0.5 font-semibold text-sm">
+                    <ListRow
+                      key={item.id}
+                      data-testid="question-row"
+                      level="h3"
+                      title={item.subject}
+                      date={`Enviada em ${formatIsoDatePt(item.sentAt)}`}
+                      kind={formatQuestionReference(item)}
+                      state={
+                        <span className="font-semibold">
                           {STATUS_LABEL[item.classification.status]}
                         </span>
-                      </div>
-
-                      <p className="mt-2 text-sm">
-                        {formatQuestionReference(item)} · Destinatário:{' '}
-                        <span className="font-semibold">{item.entityName ?? 'sem dados'}</span>
+                      }
+                      themes={rowThemes.get(item.externalId)}
+                    >
+                      <p className="mt-1 text-sm">
+                        Destinatário:{' '}
+                        {item.entityName ? (
+                          <button
+                            type="button"
+                            aria-pressed={entity === item.entityName}
+                            onClick={() =>
+                              set({ entidade: entity === item.entityName ? null : item.entityName })
+                            }
+                            className="link text-left font-semibold"
+                          >
+                            {item.entityName}
+                            <span className="sr-only">
+                              {entity === item.entityName
+                                ? ' (a filtrar a lista; carrega para mostrar todas)'
+                                : ' (filtrar a lista por esta entidade)'}
+                            </span>
+                          </button>
+                        ) : (
+                          <span className="font-semibold">sem dados</span>
+                        )}
                       </p>
+
+                      <p className="mt-1 text-neutral-10 text-sm">{questionTimingLine(item)}</p>
 
                       <p className="mt-1 text-neutral-10 text-sm">
-                        Enviada em {formatIsoDatePt(item.sentAt)} · {questionTimingLine(item)}
+                        <AuthorsLine
+                          item={item}
+                          deputyIds={authorLinks.get(item.questionId)}
+                          knownParties={knownParties}
+                        />
                       </p>
-
-                      <p className="mt-1 text-neutral-10 text-sm">{formatAuthorsSummary(item)}</p>
 
                       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                         <a
@@ -438,76 +443,146 @@ export function QuestionsPage() {
                           </a>
                         )}
                       </div>
-                    </article>
+                    </ListRow>
                   ))}
                 </div>
               )}
 
               {hasNextPage && (
-                <button
-                  type="button"
+                <LoadMore
+                  label="Ver mais perguntas"
+                  loading={isFetchingNextPage}
                   onClick={() => {
-                    if (isFetchingNextPage) return;
-                    firstNew.current = items.length;
+                    rememberFirstNew();
                     fetchNextPage();
                   }}
-                  aria-disabled={isFetchingNextPage}
-                  className="btn-outline mt-4 w-full"
-                >
-                  {isFetchingNextPage ? 'A carregar…' : 'Ver mais perguntas'}
-                </button>
+                />
+              )}
+            </Section>
+          )}
+
+          {/* Summary by ministry */}
+          {!summaryLoading && !summaryError && (
+            <Section
+              title="Resumo por entidade"
+              note="Contagem por destinatário (apenas tipo «Pergunta»; retiradas e devolvidas excluídas)."
+            >
+              {!hasData || !summary || summary.byMinistry.length === 0 ? (
+                <p className="text-neutral-10">
+                  <span className="font-semibold text-neutral-12">sem dados</span> — ainda não há
+                  perguntas ao Governo carregadas.
+                </p>
+              ) : (
+                <MinistrySummaryTable
+                  rows={summary.byMinistry}
+                  selectedEntity={entity}
+                  onSelectEntity={filterByEntity}
+                  unattributedEntityCount={summary.unattributedEntityCount}
+                />
+              )}
+            </Section>
+          )}
+
+          {/* Summary by parliamentary group */}
+          {!summaryLoading && !summaryError && (
+            <Section
+              title="Perguntas por grupo parlamentar"
+              note="Por ordem alfabética. Conta o número de perguntas com pelo menos um autor desse grupo parlamentar."
+            >
+              {!hasData || !summary || summary.byGroup.length === 0 ? (
+                <p className="text-neutral-10">
+                  <span className="font-semibold text-neutral-12">sem dados</span> — ainda não há
+                  perguntas por grupo parlamentar.
+                </p>
+              ) : (
+                <ul className="grid gap-x-10 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {summary.byGroup.map((row) => (
+                    <li
+                      key={row.group}
+                      className="type-narrow flex min-h-11 items-baseline gap-2 border-neutral-5 border-b py-1.5"
+                    >
+                      <span className="font-semibold">
+                        {row.group in knownParties ? (
+                          <Link to={`/partidos/${row.group.toLowerCase()}`} className="link">
+                            <PartyMark acronym={row.group} color={knownParties[row.group]} />
+                          </Link>
+                        ) : (
+                          <PartyMark acronym={row.group} color={null} />
+                        )}
+                      </span>
+                      <span className="leader" aria-hidden="true" />
+                      <span className="tabular-nums">
+                        {row.questions} {row.questions === 1 ? 'pergunta' : 'perguntas'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </Section>
           )}
 
           {/* Counting rules in plain European Portuguese */}
-          <Section title="Como estes números são contados" id="regras-contagem">
-            <div className="max-w-[70ch] space-y-3 text-sm leading-relaxed">
-              <ul className="list-square space-y-2 pl-5">
-                <li>
-                  <strong>Apenas tipo «Pergunta»:</strong> entram só os registos publicados com o
-                  tipo «Pergunta» na {CURRENT_LEGISLATURE_LABEL}. Os «Requerimentos» ficam de fora.
-                </li>
-                <li>
-                  <strong>Contagem por destinatário:</strong> quando uma pergunta é enviada a mais
-                  de uma entidade, cada envio conta em separado.
-                </li>
-                <li>
-                  <strong>Retiradas e devolvidas excluídas:</strong> perguntas retiradas pelos
-                  autores ou devolvidas não entram nos totais de enviadas, respondidas nem em atraso
-                  {hasData &&
-                  totals &&
-                  (totals.excludedWithdrawn > 0 || totals.excludedReturned > 0)
-                    ? ` (excluídas neste ficheiro: ${totals.excludedWithdrawn} retiradas e ${totals.excludedReturned} devolvidas)`
-                    : ''}
-                  . Registos sem data de envio também ficam fora das contagens.
-                </li>
-                <li>
-                  <strong>Prazo ultrapassado:</strong> considera-se em atraso uma pergunta sem
-                  resposta há mais de 30 dias após a data de envio, ou após o fim do prazo
-                  prorrogado quando existe prorrogação registada.
-                </li>
-                <li>
-                  <strong>Conteúdo não avaliado:</strong> regista-se apenas se chegou resposta e em
-                  que data; não se avalia o conteúdo nem a qualidade da resposta.
-                </li>
-                <li>
-                  <strong>Autores e grupos parlamentares:</strong> os autores aparecem como a fonte
-                  oficial os publica. O total de cada grupo parlamentar conta o número de perguntas
-                  em que pelo menos um autor pertence a esse grupo (uma pergunta assinada por vários
-                  deputados do mesmo grupo conta uma vez).
-                </li>
-              </ul>
+          <ListSource id="regras-contagem" className="">
+            <ul className="list-square space-y-2 pl-5">
+              <li>
+                <strong>Apenas tipo «Pergunta»:</strong> entram só os registos publicados com o tipo
+                «Pergunta» na {CURRENT_LEGISLATURE_LABEL}. Os «Requerimentos» ficam de fora.
+              </li>
+              <li>
+                <strong>Contagem por destinatário:</strong> quando uma pergunta é enviada a mais de
+                uma entidade, cada envio conta em separado.
+              </li>
+              <li>
+                <strong>Retiradas e devolvidas excluídas:</strong> perguntas retiradas pelos autores
+                ou devolvidas não entram nos totais de enviadas, respondidas nem em atraso
+                {hasData && totals && (totals.excludedWithdrawn > 0 || totals.excludedReturned > 0)
+                  ? ` (excluídas neste ficheiro: ${totals.excludedWithdrawn} retiradas e ${totals.excludedReturned} devolvidas)`
+                  : ''}
+                . Registos sem data de envio também ficam fora das contagens.
+              </li>
+              <li>
+                <strong>Prazo ultrapassado:</strong> considera-se em atraso uma pergunta sem
+                resposta há mais de 30 dias após a data de envio, ou após o fim do prazo prorrogado
+                quando existe prorrogação registada.
+              </li>
+              <li>
+                <strong>Conteúdo não avaliado:</strong> regista-se apenas se chegou resposta e em
+                que data; não se avalia o conteúdo nem a qualidade da resposta.
+              </li>
+              <li>
+                <strong>Autores e grupos parlamentares:</strong> os autores aparecem como a fonte
+                oficial os publica. O total de cada grupo parlamentar conta o número de perguntas em
+                que pelo menos um autor pertence a esse grupo (uma pergunta assinada por vários
+                deputados do mesmo grupo conta uma vez).
+              </li>
+            </ul>
 
-              <div className="pt-2">
-                <DataSourceBadge
-                  label="Fonte oficial: Dados Abertos — Perguntas e Requerimentos (parlamento.pt)"
-                  sourceUrl={PARLAMENTO_QUESTIONS_SOURCE_URL}
-                />
-                <p className="mt-1 text-neutral-10">Data dos dados: {dataDateLabel}</p>
-              </div>
+            <p>
+              O tema de uma pergunta vem do ministério a que foi enviada e das palavras do assunto.{' '}
+              <Link to={THEMES_METHODOLOGY_PATH} className="link">
+                Como classificamos por tema
+              </Link>
+              .
+            </p>
+
+            <div className="pt-2">
+              <DataSourceBadge
+                label="Fonte oficial: Dados Abertos — Perguntas e Requerimentos (parlamento.pt)"
+                sourceUrl={PARLAMENTO_QUESTIONS_SOURCE_URL}
+              />
+              <p className="mt-1 text-neutral-10">Data dos dados: {dataDateLabel}</p>
             </div>
-          </Section>
+            {entity && entityOptions.includes(entity) && (
+              <FeedLinks
+                feeds={[
+                  {
+                    href: `/feeds/perguntas/prazo-ultrapassado/${ministrySlug(entity)}`,
+                    label: `Perguntas fora do prazo: ${entity}`,
+                  },
+                ]}
+              />
+            )}
+          </ListSource>
         </div>
       </Page>
     </>

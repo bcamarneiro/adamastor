@@ -1,12 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
-import { Page, PageHeader, Section } from '@/components/layout';
+import {
+  Choice,
+  ChoiceGroup,
+  CountLine,
+  FilterFields,
+  ListFilters,
+  ListRow,
+  ListSource,
+  LoadMore,
+  SearchField,
+  SelectField,
+  useFocusFirstNew,
+} from '@/components/ListPage';
+import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { buildAgendaIcs, buildEventIcs, downloadIcs } from '@/lib/ics';
 import { STATIC_PAGES } from '@/lib/share/previews';
-import { cn } from '@/lib/utils';
 import {
   AGENDA_OFFICIAL_URL,
   AGENDA_OPEN_DATA_URL,
@@ -31,30 +43,7 @@ import {
   useAgendaInitiatives,
 } from '@/services/agenda';
 import { formatPortugueseDate } from '@/services/freshness/freshness';
-
-function Choice({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'type-narrow min-h-11 border-2 border-neutral-12 px-3 font-semibold',
-        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
-      )}
-    >
-      {children}
-    </button>
-  );
-}
+import { THEMES_METHODOLOGY_PATH, useRowThemes } from '@/services/themes';
 
 const TYPES: { value: AgendaEventType | null; param: string; label: string }[] = [
   { value: null, param: '', label: 'Todos' },
@@ -66,9 +55,11 @@ const TYPES: { value: AgendaEventType | null; param: string; label: string }[] =
 function EventCard({
   event,
   initiativesMap,
+  themes,
 }: {
   event: AgendaEvent;
   initiativesMap: Map<string, AgendaInitiativeRef>;
+  themes?: readonly string[];
 }) {
   const [expanded, setExpanded] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -127,120 +118,103 @@ function EventCard({
   };
 
   return (
-    <li className="grid gap-x-8 gap-y-2 py-5 md:grid-cols-[13.5rem_minmax(0,1fr)]">
-      <div className="flex flex-col items-start gap-1.5">
-        <p className="type-narrow font-semibold text-base">{formatEventTimeLisbon(event)}</p>
-        <span
-          className={cn(
-            'type-narrow inline-block border px-2 py-0.5 font-semibold text-xs',
-            event.event_type === 'plenary'
-              ? 'border-neutral-12 bg-neutral-12 text-neutral-1'
-              : 'border-neutral-8 text-neutral-11'
-          )}
-        >
-          {eventTypeBadge(event.event_type)}
-        </span>
-      </div>
+    <ListRow
+      level="h3"
+      data-testid="agenda-row"
+      title={event.title}
+      date={formatEventTimeLisbon(event)}
+      kind={eventTypeBadge(event.event_type)}
+      themes={themes}
+    >
+      {details.length > 0 && (
+        <p className="mt-1 break-words text-neutral-10 text-sm">{details.join(' · ')}</p>
+      )}
 
-      <div className="min-w-0">
-        <h3 tabIndex={-1} className="max-w-[65ch] break-words font-bold text-lg leading-snug">
-          {event.title}
-        </h3>
-
-        {details.length > 0 && (
-          <p className="mt-1 break-words text-neutral-10 text-sm">{details.join(' · ')}</p>
-        )}
-
-        {visibleSummary && (
-          <div className="mt-2 max-w-[68ch]">
-            <p className="whitespace-pre-line break-words text-neutral-11 text-sm leading-relaxed">
-              {visibleSummary}
-            </p>
-            {event.has_more_summary && (
-              <div className="mt-1">
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  onClick={() => setExpanded((prev) => !prev)}
-                  className="link inline-flex min-h-11 items-center text-sm font-semibold"
-                >
-                  {expanded
-                    ? loadingFullSummary
-                      ? 'A carregar…'
-                      : 'Mostrar menos'
-                    : 'Mostrar tudo'}
-                </button>
-                {expanded && fullSummaryError && (
-                  <p role="alert" className="text-danger-9 text-sm">
-                    Não foi possível carregar o texto completo.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {(heldInitiatives.length > 0 || externalOnlyIds.length > 0) && (
-          <div className="mt-3">
-            <p className="font-semibold text-neutral-10 text-xs uppercase tracking-wide">
-              Iniciativas mencionadas
-            </p>
-            <ul className="mt-1 flex flex-col gap-1">
-              {heldInitiatives.map((ini) => (
-                <li key={ini.external_id} className="text-sm">
-                  <Link
-                    to={`/initiatives/${encodeURIComponent(ini.external_id)}/details`}
-                    className="link inline-flex min-h-10 items-center break-words"
-                  >
-                    {ini.type ? `${ini.type}` : 'Iniciativa'}
-                    {ini.number ? ` n.º ${ini.number}` : ''} — {ini.title}
-                  </Link>
-                </li>
-              ))}
-              {externalOnlyIds.map((bid) => (
-                <li key={bid} className="text-sm">
-                  <a
-                    href={officialInitiativeUrl(bid)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link inline-flex min-h-10 items-center break-words"
-                  >
-                    Iniciativa {bid} no parlamento.pt
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
-          <a
-            href={officialAgendaUrl(event)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Ver no parlamento.pt: ${event.title}`}
-            className="link inline-flex min-h-11 items-center text-sm"
-          >
-            Ver no parlamento.pt
-          </a>
-          <button
-            type="button"
-            onClick={handleDownloadEvent}
-            disabled={exportingEvent}
-            aria-label={`Guardar no calendário: ${event.title}`}
-            className="link inline-flex min-h-11 items-center text-sm"
-          >
-            {exportingEvent ? 'A preparar calendário…' : 'Guardar no calendário'}
-          </button>
-        </div>
-
-        {exportError && (
-          <p role="alert" className="mt-1 text-danger-9 text-sm">
-            {exportError}
+      {visibleSummary && (
+        <div className="mt-2 max-w-[68ch]">
+          <p className="whitespace-pre-line break-words text-neutral-11 text-sm leading-relaxed">
+            {visibleSummary}
           </p>
-        )}
+          {event.has_more_summary && (
+            <div className="mt-1">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((prev) => !prev)}
+                className="link inline-flex min-h-11 items-center text-sm font-semibold"
+              >
+                {expanded ? (loadingFullSummary ? 'A carregar…' : 'Mostrar menos') : 'Mostrar tudo'}
+              </button>
+              {expanded && fullSummaryError && (
+                <p role="alert" className="text-danger-9 text-sm">
+                  Não foi possível carregar o texto completo.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(heldInitiatives.length > 0 || externalOnlyIds.length > 0) && (
+        <div className="mt-3">
+          <p className="font-semibold text-neutral-10 text-xs uppercase tracking-wide">
+            Iniciativas mencionadas
+          </p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {heldInitiatives.map((ini) => (
+              <li key={ini.external_id} className="text-sm">
+                <Link
+                  to={`/initiatives/${encodeURIComponent(ini.external_id)}/details`}
+                  className="link inline-flex min-h-10 items-center break-words"
+                >
+                  {ini.type ? `${ini.type}` : 'Iniciativa'}
+                  {ini.number ? ` n.º ${ini.number}` : ''} — {ini.title}
+                </Link>
+              </li>
+            ))}
+            {externalOnlyIds.map((bid) => (
+              <li key={bid} className="text-sm">
+                <a
+                  href={officialInitiativeUrl(bid)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link inline-flex min-h-10 items-center break-words"
+                >
+                  Iniciativa {bid} no parlamento.pt
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
+        <a
+          href={officialAgendaUrl(event)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Ver no parlamento.pt: ${event.title}`}
+          className="link inline-flex min-h-11 items-center text-sm"
+        >
+          Ver no parlamento.pt
+        </a>
+        <button
+          type="button"
+          onClick={handleDownloadEvent}
+          disabled={exportingEvent}
+          aria-label={`Guardar no calendário: ${event.title}`}
+          className="link inline-flex min-h-11 items-center text-sm"
+        >
+          {exportingEvent ? 'A preparar calendário…' : 'Guardar no calendário'}
+        </button>
       </div>
-    </li>
+
+      {exportError && (
+        <p role="alert" className="mt-1 text-danger-9 text-sm">
+          {exportError}
+        </p>
+      )}
+    </ListRow>
   );
 }
 
@@ -289,14 +263,13 @@ export function AgendaPage() {
     setWeekExportError(null);
   }, [mode, type, committee, search]);
 
-  // Move focus to the first newly appended event heading after "Ver mais eventos"
-  const firstNew = useRef<number | null>(null);
+  const rowThemes = useRowThemes(
+    'agenda',
+    events.map((event) => event.external_id)
+  );
+
   const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (firstNew.current === null || events.length <= firstNew.current) return;
-    listRef.current?.querySelectorAll<HTMLElement>('h3')[firstNew.current]?.focus();
-    firstNew.current = null;
-  }, [events.length]);
+  const markFirstNew = useFocusFirstNew(listRef, events.length);
 
   const clearFilters = () => {
     setInput('');
@@ -331,6 +304,15 @@ export function AgendaPage() {
       setExportingWeek(false);
     }
   };
+
+  const committeeOptions = [
+    { value: '', label: 'Todas as comissões e órgãos' },
+    ...(committee && !committees.includes(committee) ? [committee] : []).map((name) => ({
+      value: name,
+      label: name,
+    })),
+    ...committees.map((name) => ({ value: name, label: name })),
+  ];
 
   const countText = events.length === 1 ? '1 evento' : `${events.length} eventos`;
   const orderText =
@@ -402,94 +384,56 @@ export function AgendaPage() {
           </div>
         )}
 
-        <div className="mb-10 space-y-5">
-          <fieldset>
-            <legend className="mb-1 font-semibold text-sm">Período</legend>
-            <div className="flex flex-wrap gap-2">
-              <Choice active={mode === 'upcoming'} onClick={() => set({ vista: null })}>
-                Próximos dias
+        <ListFilters>
+          <FilterFields>
+            <SearchField
+              id="agenda-search"
+              label="Pesquisar na agenda"
+              hint="Procura no título, ordem do dia ou comissão, com ou sem acentos."
+              value={input}
+              onChange={setInput}
+            />
+            <SelectField
+              id="agenda-committee"
+              label="Filtrar por comissão ou órgão"
+              value={committee ?? ''}
+              onChange={(next) => set({ comissao: next || null })}
+              options={committeeOptions}
+            />
+          </FilterFields>
+
+          <ChoiceGroup legend="Período">
+            <Choice active={mode === 'upcoming'} onClick={() => set({ vista: null })}>
+              Próximos dias
+            </Choice>
+            <Choice active={mode === 'past'} onClick={() => set({ vista: 'anteriores' })}>
+              Dias anteriores
+            </Choice>
+          </ChoiceGroup>
+
+          <ChoiceGroup legend="Filtrar por tipo">
+            {TYPES.map(({ value, param, label }) => (
+              <Choice key={label} active={type === value} onClick={() => set({ tipo: param })}>
+                {label}
               </Choice>
-              <Choice active={mode === 'past'} onClick={() => set({ vista: 'anteriores' })}>
-                Dias anteriores
-              </Choice>
-            </div>
-          </fieldset>
+            ))}
+          </ChoiceGroup>
+        </ListFilters>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label htmlFor="agenda-search" className="mb-1 block font-semibold text-sm">
-                Pesquisar na agenda
-              </label>
-              <input
-                id="agenda-search"
-                type="search"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                aria-describedby="agenda-search-hint"
-                className="field"
-              />
-              <p id="agenda-search-hint" className="mt-1 text-neutral-10 text-sm">
-                Procura no título, ordem do dia ou comissão, com ou sem acentos.
-              </p>
-            </div>
-
-            <div>
-              <label htmlFor="agenda-committee" className="mb-1 block font-semibold text-sm">
-                Filtrar por comissão ou órgão
-              </label>
-              <select
-                id="agenda-committee"
-                value={committee ?? ''}
-                onChange={(e) => set({ comissao: e.target.value || null })}
-                disabled={committees.length === 0 && !committee}
-                className="field"
-              >
-                <option value="">Todas as comissões e órgãos</option>
-                {committee && !committees.includes(committee) && (
-                  <option value={committee}>{committee}</option>
-                )}
-                {committees.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <fieldset>
-            <legend className="mb-1 font-semibold text-sm">Filtrar por tipo</legend>
-            <div className="flex flex-wrap gap-2">
-              {TYPES.map(({ value, param, label }) => (
-                <Choice key={label} active={type === value} onClick={() => set({ tipo: param })}>
-                  {label}
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-
-        <div className="mb-4 flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2">
-          <p role="status" className="font-semibold">
-            {isLoading && 'A carregar agenda…'}
-            {!isLoading &&
-              !error &&
-              (missingTable
-                ? 'Agenda indisponível (sem dados).'
-                : events.length === 0
-                  ? hasFilters
-                    ? 'Nenhum evento encontrado com estes filtros.'
-                    : mode === 'upcoming'
-                      ? 'Sem dados para os próximos dias.'
-                      : 'Sem dados de dias anteriores.'
-                  : `${hasNextPage ? 'A mostrar ' : ''}${countText} — ${orderText}.`)}
-          </p>
-          {hasFilters && (
-            <button type="button" onClick={clearFilters} className="link min-h-11">
-              Limpar filtros
-            </button>
-          )}
-        </div>
+        <CountLine onClear={hasFilters ? clearFilters : undefined}>
+          {isLoading && 'A carregar agenda…'}
+          {!isLoading &&
+            !error &&
+            (missingTable
+              ? 'Agenda indisponível (sem dados).'
+              : events.length === 0
+                ? hasFilters
+                  ? 'Nenhum evento encontrado com estes filtros.'
+                  : mode === 'upcoming'
+                    ? 'Sem dados para os próximos dias.'
+                    : 'Sem dados de dias anteriores.'
+                : `${hasNextPage ? 'A mostrar ' : ''}${countText} — ${orderText}.`)}
+        </CountLine>
 
         {isLoading && <LoadingState count={8} />}
 
@@ -576,36 +520,33 @@ export function AgendaPage() {
                 >
                   {formatLisbonDayHeading(group.date, todayIso)}
                 </h2>
-                <ul className="divide-y divide-neutral-5">
+                <div className="[&>article:first-child]:border-t-0">
                   {group.events.map((event) => (
                     <EventCard
                       key={event.external_id}
                       event={event}
                       initiativesMap={initiativesMap}
+                      themes={rowThemes.get(String(event.external_id))}
                     />
                   ))}
-                </ul>
+                </div>
               </section>
             );
           })}
         </div>
 
         {hasNextPage && (
-          <button
-            type="button"
+          <LoadMore
+            label="Ver mais eventos"
+            loading={isFetchingNextPage}
             onClick={() => {
-              if (isFetchingNextPage) return;
-              firstNew.current = events.length;
+              markFirstNew();
               fetchNextPage();
             }}
-            aria-disabled={isFetchingNextPage}
-            className="btn-outline mt-6 w-full"
-          >
-            {isFetchingNextPage ? 'A carregar…' : 'Ver mais eventos'}
-          </button>
+          />
         )}
 
-        <Section title="Fonte e âmbito" className="mt-14">
+        <ListSource>
           <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
             <div>
               <dt className="font-semibold text-neutral-10 text-sm">Fonte oficial</dt>
@@ -660,11 +601,18 @@ export function AgendaPage() {
               </dd>
             </div>
           </dl>
-          <p className="mt-4 max-w-[70ch] text-neutral-10 text-sm">
+          <p>
+            Os temas de cada evento são atribuídos a partir dos dados publicados pelo Parlamento.{' '}
+            <Link to={THEMES_METHODOLOGY_PATH} className="link">
+              Como classificamos por tema
+            </Link>
+            .
+          </p>
+          <p>
             A exportação para calendário (.ics) é gerada diretamente no teu navegador, sem conta,
             sem e-mail e sem registo.
           </p>
-        </Section>
+        </ListSource>
       </Page>
     </>
   );

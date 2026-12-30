@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
 import { ErrorState, LoadingState } from '@/components/data';
 import { BackButton, Page, PageHeader, Section } from '@/components/layout';
+import { ProposalPath, Timeline } from '@/components/ProposalPath';
 import { SEO } from '@/components/SEO';
+import { ThemeLabels } from '@/components/Themes/ThemeLabels';
 import { petitionPreview } from '@/lib/share/previews';
 import {
   buildPetitionTimeline,
@@ -14,7 +16,7 @@ import {
   SHOW_PETITION_AUTHOR,
   usePetitionDetail,
 } from '@/services/petitions';
-import { officialUrl as officialInitiativeUrl } from '@/services/votes/votes';
+import { petitionPath } from '@/services/proposalPath';
 import { formatDate } from '@/utils/dateUtils';
 
 export function PetitionDetailPage() {
@@ -74,20 +76,11 @@ export function PetitionDetailPage() {
     );
   }
 
-  const { petition, steps, originatedInitiatives } = data;
+  const { petition, steps } = data;
   const code = formatPetitionCode(petition);
   const timeline = buildPetitionTimeline(petition, steps);
   const archiveDays = daysBetweenIso(petition.entered_at, petition.archived_at);
   const committees = [...new Set(steps.map((s) => s.committee_name).filter(Boolean))];
-  const initiativesByExtId = new Map(originatedInitiatives.map((ini) => [ini.external_id, ini]));
-  const matchedInitiatives = petition.originated_initiative_external_ids.flatMap((extId) => {
-    const matched = initiativesByExtId.get(extId);
-    return matched ? [matched] : [];
-  });
-  const unmatchedInitiativeIds = petition.originated_initiative_external_ids.filter(
-    (extId) => !initiativesByExtId.has(extId)
-  );
-
   const extraDocuments = (petition.documents ?? []).filter((doc) => doc.url !== petition.text_url);
   const links = petition.links ?? [];
 
@@ -120,8 +113,13 @@ export function PetitionDetailPage() {
           />
         }
       >
-        <div className="mb-6">
-          <BackButton />
+        <div className="mb-10 flex flex-col gap-6">
+          <ProposalPath
+            initiativeIds={petition.originated_initiative_external_ids}
+            currentPath={petitionPath(petition.external_id)}
+            emptyText="O registo oficial não liga esta petição a nenhuma iniciativa."
+          />
+          <ThemeLabels item={{ type: 'petition', externalId: petition.external_id }} />
         </div>
 
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
@@ -131,101 +129,36 @@ export function PetitionDetailPage() {
               note="Etapas registadas pela Assembleia da República, por ordem cronológica, com os dias decorridos entre cada passo."
             >
               {timeline.length > 0 ? (
-                <ol data-testid="petition-timeline">
-                  {timeline.map((event) => {
-                    const elapsed = formatElapsedSincePrevious(event.daysSincePrevious);
-                    return (
-                      <li
-                        key={event.id}
-                        className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 first:border-t-0 first:pt-0 sm:grid-cols-[8.5rem_minmax(0,1fr)]"
-                      >
-                        <p className="type-narrow text-neutral-10">
-                          {event.date ? formatDate(event.date) : 'sem data'}
-                          {elapsed && <span className="block text-sm">{elapsed}</span>}
-                        </p>
-                        <div className="min-w-0 break-words">
-                          <p className="font-bold">{event.label}</p>
-                          {event.detail && (
-                            <p className="mt-0.5 text-neutral-10 text-sm">{event.detail}</p>
-                          )}
-                          {event.url && (
-                            <a
-                              href={event.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link mt-1 inline-flex min-h-10 items-center text-sm"
-                            >
-                              {event.urlLabel || 'Ver documento (PDF)'}
-                            </a>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
+                <Timeline
+                  data-testid="petition-timeline"
+                  entries={timeline.map((event) => ({
+                    key: event.id,
+                    date: event.date,
+                    dateNote: formatElapsedSincePrevious(event.daysSincePrevious),
+                    title: event.label,
+                    children: (
+                      <>
+                        {event.detail && (
+                          <p className="mt-0.5 text-neutral-10 text-sm">{event.detail}</p>
+                        )}
+                        {event.url && (
+                          <a
+                            href={event.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link mt-1 inline-flex min-h-10 items-center text-sm"
+                          >
+                            {event.urlLabel || 'Ver documento (PDF)'}
+                          </a>
+                        )}
+                      </>
+                    ),
+                  }))}
+                />
               ) : (
                 <p className="text-neutral-10">Sem datas registadas.</p>
               )}
             </Section>
-
-            {petition.originated_initiative_external_ids.length > 0 && (
-              <Section
-                title="Iniciativas originadas"
-                note="Iniciativas legislativas associadas a esta petição nos dados oficiais da Assembleia da República."
-              >
-                <ul data-testid="originated-initiatives">
-                  {matchedInitiatives.map((matched) => (
-                    <li
-                      key={matched.external_id}
-                      className="border-neutral-5 border-t py-3 first:border-t-0 first:pt-0"
-                    >
-                      <p className="font-semibold">
-                        <Link
-                          to={`/initiatives/${matched.external_id}/details`}
-                          className="link break-words"
-                        >
-                          {matched.title || 'Iniciativa legislativa'}
-                        </Link>
-                      </p>
-                      <p className="mt-0.5 text-neutral-10 text-sm">
-                        {[
-                          matched.type,
-                          matched.number ? `n.º ${matched.number}` : null,
-                          matched.status,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                      <a
-                        href={officialInitiativeUrl(matched.external_id)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link mt-1 inline-flex min-h-10 items-center text-sm"
-                      >
-                        Ver iniciativa no parlamento.pt
-                      </a>
-                    </li>
-                  ))}
-                  {unmatchedInitiativeIds.map((extId, idx) => (
-                    <li
-                      key={extId}
-                      className="border-neutral-5 border-t py-2 first:border-t-0 first:pt-0"
-                    >
-                      <a
-                        href={officialInitiativeUrl(extId)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link inline-flex min-h-10 items-center"
-                      >
-                        {unmatchedInitiativeIds.length === 1
-                          ? 'Consultar iniciativa originada no parlamento.pt'
-                          : `Consultar iniciativa originada ${idx + 1} no parlamento.pt`}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            )}
 
             <Section title="Texto oficial e documentos">
               {petition.text_url ? (
@@ -391,6 +324,10 @@ export function PetitionDetailPage() {
               </p>
             </Section>
           </div>
+        </div>
+
+        <div className="mt-10">
+          <BackButton />
         </div>
       </Page>
     </>

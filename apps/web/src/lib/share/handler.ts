@@ -1,8 +1,15 @@
-import { injectHead } from './html.js';
-import { loadDataDate, loadPreview, type ShareBackend } from './load.js';
+import { injectNotFound, injectPage } from './html.js';
+import { loadDataDate, loadPageData, loadPreview, type ShareBackend } from './load.js';
 import type { SharePreview } from './previews.js';
 import { matchShareRoute, type ShareRoute } from './routes.js';
 import { BASE_URL } from './site.js';
+import {
+  buildJsonLd,
+  buildSummary,
+  renderJsonLdScripts,
+  renderNotFoundSummaryHtml,
+  renderSummaryHtml,
+} from './summary.js';
 
 /** A page that was found: an hour at the CDN, then served stale while it is fetched again. */
 export const CACHE_FOUND = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
@@ -63,11 +70,13 @@ const UNAVAILABLE = `<!DOCTYPE html>
 `;
 
 /**
- * The app's index.html with the head tags of the page that was asked for.
+ * The app's index.html with the head tags, structured data and semantic summary
+ * of the page asked for.
  *
- * An address without a preview of its own, an identifier that is not in the
- * database and a lookup that fails all get the untouched index.html, with 200:
- * the app then shows what it would have shown anyway.
+ * - Found page: 200 with head tags, JSON-LD and semantic summary inside `<div id="root">`.
+ * - Non-existent route or record confirmed absent: 404 with the app shell (`noindex`).
+ * - Unreachable database: 200 with the untouched app shell (never 404) so the client
+ *   can still boot and a transient outage never causes search engines to drop the page.
  */
 export async function handleShare(request: Request, deps: ShareDeps): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -88,28 +97,66 @@ export async function handleShare(request: Request, deps: ShareDeps): Promise<Re
     });
   }
 
-  let preview: SharePreview | null = null;
+  const route = requestedRoute(request);
+  if (!route) {
+    const html = injectNotFound(shell, renderNotFoundSummaryHtml());
+    return new Response(request.method === 'HEAD' ? null : html, {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': CACHE_FALLBACK,
+      },
+    });
+  }
+
+  let outcome: Awaited<ReturnType<typeof loadPageData>>;
   try {
-    const route = requestedRoute(request);
-    preview = route ? await loadPreview(route, deps.backend) : null;
+    outcome = await loadPageData(route, deps.backend);
   } catch {
-    preview = null;
+    outcome = { status: 'unavailable' };
+  }
+
+  if (outcome.status === 'not_found') {
+    const html = injectNotFound(shell, renderNotFoundSummaryHtml());
+    return new Response(request.method === 'HEAD' ? null : html, {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': CACHE_FALLBACK,
+      },
+    });
+  }
+
+  if (outcome.status === 'unavailable') {
+    return new Response(request.method === 'HEAD' ? null : shell, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': CACHE_FALLBACK,
+      },
+    });
   }
 
   let html = shell;
-  if (preview) {
-    try {
-      html = injectHead(shell, preview, imageOrigin(request));
-    } catch {
-      preview = null;
-    }
+  let injected = true;
+  try {
+    const summary = buildSummary(outcome.data);
+    const jsonLdBlocks = buildJsonLd(outcome.data);
+    html = injectPage(shell, {
+      preview: outcome.data.preview,
+      imageOrigin: imageOrigin(request),
+      jsonLdHtml: renderJsonLdScripts(jsonLdBlocks),
+      bodyHtml: renderSummaryHtml(summary),
+    });
+  } catch {
+    injected = false;
   }
 
-  return new Response(html, {
+  return new Response(request.method === 'HEAD' ? null : html, {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': preview ? CACHE_FOUND : CACHE_FALLBACK,
+      'Cache-Control': injected ? CACHE_FOUND : CACHE_FALLBACK,
     },
   });
 }
@@ -120,7 +167,7 @@ export async function loadCard(
   backend: ShareBackend
 ): Promise<{ preview: SharePreview; dataDate: string | null } | null> {
   const route = requestedRoute(request);
-  if (!route) return null;
+  if (!route || route.kind === 'home') return null;
   const [preview, dataDate] = await Promise.all([
     loadPreview(route, backend),
     loadDataDate(route, backend),

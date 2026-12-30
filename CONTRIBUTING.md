@@ -145,7 +145,7 @@ bun --filter '*' lint:fix
 1. Create `apps/web/src/pages/YourPage/YourPage.tsx`
 2. Add route in `apps/web/src/App.tsx`
 3. Create data hook in `apps/web/src/services/yourFeature/`
-4. Add navigation in `apps/web/src/components/MainNav.tsx`
+4. List the page once in `apps/web/src/components/layout/siteMap.ts`: the menu, the section tabs, the footer and the landing page all read it
 
 ### Add a database migration
 
