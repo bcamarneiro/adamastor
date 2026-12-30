@@ -73,6 +73,40 @@ async function mockVoteApi(page: Page) {
     await route.fulfill({ status: 200, contentType: 'application/json', json: VOTES });
   });
 
+  // The path of the proposal: the initiative with its votes, and no other record.
+  await page.route('**/rest/v1/initiatives*', async (route) => {
+    const ids = new URL(route.request().url()).searchParams.get('external_id') ?? '';
+    const rows = VOTES.filter((vote) => ids.includes(vote.initiatives.external_id)).map(
+      ({ initiatives, ...vote }) => ({
+        ...initiatives,
+        type_desc: null,
+        status: null,
+        submitted_at: '2026-02-01',
+        source_url: null,
+        party_votes: [vote],
+      })
+    );
+    await route.fulfill({ status: 200, contentType: 'application/json', json: rows });
+  });
+  for (const table of [
+    'petitions',
+    'agenda_events',
+    'decree_processes',
+    'diplomas',
+    'theme_items',
+  ]) {
+    await page.route(`**/rest/v1/${table}*`, async (route) => {
+      await route.fulfill({ status: 200, contentType: 'application/json', json: [] });
+    });
+  }
+  await page.route('**/rest/v1/rpc/get_decree_processes_summary*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      json: { legislature: 17, last_synced_at: '2026-12-29T07:00:00Z' },
+    });
+  });
+
   await page.route('**/rest/v1/parties*', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', json: PARTIES });
   });
@@ -102,9 +136,26 @@ test.describe('Vote detail page', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Medidas de apoio ao transporte público' })
     ).toBeVisible();
-    await expect(page.getByText('Projeto de Lei')).toBeVisible();
-    await expect(page.getByText('12/XVII')).toBeVisible();
-    await expect(page.getByText('15/03/2026')).toBeVisible();
+    // The cover names the initiative that was voted and links to its page.
+    const facts = page.getByTestId('vote-cover-facts');
+    await expect(facts).toContainText('Tipo: Projeto de Lei');
+    await expect(facts).toContainText('Número: 12/XVII');
+    await expect(facts).toContainText('Data: 15/03/2026');
+    await expect(facts.getByRole('link', { name: 'Projeto de Lei n.º 12/XVII' })).toHaveAttribute(
+      'href',
+      '/initiatives/INI-1001/details'
+    );
+    // The path comes right after the cover and marks this vote as the current step.
+    const path = page.getByTestId('proposal-path');
+    await expect(path.locator('[aria-current="step"]')).toContainText('Votação: Aprovado');
+    await expect(path.locator('a[href="/votacoes/V-1001"]')).toHaveCount(0);
+    await expect(
+      path.getByRole('link', { name: /^Entrada na Assembleia da República/ })
+    ).toHaveAttribute('href', '/initiatives/INI-1001/details');
+    await expect(page.getByRole('link', { name: 'PSD', exact: true })).toHaveAttribute(
+      'href',
+      '/partidos/psd'
+    );
     await expect(page.getByText('PS, PSD, IL')).toBeVisible();
     await expect(page.getByText('CH, BE')).toBeVisible();
     await expect(page.getByText('PCP, L')).toBeVisible();
@@ -124,9 +175,10 @@ test.describe('Vote detail page', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Recomendação sobre a rede escolar pública' })
     ).toBeVisible();
-    await expect(page.getByText('Projeto de Resolução')).toBeVisible();
-    await expect(page.getByText('34/XVII')).toBeVisible();
-    await expect(page.getByText('10/03/2026')).toBeVisible();
+    const facts = page.getByTestId('vote-cover-facts');
+    await expect(facts).toContainText('Tipo: Projeto de Resolução');
+    await expect(facts).toContainText('Número: 34/XVII');
+    await expect(facts).toContainText('Data: 10/03/2026');
     await expect(page.getByText('BE, PCP')).toBeVisible();
     await expect(page.getByText('PS, PSD, CH, IL')).toBeVisible();
 

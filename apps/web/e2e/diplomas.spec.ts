@@ -514,6 +514,17 @@ async function mockDiplomasApi(page: Page, options: MockOptions = {}) {
         rows = rows.filter((d) => d[column].includes(wanted));
       }
     }
+    // The path of a proposal asks for the decrees of its initiatives, or of the diploma itself.
+    const overlap = url.searchParams.get('initiative_external_ids');
+    const either = url.searchParams.get('or');
+    if (overlap?.startsWith('ov.{') || either) {
+      const wanted = [...(overlap ?? either ?? '').matchAll(/\d+/g)].map((match) => match[0]);
+      rows = rows.filter((d) =>
+        [...d.initiative_external_ids, ...d.related_diploma_external_ids].some((id) =>
+          wanted.includes(id)
+        )
+      );
+    }
     const offset = Number(url.searchParams.get('offset') ?? 0);
     const limit = Number(url.searchParams.get('limit') ?? rows.length);
     const pageRows = rows.slice(offset, offset + limit);
@@ -554,6 +565,17 @@ async function mockDiplomasApi(page: Page, options: MockOptions = {}) {
     }
 
     const url = new URL(route.request().url());
+    const ofInitiatives = url.searchParams.get('diploma_initiatives.initiative_external_id');
+    if (ofInitiatives) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        json: DIPLOMAS.filter((d) =>
+          d.diploma_initiatives.some((ref) => ofInitiatives.includes(ref.initiative_external_id))
+        ),
+      });
+      return;
+    }
     const extEq = url.searchParams.get('external_id');
     if (extEq?.startsWith('eq.')) {
       const targetId = extEq.slice(3);
@@ -603,6 +625,13 @@ async function mockDiplomasApi(page: Page, options: MockOptions = {}) {
       json: rows,
     });
   });
+
+  // Records the path of a proposal also asks for; none in this sample.
+  for (const table of ['petitions', 'agenda_events', 'theme_items', 'parties']) {
+    await page.route(`**/rest/v1/${table}*`, async (route) => {
+      await route.fulfill({ status: 200, contentType: 'application/json', json: [] });
+    });
+  }
 
   await page.route('**/rest/v1/diploma_initiatives*', async (route) => {
     if (options.missingTables) {
@@ -711,18 +740,36 @@ test.describe('Do voto à lei (/diplomas)', () => {
         name: 'Registo de Transparência da Representação de Interesses',
       })
     ).toBeVisible();
+    // The path of the proposal comes first: every dated step, this diploma marked as the current one.
+    const path = page.getByTestId('proposal-path');
+    await expect(path.getByTestId('path-steps').locator(':scope > li')).toHaveText([
+      /01\/07\/2025.*Entrada na Assembleia da República/,
+      /19\/12\/2025.*171 dias depois do passo anterior.*Votação: Aprovado/,
+      /08\/01\/2026.*20 dias depois do passo anterior.*Publicação no Diário da Assembleia da República/,
+      /14\/01\/2026.*6 dias depois do passo anterior.*Envio para promulgação/,
+      /21\/01\/2026.*7 dias depois do passo anterior.*Promulgação/,
+      /23\/01\/2026.*2 dias depois do passo anterior.*Referenda/,
+      /28\/01\/2026.*5 dias depois do passo anterior.*Publicação em Diário da República.*Esta página/,
+    ]);
+    await expect(path.locator('[aria-current="step"]')).toHaveCount(1);
+    await expect(path.locator('a[href="/diplomas/125303"]')).toHaveCount(0);
     await expect(
-      page.getByRole('heading', { name: 'Publicação no Diário da Assembleia da República' })
-    ).toBeVisible();
-    await expect(page.getByText('20 dias entre a votação final e o DAR')).toBeVisible();
-    await expect(page.getByText('40 dias desde a votação final')).toBeVisible();
-    await expect(page.getByText(/29 de dezembro de 2026/).first()).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: 'Projeto de Lei de transparência', exact: true })
+      path.getByRole('link', { name: /^Entrada na Assembleia da República/ })
     ).toHaveAttribute('href', '/initiatives/315165/details');
     await expect(
-      page.getByRole('link', { name: '19/12/2025 — Aprovado (reunião n.º 40)' })
-    ).toHaveAttribute('href', '/votacoes/V-9001');
+      path.getByRole('heading', { name: 'Projeto de Lei de transparência' })
+    ).toBeVisible();
+    await expect(path.getByRole('link', { name: /^Votação: Aprovado/ })).toHaveAttribute(
+      'href',
+      '/votacoes/V-9001'
+    );
+    await expect(path).toContainText('Reunião n.º 40');
+
+    // The intervals between the dates are kept, each with its two ends named.
+    const dates = page.getByTestId('diploma-dates');
+    await expect(dates).toContainText('Da votação final ao DAR20 dias');
+    await expect(dates).toContainText('Da votação final ao DR40 dias');
+    await expect(page.getByText(/29 de dezembro de 2026/).first()).toBeVisible();
   });
 
   test('falls back cleanly to «sem dados» when diplomas tables are empty', async ({ page }) => {
@@ -759,17 +806,19 @@ test.describe('Do voto à lei (/diplomas)', () => {
     await expect(page.getByRole('button', { name: 'Tentar novamente' })).toBeVisible();
   });
 
-  test('shows «Deu origem a» on the initiative details page linking to the canonical diploma', async ({
+  test('shows on the initiative page the publication step linking to the canonical diploma', async ({
     page,
   }) => {
     await mockDiplomasApi(page);
 
     await page.goto('/initiatives/315165/details');
-    await expect(page.getByRole('heading', { name: 'Deu origem a' })).toBeVisible();
-    // Superseded Decreto (125270) is deduplicated so only canonical Lei 5-A/2026 is linked
-    const diplomaLink = page.getByRole('link', { name: 'Lei n.º 5-A/2026' });
-    await expect(diplomaLink).toBeVisible();
-    await expect(diplomaLink).toHaveAttribute('href', '/diplomas/125303');
+    const path = page.getByTestId('proposal-path');
+    // The law is one step, not one for the decree record and another for the law it became.
+    const lawStep = path.getByRole('link', { name: /^Publicação em Diário da República/ });
+    await expect(lawStep).toHaveCount(1);
+    await expect(lawStep).toHaveAttribute('href', '/diplomas/125303');
+    await expect(path).toContainText('Lei n.º 5-A/2026');
+    await expect(page.getByRole('heading', { name: 'Deu origem a' })).toHaveCount(0);
   });
 
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -936,39 +985,46 @@ test.describe('Depois da votação', () => {
     });
   }
 
-  test('shows the steps of the decree on the diploma page and on the initiative page', async ({
+  test('shows the steps of the decree in the path, on the diploma page and on the initiative page', async ({
     page,
   }) => {
     await mockDiplomasApi(page);
     await page.goto('/diplomas/125303');
 
-    const section = page.locator('section#depois-da-votacao');
-    await expect(
-      section.getByRole('heading', { level: 2, name: 'Depois da votação' })
-    ).toBeVisible();
-    await expect(section.getByTestId('decree-process')).toHaveCount(1);
-    await expect(section).toContainText('Decreto da Assembleia da República n.º 34/XVII');
-    await expect(section.locator('ol > li')).toHaveText([
-      /08\/01\/2026.*Decreto \(Publicação\)/,
+    const path = page.getByTestId('proposal-path');
+    await expect(path.getByTestId('path-decree')).toHaveCount(1);
+    await expect(path.getByTestId('path-decree')).toContainText(
+      'Decreto da Assembleia da República n.º 34/XVII'
+    );
+    await expect(path.getByTestId('decree-state')).toHaveText('Publicado como lei');
+    // The steps of the decree, in the one timeline of the page.
+    await expect(path.getByTestId('path-steps').locator(':scope > li')).toHaveText([
+      /Entrada na Assembleia da República/,
+      /Votação: Aprovado/,
+      /08\/01\/2026.*Publicação no Diário da Assembleia da República/,
       /14\/01\/2026.*6 dias depois do passo anterior.*Envio para promulgação/,
       /21\/01\/2026.*7 dias depois do passo anterior.*Promulgação/,
       /23\/01\/2026.*2 dias depois do passo anterior.*Referenda/,
-      /28\/01\/2026.*5 dias depois do passo anterior.*Lei \(Publicação DR\)/,
+      /28\/01\/2026.*5 dias depois do passo anterior.*Publicação em Diário da República/,
     ]);
-    await expect(section).toContainText('Dados atualizados a 30 de dezembro de 2026');
-    await expect(
-      section.getByRole('link', { name: /Iniciativa 315165 no parlamento.pt/ })
-    ).toHaveAttribute(
+    await expect(path).toContainText('Dados atualizados a 30 de dezembro de 2026');
+    await expect(path.getByRole('link', { name: 'Iniciativas no parlamento.pt' })).toHaveAttribute(
+      'href',
+      'https://www.parlamento.pt/Cidadania/Paginas/DAIniciativas.aspx'
+    );
+    await expect(path.getByRole('link', { name: /^Iniciativa no parlamento.pt/ })).toHaveAttribute(
       'href',
       'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=315165'
     );
+    // One timeline on the page, not a second section repeating it.
+    await expect(page.getByRole('heading', { name: 'Depois da votação' })).toHaveCount(0);
 
     await page.goto('/initiatives/315165/details');
-    await expect(
-      section.getByRole('heading', { level: 2, name: 'Depois da votação' })
-    ).toBeVisible();
-    await expect(section.getByTestId('decree-state')).toHaveText('Publicado como lei');
-    await expect(section.locator('ol > li')).toHaveCount(5);
+    await expect(path.getByTestId('decree-state')).toHaveText('Publicado como lei');
+    await expect(path.getByTestId('path-steps').locator(':scope > li')).toHaveCount(6);
+    await expect(path.locator('[aria-current="step"]')).toContainText(
+      'Entrada na Assembleia da República'
+    );
   });
 
   test('leaves the initiative page as it was when the table is missing', async ({ page }) => {
@@ -977,6 +1033,9 @@ test.describe('Depois da votação', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Depois da votação' })).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
+    // A table that does not exist yet is no record, not a failure of the path.
+    await expect(page.getByTestId('proposal-path')).toBeVisible();
+    await expect(page.getByTestId('path-incomplete')).toHaveCount(0);
   });
 
   const ROUTES = ['/diplomas?decreto=vetados', '/diplomas/125303', '/initiatives/315165/details'];
@@ -988,7 +1047,9 @@ test.describe('Depois da votação', () => {
 
       for (const route of ROUTES) {
         await page.goto(route);
-        await expect(page.getByTestId('decree-process').first()).toBeVisible();
+        await expect(
+          page.getByTestId('decree-process').or(page.getByTestId('path-decree')).first()
+        ).toBeVisible();
         await expect(page.getByRole('main').getByText('A carregar')).toHaveCount(0);
 
         const { violations } = await new AxeBuilder({ page })
@@ -1008,7 +1069,9 @@ test.describe('Depois da votação', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await mockDiplomasApi(page);
       await page.goto(route);
-      await expect(page.getByTestId('decree-process').first()).toBeVisible();
+      await expect(
+        page.getByTestId('decree-process').or(page.getByTestId('path-decree')).first()
+      ).toBeVisible();
       await expect(page.getByRole('main').getByText('A carregar')).toHaveCount(0);
 
       await page.addStyleTag({ content: 'html{font-size:200%!important}' });

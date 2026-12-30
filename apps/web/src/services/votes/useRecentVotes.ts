@@ -93,9 +93,10 @@ export function usePartyRecentVotes(party: string | null | undefined, limit = 5)
   });
 }
 
-export function useVoteParties() {
+export function useVoteParties(enabled = true) {
   return useQuery({
     queryKey: ['vote-parties'],
+    enabled,
     queryFn: async () => {
       const { data, error } = await supabase.from('parties').select('acronym').order('acronym');
       if (error) throw error;

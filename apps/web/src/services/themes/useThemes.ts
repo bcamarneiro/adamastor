@@ -200,12 +200,17 @@ async function fetchItemThemes(itemType: string, externalId: string): Promise<It
   return rows.length > 0 ? sortItemThemes(rows) : null;
 }
 
-/** A vote has the themes of the initiative that was voted, so both pages ask by initiative. */
-export function useInitiativeThemes(initiativeExternalId: string | null | undefined) {
+export type ThemedItemType = 'initiative' | 'diploma' | 'petition';
+
+/**
+ * The themes shown on the page of one record. A vote has the themes of the
+ * initiative that was voted, so the vote page asks by initiative.
+ */
+export function useItemThemes(itemType: ThemedItemType, externalId: string | null | undefined) {
   return useQuery({
-    queryKey: ['item-themes', 'initiative', initiativeExternalId],
-    queryFn: () => fetchItemThemes('initiative', initiativeExternalId as string),
-    enabled: Boolean(initiativeExternalId),
+    queryKey: ['item-themes', itemType, externalId],
+    queryFn: () => fetchItemThemes(itemType, externalId as string),
+    enabled: Boolean(externalId),
     staleTime: STALE_TIME,
     retry: false,
   });

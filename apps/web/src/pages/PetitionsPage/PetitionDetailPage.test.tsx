@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PetitionDetailResult } from '@/services/petitions';
+import { pathSources, resetPathSources } from '@/test/mocks/proposalPath';
 import { PetitionDetailPage } from './PetitionDetailPage';
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
@@ -15,6 +16,21 @@ vi.mock('@/components/SEO', () => ({
     return null;
   },
 }));
+
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+// The path asks for its records on its own: here they come from `pathSources`.
+vi.mock('@/services/proposalPath/useProposalPath', async () => {
+  const { fakeUseProposalPath } = await import('@/test/mocks/proposalPath');
+  return { useProposalPath: fakeUseProposalPath };
+});
+vi.mock('@/services/decrees/useDecrees', () => ({
+  useDecreeSummary: () => ({ data: null, isLoading: false }),
+}));
+vi.mock('@/services/votes/useRecentVotes', () => ({
+  useVoteParties: () => ({ data: ['PS', 'PSD'] }),
+}));
+// The theme labels fetch on their own and have their own test.
+vi.mock('@/components/Themes/ThemeLabels', () => ({ ThemeLabels: () => null }));
 
 const mockUsePetitionDetail = vi.fn();
 vi.mock('@/services/petitions/usePetitions', () => ({
@@ -86,15 +102,6 @@ const sampleDetail: PetitionDetailResult = {
       documents: [],
     },
   ],
-  originatedInitiatives: [
-    {
-      external_id: '377432',
-      number: '101/XVII/1',
-      type: 'Projeto de Resolução',
-      title: 'Recomenda ao Governo medidas de proteção animal',
-      status: 'Aprovado',
-    },
-  ],
 };
 
 function renderDetail(path = '/peticoes/34251') {
@@ -110,6 +117,29 @@ function renderDetail(path = '/peticoes/34251') {
 describe('PetitionDetailPage', () => {
   beforeEach(() => {
     seoSpy.mockReset();
+    resetPathSources();
+    pathSources.initiatives = [
+      {
+        external_id: '377432',
+        title: 'Recomenda ao Governo medidas de proteção animal',
+        number: '101/XVII/1',
+        type: 'Projeto de Resolução',
+        status: 'Aprovado',
+        submitted_at: '2026-05-04',
+        votes: [],
+      },
+    ];
+    pathSources.petitions = [
+      {
+        external_id: '34251',
+        number: '24',
+        session: '1',
+        legislature_roman: 'XVII',
+        subject: 'Medidas de proteção animal no concelho',
+        entered_at: '2025-07-16',
+        originated_initiative_external_ids: ['377432', '999999'],
+      },
+    ];
     mockUsePetitionDetail.mockReturnValue({
       data: sampleDetail,
       isLoading: false,
@@ -118,7 +148,7 @@ describe('PetitionDetailPage', () => {
     });
   });
 
-  it('mostra a cronologia com dias decorridos, texto oficial e iniciativas originadas', () => {
+  it('mostra a cronologia com dias decorridos e o texto oficial', () => {
     renderDetail();
 
     expect(screen.getByTestId('petition-timeline')).toHaveTextContent(
@@ -135,19 +165,64 @@ describe('PetitionDetailPage', () => {
     expect(
       screen.getByRole('link', { name: 'Ler texto oficial da petição (PDF)' })
     ).toHaveAttribute('href', 'https://app.parlamento.pt/webutils/docs/doc.pdf?example=texto');
+  });
 
-    const initiativeLink = screen.getByRole('link', {
-      name: 'Recomenda ao Governo medidas de proteção animal',
-    });
-    expect(initiativeLink).toHaveAttribute('href', '/initiatives/377432/details');
-    // Unmatched initiative renders as a plain link without an internal ID heading.
-    expect(screen.queryByText(/999999/)).not.toBeInTheDocument();
+  it('abre com o percurso de cada iniciativa a que a petição deu origem', () => {
+    renderDetail();
+
+    expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent(
+      'O percurso desta proposta'
+    );
+    expect(pathSources.lastInput?.initiativeIds).toEqual(['377432', '999999']);
+
+    const groups = screen.getAllByTestId('path-group');
+    expect(groups).toHaveLength(2);
+    const known = groups[0] as HTMLElement;
     expect(
-      screen.getByRole('link', { name: 'Consultar iniciativa originada no parlamento.pt' })
-    ).toHaveAttribute(
+      within(known).getByRole('heading', {
+        level: 3,
+        name: 'Recomenda ao Governo medidas de proteção animal',
+      })
+    ).toBeInTheDocument();
+    expect(known).toHaveTextContent('Projeto de Resolução n.º 101/XVII/1');
+    expect(known).toHaveTextContent('Última fase registada: Aprovado');
+    // The petition is the step of this page: marked, and not a link to itself.
+    const current = known.querySelector('[aria-current="step"]');
+    expect(current).toHaveTextContent('Petição que deu origem à iniciativa');
+    expect(known.querySelector('a[href="/peticoes/34251"]')).toBeNull();
+    expect(
+      within(known).getByRole('link', { name: /^Entrada na Assembleia da República/ })
+    ).toHaveAttribute('href', '/initiatives/377432/details');
+
+    // An initiative we do not hold is named as such, with the official record.
+    const unknown = groups[1] as HTMLElement;
+    expect(unknown).toHaveTextContent('Sem registo desta iniciativa nos nossos dados.');
+    expect(within(unknown).getByRole('link', { name: /^Ver no parlamento.pt/ })).toHaveAttribute(
       'href',
       'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=999999'
     );
+    expect(unknown.querySelector('a[href="/initiatives/999999/details"]')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Iniciativas originadas' })).toBeNull();
+  });
+
+  it('diz numa frase quando a petição não deu origem a nenhuma iniciativa', () => {
+    mockUsePetitionDetail.mockReturnValue({
+      data: {
+        ...sampleDetail,
+        petition: { ...sampleDetail.petition, originated_initiative_external_ids: [] },
+      },
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    pathSources.initiatives = [];
+    pathSources.petitions = [];
+
+    renderDetail();
+
+    expect(
+      screen.getByText('O registo oficial não liga esta petição a nenhuma iniciativa.')
+    ).toBeInTheDocument();
   });
 
   it('mantém o nome do peticionário desligado por omissão na página e nos metadados', () => {
