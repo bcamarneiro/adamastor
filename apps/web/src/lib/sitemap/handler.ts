@@ -152,6 +152,7 @@ const STATIC_PAGE_DATASETS: Partial<Record<string, string[]>> = {
   '/distritos': ['informacao_base'],
   '/distritos/comparar': ['informacao_base'],
   '/report-card': ['informacao_base'],
+  '/semana': ['informacao_base', 'iniciativas', 'perguntas', 'agenda'],
   '/votacoes': ['iniciativas'],
   '/como-votavas': ['iniciativas'],
   '/initiatives': ['iniciativas'],
@@ -261,13 +262,25 @@ async function buildKindEntries(
         fetchSyncDates(backend),
       ]);
       const lastmod = dates.get('informacao_base') ?? null;
-      return rows
+      const weekLastmod = maxDatasetDate(dates, [
+        'informacao_base',
+        'iniciativas',
+        'perguntas',
+        'agenda',
+      ]);
+      const slugs = rows
         .map((row) => row.slug?.trim() ?? '')
-        .filter((slug) => isValidSegmentId(slug))
-        .map((slug) => ({
+        .filter((slug) => isValidSegmentId(slug));
+      return [
+        ...slugs.map((slug) => ({
           loc: `${BASE_URL}/distrito/${encodeURIComponent(slug)}`,
           lastmod,
-        }));
+        })),
+        ...slugs.map((slug) => ({
+          loc: `${BASE_URL}/semana/${encodeURIComponent(slug)}`,
+          lastmod: weekLastmod,
+        })),
+      ];
     }
 
     case 'temas': {

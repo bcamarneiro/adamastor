@@ -253,6 +253,22 @@ describe('requestedRoute', () => {
     expect(requestedRoute(get('/og/votacoes/V-420'))).toEqual({ kind: 'vote', id: 'V-420' });
     expect(requestedRoute(get('/api/share'))).toBeNull();
   });
+
+  it('passes a validated ?semana= parameter on /semana/:slug and ignores invalid params or postcodes', () => {
+    expect(requestedRoute(get('/api/share?path=/semana/lisboa&semana=2026-W51&cp=1000'))).toEqual({
+      kind: 'week',
+      id: 'lisboa',
+      week: '2026-W51',
+    });
+    expect(requestedRoute(get('/api/og?path=/semana/lisboa&semana=2025-W53'))).toEqual({
+      kind: 'week',
+      id: 'lisboa',
+    });
+    expect(requestedRoute(get('/api/share?path=/semana&cp=1000'))).toEqual({
+      kind: 'static',
+      path: '/semana',
+    });
+  });
 });
 
 describe('imageOrigin', () => {
@@ -311,5 +327,42 @@ describe('loadCard', () => {
       await loadCard(get('/api/og?path=/votacoes/V-999'), backend({ party_votes: [] }))
     ).toBeNull();
     expect(await loadCard(get('/api/og?path=/x'), backend({ party_votes: [VOTE] }))).toBeNull();
+  });
+
+  it('builds a WhatsApp preview card for /semana/:slug with optional validated week and never echoes postcodes', async () => {
+    const districtBackend = backend({
+      districts: [{ name: 'Lisboa', slug: 'lisboa', deputy_count: 48 }],
+      sync_state: [{ last_synced_at: '2026-12-29T06:10:00+00:00' }],
+    });
+
+    const card = await loadCard(
+      get('/api/og?path=/semana/lisboa&semana=2026-W51&cp=1000-001'),
+      districtBackend
+    );
+    expect(card?.preview.title).toBe('A tua semana — Lisboa (14 a 20 de dezembro de 2026)');
+    expect(card?.preview.description).toContain('Lisboa');
+    expect(card?.preview.description).not.toContain('1000');
+    expect(card?.preview.image).toBe('/og/semana/lisboa?semana=2026-W51');
+    expect(card?.preview.card.facts).toEqual([
+      { label: 'Semana', value: '14 a 20 de dezembro de 2026' },
+      { label: 'Círculo eleitoral', value: 'Lisboa' },
+      { label: 'Deputados eleitos', value: '48' },
+    ]);
+
+    const response = await handleShare(
+      get('/api/share?path=/semana/lisboa&semana=2026-W51&cp=1000-001'),
+      { backend: districtBackend, loadShell: async () => SHELL }
+    );
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html).toContain('A tua semana — Lisboa (14 a 20 de dezembro de 2026)');
+    expect(html).toContain('/og/semana/lisboa?semana=2026-W51');
+    expect(html).not.toContain('1000-001');
+
+    const missing = await handleShare(get('/api/share?path=/semana/nao-existe'), {
+      backend: backend({ districts: [] }),
+      loadShell: async () => SHELL,
+    });
+    expect(missing.status).toBe(404);
   });
 });

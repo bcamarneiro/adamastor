@@ -159,9 +159,16 @@ const STATIC_RELATED: Partial<Record<StaticPagePath, SummaryLink[]>> = {
     { href: '/lista', label: 'Todos os deputados' },
   ],
   '/distritos': [
+    { href: '/semana', label: 'A tua semana' },
     { href: '/distritos/comparar', label: 'Comparar círculos' },
     { href: '/report-card', label: 'Procurar por código postal' },
     { href: '/lista', label: 'Todos os deputados' },
+  ],
+  '/semana': [
+    { href: '/distritos', label: 'Todos os círculos' },
+    { href: '/votacoes', label: 'Votações' },
+    { href: '/perguntas', label: 'Perguntas ao Governo' },
+    { href: '/agenda', label: 'Agenda' },
   ],
   '/distritos/comparar': [
     { href: '/distritos', label: 'Círculos eleitorais' },
@@ -430,6 +437,32 @@ export function buildSummary(loaded: LoadedPage): PageSummary {
       };
     }
 
+    case 'week': {
+      const { facts } = loaded;
+      const slug = facts.slug.trim();
+      const name = facts.name.trim() || NO_DATA;
+      return {
+        section: loaded.preview.card.section,
+        heading: loaded.preview.title,
+        lead: loaded.preview.description,
+        facts: loaded.preview.card.facts,
+        note: VOTE_SCOPE_NOTE,
+        source: {
+          label: `${SOURCE_NAME} — Dados Abertos`,
+          url: PARLIAMENT_OPEN_DATA_URL,
+          scope: DEFAULT_LEGISLATURE_LABEL,
+          dataDate: loaded.dataDate,
+        },
+        related: [
+          { href: `/distrito/${encodeURIComponent(slug)}`, label: `Deputados de ${name}` },
+          { href: '/votacoes', label: 'Votações' },
+          { href: '/perguntas', label: 'Perguntas ao Governo' },
+          { href: '/agenda', label: 'Agenda' },
+          { href: '/semana', label: 'A tua semana' },
+        ],
+      };
+    }
+
     case 'diploma': {
       const { facts } = loaded;
       const ref = diplomaRef(facts);
@@ -633,6 +666,12 @@ function crumbsFor(loaded: LoadedPage): Crumb[] | null {
       return [
         { name: 'Início', path: '/' },
         { name: 'Círculos eleitorais', path: '/distritos' },
+        { name: loaded.facts.name.trim(), path: loaded.preview.path },
+      ];
+    case 'week':
+      return [
+        { name: 'Início', path: '/' },
+        { name: 'A tua semana', path: '/semana' },
         { name: loaded.facts.name.trim(), path: loaded.preview.path },
       ];
     case 'diploma':

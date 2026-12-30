@@ -17,6 +17,8 @@ describe('matchShareRoute', () => {
     expect(matchShareRoute(`/deputado/${UUID}`)).toEqual({ kind: 'deputy', id: UUID });
     expect(matchShareRoute('/partidos/ps')).toEqual({ kind: 'party', id: 'ps' });
     expect(matchShareRoute('/distrito/braga')).toEqual({ kind: 'district', id: 'braga' });
+    expect(matchShareRoute('/semana')).toEqual({ kind: 'static', path: '/semana' });
+    expect(matchShareRoute('/semana/braga')).toEqual({ kind: 'week', id: 'braga' });
     expect(matchShareRoute('/diplomas/D-900')).toEqual({ kind: 'diploma', id: 'D-900' });
     expect(matchShareRoute('/peticoes/P-77')).toEqual({ kind: 'petition', id: 'P-77' });
   });

@@ -54,6 +54,7 @@ A public, read-only MCP server is available at `https://debaixo-dolho.vercel.app
 
 - [Deputados](https://debaixo-dolho.vercel.app/lista): todos os deputados em funções, por ordem alfabética, com filtros por círculo eleitoral e partido.
 - [Deputados do teu círculo](https://debaixo-dolho.vercel.app/report-card): os deputados eleitos pelo círculo de um código postal.
+- [A tua semana](https://debaixo-dolho.vercel.app/semana): resumo semanal por círculo eleitoral, com votações da semana por grupo parlamentar, atividade dos deputados do círculo e agenda da semana seguinte.
 - [Círculos eleitorais](https://debaixo-dolho.vercel.app/distritos): os deputados eleitos por cada círculo.
 - [Partidos](https://debaixo-dolho.vercel.app/partidos): o número de deputados, as assinaturas em iniciativas e as presenças em plenário de cada partido com assento parlamentar.
 - [Votações](https://debaixo-dolho.vercel.app/votacoes): votações em plenário, com a posição de cada grupo parlamentar. Cada votação tem a sua página.
