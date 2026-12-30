@@ -6,7 +6,7 @@ import { ThemeLabels } from './ThemeLabels';
 const mockUseInitiativeThemes = vi.fn();
 
 vi.mock('@/services/themes/useThemes', () => ({
-  useInitiativeThemes: (...args: unknown[]) => mockUseInitiativeThemes(...args),
+  useItemThemes: (...args: unknown[]) => mockUseInitiativeThemes(...args),
 }));
 
 function renderLabels() {
@@ -31,7 +31,7 @@ describe('ThemeLabels', () => {
     });
     renderLabels();
 
-    expect(mockUseInitiativeThemes).toHaveBeenCalledWith('315001');
+    expect(mockUseInitiativeThemes).toHaveBeenCalledWith('initiative', '315001');
     const list = screen.getByRole('list', { name: 'Temas' });
     expect(list).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Habitação' })).toHaveAttribute(
