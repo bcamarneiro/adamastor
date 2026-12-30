@@ -6,7 +6,6 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
-import { cn } from '@/lib/utils';
 import {
   DIPLOMA_TYPES,
   DIPLOMAS_OPEN_DATA_URL,
@@ -20,30 +19,8 @@ import {
 } from '@/services/diplomas';
 import { formatPortugueseDate } from '@/services/freshness/freshness';
 import { formatDate } from '@/utils/dateUtils';
-
-function Choice({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'type-narrow min-h-11 border-2 border-neutral-12 px-3 text-left font-semibold',
-        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
-      )}
-    >
-      {children}
-    </button>
-  );
-}
+import { Choice } from './Choice';
+import { DecreesAfterVote } from './DecreesAfterVote';
 
 const PUBLICATION_STATES: {
   value: DiplomaPublicationFilter | null;
@@ -163,6 +140,11 @@ export function DiplomasPage() {
             title="Do voto à lei"
             description="O que o Parlamento aprovou, o que já chegou ao Diário da República e quanto tempo demorou da votação final à publicação."
             aside={<LegislatureBadge className="font-semibold text-base" />}
+            actions={
+              <a href="#depois-da-votacao" className="link font-semibold">
+                Depois da votação: promulgações e vetos
+              </a>
+            }
           />
         }
       >
@@ -507,6 +489,8 @@ export function DiplomasPage() {
               </button>
             )}
           </Section>
+
+          <DecreesAfterVote />
 
           {/* Plain-Portuguese counting rules */}
           <Section

@@ -2,12 +2,14 @@ import type React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { legislatureToRoman } from 'shared';
 import { OfficialSource } from '@/components/DataSource';
+import { DecreeStepsSection } from '@/components/Decrees/DecreeStepsSection';
 import { ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { readableName } from '@/lib/names';
+import { useDecreeSummary, useDecreesByInitiative } from '@/services/decrees';
 import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
 import {
   initiativeOfficialUrl,
@@ -36,6 +38,9 @@ const InitiativeDetails: React.FC = () => {
   const { data: relatedDiplomas } = useDiplomasByInitiative(
     initiative?.external_id ?? selectedInitiativeId
   );
+
+  const { data: decrees } = useDecreesByInitiative(initiative?.external_id);
+  const { data: decreeSummary } = useDecreeSummary();
 
   if (isLoading) {
     return (
@@ -149,6 +154,12 @@ const InitiativeDetails: React.FC = () => {
                 </p>
               )}
             </Section>
+
+            <DecreeStepsSection
+              decrees={decrees}
+              lastSyncedAt={decreeSummary?.last_synced_at}
+              currentInitiativeId={initiative.external_id}
+            />
 
             {authors.length > 0 && (
               <Section title="Autores">
