@@ -133,6 +133,45 @@ async function mockDataStatusApi(page: Page, options: { missingSummary?: boolean
 }
 
 test.describe('Estado dos dados (/dados)', () => {
+  test('tells programmers and AI assistants where the MCP endpoint is, with its tools and rules', async ({
+    page,
+  }) => {
+    await mockDataStatusApi(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/dados');
+
+    await page.getByRole('link', { name: 'Para programadores' }).click();
+    const section = page.locator('#programadores');
+    await expect(
+      section.getByRole('heading', { level: 2, name: 'Para programadores e assistentes de IA' })
+    ).toBeInViewport();
+    await expect(section.getByTestId('mcp-endpoint')).toHaveText(
+      'https://debaixo-dolho.vercel.app/api/mcp'
+    );
+    await expect(section.getByTestId('mcp-tools').getByRole('listitem')).toHaveCount(11);
+    await expect(section.getByText('obter_votacao', { exact: true })).toBeVisible();
+    await expect(section.getByText(/Nunca são atribuídas a um deputado/)).toBeVisible();
+    await expect(section.getByText(/vem como «sem dados», nunca como zero/)).toBeVisible();
+
+    // Nothing in the section is wider than a phone, long address included.
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(overflows).toBe(false);
+
+    const axe = await new AxeBuilder({ page })
+      .include('#programadores')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(axe.violations).toEqual([]);
+
+    // The summary for language models is a plain file, served as it is.
+    const llms = await page.request.get('/llms.txt');
+    expect(llms.status()).toBe(200);
+    expect(await llms.text()).toContain("# Debaixo d'olho");
+    await expect(page.locator('link[rel="describedby"]')).toHaveAttribute('href', '/llms.txt');
+  });
+
   test('is linked from the footer and /metodologia, and shows datasets, stale warning, gaps, and corrections', async ({
     page,
   }) => {
