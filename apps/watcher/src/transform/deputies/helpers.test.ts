@@ -5,7 +5,11 @@ import {
   getMandateDates,
   getPhotoUrl,
   isActiveDeputy,
+  isParlamentoPhotoUrl,
+  isStoredPhotoUrl,
+  parseBiographyId,
   parseLegislature,
+  resolveDeputyPhotoUrl,
 } from './helpers.js';
 import type { ParliamentDeputado } from './types.js';
 
@@ -48,15 +52,72 @@ describe('parseLegislature', () => {
   });
 });
 
-describe('getPhotoUrl', () => {
-  it('should generate correct photo URL for a deputy ID', () => {
-    const url = getPhotoUrl(12345);
-    expect(url).toBe('https://app.parlamento.pt/webutils/getimage.aspx?id=12345&type=deputado');
+describe('parseBiographyId', () => {
+  it('accepts positive integer numbers and digit strings', () => {
+    expect(parseBiographyId(4405)).toBe(4405);
+    expect(parseBiographyId('4405')).toBe(4405);
+    expect(parseBiographyId(' 77 ')).toBe(77);
   });
 
-  it('should handle different deputy IDs', () => {
-    expect(getPhotoUrl(1)).toContain('id=1');
-    expect(getPhotoUrl(999999)).toContain('id=999999');
+  it('rejects null, undefined, zero, negative, non-integer, and non-numeric values', () => {
+    expect(parseBiographyId(null)).toBeNull();
+    expect(parseBiographyId(undefined)).toBeNull();
+    expect(parseBiographyId(0)).toBeNull();
+    expect(parseBiographyId(-5)).toBeNull();
+    expect(parseBiographyId(44.5)).toBeNull();
+    expect(parseBiographyId('abc')).toBeNull();
+    expect(parseBiographyId('')).toBeNull();
+  });
+});
+
+describe('getPhotoUrl', () => {
+  it('should generate correct photo URL from a biography_id', () => {
+    const url = getPhotoUrl(4405);
+    expect(url).toBe('https://app.parlamento.pt/webutils/getimage.aspx?id=4405&type=deputado');
+  });
+
+  it('should return null when biography_id is missing or invalid', () => {
+    expect(getPhotoUrl(null)).toBeNull();
+    expect(getPhotoUrl(undefined)).toBeNull();
+    expect(getPhotoUrl(0)).toBeNull();
+    expect(getPhotoUrl(-1)).toBeNull();
+  });
+});
+
+describe('photo URL classification and preservation', () => {
+  it('distinguishes parlamento.pt fallback URLs from stored Supabase URLs', () => {
+    const parlamentoUrl = 'https://app.parlamento.pt/webutils/getimage.aspx?id=4405&type=deputado';
+    const storedUrl =
+      'https://example.supabase.co/storage/v1/object/public/deputy-photos/16848.webp';
+
+    expect(isParlamentoPhotoUrl(parlamentoUrl)).toBe(true);
+    expect(isStoredPhotoUrl(parlamentoUrl)).toBe(false);
+
+    expect(isParlamentoPhotoUrl(storedUrl)).toBe(false);
+    expect(isStoredPhotoUrl(storedUrl)).toBe(true);
+
+    expect(isStoredPhotoUrl(null)).toBe(false);
+    expect(isStoredPhotoUrl('')).toBe(false);
+  });
+
+  it('preserves stored Supabase URL and never overwrites it with a parlamento.pt URL', () => {
+    const storedUrl =
+      'https://example.supabase.co/storage/v1/object/public/deputy-photos/16848.webp';
+    expect(resolveDeputyPhotoUrl(storedUrl, 4405)).toBe(storedUrl);
+    expect(resolveDeputyPhotoUrl(storedUrl, null)).toBe(storedUrl);
+  });
+
+  it('replaces legacy parlamento.pt URLs with the biography_id URL or null when unavailable', () => {
+    const legacyExternalIdUrl =
+      'https://app.parlamento.pt/webutils/getimage.aspx?id=16848&type=deputado';
+    expect(resolveDeputyPhotoUrl(legacyExternalIdUrl, 4405)).toBe(
+      'https://app.parlamento.pt/webutils/getimage.aspx?id=4405&type=deputado'
+    );
+    expect(resolveDeputyPhotoUrl(legacyExternalIdUrl, null)).toBeNull();
+    expect(resolveDeputyPhotoUrl(null, 4405)).toBe(
+      'https://app.parlamento.pt/webutils/getimage.aspx?id=4405&type=deputado'
+    );
+    expect(resolveDeputyPhotoUrl(null, null)).toBeNull();
   });
 });
 

@@ -72,7 +72,7 @@ export const BUCKET = process.env.B2_BUCKET;
 // HTTP & SCRAPING
 // =============================================================================
 
-export const POLITENESS_UA = 'parl-watch-bot (+your@email)';
+export const POLITENESS_UA = 'debaixo-dolho (+https://github.com/bcamarneiro/debaixo-dolho)';
 
 export const HTTP_CONFIG = {
   /** Default timeout for HTTP requests in ms */
@@ -101,8 +101,8 @@ export const RETRY_CONFIG = {
 export const BATCH_CONFIG = {
   /** Database upsert batch size */
   dbBatchSize: Number(process.env.DB_BATCH_SIZE) || 50,
-  /** Photo download batch size (parallel requests) */
-  photoBatchSize: Number(process.env.PHOTO_BATCH_SIZE) || 10,
+  /** Photo download batch size (sequential to respect source and avoid sharp memory issues) */
+  photoBatchSize: Number(process.env.PHOTO_BATCH_SIZE) || 1,
   /** Delay between batches in ms */
   batchDelayMs: Number(process.env.BATCH_DELAY) || 100,
   /** Delay between photo batches in ms */
