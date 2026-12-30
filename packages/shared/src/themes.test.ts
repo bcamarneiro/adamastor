@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vitest';
 import {
   COMMITTEE_RULES,
   classifyThemes,
@@ -29,7 +29,7 @@ describe('the published tables', () => {
     const names = THEMES.map((theme) => theme.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'pt')));
     expect(new Set(THEMES.map((theme) => theme.id)).size).toBe(THEMES.length);
-    expect(THEMES.some((theme) => theme.id === OTHER_THEME)).toBe(false);
+    expect(getTheme(OTHER_THEME)).toBeUndefined();
   });
 
   test('every rule points at a theme that exists', () => {
