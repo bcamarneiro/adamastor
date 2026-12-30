@@ -7,7 +7,7 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import {
   answeredProposals,
   answerProposal,
@@ -154,9 +154,9 @@ export function ComoVotavasPage() {
               { label: 'Votações', href: '/votacoes' },
               { label: 'E tu, como votavas?' },
             ]}
-            title="E tu, como votavas?"
+            title={PAGE_INTRO['/como-votavas'].title}
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description="Lê cada proposta e escolhe primeiro a tua posição. Só depois mostramos o resultado e como votou cada grupo parlamentar."
+            description={PAGE_INTRO['/como-votavas'].description}
           />
         }
       >

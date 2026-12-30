@@ -7,6 +7,7 @@ import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyCard } from '@/components/Parties';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
 import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
+import { PAGE_INTRO } from '@/lib/share/previews';
 import { usePartyStats } from '@/services/parties';
 
 export function PartiesPage() {
@@ -19,9 +20,9 @@ export function PartiesPage() {
       <Page
         cover={
           <PageHeader
-            title="Partidos"
+            title={PAGE_INTRO['/partidos'].title}
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description="Deputados, assinaturas em iniciativas e presenças de cada partido com assento parlamentar"
+            description={PAGE_INTRO['/partidos'].description}
             actions={
               <Link to="/partidos/comparar" className="btn">
                 Comparar partidos

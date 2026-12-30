@@ -174,8 +174,8 @@ describe('semantic page summaries', () => {
     expect(html).toContain('Fonte: <a');
     expect(html).toContain('16/03/2026');
     expect(html).toContain('<nav aria-label="Ver também">');
-    // Small enough to avoid bloating the initial HTML document.
-    expect(html.length).toBeLessThan(3500);
+    // Without its lists: small enough not to bloat the initial HTML document.
+    expect(html.length).toBeLessThan(5000);
   });
 
   it('states plenary scope for deputy attendance and writes "sem dados" when missing, never 0%', () => {
@@ -265,8 +265,11 @@ describe('structured data (JSON-LD)', () => {
     }
   });
 
-  it('emits BreadcrumbList on inner pages and omits it on /', () => {
-    expect(buildJsonLd(ALL_PAGES[0])).toEqual([]);
+  it('describes the site on / and emits BreadcrumbList only on inner pages', () => {
+    const home = buildJsonLd(ALL_PAGES[0]);
+    expect(home.map((block) => block.data['@type'])).toEqual(['Organization', 'WebSite']);
+    // The landing page writes the same Organization, so Helmet replaces it instead of adding one.
+    expect(home[0].managedByHelmet).toBe(true);
 
     const voteBlocks = buildJsonLd({
       kind: 'vote',

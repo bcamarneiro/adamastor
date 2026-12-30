@@ -20,6 +20,7 @@ import {
 } from '@/components/ListPage';
 import { Page, PageHeader } from '@/components/layout';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { PAGE_INTRO } from '@/lib/share/previews';
 import { INITIATIVE_TYPES, useInitiatives } from '@/services/initiatives';
 import { useCurrentLegislature } from '@/services/legislature';
 import { THEMES_METHODOLOGY_PATH, useRowThemes, useThemeFilterReady } from '@/services/themes';
@@ -79,13 +80,13 @@ const InitiativeList = () => {
 
   const cover = (
     <PageHeader
-      title="Iniciativas"
+      title={PAGE_INTRO['/initiatives'].title}
       aside={
         legislatureRoman ? (
           <span className="font-semibold text-lg">{legislatureRoman} Legislatura</span>
         ) : undefined
       }
-      description="As iniciativas apresentadas na Assembleia da República, da mais recente para a mais antiga."
+      description={PAGE_INTRO['/initiatives'].description}
       breadcrumbs={breadcrumbs}
     />
   );

@@ -8,7 +8,7 @@ import { Page, PageHeader, Section } from '@/components/layout';
 import { REPOSITORY_URL } from '@/components/layout/siteMap';
 import { SEO } from '@/components/SEO';
 import { MAX_SEARCH_LENGTH, MIN_SEARCH_LENGTH } from '@/lib/feeds/routes';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import { PARLIAMENT_OPEN_DATA_URL } from '@/services/dataStatus/dataStatus';
 import { useGovernmentQuestionsSummary } from '@/services/questions';
 import { useThemeCounts } from '@/services/themes';
@@ -122,9 +122,9 @@ export function JournalistsPage() {
       <Page
         cover={
           <PageHeader
-            title="Para jornalistas"
+            title={PAGE_INTRO['/jornalistas'].title}
             aside={<LegislatureBadge className="font-semibold text-base" />}
-            description="O que o site consegue responder hoje, como seguir um assunto sem voltar à página, como citar cada número e o que deves confirmar antes de publicar."
+            description={PAGE_INTRO['/jornalistas'].description}
           />
         }
       >

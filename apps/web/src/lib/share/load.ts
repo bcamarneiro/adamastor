@@ -1,3 +1,4 @@
+import { loadLists, type ReadRows, type SummarySection } from './lists.js';
 import {
   type DeputyFacts,
   type DiplomaFacts,
@@ -124,7 +125,7 @@ const STATIC_DATASET: Partial<Record<StaticPagePath, string>> = {
   '/diplomas': 'diplomas',
   '/peticoes': 'peticoes',
   '/agenda': 'agenda',
-  '/perguntas': 'perguntas',
+  '/perguntas': 'requerimentos',
 };
 
 /** When the data behind a page was last read from the Parliament, or null. */
@@ -141,7 +142,7 @@ export async function loadDataDate(
   return result.status === 'found' ? (result.data.last_synced_at ?? null) : null;
 }
 
-type LoadedRecord =
+export type LoadedRecord =
   | { kind: 'home'; preview: SharePreview }
   | { kind: 'static'; path: StaticPagePath; preview: SharePreview }
   | { kind: 'theme'; id: string; preview: SharePreview }
@@ -154,7 +155,13 @@ type LoadedRecord =
   | { kind: 'diploma'; preview: SharePreview; facts: DiplomaFacts }
   | { kind: 'petition'; preview: SharePreview; facts: PetitionFacts };
 
-export type LoadedPage = LoadedRecord & { dataDate: string | null };
+export type LoadedPage = LoadedRecord & {
+  dataDate: string | null;
+  /** The lists the page shows, already in order. */
+  sections?: SummarySection[];
+  /** True when one of the lists could not be read, and so is not in `sections`. */
+  partial?: boolean;
+};
 
 async function loadRecordOutcome(
   route: ShareRoute,
@@ -295,20 +302,34 @@ async function loadRecordOutcome(
 }
 
 /**
- * Loads the page's facts and data date, distinguishing a record that does not exist
+ * Loads the page's facts, lists and data date, distinguishing a record that does not exist
  * (`not_found`) from a database that could not be reached (`unavailable`).
- * A failure to read `sync_state` never turns a found page into an error.
+ * A failure to read `sync_state` or a list never turns a found page into an error.
  */
 export async function loadPageData(
   route: ShareRoute,
   backend: ShareBackend
 ): Promise<LoadOutcome<LoadedPage>> {
-  const [record, dataDate] = await Promise.all([
-    loadRecordOutcome(route, backend),
+  const read: ReadRows = async <T>(table: string, query: Record<string, string>) => {
+    const result = await selectRowsOutcome<T>(backend, table, query);
+    return result.ok ? result.rows : null;
+  };
+  const loadedRecord = loadRecordOutcome(route, backend);
+  const [record, lists, dataDate] = await Promise.all([
+    loadedRecord,
+    loadedRecord.then((found) => (found.status === 'found' ? loadLists(found.data, read) : null)),
     loadDataDate(route, backend).catch(() => null),
   ]);
   if (record.status !== 'found') return record;
-  return { status: 'found', data: { ...record.data, dataDate } };
+  return {
+    status: 'found',
+    data: {
+      ...record.data,
+      dataDate,
+      sections: lists?.sections ?? [],
+      partial: lists?.partial ?? false,
+    },
+  };
 }
 
 /**

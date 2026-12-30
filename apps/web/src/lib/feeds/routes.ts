@@ -1,15 +1,11 @@
-import { isThemeId, THEME_TEXT } from '../share/previews.js';
+import { OTHER_THEME_ID, OTHER_THEME_TEXT, themeText } from '../share/previews.js';
 import { isUuid } from '../share/routes.js';
 
 export const MIN_SEARCH_LENGTH = 3;
 export const MAX_SEARCH_LENGTH = 80;
 
-export const OTHER_THEME_ID = 'outros';
-export const OTHER_THEME_INFO = {
-  name: 'Outros / sem tema atribuído',
-  description:
-    'Registos que não foram enviados a uma comissão ou ministério com tema atribuído e cujo título não tem nenhuma das palavras das listas.',
-};
+export { OTHER_THEME_ID };
+export const OTHER_THEME_INFO = OTHER_THEME_TEXT;
 
 export type FeedRoute =
   | { kind: 'index' }
@@ -40,8 +36,7 @@ export function ministrySlug(entityName: string): string {
 
 /** Looks up the published theme text, including the catch-all `outros` bucket. */
 export function getFeedThemeInfo(id: string): { name: string; description: string } | null {
-  if (id === OTHER_THEME_ID) return OTHER_THEME_INFO;
-  return isThemeId(id) ? THEME_TEXT[id] : null;
+  return themeText(id);
 }
 
 function hasControlChars(text: string): boolean {

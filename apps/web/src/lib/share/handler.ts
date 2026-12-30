@@ -14,7 +14,7 @@ import {
 
 /** A page that was found: an hour at the CDN, then served stale while it is fetched again. */
 export const CACHE_FOUND = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
-/** A page that was not found or could not be read: asked again soon. */
+/** A page that was not found, or not read in full: asked again soon. */
 export const CACHE_FALLBACK = 'public, max-age=0, s-maxage=60, stale-while-revalidate=600';
 
 function urlHost(request: Request): string {
@@ -166,7 +166,7 @@ export async function handleShare(request: Request, deps: ShareDeps): Promise<Re
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': injected ? CACHE_FOUND : CACHE_FALLBACK,
+      'Cache-Control': injected && !outcome.data.partial ? CACHE_FOUND : CACHE_FALLBACK,
     },
   });
 }

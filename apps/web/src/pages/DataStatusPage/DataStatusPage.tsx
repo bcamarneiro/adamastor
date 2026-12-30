@@ -7,6 +7,7 @@ import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
 import { CORRECTIONS, type CorrectionEntry, sortCorrectionsNewestFirst } from '@/data/corrections';
 import { MAX_EXPORT_ROWS } from '@/lib/csv';
+import { PAGE_INTRO } from '@/lib/share/previews';
 import {
   buildDataGaps,
   buildDatasetStatuses,
@@ -119,8 +120,8 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
       <Page
         cover={
           <PageHeader
-            title="Estado dos dados"
-            description="De onde vem cada número que o site mostra, quando foi verificado pela última vez, o que ainda falta nos registos e como podes descarregar tudo para conferir por ti."
+            title={PAGE_INTRO['/dados'].title}
+            description={PAGE_INTRO['/dados'].description}
             actions={
               <Link to="/metodologia" className="btn-outline">
                 Ver metodologia

@@ -4,7 +4,7 @@
 
 Base URL: https://debaixodolho.pt/
 
-As páginas deste site são uma aplicação que precisa de JavaScript e ainda não têm versão em Markdown. Para ler os dados sem navegador, usa o servidor MCP descrito mais abaixo: devolve os mesmos factos, cada um com a ligação à página onde a pessoa os pode confirmar.
+As páginas de listas, temas, votações, partidos, círculos e deputados trazem os factos principais no próprio HTML, sem ser preciso JavaScript: a página de cada partido diz como votou o grupo parlamentar nas votações mais recentes, com a data e a ligação ao registo oficial. As pesquisas, os filtros e as listas completas precisam de JavaScript, e não há versão em Markdown. Para consultar todos os dados sem navegador, usa o servidor MCP descrito mais abaixo: devolve os mesmos factos, cada um com a ligação à página onde a pessoa os pode confirmar.
 
 ### Regras que o site segue, e que deves seguir ao citá-lo
 
@@ -44,7 +44,7 @@ Ferramentas:
 
 ### In English
 
-Debaixo d'olho ("keeping an eye on it") is an independent public site showing what each member of the Portuguese Parliament does, built from the Parliament's official open data. Current scope: the 17th legislature (XVII Legislatura). Pages are written in European Portuguese and need JavaScript; there is no Markdown version of them yet.
+Debaixo d'olho ("keeping an eye on it") is an independent public site showing what each member of the Portuguese Parliament does, built from the Parliament's official open data. Current scope: the 17th legislature (XVII Legislatura). Pages are written in European Portuguese. Lists, themes, votes, parties, constituencies and deputies carry their main facts in the HTML, with no JavaScript needed; search, filters and the complete lists need it. There is no Markdown version of them yet.
 
 Rules to follow when using or citing it: report facts only, with the official source, the scope and the date of the data. Votes are recorded per parliamentary group, never per member, so never attribute a vote to an individual. Do not compute scores, rankings, agreement percentages or winners. Attendance covers plenary meetings only. When a value is missing, say "sem dados" (no data), never zero.
 

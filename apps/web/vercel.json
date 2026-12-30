@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "bun run build",
+  "buildCommand": "bun run build && mv dist/index.html dist/app-shell.html",
   "installCommand": "bun install",
   "framework": "vite",
   "outputDirectory": "dist",
@@ -17,6 +17,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/app-shell.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     },
@@ -48,7 +57,7 @@
   ],
   "functions": {
     "api/share.ts": {
-      "includeFiles": "dist/index.html"
+      "includeFiles": "dist/app-shell.html"
     }
   },
   "redirects": [
@@ -63,9 +72,28 @@
       "has": [{ "type": "host", "value": "debaixo-dolho.vercel.app" }],
       "destination": "https://debaixodolho.pt/:path",
       "permanent": true
+    },
+    {
+      "source": "/:old(ranking|ranking/completo)",
+      "destination": "/lista",
+      "permanent": true
+    },
+    {
+      "source": "/:old(desperdicio|batalha)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api/|assets/|ingest/|feeds/|og/)[A-Za-z0-9][A-Za-z0-9_/-]*)/",
+      "destination": "/:path",
+      "permanent": true
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/share?path=/"
+    },
     {
       "source": "/ingest/:path(.*)",
       "destination": "https://eu.i.posthog.com/:path"
@@ -115,8 +143,8 @@
       "destination": "/api/feeds?path=/feeds/:path*"
     },
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/((?!api/|assets/|app-shell\\.html$).*)",
+      "destination": "/api/share?path=/nao-existe"
     }
   ]
 }

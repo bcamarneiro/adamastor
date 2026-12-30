@@ -600,6 +600,96 @@ export const STATIC_PAGES = {
 
 export type StaticPagePath = keyof typeof STATIC_PAGES;
 
+/**
+ * The title and the sentence at the top of the pages that open with a header. The page
+ * and the HTML the server sends read the same words, so nothing changes under the reader
+ * when the app starts.
+ */
+export const PAGE_INTRO = {
+  '/votacoes': {
+    title: 'Votações',
+    description:
+      'Como votou cada partido nas propostas do Parlamento. Os votos são registados por grupo parlamentar; o voto individual de cada deputado só é público em votações nominais.',
+  },
+  '/lista': {
+    title: 'Lista de deputados',
+    description:
+      'Todos os deputados em funções, por ordem alfabética, com as presenças em plenário e as iniciativas de cada um.',
+  },
+  '/diplomas': {
+    title: 'Do voto à lei',
+    description:
+      'O que o Parlamento aprovou, o que já chegou ao Diário da República e quanto tempo demorou da votação final à publicação.',
+  },
+  '/partidos': {
+    title: 'Partidos',
+    description:
+      'Deputados, assinaturas em iniciativas e presenças de cada partido com assento parlamentar',
+  },
+  '/partidos/comparar': {
+    title: 'Comparar partidos',
+    description: 'Dois partidos, os mesmos indicadores, lado a lado.',
+  },
+  '/distritos': {
+    title: 'Círculos eleitorais',
+    description: 'Deputados, assinaturas em iniciativas e presenças de cada círculo eleitoral',
+  },
+  '/distritos/comparar': {
+    title: 'Comparar círculos',
+    description: 'Dois círculos eleitorais, os mesmos indicadores, lado a lado.',
+  },
+  '/jornalistas': {
+    title: 'Para jornalistas',
+    description:
+      'O que o site consegue responder hoje, como seguir um assunto sem voltar à página, como citar cada número e o que deves confirmar antes de publicar.',
+  },
+  '/agenda': {
+    title: 'Agenda',
+    description:
+      'O que a Assembleia da República vai debater e votar nos próximos dias. Todos os horários são apresentados em hora de Lisboa.',
+  },
+  '/peticoes': {
+    title: 'Petições',
+    description:
+      'O que os cidadãos pediram à Assembleia da República e em que fase se encontra cada petição, a partir dos dados oficiais do Parlamento.',
+  },
+  '/perguntas': {
+    title: 'Perguntas ao Governo',
+    description:
+      'Perguntas escritas enviadas pelos deputados ao Governo (XVII Legislatura): quantas foram enviadas, quantas têm resposta e quais ultrapassaram o prazo de 30 dias.',
+  },
+  '/dados': {
+    title: 'Estado dos dados',
+    description:
+      'De onde vem cada número que o site mostra, quando foi verificado pela última vez, o que ainda falta nos registos e como podes descarregar tudo para conferir por ti.',
+  },
+  '/initiatives': {
+    title: 'Iniciativas',
+    description:
+      'As iniciativas apresentadas na Assembleia da República, da mais recente para a mais antiga.',
+  },
+  '/parliament': {
+    title: 'Parlamento',
+    description:
+      'Os deputados em funções na Assembleia da República, por ordem alfabética, com opção para ver também quem ocupou lugar anteriormente nesta legislatura.',
+  },
+  '/como-votavas': {
+    title: 'E tu, como votavas?',
+    description:
+      'Lê cada proposta e escolhe primeiro a tua posição. Só depois mostramos o resultado e como votou cada grupo parlamentar.',
+  },
+  '/semana': {
+    title: 'A tua semana',
+    description:
+      'Num minuto: o que o Parlamento votou na última semana, o que fizeram os deputados do teu círculo e o que vem na agenda.',
+  },
+  '/report-card': {
+    title: 'Os deputados do teu círculo',
+    description:
+      'Descobre quem te representa na Assembleia da República e vê o trabalho dos deputados eleitos pelo teu círculo.',
+  },
+} as const satisfies Partial<Record<StaticPagePath, { title: string; description: string }>>;
+
 export function isStaticPagePath(path: string): path is StaticPagePath {
   return Object.keys(STATIC_PAGES).includes(path);
 }
@@ -709,12 +799,26 @@ export const THEME_TEXT: Record<string, { name: string; description: string }> =
   },
 };
 
+/** Records no rule gives a theme to. Kept apart: it is not one of the published themes. */
+export const OTHER_THEME_ID = 'outros';
+export const OTHER_THEME_TEXT = {
+  name: 'Outros / sem tema atribuído',
+  description:
+    'Registos que não foram enviados a uma comissão ou ministério com tema atribuído e cujo título não tem nenhuma das palavras das listas.',
+};
+
+/** The name and the line of a theme page, «outros» included, or null when there is none. */
+export function themeText(id: string): { name: string; description: string } | null {
+  if (id === OTHER_THEME_ID) return OTHER_THEME_TEXT;
+  return Object.keys(THEME_TEXT).includes(id) ? THEME_TEXT[id] : null;
+}
+
 export function isThemeId(id: string): boolean {
-  return Object.keys(THEME_TEXT).includes(id);
+  return themeText(id) !== null;
 }
 
 export function themePreview(id: string): SharePreview {
-  const theme = THEME_TEXT[id];
+  const theme = themeText(id) ?? OTHER_THEME_TEXT;
   const path = `/temas/${id}`;
   return {
     title: `${theme.name} — Temas`,

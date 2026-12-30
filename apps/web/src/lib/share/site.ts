@@ -19,3 +19,16 @@ export const SOURCE_NAME = 'Assembleia da República';
 export function fullTitle(title?: string | null): string {
   return title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
 }
+
+/** Who publishes the site, as structured data for the home page. */
+export function organizationSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: BASE_URL,
+    logo: `${BASE_URL}/debaixo-dolho-logo.svg`,
+    description: 'Plataforma independente de monitorização do trabalho dos deputados portugueses',
+    sameAs: [],
+  };
+}

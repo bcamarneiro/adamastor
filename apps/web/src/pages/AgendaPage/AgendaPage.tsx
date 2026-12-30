@@ -18,7 +18,7 @@ import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { buildAgendaIcs, buildEventIcs, downloadIcs } from '@/lib/ics';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import {
   AGENDA_OFFICIAL_URL,
   AGENDA_OPEN_DATA_URL,
@@ -326,8 +326,8 @@ export function AgendaPage() {
       <Page
         cover={
           <PageHeader
-            title="Agenda"
-            description="O que a Assembleia da República vai debater e votar nos próximos dias. Todos os horários são apresentados em hora de Lisboa."
+            title={PAGE_INTRO['/agenda'].title}
+            description={PAGE_INTRO['/agenda'].description}
             actions={
               !missingTable && events.length > 0 ? (
                 <button

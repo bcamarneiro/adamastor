@@ -7,7 +7,7 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import { useDistrictStats } from '@/services/districts';
 
 export function DistrictsPage() {
@@ -20,9 +20,9 @@ export function DistrictsPage() {
       <Page
         cover={
           <PageHeader
-            title="Círculos eleitorais"
+            title={PAGE_INTRO['/distritos'].title}
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description="Deputados, assinaturas em iniciativas e presenças de cada círculo eleitoral"
+            description={PAGE_INTRO['/distritos'].description}
             actions={
               <Link to="/distritos/comparar" className="btn">
                 Comparar círculos
