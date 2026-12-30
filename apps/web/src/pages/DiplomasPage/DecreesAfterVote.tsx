@@ -166,7 +166,7 @@ export function DecreesAfterVote() {
 
       <div ref={listRef}>
         {decrees.map((decree) => (
-          <DecreeTimeline key={decree.decree_key} decree={decree} />
+          <DecreeTimeline key={decree.decree_key} decree={decree} collapsed />
         ))}
       </div>
 

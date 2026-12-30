@@ -24,6 +24,8 @@ interface DecreeTimelineProps {
   currentDiplomaId?: string;
   /** The page already is this initiative: only the official link is shown. */
   currentInitiativeId?: string;
+  /** In a list of decrees the steps stay closed until asked for. */
+  collapsed?: boolean;
 }
 
 function intervalLabel(days: number): string {
@@ -42,12 +44,64 @@ export function DecreeTimeline({
   heading: Heading = 'h3',
   currentDiplomaId,
   currentInitiativeId,
+  collapsed = false,
 }: DecreeTimelineProps) {
   const label = decreeLabel(decree);
   const steps = stepsWithIntervals(decree.steps);
   const missing = missingStepNames(decree);
   const linksToRecord =
     hasDiplomaRecord(decree.decree_external_id) && decree.decree_external_id !== currentDiplomaId;
+
+  const stepsBlock = (
+    <>
+      {steps.length > 0 ? (
+        <ol className="mt-3">
+          {steps.map((step) => (
+            <li
+              key={`${step.code}-${step.date}`}
+              className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 sm:grid-cols-[9rem_minmax(0,1fr)]"
+            >
+              <div className="type-narrow text-neutral-10 text-sm">
+                <p className="font-bold text-neutral-12">{formatDate(step.date)}</p>
+                {step.daysSincePrevious !== null && <p>{intervalLabel(step.daysSincePrevious)}</p>}
+              </div>
+              <div className="min-w-0 break-words">
+                <p className="font-semibold">{step.phase}</p>
+                <p className="text-neutral-10 text-sm">{stepDescription(step)}</p>
+                {step.vote_result && (
+                  <p className="text-sm">Resultado da votação: {step.vote_result}</p>
+                )}
+                {step.court_ruling && (
+                  <p className="text-sm">O registo refere: {step.court_ruling}</p>
+                )}
+                {step.url && (
+                  <a
+                    href={step.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link inline-flex min-h-9 items-center text-sm"
+                  >
+                    Ver no Diário da Assembleia da República
+                    <span className="sr-only">
+                      : {step.phase}, {label}
+                    </span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="mt-3 text-neutral-10 text-sm">Passos depois da votação: sem dados.</p>
+      )}
+
+      {missing.length > 0 && (
+        <p className="mt-2 text-neutral-10 text-sm" data-testid="decree-missing-steps">
+          Sem dados no ficheiro oficial para: {missing.join(', ')}.
+        </p>
+      )}
+    </>
+  );
 
   return (
     <article data-testid="decree-process" className="border-neutral-12 border-t-2 py-5">
@@ -96,51 +150,16 @@ export function DecreeTimeline({
         </p>
       )}
 
-      {steps.length > 0 ? (
-        <ol className="mt-3">
-          {steps.map((step) => (
-            <li
-              key={`${step.code}-${step.date}`}
-              className="grid gap-x-6 gap-y-1 border-neutral-5 border-t py-3 sm:grid-cols-[9rem_minmax(0,1fr)]"
-            >
-              <div className="type-narrow text-neutral-10 text-sm">
-                <p className="font-bold text-neutral-12">{formatDate(step.date)}</p>
-                {step.daysSincePrevious !== null && <p>{intervalLabel(step.daysSincePrevious)}</p>}
-              </div>
-              <div className="min-w-0 break-words">
-                <p className="font-semibold">{step.phase}</p>
-                <p className="text-neutral-10 text-sm">{stepDescription(step)}</p>
-                {step.vote_result && (
-                  <p className="text-sm">Resultado da votação: {step.vote_result}</p>
-                )}
-                {step.court_ruling && (
-                  <p className="text-sm">O registo refere: {step.court_ruling}</p>
-                )}
-                {step.url && (
-                  <a
-                    href={step.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link inline-flex min-h-9 items-center text-sm"
-                  >
-                    Ver no Diário da Assembleia da República
-                    <span className="sr-only">
-                      : {step.phase}, {label}
-                    </span>
-                  </a>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+      {collapsed && steps.length > 0 ? (
+        <details className="mt-1">
+          <summary className="link inline-flex min-h-11 cursor-pointer items-center font-semibold text-sm">
+            {steps.length === 1 ? 'Ver o passo' : `Ver os ${steps.length} passos`}
+            <span className="sr-only"> de {label}</span>
+          </summary>
+          {stepsBlock}
+        </details>
       ) : (
-        <p className="mt-3 text-neutral-10 text-sm">Passos depois da votação: sem dados.</p>
-      )}
-
-      {missing.length > 0 && (
-        <p className="mt-2 text-neutral-10 text-sm" data-testid="decree-missing-steps">
-          Sem dados no ficheiro oficial para: {missing.join(', ')}.
-        </p>
+        stepsBlock
       )}
 
       {decree.initiative_external_ids.length > 0 ? (

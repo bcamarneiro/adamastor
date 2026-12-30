@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { DecreeProcess } from '@/services/decrees/decrees';
@@ -16,7 +17,10 @@ import { expectNoGradeLetter, expectNoScoreLanguage } from '@/test/scoreLanguage
 import { DecreeStepsSection } from './DecreeStepsSection';
 import { DecreeTimeline } from './DecreeTimeline';
 
-function renderTimeline(decree: DecreeProcess, props: Record<string, string> = {}) {
+function renderTimeline(
+  decree: DecreeProcess,
+  props: Partial<ComponentProps<typeof DecreeTimeline>> = {}
+) {
   return render(
     <MemoryRouter>
       <DecreeTimeline decree={decree} {...props} />
@@ -25,6 +29,15 @@ function renderTimeline(decree: DecreeProcess, props: Record<string, string> = {
 }
 
 describe('DecreeTimeline', () => {
+  it('keeps the steps closed in a list, with the state still in view', () => {
+    const { container } = renderTimeline(PROMULGATED_DECREE, { collapsed: true });
+    const details = container.querySelector('details');
+    expect(details).not.toHaveAttribute('open');
+    expect(details?.querySelector('summary')).toHaveTextContent(/^Ver os \d+ passos de /);
+    expect(details).toContainElement(container.querySelector('ol'));
+    expect(details).not.toContainElement(screen.getByTestId('decree-state'));
+  });
+
   it('lists the dated steps in order, with the phase names of the file and plain days between them', () => {
     const { container } = renderTimeline(PROMULGATED_DECREE);
 
