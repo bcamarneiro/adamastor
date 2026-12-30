@@ -1,8 +1,11 @@
 import {
   type DeputyFacts,
   type DiplomaFacts,
+  type DistrictFacts,
   deputyPreview,
   diplomaPreview,
+  districtPreview,
+  homePreview,
   type InitiativeFacts,
   initiativePreview,
   type PartyFacts,
@@ -10,6 +13,7 @@ import {
   partyPreview,
   petitionPreview,
   type SharePreview,
+  type StaticPagePath,
   staticPagePreview,
   themePreview,
   type VoteFacts,
@@ -40,15 +44,22 @@ export function backendFromEnv(
   };
 }
 
-/** Rows of one table, or null when the request could not be made or failed. */
-async function selectRows<T>(
+type RowsOutcome<T> = { ok: true; rows: T[] } | { ok: false };
+
+/** Rows of one table, distinguishing an empty answer (reachable) from a failure. */
+async function selectRowsOutcome<T>(
   backend: ShareBackend,
   table: string,
   query: Record<string, string>
-): Promise<T[] | null> {
-  if (!backend.supabaseUrl || !backend.supabaseKey) return null;
+): Promise<RowsOutcome<T>> {
+  if (!backend.supabaseUrl || !backend.supabaseKey) return { ok: false };
 
-  const url = new URL(`/rest/v1/${table}`, backend.supabaseUrl);
+  let url: URL;
+  try {
+    url = new URL(`/rest/v1/${table}`, backend.supabaseUrl);
+  } catch {
+    return { ok: false };
+  }
   for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
 
   try {
@@ -60,33 +71,58 @@ async function selectRows<T>(
       },
       signal: AbortSignal.timeout(backend.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
-    if (!response.ok) return null;
+    if (!response.ok) return { ok: false };
     const rows: unknown = await response.json();
-    return Array.isArray(rows) ? (rows as T[]) : null;
+    return Array.isArray(rows) ? { ok: true, rows: rows as T[] } : { ok: false };
   } catch {
-    return null;
+    return { ok: false };
   }
 }
 
-async function selectOne<T>(
+export type LoadOutcome<T> =
+  | { status: 'found'; data: T }
+  | { status: 'not_found' }
+  | { status: 'unavailable' };
+
+async function selectOneOutcome<T>(
   backend: ShareBackend,
   table: string,
   query: Record<string, string>
-): Promise<T | null> {
-  const rows = await selectRows<T>(backend, table, { ...query, limit: '1' });
-  return rows?.[0] ?? null;
+): Promise<LoadOutcome<T>> {
+  const result = await selectRowsOutcome<T>(backend, table, { ...query, limit: '1' });
+  if (!result.ok) return { status: 'unavailable' };
+  const row = result.rows[0];
+  return row ? { status: 'found', data: row } : { status: 'not_found' };
 }
 
 /** The `sync_state.dataset` each kind of page is read from. Null: the newest of all. */
 const DATASET: Record<ShareRoute['kind'], string | null> = {
+  home: null,
   static: null,
   vote: 'iniciativas',
   initiative: 'iniciativas',
   deputy: 'informacao_base',
   party: 'informacao_base',
+  district: 'informacao_base',
   diploma: 'diplomas',
   petition: 'peticoes',
   theme: 'iniciativas',
+};
+
+const STATIC_DATASET: Partial<Record<StaticPagePath, string>> = {
+  '/lista': 'informacao_base',
+  '/partidos': 'informacao_base',
+  '/partidos/comparar': 'informacao_base',
+  '/distritos': 'informacao_base',
+  '/distritos/comparar': 'informacao_base',
+  '/report-card': 'informacao_base',
+  '/votacoes': 'iniciativas',
+  '/como-votavas': 'iniciativas',
+  '/initiatives': 'iniciativas',
+  '/diplomas': 'diplomas',
+  '/peticoes': 'peticoes',
+  '/agenda': 'agenda',
+  '/perguntas': 'perguntas',
 };
 
 /** When the data behind a page was last read from the Parliament, or null. */
@@ -94,12 +130,165 @@ export async function loadDataDate(
   route: ShareRoute,
   backend: ShareBackend
 ): Promise<string | null> {
-  const dataset = DATASET[route.kind];
-  const row = await selectOne<{ last_synced_at: string | null }>(backend, 'sync_state', {
+  const dataset =
+    route.kind === 'static' ? (STATIC_DATASET[route.path] ?? null) : DATASET[route.kind];
+  const result = await selectOneOutcome<{ last_synced_at: string | null }>(backend, 'sync_state', {
     select: 'last_synced_at',
     ...(dataset ? { dataset: `eq.${dataset}` } : { order: 'last_synced_at.desc.nullslast' }),
   });
-  return row?.last_synced_at ?? null;
+  return result.status === 'found' ? (result.data.last_synced_at ?? null) : null;
+}
+
+type LoadedRecord =
+  | { kind: 'home'; preview: SharePreview }
+  | { kind: 'static'; path: StaticPagePath; preview: SharePreview }
+  | { kind: 'theme'; id: string; preview: SharePreview }
+  | { kind: 'vote'; preview: SharePreview; facts: VoteFacts }
+  | { kind: 'initiative'; preview: SharePreview; facts: InitiativeFacts }
+  | { kind: 'deputy'; preview: SharePreview; facts: DeputyFacts }
+  | { kind: 'party'; preview: SharePreview; facts: PartyFacts }
+  | { kind: 'district'; preview: SharePreview; facts: DistrictFacts }
+  | { kind: 'diploma'; preview: SharePreview; facts: DiplomaFacts }
+  | { kind: 'petition'; preview: SharePreview; facts: PetitionFacts };
+
+export type LoadedPage = LoadedRecord & { dataDate: string | null };
+
+async function loadRecordOutcome(
+  route: ShareRoute,
+  backend: ShareBackend
+): Promise<LoadOutcome<LoadedRecord>> {
+  switch (route.kind) {
+    case 'home':
+      return { status: 'found', data: { kind: 'home', preview: homePreview() } };
+
+    case 'static':
+      return {
+        status: 'found',
+        data: { kind: 'static', path: route.path, preview: staticPagePreview(route.path) },
+      };
+
+    case 'theme':
+      return {
+        status: 'found',
+        data: { kind: 'theme', id: route.id, preview: themePreview(route.id) },
+      };
+
+    case 'vote': {
+      const outcome = await selectOneOutcome<VoteFacts>(backend, 'party_votes', {
+        select:
+          'external_id,voted_at,result,is_unanimous,parties_favor,parties_against,parties_abstain,initiatives(external_id,number,type,title)',
+        external_id: `eq.${route.id}`,
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: { kind: 'vote', facts: outcome.data, preview: votePreview(outcome.data) },
+      };
+    }
+
+    case 'initiative': {
+      const outcome = await selectOneOutcome<InitiativeFacts>(backend, 'initiatives', {
+        select:
+          'external_id,title,number,type,type_desc,status,submitted_at,legislature,source_url',
+        ...(isUuid(route.id)
+          ? { or: `(id.eq.${route.id},external_id.eq.${route.id})` }
+          : { external_id: `eq.${route.id}` }),
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: {
+          kind: 'initiative',
+          facts: outcome.data,
+          preview: initiativePreview(outcome.data),
+        },
+      };
+    }
+
+    case 'deputy': {
+      // Never request work_score, grade, national_rank, district_rank, photo_url or birth_date.
+      const outcome = await selectOneOutcome<DeputyFacts>(backend, 'deputy_details', {
+        select:
+          'id,name,short_name,party_acronym,district_name,district_slug,deputy_source_url,legislature,attendance_rate,meetings_attended,meetings_total,proposal_count',
+        id: `eq.${route.id}`,
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: { kind: 'deputy', facts: outcome.data, preview: deputyPreview(outcome.data) },
+      };
+    }
+
+    case 'party': {
+      // The address holds the acronym in lower case. An underscore is a wildcard to
+      // `ilike` and no acronym has one.
+      if (route.id.includes('_')) return { status: 'not_found' };
+      const outcome = await selectOneOutcome<PartyFacts>(backend, 'party_stats', {
+        select: 'acronym,name,deputy_count',
+        acronym: `ilike.${route.id}`,
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: { kind: 'party', facts: outcome.data, preview: partyPreview(outcome.data) },
+      };
+    }
+
+    case 'district': {
+      const outcome = await selectOneOutcome<DistrictFacts>(backend, 'districts', {
+        select: 'name,slug,deputy_count',
+        slug: `eq.${route.id}`,
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: { kind: 'district', facts: outcome.data, preview: districtPreview(outcome.data) },
+      };
+    }
+
+    case 'diploma': {
+      const outcome = await selectOneOutcome<DiplomaFacts>(backend, 'diplomas', {
+        select:
+          'external_id,type,number,civil_year,title,is_published_dr,published_at,dr_number,dr_type,dar_published_at,legislature,text_url,dr_url,dar_url',
+        external_id: `eq.${route.id}`,
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: { kind: 'diploma', facts: outcome.data, preview: diplomaPreview(outcome.data) },
+      };
+    }
+
+    case 'petition': {
+      // `author` is never requested: a petitioner is a private citizen.
+      const outcome = await selectOneOutcome<PetitionFacts>(backend, 'petitions', {
+        select: 'external_id,number,session,legislature_roman,subject,status,entered_at',
+        external_id: `eq.${route.id}`,
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: { kind: 'petition', facts: outcome.data, preview: petitionPreview(outcome.data) },
+      };
+    }
+  }
+}
+
+/**
+ * Loads the page's facts and data date, distinguishing a record that does not exist
+ * (`not_found`) from a database that could not be reached (`unavailable`).
+ * A failure to read `sync_state` never turns a found page into an error.
+ */
+export async function loadPageData(
+  route: ShareRoute,
+  backend: ShareBackend
+): Promise<LoadOutcome<LoadedPage>> {
+  const [record, dataDate] = await Promise.all([
+    loadRecordOutcome(route, backend),
+    loadDataDate(route, backend).catch(() => null),
+  ]);
+  if (record.status !== 'found') return record;
+  return { status: 'found', data: { ...record.data, dataDate } };
 }
 
 /**
@@ -110,67 +299,6 @@ export async function loadPreview(
   route: ShareRoute,
   backend: ShareBackend
 ): Promise<SharePreview | null> {
-  switch (route.kind) {
-    case 'static':
-      return staticPagePreview(route.path);
-
-    case 'theme':
-      return themePreview(route.id);
-
-    case 'vote': {
-      const row = await selectOne<VoteFacts>(backend, 'party_votes', {
-        select:
-          'external_id,voted_at,result,is_unanimous,parties_favor,parties_against,parties_abstain,initiatives(number,type,title)',
-        external_id: `eq.${route.id}`,
-      });
-      return row ? votePreview(row) : null;
-    }
-
-    case 'initiative': {
-      const row = await selectOne<InitiativeFacts>(backend, 'initiatives', {
-        select: 'external_id,title,number,type,type_desc,status,submitted_at',
-        ...(isUuid(route.id)
-          ? { or: `(id.eq.${route.id},external_id.eq.${route.id})` }
-          : { external_id: `eq.${route.id}` }),
-      });
-      return row ? initiativePreview(row) : null;
-    }
-
-    case 'deputy': {
-      const row = await selectOne<DeputyFacts>(backend, 'deputy_details', {
-        select: 'id,name,short_name,party_acronym,district_name',
-        id: `eq.${route.id}`,
-      });
-      return row ? deputyPreview(row) : null;
-    }
-
-    case 'party': {
-      // The address holds the acronym in lower case. An underscore is a wildcard to
-      // `ilike` and no acronym has one.
-      if (route.id.includes('_')) return null;
-      const row = await selectOne<PartyFacts>(backend, 'party_stats', {
-        select: 'acronym,name,deputy_count',
-        acronym: `ilike.${route.id}`,
-      });
-      return row ? partyPreview(row) : null;
-    }
-
-    case 'diploma': {
-      const row = await selectOne<DiplomaFacts>(backend, 'diplomas', {
-        select:
-          'external_id,type,number,civil_year,title,is_published_dr,published_at,dr_number,dr_type,dar_published_at',
-        external_id: `eq.${route.id}`,
-      });
-      return row ? diplomaPreview(row) : null;
-    }
-
-    case 'petition': {
-      // `author` is never requested: a petitioner is a private citizen.
-      const row = await selectOne<PetitionFacts>(backend, 'petitions', {
-        select: 'external_id,number,session,legislature_roman,subject,status,entered_at',
-        external_id: `eq.${route.id}`,
-      });
-      return row ? petitionPreview(row) : null;
-    }
-  }
+  const outcome = await loadRecordOutcome(route, backend);
+  return outcome.status === 'found' ? outcome.data.preview : null;
 }
