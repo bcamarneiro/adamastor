@@ -93,12 +93,13 @@ test('initiatives page voting results match Supabase party_votes', async ({ page
     .filter({ hasText: withVotes.title })
     .first();
 
-  await row.getByRole('heading', { level: 2 }).getByRole('button').click();
-  await expect(row.getByRole('heading', { level: 3, name: 'Votações registadas' })).toBeVisible();
+  // The list no longer opens a row: the votes are on the page of the initiative.
+  await row.getByRole('heading', { level: 2 }).getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Votações' })).toBeVisible();
 
   const firstVote = withVotes.party_votes?.[0];
   if (firstVote) {
     const expectedOutcome = firstVote.result === 'approved' ? 'Aprovado' : 'Rejeitado';
-    await expect(row).toContainText(expectedOutcome);
+    await expect(page.getByRole('main')).toContainText(expectedOutcome);
   }
 });

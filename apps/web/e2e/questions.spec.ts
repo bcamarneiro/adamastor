@@ -314,7 +314,9 @@ test.describe('Perguntas ao Governo (/perguntas)', () => {
     await expect(page.getByText('Data dos dados: 29 de dezembro de 2026').first()).toBeVisible();
 
     // Compact author summary ("e mais N")
-    await expect(page.getByText('Autores: João Silva e mais 8 (IL)')).toBeVisible();
+    await expect(
+      page.locator('p').filter({ hasText: /^Autores: João Silva e mais 8 \(IL\)$/ })
+    ).toBeVisible();
 
     // Ministry summary table starts alphabetically
     const table = page.getByRole('table');
@@ -353,9 +355,7 @@ test.describe('Perguntas ao Governo (/perguntas)', () => {
       'href',
       /DetalhePerguntaRequerimento\.aspx\?BID=/
     );
-    await expect(
-      page.getByRole('heading', { name: 'Como estes números são contados' })
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Como contamos' })).toBeVisible();
 
     expect(apiErrors).toEqual([]);
     await expectNoViolations(page);
