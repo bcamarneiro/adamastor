@@ -11,6 +11,7 @@ const seoProps = vi.hoisted(() => ({ current: null as { description?: string } |
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
+vi.mock('@/components/layout/SectionTabs', () => ({ SectionTabs: () => null }));
 vi.mock('@/components/SEO', () => ({
   SEO: (props: { description?: string }) => {
     seoProps.current = props;
