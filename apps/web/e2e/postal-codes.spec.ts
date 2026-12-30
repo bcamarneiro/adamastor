@@ -18,6 +18,10 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.press('Enter');
 
+    // The landing page answers in place, with the circle the postcode belongs to.
+    await expect(page.getByRole('heading', { name: /^Eleitos por / })).toHaveText(
+      'Eleitos por Aveiro'
+    );
     await page.waitForLoadState('networkidle');
 
     const pageContent = await page.textContent('body');
@@ -49,6 +53,10 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.press('Enter');
 
+    // The landing page answers in place, with the circle the postcode belongs to.
+    await expect(page.getByRole('heading', { name: /^Eleitos por / })).toHaveText(
+      'Eleitos por Aveiro'
+    );
     await page.waitForLoadState('networkidle');
 
     if (page.url().includes('/deputados') || page.url().includes('/distrito')) {
@@ -72,6 +80,10 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.press('Enter');
 
+    // The landing page answers in place, with the circle the postcode belongs to.
+    await expect(page.getByRole('heading', { name: /^Eleitos por / })).toHaveText(
+      'Eleitos por Guarda'
+    );
     await page.waitForLoadState('networkidle');
 
     if (page.url().includes('/deputados') || page.url().includes('/distrito')) {
@@ -96,6 +108,10 @@ test.describe('Postal Code Lookup', () => {
 
     await postalInput.press('Enter');
 
+    // The landing page answers in place, with the circle the postcode belongs to.
+    await expect(page.getByRole('heading', { name: /^Eleitos por / })).toHaveText(
+      'Eleitos por Setúbal'
+    );
     await page.waitForLoadState('networkidle');
 
     if (page.url().includes('/deputados') || page.url().includes('/distrito')) {

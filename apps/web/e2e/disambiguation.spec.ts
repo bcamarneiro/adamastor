@@ -37,7 +37,9 @@ test.describe('Postal Code Disambiguation', () => {
     expect(bragaVisible || portoVisible).toBeTruthy();
   });
 
-  test('selecting a district from disambiguation should navigate to it', async ({ page }) => {
+  test('selecting a district from disambiguation should show its deputies first', async ({
+    page,
+  }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
@@ -66,19 +68,20 @@ test.describe('Postal Code Disambiguation', () => {
     }
 
     // Click on the first district button available (Porto or Braga)
-    const districtButton = page.getByRole('button', { name: /Porto|Braga/i }).first();
+    const districtButton = page.getByRole('button', { name: /^(Porto|Braga)$/ }).first();
 
     if ((await districtButton.count()) > 0) {
       await districtButton.click();
 
-      await page.waitForLoadState('networkidle');
-
-      // Should have navigated to the district page
-      expect(page.url()).toMatch(/\/distrito\/(porto|braga)/);
-
-      // Page should show deputy information
-      const pageContent = await page.textContent('body');
-      expect(pageContent).toBeTruthy();
+      // The choice stays in the browser: the landing page answers, and the address is the same.
+      await expect(
+        page.getByRole('heading', { name: /^Eleitos por (Porto|Braga)$/ })
+      ).toBeVisible();
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole('link', { name: 'Ver os deputados eleitos' })).toHaveAttribute(
+        'href',
+        /\/distrito\/(porto|braga)$/
+      );
     }
   });
 });

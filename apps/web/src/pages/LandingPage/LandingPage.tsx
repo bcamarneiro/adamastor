@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import { Page } from '@/components/layout';
 import { getOrganizationSchema, SEO, SEO_CONFIGS } from '@/components/SEO';
 import { cn } from '@/lib/utils';
+import { useCircleChoice } from '@/services/circle/savedDistrict';
+import { CircleDeputies } from './CircleDeputies';
 import { CircleFinder } from './CircleFinder';
 import { CircleList } from './CircleList';
 import { HeroEye } from './HeroEye';
 import { SinceLastVisit } from './SinceLastVisit';
 import { ThisWeekInParliament } from './ThisWeekInParliament';
+import { WeekVotes } from './WeekVotes';
 
 const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
 
@@ -59,6 +62,11 @@ function Box({
 }
 
 const LandingPage = () => {
+  const circle = useCircleChoice();
+  const { choice } = circle;
+  // Once the reader has answered, what concerns them comes before the directory.
+  const hasAnswered = choice.kind !== 'unset';
+
   return (
     <>
       <SEO {...SEO_CONFIGS.landing} structuredData={getOrganizationSchema()} />
@@ -71,16 +79,25 @@ const LandingPage = () => {
                   O Parlamento <br />
                   debaixo d'olho
                 </h1>
-                <CircleFinder />
+                <CircleFinder {...circle} />
               </div>
               <HeroEye className="relative -mb-px w-[78%] self-end md:absolute md:right-0 md:bottom-0 md:w-[44%] xl:-right-16 xl:w-[50%]" />
             </div>
           </div>
         }
       >
+        {hasAnswered && (
+          <div className="mb-16 md:mb-24">
+            {choice.kind === 'district' && <CircleDeputies district={choice} />}
+            <WeekVotes
+              className={choice.kind === 'district' ? 'mt-16 md:mt-24' : 'border-t-0 pt-0'}
+            />
+            <ThisWeekInParliament />
+          </div>
+        )}
         <SinceLastVisit />
         <CircleList />
-        <ThisWeekInParliament />
+        {!hasAnswered && <ThisWeekInParliament />}
 
         <section aria-labelledby="ferramentas" className="mt-16 md:mt-24">
           <h2 id="ferramentas" className="mb-4 text-xl md:text-2xl">
