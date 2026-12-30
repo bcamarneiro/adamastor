@@ -566,6 +566,11 @@ export const STATIC_PAGES = {
     description:
       'De onde vem cada conjunto de dados do Parlamento, quando foi atualizado, o que falta nos registos, descarregamento em CSV e registo público de correções.',
   },
+  '/jornalistas': {
+    title: 'Para jornalistas',
+    description:
+      "Guia rápido para usar o Debaixo d'olho em trabalho jornalístico: perguntas com filtros prontos, feeds Atom, como citar, ficheiros CSV e limites dos dados.",
+  },
   '/metodologia': {
     title: 'Metodologia',
     description:

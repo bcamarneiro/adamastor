@@ -81,7 +81,7 @@
       "destination": "/api/og?path=/:section/comparar"
     },
     {
-      "source": "/og/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|temas|initiatives|parliament|report-card|semana|dados|metodologia|missao|about|contribuir|privacidade)",
+      "source": "/og/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|temas|initiatives|parliament|report-card|semana|dados|jornalistas|metodologia|missao|about|contribuir|privacidade)",
       "destination": "/api/og?path=/:page"
     },
     {
@@ -97,7 +97,7 @@
       "destination": "/api/share?path=/:section/comparar"
     },
     {
-      "source": "/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|temas|initiatives|parliament|report-card|semana|dados|metodologia|missao|about|contribuir|privacidade)",
+      "source": "/:page(lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|temas|initiatives|parliament|report-card|semana|dados|jornalistas|metodologia|missao|about|contribuir|privacidade)",
       "destination": "/api/share?path=/:page"
     },
     {

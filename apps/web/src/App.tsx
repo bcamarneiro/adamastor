@@ -48,6 +48,7 @@ const MethodologyPage = lazy(() =>
   import('./pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage }))
 );
 const DataStatusPage = lazy(() => import('./pages/DataStatusPage/DataStatusPage'));
+const JournalistsPage = lazy(() => import('./pages/JournalistsPage/JournalistsPage'));
 const ContributePage = lazy(() =>
   import('./pages/ContributePage').then((m) => ({ default: m.ContributePage }))
 );
@@ -99,6 +100,7 @@ const App = () => {
             <Route path="about" element={<AboutPage />} />
             <Route path="metodologia" element={<MethodologyPage />} />
             <Route path="dados" element={<DataStatusPage />} />
+            <Route path="jornalistas" element={<JournalistsPage />} />
             <Route path="contribuir" element={<ContributePage />} />
             <Route path="missao" element={<MissionPage />} />
 

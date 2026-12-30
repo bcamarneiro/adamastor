@@ -98,6 +98,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
   { path: '/about', label: 'Sobre', menu: true },
   { path: '/metodologia', label: 'Metodologia', menu: true },
   { path: '/dados', label: 'Estado dos dados', menu: true },
+  { path: '/jornalistas', label: 'Para jornalistas' },
   { path: '/contribuir', label: 'Contribuir' },
   { path: '/privacidade', label: 'Privacidade' },
   { path: REPOSITORY_URL, label: 'Código fonte (GitHub)' },
