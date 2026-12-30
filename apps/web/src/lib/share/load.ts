@@ -18,6 +18,7 @@ import {
   themePreview,
   type VoteFacts,
   votePreview,
+  weekDistrictPreview,
 } from './previews.js';
 import { isUuid, type ShareRoute } from './routes.js';
 
@@ -104,6 +105,7 @@ const DATASET: Record<ShareRoute['kind'], string | null> = {
   deputy: 'informacao_base',
   party: 'informacao_base',
   district: 'informacao_base',
+  week: null,
   diploma: 'diplomas',
   petition: 'peticoes',
   theme: 'iniciativas',
@@ -148,6 +150,7 @@ type LoadedRecord =
   | { kind: 'deputy'; preview: SharePreview; facts: DeputyFacts }
   | { kind: 'party'; preview: SharePreview; facts: PartyFacts }
   | { kind: 'district'; preview: SharePreview; facts: DistrictFacts }
+  | { kind: 'week'; preview: SharePreview; facts: DistrictFacts; week?: string }
   | { kind: 'diploma'; preview: SharePreview; facts: DiplomaFacts }
   | { kind: 'petition'; preview: SharePreview; facts: PetitionFacts };
 
@@ -243,6 +246,23 @@ async function loadRecordOutcome(
       return {
         status: 'found',
         data: { kind: 'district', facts: outcome.data, preview: districtPreview(outcome.data) },
+      };
+    }
+
+    case 'week': {
+      const outcome = await selectOneOutcome<DistrictFacts>(backend, 'districts', {
+        select: 'name,slug,deputy_count',
+        slug: `eq.${route.id}`,
+      });
+      if (outcome.status !== 'found') return outcome;
+      return {
+        status: 'found',
+        data: {
+          kind: 'week',
+          facts: outcome.data,
+          week: route.week,
+          preview: weekDistrictPreview(outcome.data, route.week),
+        },
       };
     }
 

@@ -35,6 +35,7 @@ export const SECTIONS: SiteSection[] = [
     description: 'Os deputados eleitos pelo sítio onde votas, e os de qualquer outro círculo.',
     pages: [
       { path: '/report-card', label: 'O teu círculo' },
+      { path: '/semana', label: 'A tua semana' },
       { path: '/distritos', label: 'Todos os círculos', also: ['/distrito'] },
     ],
   },
@@ -97,6 +98,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
   { path: '/about', label: 'Sobre', menu: true },
   { path: '/metodologia', label: 'Metodologia', menu: true },
   { path: '/dados', label: 'Estado dos dados', menu: true },
+  { path: '/jornalistas', label: 'Para jornalistas' },
   { path: '/contribuir', label: 'Contribuir' },
   { path: '/privacidade', label: 'Privacidade' },
   { path: REPOSITORY_URL, label: 'Código fonte (GitHub)' },

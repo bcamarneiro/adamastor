@@ -210,10 +210,16 @@ describe('handleSitemap', () => {
     ]);
 
     const distRes = await handleSitemap(get('/sitemaps/distritos.xml'), backend);
-    expect(extractLocs(await distRes.text())).toEqual([
+    const distLocs = extractLocs(await distRes.text());
+    expect(distLocs).toEqual([
       `${BASE_URL}/distrito/lisboa`,
       `${BASE_URL}/distrito/fora-da-europa`,
+      `${BASE_URL}/semana/lisboa`,
+      `${BASE_URL}/semana/fora-da-europa`,
     ]);
+    for (const loc of distLocs) {
+      expect(matchShareRoute(new URL(loc).pathname)).not.toBeNull();
+    }
 
     const themeRes = await handleSitemap(get('/sitemaps/temas.xml'), backend);
     const themeLocs = extractLocs(await themeRes.text());

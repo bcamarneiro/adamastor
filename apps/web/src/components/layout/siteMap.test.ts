@@ -36,6 +36,8 @@ describe('siteMap', () => {
 
   it.each([
     ['/report-card', 'circulo'],
+    ['/semana', 'circulo'],
+    ['/semana/porto', 'circulo'],
     ['/distritos', 'circulo'],
     ['/distritos/comparar', 'circulo'],
     ['/distrito/porto', 'circulo'],
@@ -75,7 +77,7 @@ describe('siteMap', () => {
 
   it('gives each section the tabs of the design, and none to a section of one page', () => {
     const labels = (id: string) => tabsOf(section(id)).map((page) => page.label);
-    expect(labels('circulo')).toEqual(['O teu círculo', 'Todos os círculos']);
+    expect(labels('circulo')).toEqual(['O teu círculo', 'A tua semana', 'Todos os círculos']);
     expect(labels('propostas')).toEqual(['Iniciativas', 'Votações', 'Leis e diplomas', 'Petições']);
     expect(labels('deputados')).toEqual(['Lista', 'Partidos', 'Perguntas ao Governo']);
     expect(labels('temas')).toEqual([]);
@@ -83,7 +85,10 @@ describe('siteMap', () => {
   });
 
   it('does not repeat the name of a section under it', () => {
-    expect(pagesUnder(section('circulo')).map((page) => page.label)).toEqual(['Todos os círculos']);
+    expect(pagesUnder(section('circulo')).map((page) => page.label)).toEqual([
+      'A tua semana',
+      'Todos os círculos',
+    ]);
     expect(pagesUnder(section('temas'))).toEqual([]);
     expect(pagesUnder(section('propostas')).map((page) => page.path)).toContain('/como-votavas');
   });

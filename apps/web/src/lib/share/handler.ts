@@ -1,4 +1,5 @@
 import { injectNotFound, injectPage } from './html.js';
+import { isValidIsoWeek } from './isoWeek.js';
 import { loadDataDate, loadPageData, loadPreview, type ShareBackend } from './load.js';
 import type { SharePreview } from './previews.js';
 import { matchShareRoute, type ShareRoute } from './routes.js';
@@ -45,8 +46,17 @@ export function imageOrigin(request: Request): string {
 export function requestedRoute(request: Request): ShareRoute | null {
   const url = new URL(request.url);
   const explicit = url.searchParams.get('path');
-  if (explicit !== null) return matchShareRoute(explicit);
-  return matchShareRoute(url.pathname.replace(/^\/og(?=\/)/, ''));
+  const matched =
+    explicit !== null
+      ? matchShareRoute(explicit)
+      : matchShareRoute(url.pathname.replace(/^\/og(?=\/)/, ''));
+  if (matched?.kind === 'week') {
+    const semana = url.searchParams.get('semana');
+    if (isValidIsoWeek(semana)) {
+      return { ...matched, week: semana.trim() };
+    }
+  }
+  return matched;
 }
 
 export interface ShareDeps {

@@ -48,6 +48,7 @@ const MethodologyPage = lazy(() =>
   import('./pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage }))
 );
 const DataStatusPage = lazy(() => import('./pages/DataStatusPage/DataStatusPage'));
+const JournalistsPage = lazy(() => import('./pages/JournalistsPage/JournalistsPage'));
 const ContributePage = lazy(() =>
   import('./pages/ContributePage').then((m) => ({ default: m.ContributePage }))
 );
@@ -62,6 +63,7 @@ const DiplomasPage = lazy(() => import('./pages/DiplomasPage/DiplomasPage'));
 const DiplomaDetailPage = lazy(() => import('./pages/DiplomasPage/DiplomaDetailPage'));
 const ThemesPage = lazy(() => import('./pages/ThemesPage/ThemesPage'));
 const ThemeDetailPage = lazy(() => import('./pages/ThemesPage/ThemeDetailPage'));
+const WeekPage = lazy(() => import('./pages/WeekPage/WeekPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -98,11 +100,14 @@ const App = () => {
             <Route path="about" element={<AboutPage />} />
             <Route path="metodologia" element={<MethodologyPage />} />
             <Route path="dados" element={<DataStatusPage />} />
+            <Route path="jornalistas" element={<JournalistsPage />} />
             <Route path="contribuir" element={<ContributePage />} />
             <Route path="missao" element={<MissionPage />} />
 
             {/* Report Card Feature */}
             <Route path="report-card" element={<HomePage />} />
+            <Route path="semana" element={<WeekPage />} />
+            <Route path="semana/:districtSlug" element={<WeekPage />} />
             <Route path="distrito/:districtSlug" element={<DistrictPage />} />
             <Route path="deputado/:deputyId" element={<DeputyPage />} />
 

@@ -203,7 +203,7 @@ async function mockEmptyBackend(page: Page) {
 
 const PROPOSALS = ['Iniciativas', 'Votações', 'Leis e diplomas', 'Petições'];
 const DEPUTIES = ['Lista', 'Partidos', 'Perguntas ao Governo'];
-const CIRCLES = ['O teu círculo', 'Todos os círculos'];
+const CIRCLES = ['O teu círculo', 'A tua semana', 'Todos os círculos'];
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -244,6 +244,8 @@ test.describe('Menu and section tabs', () => {
     ['/partidos/aaa', 'Deputados', DEPUTIES, 'Partidos', 'true'],
     ['/perguntas', 'Deputados', DEPUTIES, 'Perguntas ao Governo', 'page'],
     ['/report-card', 'O teu círculo', CIRCLES, 'O teu círculo', 'page'],
+    ['/semana', 'O teu círculo', CIRCLES, 'A tua semana', 'page'],
+    ['/semana/porto', 'O teu círculo', CIRCLES, 'A tua semana', 'true'],
     ['/distritos', 'O teu círculo', CIRCLES, 'Todos os círculos', 'page'],
     ['/distrito/porto', 'O teu círculo', CIRCLES, 'Todos os círculos', 'true'],
   ] as const) {
@@ -309,6 +311,7 @@ test.describe('Menu and section tabs', () => {
     const menu = page.locator('#mobile-navigation');
     await expect(menu.getByRole('link')).toHaveText([
       'O teu círculo',
+      'A tua semana',
       'Todos os círculos',
       'Propostas',
       'Iniciativas',

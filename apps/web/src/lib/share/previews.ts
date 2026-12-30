@@ -8,6 +8,7 @@
  * for a vote, because the records hold the position of each group and not a tally.
  */
 
+import { formatIsoWeekRange, isValidIsoWeek } from './isoWeek.js';
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE } from './site.js';
 
 export const NO_DATA = 'sem dados';
@@ -310,6 +311,43 @@ export function districtPreview(district: DistrictFacts): SharePreview {
   };
 }
 
+/**
+ * Weekly digest preview for a public district URL (`/semana/:districtSlug`, with optional
+ * validated `?semana=YYYY-Www`). Never includes any postcode or browser-stored preference.
+ */
+export function weekDistrictPreview(district: DistrictFacts, weekId?: string | null): SharePreview {
+  const name = text(district.name) ?? NO_DATA;
+  const slug = district.slug.trim();
+  const validWeek = weekId && isValidIsoWeek(weekId) ? weekId.trim() : null;
+  const weekRange = validWeek ? formatIsoWeekRange(validWeek) : null;
+  const basePath = `/semana/${encodeURIComponent(slug)}`;
+  const query = validWeek ? `?semana=${encodeURIComponent(validWeek)}` : '';
+  const path = `${basePath}${query}`;
+  const count = typeof district.deputy_count === 'number' ? String(district.deputy_count) : NO_DATA;
+
+  const title = weekRange ? `A tua semana — ${name} (${weekRange})` : `A tua semana — ${name}`;
+  const description = weekRange
+    ? `Semana de ${weekRange} (${validWeek}): votações no Parlamento por grupo parlamentar, atividade dos deputados eleitos por ${name} e próximos eventos da agenda, com dados oficiais.`
+    : `O que o Parlamento votou na última semana, o que fizeram os deputados eleitos por ${name} e o que vem na agenda, com dados oficiais.`;
+
+  return {
+    title,
+    description,
+    path,
+    image: `${ogImagePath(basePath)}${query}`,
+    type: 'website',
+    card: {
+      section: validWeek ? `A tua semana · ${validWeek}` : 'A tua semana',
+      title: name,
+      facts: [
+        ...(weekRange ? [{ label: 'Semana', value: weekRange }] : []),
+        { label: 'Círculo eleitoral', value: name },
+        { label: 'Deputados eleitos', value: count },
+      ],
+    },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Diplomas
 // ---------------------------------------------------------------------------
@@ -513,6 +551,11 @@ export const STATIC_PAGES = {
     description:
       'Introduz o teu código postal e descobre quem são os deputados eleitos pelo teu círculo eleitoral. Vê as presenças e as iniciativas de quem te representa.',
   },
+  '/semana': {
+    title: 'A tua semana',
+    description:
+      'O que o Parlamento votou na última semana, o que fizeram os deputados do teu círculo e o que vem na agenda, com dados oficiais.',
+  },
   '/temas': {
     title: 'Temas',
     description:
@@ -522,6 +565,11 @@ export const STATIC_PAGES = {
     title: 'Estado dos dados',
     description:
       'De onde vem cada conjunto de dados do Parlamento, quando foi atualizado, o que falta nos registos, descarregamento em CSV e registo público de correções.',
+  },
+  '/jornalistas': {
+    title: 'Para jornalistas',
+    description:
+      "Guia rápido para usar o Debaixo d'olho em trabalho jornalístico: perguntas com filtros prontos, feeds Atom, como citar, ficheiros CSV e limites dos dados.",
   },
   '/metodologia': {
     title: 'Metodologia',

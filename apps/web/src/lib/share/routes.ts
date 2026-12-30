@@ -15,7 +15,8 @@ export type ShareRoute =
         | 'petition'
         | 'theme';
       id: string;
-    };
+    }
+  | { kind: 'week'; id: string; week?: string };
 
 /**
  * What an identifier in a path may be: the Parliament's numbers, the database's
@@ -42,6 +43,7 @@ const DETAIL_ROUTES: Array<{
   { kind: 'deputy', pattern: new RegExp(`^/deputado/(${ID})$`) },
   { kind: 'party', pattern: new RegExp(`^/partidos/(${ID})$`) },
   { kind: 'district', pattern: new RegExp(`^/distrito/(${ID})$`) },
+  { kind: 'week', pattern: new RegExp(`^/semana/(${ID})$`) },
   { kind: 'diploma', pattern: new RegExp(`^/diplomas/(${ID})$`) },
   { kind: 'petition', pattern: new RegExp(`^/peticoes/(${ID})$`) },
   { kind: 'theme', pattern: new RegExp(`^/temas/(${ID})$`) },
