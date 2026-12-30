@@ -122,6 +122,11 @@ function tool(
   };
 }
 
+/** What a tool does, without the rules every description ends with. */
+export function toolSummary(definition: ToolDefinition): string {
+  return definition.description.replace(RULES, '').trim();
+}
+
 /** In a fixed order, as the specification asks, so that clients can cache the list. */
 export const TOOLS: readonly ToolDefinition[] = [
   tool(
