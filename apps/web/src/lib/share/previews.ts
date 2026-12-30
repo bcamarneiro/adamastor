@@ -327,8 +327,8 @@ export function weekDistrictPreview(district: DistrictFacts, weekId?: string | n
 
   const title = weekRange ? `A tua semana — ${name} (${weekRange})` : `A tua semana — ${name}`;
   const description = weekRange
-    ? `Semana de ${weekRange} (${validWeek}): votações no Parlamento por grupo parlamentar, atividade dos deputados eleitos por ${name} e agenda da semana seguinte, com dados oficiais.`
-    : `O que o Parlamento votou na última semana, o que fizeram os deputados eleitos por ${name} e o que vem na agenda da semana seguinte, com dados oficiais.`;
+    ? `Semana de ${weekRange} (${validWeek}): votações no Parlamento por grupo parlamentar, atividade dos deputados eleitos por ${name} e próximos eventos da agenda, com dados oficiais.`
+    : `O que o Parlamento votou na última semana, o que fizeram os deputados eleitos por ${name} e o que vem na agenda, com dados oficiais.`;
 
   return {
     title,
@@ -554,7 +554,7 @@ export const STATIC_PAGES = {
   '/semana': {
     title: 'A tua semana',
     description:
-      'O que o Parlamento votou na última semana, o que fizeram os deputados do teu círculo e o que vem na agenda da semana seguinte, com dados oficiais.',
+      'O que o Parlamento votou na última semana, o que fizeram os deputados do teu círculo e o que vem na agenda, com dados oficiais.',
   },
   '/temas': {
     title: 'Temas',

@@ -99,7 +99,6 @@ function makeEmptyDigest() {
     },
     resolvedWeekId: '2026-W51',
     resolvedBounds: { monday: '2026-12-14', sunday: '2026-12-20' },
-    comingWeekId: '2026-W52',
     comingBounds: { monday: '2026-12-21', sunday: '2026-12-27' },
     activity: { deputies: [], totalInitiatives: 0, totalQuestions: 0 },
   };
@@ -261,7 +260,7 @@ describe('WeekPage', () => {
     expect(headings).toEqual([
       'Votações da semana',
       'Eleitos por Lisboa nesta semana',
-      'Na agenda da semana seguinte',
+      'O que vem a seguir na agenda',
       'Ver também',
     ]);
 
@@ -317,7 +316,7 @@ describe('WeekPage', () => {
       /Sem iniciativas assinadas nem perguntas enviadas ao Governo registadas na semana de 14 a 20 de dezembro de 2026 pelos deputados eleitos por Lisboa\. Dados verificados a 29 de dezembro de 2026\./
     );
     expect(screen.getByTestId('week-agenda-empty')).toHaveTextContent(
-      /Sem eventos marcados na agenda para a semana de 21 a 27 de dezembro de 2026\. Dados verificados a 29 de dezembro de 2026\./
+      /Sem eventos marcados na agenda de 21 a 27 de dezembro de 2026\. Dados verificados a 29 de dezembro de 2026\./
     );
   });
 

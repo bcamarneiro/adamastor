@@ -5,7 +5,7 @@ export const MAX_WEEK_VOTES = 5;
 export const MAX_WEEK_AGENDA_ITEMS = 10;
 
 export const WEEK_VOTE_RULE_TEXT =
-  'Até 5 votações desta semana, escolhidas por uma regra fixa: primeiro as votações finais globais (iniciativas com essa fase registada), depois as mais recentes; em caso de empate, pelo identificador oficial.';
+  'Até 5 votações desta semana, escolhidas por uma regra fixa: primeiro os projetos e propostas de lei, depois os outros textos; dentro de cada grupo, da mais recente para a mais antiga e, no mesmo dia, pelo identificador oficial.';
 
 export const WEEK_VOTE_SCOPE_NOTE =
   'As votações são registadas por grupo parlamentar, não por deputado nem por círculo eleitoral. O voto individual só é público em votações nominais.';
@@ -64,27 +64,20 @@ export interface DistrictWeekActivitySummary {
   totalQuestions: number;
 }
 
-function normalizePortuguese(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
+const LAW_PROPOSAL_TYPES = new Set(['Projeto de Lei', 'Proposta de Lei']);
 
 /**
- * True when the initiative's recorded phase is a final overall vote ("Votação final global").
- * `party_votes` has no per-vote phase column, so the rule relies strictly on `initiatives.status`.
+ * True when the vote is on a text that can become law. The rule uses the type of the initiative
+ * because `party_votes` has no phase, and `initiatives.status` is only the latest phase: it moves on
+ * when a law is published, so it cannot tell which past vote was the final one.
  */
-export function isFinalOverallVote(vote: Pick<WeekVoteRow, 'initiatives'>): boolean {
-  const status = vote.initiatives?.status;
-  if (!status) return false;
-  return normalizePortuguese(status).includes('final global');
+export function isLawProposalVote(vote: Pick<WeekVoteRow, 'initiatives'>): boolean {
+  return LAW_PROPOSAL_TYPES.has(vote.initiatives?.type?.trim() ?? '');
 }
 
 /**
  * Neutral selection rule for up to `limit` votes of a week:
- * 1. Final overall votes first ("Votação final global")
+ * 1. Government and parliamentary law proposals first (they can become law)
  * 2. Newest vote date first (`voted_at` descending)
  * 3. Ties broken by official vote identifier (`external_id` ascending)
  */
@@ -104,9 +97,9 @@ export function selectWeekVotes(
 
   return unique
     .sort((a, b) => {
-      const aFinal = isFinalOverallVote(a) ? 0 : 1;
-      const bFinal = isFinalOverallVote(b) ? 0 : 1;
-      if (aFinal !== bFinal) return aFinal - bFinal;
+      const aLaw = isLawProposalVote(a) ? 0 : 1;
+      const bLaw = isLawProposalVote(b) ? 0 : 1;
+      if (aLaw !== bLaw) return aLaw - bLaw;
 
       const byDate = (b.voted_at || '').localeCompare(a.voted_at || '');
       if (byDate !== 0) return byDate;

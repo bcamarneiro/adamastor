@@ -9,6 +9,7 @@ import { SEO } from '@/components/SEO';
 import { SharePageButton } from '@/components/Share/SharePageButton';
 import { VoteTeaser, voteKey } from '@/components/Votes/VoteTeaser';
 import {
+  formatCalendarRange,
   formatIsoWeekRange,
   isValidIsoWeek,
   nextIsoWeek,
@@ -72,7 +73,7 @@ export function WeekPage() {
     questionsQuery,
     agendaQuery,
     resolvedWeekId,
-    comingWeekId,
+    comingBounds,
     activity,
   } = useWeekDigest(activeDistrictSlug, requestedWeek);
 
@@ -91,7 +92,7 @@ export function WeekPage() {
               <PageHeader
                 breadcrumbs={CHOOSER_CRUMBS}
                 title="A tua semana"
-                description="Num minuto: o que o Parlamento votou na última semana, o que fizeram os deputados do teu círculo e o que vem na agenda da semana seguinte."
+                description="Num minuto: o que o Parlamento votou na última semana, o que fizeram os deputados do teu círculo e o que vem na agenda."
               />
               <div className="bg-yellow pb-10 text-ink md:pb-14">
                 <div className="page-width">
@@ -106,7 +107,7 @@ export function WeekPage() {
               <p>
                 Escolhe o teu círculo eleitoral para ver o resumo semanal com as votações do
                 Parlamento, as iniciativas assinadas e perguntas ao Governo dos deputados eleitos
-                pelo teu círculo e a agenda da semana seguinte.
+                pelo teu círculo e os próximos eventos da agenda.
               </p>
               <p className="text-neutral-10 text-sm">{WEEK_VOTE_SCOPE_NOTE}</p>
             </div>
@@ -188,7 +189,9 @@ export function WeekPage() {
   const weekRange = weekId ? formatIsoWeekRange(weekId) : null;
   const prevWeek = weekId ? previousIsoWeek(weekId) : null;
   const nextWeek = weekId ? nextIsoWeek(weekId) : null;
-  const comingRange = comingWeekId ? formatIsoWeekRange(comingWeekId) : null;
+  const comingRange = comingBounds
+    ? formatCalendarRange(comingBounds.monday, comingBounds.sunday)
+    : null;
 
   const navSlug = isPublicDistrictRoute ? district.slug : null;
   const sharePath = weekPath(district.slug, weekId);
@@ -243,8 +246,8 @@ export function WeekPage() {
             aside={<LegislatureBadge className="font-semibold text-lg" />}
             description={
               weekRange
-                ? `Semana de ${weekRange} (${weekId}, segunda a domingo, hora de Lisboa). O que o Parlamento votou, o que fizeram os deputados eleitos por ${district.name} e a agenda da semana seguinte.`
-                : `O que o Parlamento votou, o que fizeram os deputados eleitos por ${district.name} e a agenda da semana seguinte.`
+                ? `Semana de ${weekRange} (${weekId}, segunda a domingo, hora de Lisboa). O que o Parlamento votou, o que fizeram os deputados eleitos por ${district.name} e os próximos eventos da agenda.`
+                : `O que o Parlamento votou, o que fizeram os deputados eleitos por ${district.name} e os próximos eventos da agenda.`
             }
             actions={
               <SharePageButton
@@ -510,12 +513,12 @@ export function WeekPage() {
           {/* (c) Coming week agenda */}
           <Section
             id="agenda"
-            title="Na agenda da semana seguinte"
+            title="O que vem a seguir na agenda"
             note={
               <>
                 {comingRange
-                  ? `Eventos marcados para ${comingRange} (${comingWeekId}, hora de Lisboa), por data e hora, com sessões plenárias primeiro em cada dia.`
-                  : 'Eventos marcados para a semana seguinte (hora de Lisboa), por data e hora, com sessões plenárias primeiro em cada dia.'}{' '}
+                  ? `Eventos marcados de ${comingRange} (hora de Lisboa), por data e hora, com sessões plenárias primeiro em cada dia.`
+                  : 'Próximos eventos marcados (hora de Lisboa), por data e hora, com sessões plenárias primeiro em cada dia.'}{' '}
                 Dados verificados a {dataDateLabel}. Fonte:{' '}
                 <a
                   href={AGENDA_OFFICIAL_URL}
@@ -538,7 +541,7 @@ export function WeekPage() {
 
             {agendaQuery.isError && (
               <ErrorState
-                title="Não foi possível carregar a agenda da semana seguinte."
+                title="Não foi possível carregar os próximos eventos da agenda."
                 onRetry={() => {
                   agendaQuery.refetch();
                 }}
@@ -554,7 +557,7 @@ export function WeekPage() {
 
             {agendaQuery.data && !agendaQuery.data.unavailable && agendaByDay.length === 0 && (
               <p data-testid="week-agenda-empty">
-                Sem eventos marcados na agenda para a semana de {comingRange ?? comingWeekId}. Dados
+                Sem eventos marcados na agenda{comingRange ? ` de ${comingRange}` : ''}. Dados
                 verificados a {dataDateLabel}.
               </p>
             )}

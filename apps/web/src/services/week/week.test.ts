@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatWeekQuestionCode,
   groupDistrictWeekActivity,
-  isFinalOverallVote,
+  isLawProposalVote,
   selectWeekVotes,
   type WeekDistrictDeputy,
   type WeekInitiativeRow,
@@ -35,50 +35,27 @@ function makeVote(overrides: Partial<WeekVoteRow> = {}): WeekVoteRow {
 }
 
 describe('week vote selection rule', () => {
-  it('detects final overall votes accent- and case-insensitively', () => {
-    expect(
-      isFinalOverallVote(
+  it('recognises law proposals by type, whatever their latest phase', () => {
+    const of = (type: string | null) =>
+      isLawProposalVote(
         makeVote({
           initiatives: {
             external_id: '1',
             number: '1',
-            type: 'Projeto de Lei',
+            type,
             title: 'A',
-            status: 'Votação final global',
+            status: 'Lei (Publicação DR)',
           },
         })
-      )
-    ).toBe(true);
-    expect(
-      isFinalOverallVote(
-        makeVote({
-          initiatives: {
-            external_id: '2',
-            number: '2',
-            type: 'Projeto de Lei',
-            title: 'B',
-            status: 'VOTACAO FINAL GLOBAL',
-          },
-        })
-      )
-    ).toBe(true);
-    expect(
-      isFinalOverallVote(
-        makeVote({
-          initiatives: {
-            external_id: '3',
-            number: '3',
-            type: 'Projeto de Lei',
-            title: 'C',
-            status: 'Votação na generalidade',
-          },
-        })
-      )
-    ).toBe(false);
-    expect(isFinalOverallVote(makeVote({ initiatives: null }))).toBe(false);
+      );
+    expect(of('Projeto de Lei')).toBe(true);
+    expect(of('Proposta de Lei')).toBe(true);
+    expect(of('Projeto de Resolução')).toBe(false);
+    expect(of(null)).toBe(false);
+    expect(isLawProposalVote(makeVote({ initiatives: null }))).toBe(false);
   });
 
-  it('orders final overall votes first, then newest date, then official id ascending, up to 5', () => {
+  it('orders law proposals first, then newest date, then official id ascending, up to 5', () => {
     const votes: WeekVoteRow[] = [
       makeVote({
         external_id: 'V-06',
@@ -86,8 +63,8 @@ describe('week vote selection rule', () => {
         initiatives: {
           external_id: 'I-6',
           number: '6',
-          type: 'PL',
-          title: 'Generalidade mais recente',
+          type: 'Projeto de Resolução',
+          title: 'Resolução mais recente',
           status: 'Votação na generalidade',
         },
       }),
@@ -97,9 +74,9 @@ describe('week vote selection rule', () => {
         initiatives: {
           external_id: 'I-2',
           number: '2',
-          type: 'PL',
-          title: 'Final global mais antiga',
-          status: 'Votação final global',
+          type: 'Projeto de Lei',
+          title: 'Lei mais antiga',
+          status: 'Votação na generalidade',
         },
       }),
       makeVote({
@@ -108,9 +85,9 @@ describe('week vote selection rule', () => {
         initiatives: {
           external_id: 'I-4',
           number: '4',
-          type: 'PL',
-          title: 'Final global empate B',
-          status: 'Votação final global',
+          type: 'Projeto de Lei',
+          title: 'Lei empate B',
+          status: 'Votação na generalidade',
         },
       }),
       makeVote({
@@ -119,9 +96,9 @@ describe('week vote selection rule', () => {
         initiatives: {
           external_id: 'I-3',
           number: '3',
-          type: 'PL',
-          title: 'Final global empate A',
-          status: 'Votação final global',
+          type: 'Projeto de Lei',
+          title: 'Lei empate A',
+          status: 'Votação na generalidade',
         },
       }),
       makeVote({
@@ -130,8 +107,8 @@ describe('week vote selection rule', () => {
         initiatives: {
           external_id: 'I-5',
           number: '5',
-          type: 'PL',
-          title: 'Generalidade empate A',
+          type: 'Projeto de Resolução',
+          title: 'Resolução empate A',
           status: 'Votação na generalidade',
         },
       }),
@@ -141,8 +118,8 @@ describe('week vote selection rule', () => {
         initiatives: {
           external_id: 'I-1',
           number: '1',
-          type: 'PL',
-          title: 'Generalidade antiga',
+          type: 'Projeto de Resolução',
+          title: 'Resolução antiga',
           status: 'Votação na generalidade',
         },
       }),

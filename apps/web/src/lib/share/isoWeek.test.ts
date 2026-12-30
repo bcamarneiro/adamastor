@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  comingAgendaRange,
   formatIsoWeekRange,
   isoWeekBounds,
   isoWeekOfDate,
@@ -89,6 +90,29 @@ describe('ISO week helpers (Europe/Lisbon, Monday–Sunday)', () => {
       expect(isoWeekOfInstantInLisbon(new Date('2026-10-25T23:30:00Z'))).toBe('2026-W43');
       // Monday 00:30 UTC in winter is Monday 00:30 in Lisbon -> W44.
       expect(isoWeekOfInstantInLisbon(new Date('2026-10-26T00:30:00Z'))).toBe('2026-W44');
+    });
+  });
+
+  describe('coming agenda range', () => {
+    const now = new Date('2026-12-30T11:00:00Z'); // Wednesday of 2026-W53
+
+    it('starts today and ends next Sunday but one, also when the last votes are weeks old', () => {
+      const range = { monday: '2026-12-30', sunday: '2027-01-10' };
+      expect(comingAgendaRange('2026-W51', now)).toEqual(range);
+      expect(comingAgendaRange('2026-W53', now)).toEqual(range);
+    });
+
+    it('reaches the week after a future week', () => {
+      expect(comingAgendaRange('2027-W02', now)).toEqual({
+        monday: '2026-12-30',
+        sunday: '2027-01-24',
+      });
+    });
+
+    it('uses the Lisbon day', () => {
+      expect(comingAgendaRange('2026-W30', new Date('2026-07-26T23:30:00Z'))?.monday).toBe(
+        '2026-07-27'
+      );
     });
   });
 

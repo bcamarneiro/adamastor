@@ -36,7 +36,7 @@ const DISTRICT_LISBOA = {
 };
 
 // 6 votes in 2026-W51 (Mon 2026-12-14 .. Sun 2026-12-20) to verify the 5-vote cap and neutral rule:
-// final overall votes first, then newest, then official id ascending.
+// law proposals first, then newest, then official id ascending.
 const VOTES_W51 = [
   {
     external_id: 'V-506',
@@ -51,9 +51,9 @@ const VOTES_W51 = [
     initiatives: {
       external_id: 'INI-V6',
       number: '206/XVII',
-      type: 'Projeto de Lei',
+      type: 'Projeto de Resolução',
       type_desc: null,
-      title: 'Generalidade sexta-feira B',
+      title: 'Resolução sexta-feira B',
       status: 'Votação na generalidade',
     },
   },
@@ -70,9 +70,9 @@ const VOTES_W51 = [
     initiatives: {
       external_id: 'INI-V5',
       number: '205/XVII',
-      type: 'Projeto de Lei',
+      type: 'Projeto de Resolução',
       type_desc: null,
-      title: 'Generalidade sexta-feira A',
+      title: 'Resolução sexta-feira A',
       status: 'Votação na generalidade',
     },
   },
@@ -91,7 +91,7 @@ const VOTES_W51 = [
       number: '204/XVII',
       type: 'Proposta de Lei',
       type_desc: null,
-      title: 'Final global quinta-feira B',
+      title: 'Lei quinta-feira B',
       status: 'Votação final global',
     },
   },
@@ -110,7 +110,7 @@ const VOTES_W51 = [
       number: '203/XVII',
       type: 'Projeto de Lei',
       type_desc: null,
-      title: 'Final global quinta-feira A',
+      title: 'Lei quinta-feira A',
       status: 'Votação final global',
     },
   },
@@ -129,7 +129,7 @@ const VOTES_W51 = [
       number: '202/XVII',
       type: 'Projeto de Lei',
       type_desc: null,
-      title: 'Final global quarta-feira',
+      title: 'Lei quarta-feira',
       status: 'Votação final global',
     },
   },
@@ -253,6 +253,8 @@ function dateRangeFromParams(url: URL, column: string): { from: string | null; t
 }
 
 async function mockWeekBackend(page: Page) {
+  // A fixed day, so the coming agenda is always the week of the mocked events.
+  await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
   const restCalls: string[] = [];
 
   await page.route('**/rest/v1/**', async (route) => {
@@ -397,17 +399,17 @@ test.describe('A tua semana (/semana and /semana/:districtSlug)', () => {
     // At most 6 queries for the entire page (including sync_state).
     expect(restCalls.length).toBeLessThanOrEqual(6);
 
-    // 5 votes max, in neutral rule order: final overall votes first, then newest, ties by official id.
+    // 5 votes max, in neutral rule order: law proposals first, then newest, ties by official id.
     const voteHeadings = await page
       .getByTestId('week-votes-list')
       .getByRole('heading', { level: 3 })
       .allTextContents();
     expect(voteHeadings).toEqual([
-      'Final global quinta-feira A',
-      'Final global quinta-feira B',
-      'Final global quarta-feira',
-      'Generalidade sexta-feira A',
-      'Generalidade sexta-feira B',
+      'Lei quinta-feira A',
+      'Lei quinta-feira B',
+      'Lei quarta-feira',
+      'Resolução sexta-feira A',
+      'Resolução sexta-feira B',
     ]);
     await expect(page.getByText('Votação excluída pelo limite de cinco')).toHaveCount(0);
 

@@ -155,6 +155,18 @@ export function nextIsoWeek(weekId: string): string | null {
 }
 
 /**
+ * What comes next, from today: today until the end of next week. The latest week with votes can be
+ * weeks behind (recess), so its following week may be over. For a week in the future, it runs until
+ * the end of the week after that one.
+ */
+export function comingAgendaRange(weekId: string, now: Date = new Date()): IsoWeekBounds | null {
+  const current = isoWeekOfInstantInLisbon(now);
+  const next = nextIsoWeek(weekId > current ? weekId : current);
+  const bounds = next ? isoWeekBounds(next) : null;
+  return bounds ? { ...bounds, monday: lisbonCalendarDate(now) } : null;
+}
+
+/**
  * Human-readable European Portuguese week range, e.g.:
  * - same month: "14 a 20 de dezembro de 2026"
  * - different months, same year: "30 de março a 5 de abril de 2026"

@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { CURRENT_LEGISLATURE } from 'shared';
 import {
+  comingAgendaRange,
   type IsoWeekBounds,
   isoWeekBounds,
   isoWeekOfDate,
   isoWeekOfInstantInLisbon,
   isValidIsoWeek,
-  nextIsoWeek,
 } from '@/lib/share/isoWeek';
 import { supabase } from '@/lib/supabase';
 import {
@@ -307,7 +307,7 @@ export interface WeekAgendaResult {
   unavailable: boolean;
 }
 
-/** Query 5: parliamentary agenda events for the coming week (week following the displayed week). */
+/** Query 5: parliamentary agenda events in the coming range (see `comingAgendaRange`). */
 async function fetchComingWeekAgenda(bounds: IsoWeekBounds): Promise<WeekAgendaResult> {
   const { data, error } = await supabase
     .from('agenda_events')
@@ -353,8 +353,7 @@ export function useWeekDigest(districtSlug: string | null, requestedWeek: string
 
   const resolvedWeekId = votesQuery.data?.weekId ?? null;
   const resolvedBounds = votesQuery.data?.bounds ?? null;
-  const comingWeekId = resolvedWeekId ? nextIsoWeek(resolvedWeekId) : null;
-  const comingBounds = comingWeekId ? isoWeekBounds(comingWeekId) : null;
+  const comingBounds = resolvedWeekId ? comingAgendaRange(resolvedWeekId) : null;
 
   const deputies = districtQuery.data?.deputies ?? [];
   const deputyIds = deputies.map((d) => d.id);
@@ -375,7 +374,7 @@ export function useWeekDigest(districtSlug: string | null, requestedWeek: string
   });
 
   const agendaQuery = useQuery({
-    queryKey: ['week-agenda', comingWeekId],
+    queryKey: ['week-agenda', comingBounds?.monday, comingBounds?.sunday],
     queryFn: () => fetchComingWeekAgenda(comingBounds as IsoWeekBounds),
     enabled: Boolean(districtSlug && comingBounds),
     staleTime: 1000 * 60 * 15,
@@ -396,7 +395,6 @@ export function useWeekDigest(districtSlug: string | null, requestedWeek: string
     agendaQuery,
     resolvedWeekId,
     resolvedBounds,
-    comingWeekId,
     comingBounds,
     activity,
   };
