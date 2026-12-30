@@ -21,7 +21,7 @@ import {
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import {
   formatPetitionCode,
   formatSignaturesLabel,
@@ -87,9 +87,9 @@ export function PetitionsPage() {
       <Page
         cover={
           <PageHeader
-            title="Petições"
+            title={PAGE_INTRO['/peticoes'].title}
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description="O que os cidadãos pediram à Assembleia da República e em que fase se encontra cada petição, a partir dos dados oficiais do Parlamento."
+            description={PAGE_INTRO['/peticoes'].description}
           />
         }
       >

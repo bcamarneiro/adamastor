@@ -177,7 +177,7 @@ describe('vercel.json routing for /feeds/*', () => {
 
   it('routes /feeds/:path* to /api/feeds before the SPA fallback', () => {
     const feedIndex = config.rewrites.findIndex((rule) => rule.source === '/feeds/:path*');
-    const fallbackIndex = config.rewrites.findIndex((rule) => rule.source === '/((?!api/).*)');
+    const fallbackIndex = config.rewrites.findIndex((rule) => rule.source.startsWith('/((?!api/'));
 
     expect(feedIndex).toBeGreaterThanOrEqual(0);
     expect(fallbackIndex).toBe(config.rewrites.length - 1);

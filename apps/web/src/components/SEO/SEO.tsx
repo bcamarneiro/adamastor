@@ -6,6 +6,7 @@ import {
   fullTitle as buildFullTitle,
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
+  organizationSchema,
   SITE_NAME,
 } from '@/lib/share/site';
 
@@ -122,20 +123,8 @@ export const SEO_CONFIGS = {
   },
 } as const;
 
-/**
- * Generate structured data for Organization (site-wide)
- */
-export function getOrganizationSchema() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: BASE_URL,
-    logo: `${BASE_URL}/debaixo-dolho-logo.svg`,
-    description: 'Plataforma independente de monitorização do trabalho dos deputados portugueses',
-    sameAs: [],
-  };
-}
+/** Structured data for the site itself, the same the server writes into the home page. */
+export const getOrganizationSchema = organizationSchema;
 
 /**
  * Generate structured data for a Deputy profile

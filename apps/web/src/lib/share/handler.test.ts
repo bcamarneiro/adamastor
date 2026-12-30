@@ -74,8 +74,8 @@ describe('handleShare', () => {
     );
     expect(html).toContain(`property="og:image" content="${ORIGIN}/og/votacoes/V-420"`);
     // Semantic summary inside #root for crawlers and no-JS readers, replaced when React boots.
-    expect(html).toContain('<div id="root"><main');
-    expect(html).toContain('<h1 class="mt-2 text-3xl font-bold">Regime de exemplo</h1>');
+    expect(html).toMatch(/<div id="root"><div[^>]*><header[\s\S]*<main/);
+    expect(html).toMatch(/<h1 class="[^"]+">Regime de exemplo<\/h1>/);
     expect(html).toContain('DetalheIniciativa.aspx?BID=300123');
     expect(html).toContain('16/03/2026');
     expect(html).toContain('type="application/ld+json"');
@@ -99,7 +99,7 @@ describe('handleShare', () => {
     const homeHtml = await homeRes.text();
     expect(homeRes.status).toBe(200);
     expect(homeHtml).toContain('O Parlamento debaixo d&#39;olho');
-    expect(homeHtml).toContain('<div id="root"><main');
+    expect(homeHtml).toMatch(/<div id="root"><div[^>]*><header[\s\S]*<main/);
 
     const dadosRes = await handleShare(get('/api/share?path=/dados'), {
       backend: backend({ sync_state: [{ last_synced_at: '2026-03-16T07:00:00+00:00' }] }),
@@ -109,7 +109,7 @@ describe('handleShare', () => {
     expect(dadosRes.status).toBe(200);
     expect(dadosHtml).toContain('<title>Estado dos dados | Debaixo d&#39;olho</title>');
     expect(dadosHtml).toContain('"@type":"Dataset"');
-    expect(dadosHtml).toContain('<div id="root"><main');
+    expect(dadosHtml).toMatch(/<div id="root"><div[^>]*><header[\s\S]*<main/);
   });
 
   it.each([

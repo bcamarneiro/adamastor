@@ -1,4 +1,7 @@
+import { SECTIONS } from '../../components/layout/siteMap.js';
+import { formatPlenaryAttendance } from './attendance.js';
 import { escapeHtml } from './html.js';
+import type { SummaryItem, SummarySection } from './lists.js';
 import type { LoadedPage } from './load.js';
 import {
   type CardFact,
@@ -6,12 +9,20 @@ import {
   diplomaRef,
   formatIsoDay,
   NO_DATA,
+  OTHER_THEME_TEXT,
+  PAGE_INTRO,
   petitionCode,
   STATIC_PAGES,
   type StaticPagePath,
-  THEME_TEXT,
+  themeText,
 } from './previews.js';
-import { BASE_URL, DEFAULT_DESCRIPTION, SITE_NAME, SOURCE_NAME } from './site.js';
+import {
+  BASE_URL,
+  DEFAULT_DESCRIPTION,
+  organizationSchema,
+  SITE_NAME,
+  SOURCE_NAME,
+} from './site.js';
 
 const PARLIAMENT_OPEN_DATA_URL = 'https://www.parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx';
 const PARLIAMENT_BIOGRAPHY_URL = 'https://www.parlamento.pt/DeputadoGP/Paginas/Biografia.aspx';
@@ -30,6 +41,11 @@ export interface SummaryLink {
   label: string;
 }
 
+export interface SummaryCrumb {
+  name: string;
+  path: string;
+}
+
 export interface SummarySource {
   label: string;
   url: string;
@@ -38,11 +54,15 @@ export interface SummarySource {
 }
 
 export interface PageSummary {
+  /** The home page has its own cover. A record's title is long and is set smaller. */
+  layout?: 'home' | 'record';
+  crumbs?: SummaryCrumb[];
   section?: string;
   heading: string;
   lead?: string;
   facts: CardFact[];
   note?: string;
+  sections?: SummarySection[];
   source: SummarySource;
   related: SummaryLink[];
 }
@@ -99,25 +119,6 @@ function officialInitiativeUrl(externalId: string): string {
 
 function officialPetitionUrl(externalId: string): string {
   return `https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalhePeticao.aspx?BID=${encodeURIComponent(externalId)}`;
-}
-
-function formatPlenaryAttendance(facts: {
-  attendance_rate?: number | null;
-  meetings_attended?: number | null;
-  meetings_total?: number | null;
-}): string {
-  if (
-    typeof facts.meetings_total === 'number' &&
-    facts.meetings_total > 0 &&
-    typeof facts.meetings_attended === 'number'
-  ) {
-    const base = `${facts.meetings_attended} em ${facts.meetings_total} reuniões plenárias`;
-    if (typeof facts.attendance_rate === 'number') {
-      return `${base} (${facts.attendance_rate.toFixed(1).replace('.', ',')} %)`;
-    }
-    return base;
-  }
-  return NO_DATA;
 }
 
 const STATIC_SOURCES: Partial<Record<StaticPagePath, { label: string; url: string }>> = {
@@ -213,8 +214,30 @@ const DEFAULT_RELATED: SummaryLink[] = [
   { href: '/dados', label: 'Estado dos dados' },
 ];
 
-/** Builds the plain factual summary that goes inside `<div id="root">` before React mounts. */
+function introOf(path: StaticPagePath): { title: string; description: string } {
+  return path in PAGE_INTRO ? PAGE_INTRO[path as keyof typeof PAGE_INTRO] : STATIC_PAGES[path];
+}
+
+/** The kinds whose title is the full title of a record, often a whole sentence. */
+const RECORD_KINDS: ReadonlyArray<LoadedPage['kind']> = [
+  'vote',
+  'initiative',
+  'diploma',
+  'petition',
+];
+
+/** Builds the factual page that goes inside `<div id="root">` before React mounts. */
 export function buildSummary(loaded: LoadedPage): PageSummary {
+  return {
+    ...summaryOf(loaded),
+    layout:
+      loaded.kind === 'home' ? 'home' : RECORD_KINDS.includes(loaded.kind) ? 'record' : undefined,
+    crumbs: crumbsFor(loaded) ?? undefined,
+    sections: loaded.sections,
+  };
+}
+
+function summaryOf(loaded: LoadedPage): PageSummary {
   switch (loaded.kind) {
     case 'home':
       return {
@@ -232,7 +255,8 @@ export function buildSummary(loaded: LoadedPage): PageSummary {
       };
 
     case 'static': {
-      const page = STATIC_PAGES[loaded.path];
+      // The words of the page's own header, so nothing changes when the app starts.
+      const page = introOf(loaded.path);
       const sourceInfo = STATIC_SOURCES[loaded.path] ?? {
         label: `${SOURCE_NAME} — Dados Abertos`,
         url: PARLIAMENT_OPEN_DATA_URL,
@@ -256,7 +280,7 @@ export function buildSummary(loaded: LoadedPage): PageSummary {
     }
 
     case 'theme': {
-      const theme = THEME_TEXT[loaded.id];
+      const theme = themeText(loaded.id) ?? OTHER_THEME_TEXT;
       return {
         section: 'Temas',
         heading: theme.name,
@@ -518,9 +542,117 @@ export function buildSummary(loaded: LoadedPage): PageSummary {
   }
 }
 
-/** Plain, compact semantic HTML placed inside `<div id="root">`; React replaces it on boot. */
+const LINK = 'link inline-flex min-h-6 items-center';
+
+/** The bar of the app, with the same height and links, so the page does not jump on boot. */
+function renderNavHtml(): string {
+  const links = SECTIONS.map(
+    ({ path, label }) =>
+      `<a class="type-narrow flex items-center whitespace-nowrap px-2.5 font-semibold @5xl:px-3.5" href="${escapeHtml(path)}">${escapeHtml(label)}</a>`
+  ).join('');
+  return [
+    '<header class="sticky top-0 z-40 bg-yellow text-ink"><div class="page-width"><div class="@container">',
+    '<div class="flex h-(--header-height) items-stretch justify-between gap-4">',
+    `<a class="flex min-w-0 items-center gap-2 font-bold text-lg leading-none tracking-tight" href="/"><img src="/debaixo-dolho-logo.svg" alt="" width="32" height="32">${escapeHtml(SITE_NAME)}</a>`,
+    `<nav aria-label="Principal" class="hidden items-stretch @3xl:flex">${links}</nav>`,
+    '</div></div></div></header>',
+  ].join('');
+}
+
+/** `main` has the id of the app's (MAIN_ID), so its skip link works before the page changes. */
+function renderShellHtml(mainHtml: string): string {
+  return `<div class="flex min-h-dvh flex-col bg-neutral-1 text-neutral-12">${renderNavHtml()}<main id="conteudo" tabindex="-1" class="flex-1 focus:outline-none">${mainHtml}</main></div>`;
+}
+
+function renderCrumbsHtml(crumbs: SummaryCrumb[] | undefined): string {
+  if (!crumbs || crumbs.length === 0) return '';
+  const items = crumbs.map((crumb, index) =>
+    index === crumbs.length - 1
+      ? `<li><span aria-current="page">${escapeHtml(crumb.name)}</span></li>`
+      : `<li class="flex items-baseline gap-x-2"><a class="${LINK}" href="${escapeHtml(crumb.path)}">${escapeHtml(crumb.name)}</a><span aria-hidden="true">/</span></li>`
+  );
+  return `<nav aria-label="Navegação estrutural"><ol class="flex flex-wrap items-baseline gap-x-2 text-sm">${items.join('')}</ol></nav>`;
+}
+
+/** The yellow header of every inner page, with the classes of the app's PageHeader. */
+function renderHeaderHtml(parts: {
+  crumbs?: SummaryCrumb[];
+  section?: string;
+  heading: string;
+  lead?: string;
+  record?: boolean;
+}): string {
+  const heading = escapeHtml(parts.heading);
+  return [
+    '<header class="bg-yellow pt-8 pb-7 text-ink md:pt-12 md:pb-9"><div class="page-width flex flex-col gap-3">',
+    renderCrumbsHtml(parts.crumbs),
+    parts.section ? `<p class="text-sm font-semibold">${escapeHtml(parts.section)}</p>` : '',
+    parts.record
+      ? `<h1 class="type-wide break-words text-2xl md:text-4xl">${heading}</h1>`
+      : `<h1 class="type-wide text-4xl md:text-6xl">${heading}</h1>`,
+    parts.lead ? `<p class="max-w-[62ch] text-lg leading-snug">${escapeHtml(parts.lead)}</p>` : '',
+    '</div></header>',
+  ].join('');
+}
+
+/** The cover of the home page. Its sentence comes below, in the body, as in the app. */
+function renderHomeCoverHtml(heading: string): string {
+  return [
+    '<div class="relative overflow-hidden border-ink border-b-[10px] bg-yellow text-ink md:border-b-[14px]">',
+    '<div class="page-width relative flex flex-col gap-8 pt-8 pb-8 md:min-h-[34rem] md:justify-center md:pt-10 md:pb-12">',
+    `<h1 class="type-wide max-w-[12ch] text-[min(11.5vw,3.5rem)] leading-[0.98] md:text-[clamp(3.5rem,6.6vw,6rem)]">${escapeHtml(heading)}</h1>`,
+    '</div></div>',
+  ].join('');
+}
+
+function renderItemHtml(item: SummaryItem): string {
+  const href = safeHref(item.href);
+  const source = safeHref(item.source);
+  const label = escapeHtml(item.label);
+  const details = [
+    item.details ? escapeHtml(item.details) : '',
+    source
+      ? `<a class="${LINK}" href="${escapeHtml(source)}" rel="noopener noreferrer">Registo oficial</a>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return [
+    '<li class="py-3">',
+    href
+      ? `<a class="${LINK} font-semibold" href="${escapeHtml(href)}">${label}</a>`
+      : `<p class="font-semibold">${label}</p>`,
+    details ? `<p class="max-w-[75ch] text-sm">${details}</p>` : '',
+    '</li>',
+  ].join('');
+}
+
+function renderSectionHtml(section: SummarySection): string {
+  if (section.items.length === 0) return '';
+  return [
+    `<section><h2 class="text-2xl font-bold">${escapeHtml(section.heading)}</h2>`,
+    section.note
+      ? `<p class="mt-2 max-w-[65ch] text-sm text-neutral-10">${escapeHtml(section.note)}</p>`
+      : '',
+    `<ul class="mt-3 divide-y divide-neutral-5">${section.items.map(renderItemHtml).join('')}</ul></section>`,
+  ].join('');
+}
+
+function renderRelatedHtml(related: SummaryLink[]): string {
+  const links = related
+    .map((link) => {
+      const href = safeHref(link.href);
+      if (!href) return '';
+      return `<li><a class="${LINK}" href="${escapeHtml(href)}">${escapeHtml(link.label)}</a></li>`;
+    })
+    .join('');
+  return links
+    ? `<nav aria-label="Ver também"><ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">${links}</ul></nav>`
+    : '';
+}
+
+/** The page as semantic HTML, placed inside `<div id="root">`; React replaces it on boot. */
 export function renderSummaryHtml(summary: PageSummary): string {
-  const eyebrow = summary.section ? `${SITE_NAME} · ${summary.section}` : SITE_NAME;
   const sourceHref = safeHref(summary.source.url) ?? PARLIAMENT_OPEN_DATA_URL;
   const dataDateText = summary.source.dataDate
     ? ` Dados verificados a ${formatIsoDay(summary.source.dataDate)}.`
@@ -536,73 +668,53 @@ export function renderSummaryHtml(summary: PageSummary): string {
           .join('')}</dl>`
       : '';
 
-  const leadHtml = summary.lead
-    ? `<p class="mt-3 max-w-[65ch]">${escapeHtml(summary.lead)}</p>`
-    : '';
-
-  const noteHtml = summary.note
-    ? `<p class="max-w-[65ch] text-sm text-neutral-10">${escapeHtml(summary.note)}</p>`
-    : '';
-
-  const relatedLinks = summary.related
-    .map((link) => {
-      const href = safeHref(link.href);
-      if (!href) return '';
-      return `<li><a class="underline" href="${escapeHtml(href)}">${escapeHtml(link.label)}</a></li>`;
-    })
-    .filter(Boolean)
-    .join('');
-
-  const relatedHtml = relatedLinks
-    ? `<nav aria-label="Ver também"><ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">${relatedLinks}</ul></nav>`
-    : '';
-
-  return [
-    '<main class="min-h-dvh bg-neutral-1 text-neutral-12">',
-    '<header class="border-ink border-b-2 bg-yellow text-ink"><div class="page-width py-8">',
-    `<p class="text-sm font-semibold">${escapeHtml(eyebrow)}</p>`,
-    `<h1 class="mt-2 text-3xl font-bold">${escapeHtml(summary.heading)}</h1>`,
-    leadHtml,
-    '</div></header>',
-    '<div class="page-width space-y-6 py-8">',
-    factsHtml,
-    noteHtml,
-    `<p class="text-sm text-neutral-10">Fonte: <a class="underline" href="${escapeHtml(sourceHref)}" rel="noopener noreferrer">${escapeHtml(summary.source.label)}</a> (${escapeHtml(summary.source.scope)}).${escapeHtml(dataDateText)}</p>`,
-    relatedHtml,
-    '</div></main>',
-  ]
-    .filter(Boolean)
-    .join('');
+  const isHome = summary.layout === 'home';
+  return renderShellHtml(
+    [
+      isHome
+        ? renderHomeCoverHtml(summary.heading)
+        : renderHeaderHtml({ ...summary, record: summary.layout === 'record' }),
+      '<div class="page-width space-y-8 pt-8 pb-16 md:pt-10 md:pb-24">',
+      isHome && summary.lead
+        ? `<p class="max-w-[62ch] text-lg">${escapeHtml(summary.lead)}</p>`
+        : '',
+      factsHtml,
+      summary.note
+        ? `<p class="max-w-[65ch] text-sm text-neutral-10">${escapeHtml(summary.note)}</p>`
+        : '',
+      ...(summary.sections ?? []).map(renderSectionHtml),
+      `<p class="text-sm text-neutral-10">Fonte: <a class="${LINK}" href="${escapeHtml(sourceHref)}" rel="noopener noreferrer">${escapeHtml(summary.source.label)}</a> (${escapeHtml(summary.source.scope)}).${escapeHtml(dataDateText)}</p>`,
+      renderRelatedHtml(summary.related),
+      '</div>',
+    ].join('')
+  );
 }
 
 export function renderNotFoundSummaryHtml(): string {
-  return [
-    '<main class="min-h-dvh bg-neutral-1 text-neutral-12">',
-    '<header class="border-ink border-b-2 bg-yellow text-ink"><div class="page-width py-8">',
-    `<p class="text-sm font-semibold">${escapeHtml(SITE_NAME)}</p>`,
-    '<h1 class="mt-2 text-3xl font-bold">Página não encontrada</h1>',
-    '<p class="mt-3 max-w-[65ch]">A página que procuras não existe ou foi movida.</p>',
-    '</div></header>',
-    '<div class="page-width py-8"><nav aria-label="Ver também"><ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">',
-    '<li><a class="underline" href="/">Início</a></li>',
-    '<li><a class="underline" href="/lista">Deputados</a></li>',
-    '<li><a class="underline" href="/votacoes">Votações</a></li>',
-    '<li><a class="underline" href="/diplomas">Do voto à lei</a></li>',
-    '<li><a class="underline" href="/initiatives">Iniciativas</a></li>',
-    '</ul></nav></div></main>',
-  ].join('');
+  return renderShellHtml(
+    [
+      renderHeaderHtml({
+        heading: 'Página não encontrada',
+        lead: 'A página que procuras não existe ou foi movida.',
+      }),
+      '<div class="page-width pt-8 pb-16 md:pt-10 md:pb-24">',
+      renderRelatedHtml([
+        { href: '/', label: 'Início' },
+        { href: '/lista', label: 'Deputados' },
+        { href: '/votacoes', label: 'Votações' },
+        { href: '/diplomas', label: 'Do voto à lei' },
+        { href: '/initiatives', label: 'Iniciativas' },
+      ]),
+      '</div>',
+    ].join('')
+  );
 }
 
 // ---------------------------------------------------------------------------
 // Structured data (JSON-LD) — strictly literal facts, no ratings
 // ---------------------------------------------------------------------------
 
-interface Crumb {
-  name: string;
-  path: string;
-}
-
-function buildBreadcrumbSchema(crumbs: Crumb[]): Record<string, unknown> {
+function buildBreadcrumbSchema(crumbs: SummaryCrumb[]): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -615,7 +727,7 @@ function buildBreadcrumbSchema(crumbs: Crumb[]): Record<string, unknown> {
   };
 }
 
-function crumbsFor(loaded: LoadedPage): Crumb[] | null {
+function crumbsFor(loaded: LoadedPage): SummaryCrumb[] | null {
   switch (loaded.kind) {
     case 'home':
       return null;
@@ -690,13 +802,14 @@ function crumbsFor(loaded: LoadedPage): Crumb[] | null {
       return [
         { name: 'Início', path: '/' },
         { name: 'Temas', path: '/temas' },
-        { name: THEME_TEXT[loaded.id].name, path: loaded.preview.path },
+        { name: (themeText(loaded.id) ?? OTHER_THEME_TEXT).name, path: loaded.preview.path },
       ];
   }
 }
 
 /**
  * Structured data limited to literally true facts:
+ * - Organization and WebSite on the home page
  * - BreadcrumbList on inner pages
  * - Legislation on diplomas
  * - Person (public office data only) on deputies
@@ -708,6 +821,22 @@ export function buildJsonLd(loaded: LoadedPage): JsonLdBlock[] {
   const crumbs = crumbsFor(loaded);
   if (crumbs) {
     blocks.push({ data: buildBreadcrumbSchema(crumbs) });
+  }
+
+  if (loaded.kind === 'home') {
+    blocks.push(
+      { data: organizationSchema(), managedByHelmet: true },
+      {
+        data: {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: SITE_NAME,
+          url: `${BASE_URL}/`,
+          description: DEFAULT_DESCRIPTION,
+          inLanguage: 'pt-PT',
+        },
+      }
+    );
   }
 
   if (loaded.kind === 'diploma') {

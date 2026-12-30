@@ -16,7 +16,7 @@ import {
   nextIsoWeek,
   previousIsoWeek,
 } from '@/lib/share/isoWeek';
-import { staticPageSeo, weekDistrictPreview } from '@/lib/share/previews';
+import { PAGE_INTRO, staticPageSeo, weekDistrictPreview } from '@/lib/share/previews';
 import { CircleFinder } from '@/pages/LandingPage/CircleFinder';
 import {
   AGENDA_OFFICIAL_URL,
@@ -116,8 +116,8 @@ export function WeekPage() {
             <>
               <PageHeader
                 breadcrumbs={CHOOSER_CRUMBS}
-                title="A tua semana"
-                description="Num minuto: o que o Parlamento votou na última semana, o que fizeram os deputados do teu círculo e o que vem na agenda."
+                title={PAGE_INTRO['/semana'].title}
+                description={PAGE_INTRO['/semana'].description}
               />
               <div className="bg-yellow pb-10 text-ink md:pb-14">
                 <div className="page-width">

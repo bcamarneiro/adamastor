@@ -4,6 +4,7 @@ import { Page, PageHeader, Section } from '@/components/layout';
 import { AmbiguousPostalChoice } from '@/components/ReportCard/AmbiguousPostalChoice';
 import { PostalCodeInput } from '@/components/ReportCard/PostalCodeInput';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
+import { PAGE_INTRO } from '@/lib/share/previews';
 import { saveDistrict } from '@/services/circle/savedDistrict';
 import { useDistrictByPostal } from '@/services/reportCard/useDistrictByPostal';
 
@@ -45,8 +46,8 @@ export function HomePage() {
         cover={
           <>
             <PageHeader
-              title="Os deputados do teu círculo"
-              description="Descobre quem te representa na Assembleia da República e vê o trabalho dos deputados eleitos pelo teu círculo."
+              title={PAGE_INTRO['/report-card'].title}
+              description={PAGE_INTRO['/report-card'].description}
             />
             <div className="bg-yellow pb-10 text-ink md:pb-14">
               <div className="page-width">

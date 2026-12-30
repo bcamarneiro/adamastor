@@ -26,7 +26,7 @@ import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { MAX_EXPORT_ROWS } from '@/lib/csv';
 import { formatMoment } from '@/lib/formatMoment';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import { exportFilteredVotesCsv, formatCount } from '@/services/dataStatus';
 import { THEMES_METHODOLOGY_PATH, useRowThemes, useThemeFilterReady } from '@/services/themes';
 import {
@@ -132,8 +132,8 @@ export function VotesPage() {
       <Page
         cover={
           <PageHeader
-            title="Votações"
-            description="Como votou cada partido nas propostas do Parlamento. Os votos são registados por grupo parlamentar; o voto individual de cada deputado só é público em votações nominais."
+            title={PAGE_INTRO['/votacoes'].title}
+            description={PAGE_INTRO['/votacoes'].description}
             actions={
               <Link to="/como-votavas" className="btn">
                 E tu, como votavas?

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { DistrictComparison } from '@/components/Districts';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 
 export function DistrictComparisonPage() {
   return (
@@ -11,8 +11,8 @@ export function DistrictComparisonPage() {
       <Page
         cover={
           <PageHeader
-            title="Comparar círculos"
-            description="Dois círculos eleitorais, os mesmos indicadores, lado a lado."
+            title={PAGE_INTRO['/distritos/comparar'].title}
+            description={PAGE_INTRO['/distritos/comparar'].description}
             actions={
               <Link to="/distritos" className="link inline-flex min-h-10 items-center">
                 Ver todos os círculos

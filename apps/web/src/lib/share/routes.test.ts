@@ -104,13 +104,15 @@ describe('vercel.json', () => {
   const config = JSON.parse(readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf8')) as {
     rewrites: Array<{ source: string; destination: string }>;
     functions: Record<string, { includeFiles?: string }>;
+    redirects: Array<{ source: string; destination: string; has?: unknown }>;
+    buildCommand: string;
   };
   const sources = config.rewrites.map((rewrite) => rewrite.source);
 
-  it('still ends with the rewrite that serves the app for every other address', () => {
+  it('ends with the rewrite that answers every other address with a real 404', () => {
     expect(config.rewrites[config.rewrites.length - 1]).toEqual({
-      source: '/((?!api/).*)',
-      destination: '/index.html',
+      source: '/((?!api/|assets/|app-shell\\.html$).*)',
+      destination: '/api/share?path=/nao-existe',
     });
   });
 
@@ -134,8 +136,8 @@ describe('vercel.json', () => {
   it('includes /sitemap.xml, per-kind sitemaps, and district routes', () => {
     expect(sources).toContain('/sitemap.xml');
     expect(sources).toContain('/sitemaps/:kind([a-z0-9-]+).xml');
-    // Vercel serves the static index.html before rewrites, so a rule for '/' would never run.
-    expect(sources).not.toContain('/');
+    // Only runs because the build leaves no index.html: a static file wins over a rewrite.
+    expect(sources).toContain('/');
     expect(sources.some((source) => source.includes('|distrito|'))).toBe(true);
   });
 
@@ -155,7 +157,43 @@ describe('vercel.json', () => {
     expect(sources).toContain('/og/:section(partidos|distritos)/comparar');
   });
 
-  it('gives the page function the built index.html', () => {
-    expect(config.functions['api/share.ts'].includeFiles).toBe('dist/index.html');
+  it('gives the page function the built page, renamed so that no static index.html wins over it', () => {
+    expect(config.buildCommand).toBe('bun run build && mv dist/index.html dist/app-shell.html');
+    expect(config.functions['api/share.ts'].includeFiles).toBe('dist/app-shell.html');
+  });
+
+  /** The rules use only named groups with a pattern, which is all this needs to read. */
+  const matcher = (source: string) =>
+    new RegExp(
+      `^${source.replace(/:(\w+)(\*|\()?/g, (_all, _name, next) => (next === '(' ? '(' : next === '*' ? '.*' : '[^/]+'))}$`
+    );
+
+  it('answers every page of the app through the page function or a redirect', () => {
+    const app = readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+    const uuid = '11111111-2222-4333-8444-555555555555';
+    const pages = [...app.matchAll(/<Route path="([^"*]+)"/g)]
+      .map(([, page]) => (page.startsWith(':selected') ? `initiatives/${page}` : page))
+      .map((page) => `/${page.replace(/^\//, '')}`)
+      .map((page) => page.replace(':tema', 'habitacao').replace(/:\w+/g, uuid));
+    expect(pages.length).toBeGreaterThan(30);
+
+    for (const page of pages) {
+      if (config.redirects.some(({ source, has }) => !has && matcher(source).test(page))) continue;
+      const first = config.rewrites.find(({ source }) => matcher(source).test(page));
+      expect(first?.destination, page).toMatch(/^\/api\/share\?path=\//);
+      expect(first?.destination, page).not.toContain('nao-existe');
+      expect(matchShareRoute(page), page).not.toBeNull();
+    }
+  });
+
+  it('drops a final slash only from pages of this site', () => {
+    const rule = config.redirects.find(({ destination }) => destination === '/:path');
+    const slash = matcher(rule?.source ?? '');
+    expect(slash.test('/votacoes/')).toBe(true);
+    expect(slash.test('/partidos/ps/')).toBe(true);
+    // An address of another site, the visit count and the functions are left alone.
+    for (const other of ['//evil.com/', '/', '/ingest/e/', '/api/mcp/', '/feeds/votacoes/']) {
+      expect(slash.test(other), other).toBe(false);
+    }
   });
 });

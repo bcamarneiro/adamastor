@@ -22,7 +22,7 @@ import {
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
-import { diplomaPublicationLine, STATIC_PAGES } from '@/lib/share/previews';
+import { diplomaPublicationLine, PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import {
   DIPLOMA_TYPES,
   DIPLOMAS_OPEN_DATA_URL,
@@ -146,8 +146,8 @@ export function DiplomasPage() {
       <Page
         cover={
           <PageHeader
-            title="Do voto à lei"
-            description="O que o Parlamento aprovou, o que já chegou ao Diário da República e quanto tempo demorou da votação final à publicação."
+            title={PAGE_INTRO['/diplomas'].title}
+            description={PAGE_INTRO['/diplomas'].description}
             aside={<LegislatureBadge className="font-semibold text-base" />}
             actions={
               <a href="#depois-da-votacao" className="link font-semibold">

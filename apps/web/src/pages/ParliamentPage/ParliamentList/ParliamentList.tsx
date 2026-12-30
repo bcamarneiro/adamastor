@@ -7,6 +7,7 @@ import { Page, PageHeader } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { readableName } from '@/lib/names';
+import { PAGE_INTRO } from '@/lib/share/previews';
 import { cn } from '@/lib/utils';
 import { useCurrentLegislature } from '@/services/legislature';
 import {
@@ -110,13 +111,13 @@ const ParliamentList = () => {
 
   const cover = (
     <PageHeader
-      title="Parlamento"
+      title={PAGE_INTRO['/parliament'].title}
       aside={
         legislatureRoman ? (
           <span className="font-semibold text-lg">{legislatureRoman} Legislatura</span>
         ) : undefined
       }
-      description="Os deputados em funções na Assembleia da República, por ordem alfabética, com opção para ver também quem ocupou lugar anteriormente nesta legislatura."
+      description={PAGE_INTRO['/parliament'].description}
       breadcrumbs={[{ label: 'Início', href: '/' }, { label: 'Parlamento' }]}
     />
   );

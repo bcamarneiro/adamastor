@@ -7,6 +7,7 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { PAGE_INTRO } from '@/lib/share/previews';
 import {
   DEPUTY_SORT_OPTIONS,
   filterDeputies,
@@ -37,9 +38,9 @@ export function DeputyListPage() {
       <Page
         cover={
           <PageHeader
-            title="Lista de deputados"
+            title={PAGE_INTRO['/lista'].title}
             aside={<LegislatureBadge className="font-semibold text-lg" />}
-            description="Todos os deputados em funções, por ordem alfabética, com as presenças em plenário e as iniciativas de cada um."
+            description={PAGE_INTRO['/lista'].description}
           />
         }
       >

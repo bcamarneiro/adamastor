@@ -233,7 +233,7 @@ test.describe('server-injected semantic summary and app boot', () => {
 
     // Verify the raw server HTML actually carried the semantic summary inside #root.
     expect(served.status).toBe(200);
-    expect(served.rawHtml).toContain('<div id="root"><main');
+    expect(served.rawHtml).toMatch(/<div id="root"><div[^>]*><header[\s\S]*<main/);
     expect(served.rawHtml).toContain('Medidas de exemplo para transportes');
     expect(served.rawHtml).toContain('DetalheIniciativa.aspx?BID=INI-SSR-1');
 

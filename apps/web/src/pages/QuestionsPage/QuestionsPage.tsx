@@ -23,7 +23,7 @@ import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { ministrySlug } from '@/lib/feeds/routes';
-import { STATIC_PAGES } from '@/lib/share/previews';
+import { PAGE_INTRO, STATIC_PAGES } from '@/lib/share/previews';
 import {
   formatDays,
   formatIsoDatePt,
@@ -215,8 +215,8 @@ export function QuestionsPage() {
       <Page
         cover={
           <PageHeader
-            title="Perguntas ao Governo"
-            description={`Perguntas escritas enviadas pelos deputados ao Governo (${CURRENT_LEGISLATURE_LABEL}): quantas foram enviadas, quantas têm resposta e quais ultrapassaram o prazo de 30 dias.`}
+            title={PAGE_INTRO['/perguntas'].title}
+            description={PAGE_INTRO['/perguntas'].description}
           />
         }
       >

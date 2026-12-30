@@ -1,5 +1,5 @@
-import { isValidIsoWeek } from '@/lib/share/isoWeek';
 import type { PartyVote } from '@/services/votes/votes';
+import { isValidIsoWeek } from '../../lib/share/isoWeek.js';
 
 export const MAX_WEEK_VOTES = 5;
 export const MAX_WEEK_AGENDA_ITEMS = 10;
