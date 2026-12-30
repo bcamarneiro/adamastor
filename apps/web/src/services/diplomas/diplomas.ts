@@ -1,3 +1,4 @@
+import { diplomaRef } from '../../lib/share/previews';
 import type { VoteResult } from '../votes/votes';
 
 export const DIPLOMAS_OPEN_DATA_URL =
@@ -154,16 +155,7 @@ export function initiativeDetailsPath(externalId: string): string {
 export function formatDiplomaRef(
   diploma: Pick<DiplomaListItem, 'type' | 'number' | 'civil_year'>
 ): string {
-  if (diploma.number && diploma.civil_year) {
-    return `${diploma.type} n.º ${diploma.number}/${diploma.civil_year}`;
-  }
-  if (diploma.number) {
-    return `${diploma.type} n.º ${diploma.number}`;
-  }
-  if (diploma.civil_year) {
-    return `${diploma.type} (${diploma.civil_year})`;
-  }
-  return diploma.type;
+  return diplomaRef(diploma);
 }
 
 export function formatDurationDays(count: number): string {

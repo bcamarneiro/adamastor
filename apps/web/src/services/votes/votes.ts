@@ -1,3 +1,5 @@
+import { voteResultLabel } from '../../lib/share/previews';
+
 export type VoteResult = 'approved' | 'rejected';
 export type VotePosition = 'favor' | 'contra' | 'abstenção' | 'sem registo';
 
@@ -44,8 +46,7 @@ export const POSITION_LABEL: Record<VotePosition, string> = {
 };
 
 export function resultLabel(vote: Pick<PartyVote, 'result' | 'is_unanimous'>): string {
-  const base = vote.result === 'approved' ? 'Aprovado' : 'Rejeitado';
-  return vote.is_unanimous ? `${base} por unanimidade` : base;
+  return voteResultLabel(vote);
 }
 
 export function officialUrl(externalId: string): string {

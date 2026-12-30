@@ -7,6 +7,7 @@ import { PartyMark } from '@/components/PartyMark';
 import { PartyDeputyList } from '@/components/ReportCard/PartyDeputyList';
 import { SEO } from '@/components/SEO';
 import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
+import { partyPreview } from '@/lib/share/previews';
 import { usePartyStats } from '@/services/parties';
 import { useDeputiesByParty } from '@/services/reportCard';
 
@@ -78,6 +79,8 @@ export function PartyPage() {
     );
   }
 
+  // The same title and sentence the server writes into the link preview of this address.
+  const preview = partyPreview(party);
   const attendance =
     typeof party.avg_attendance_rate === 'number'
       ? `${party.avg_attendance_rate.toFixed(1).replace('.', ',')} %`
@@ -85,11 +88,7 @@ export function PartyPage() {
 
   return (
     <>
-      <SEO
-        title={`${party.acronym} - ${party.name}`}
-        description={`O ${party.acronym} na Assembleia da República: ${party.deputy_count} deputados, ${party.total_proposals ?? 0} assinaturas em iniciativas. Dados oficiais do Parlamento.`}
-        url={`/partidos/${partySlug}`}
-      />
+      <SEO title={preview.title} description={preview.description} url={`/partidos/${partySlug}`} />
       <Page
         cover={
           <PageHeader

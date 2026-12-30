@@ -5,6 +5,7 @@ import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { buildAgendaIcs, buildEventIcs, downloadIcs } from '@/lib/ics';
+import { STATIC_PAGES } from '@/lib/share/previews';
 import { cn } from '@/lib/utils';
 import {
   AGENDA_OFFICIAL_URL,
@@ -339,11 +340,7 @@ export function AgendaPage() {
 
   return (
     <>
-      <SEO
-        title="Agenda"
-        description="O que o Parlamento vai debater e votar nos próximos dias: sessões plenárias, reuniões de comissão e outros eventos oficiais, em hora de Lisboa."
-        url="/agenda"
-      />
+      <SEO {...STATIC_PAGES['/agenda']} url="/agenda" />
       <Page
         cover={
           <PageHeader

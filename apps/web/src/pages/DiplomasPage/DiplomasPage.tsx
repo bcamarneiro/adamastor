@@ -6,11 +6,11 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { diplomaPublicationLine, STATIC_PAGES } from '@/lib/share/previews';
 import { cn } from '@/lib/utils';
 import {
   DIPLOMA_TYPES,
   DIPLOMAS_OPEN_DATA_URL,
-  type DiplomaListItem,
   type DiplomaPublicationFilter,
   diplomaPath,
   formatDaysLabel,
@@ -19,7 +19,6 @@ import {
   useDiplomasSummary,
 } from '@/services/diplomas';
 import { formatPortugueseDate } from '@/services/freshness/freshness';
-import { formatDate } from '@/utils/dateUtils';
 
 function Choice({
   active,
@@ -55,25 +54,7 @@ const PUBLICATION_STATES: {
   { value: 'unpublished', param: 'por-publicar', label: 'Sem publicação em DR' },
 ];
 
-function publicationLine(diploma: DiplomaListItem): string {
-  if (diploma.is_published_dr) {
-    const date = diploma.published_at ? formatDate(diploma.published_at) : 'sem dados';
-    const ref = [diploma.dr_type, diploma.dr_number ? `n.º ${diploma.dr_number}` : null]
-      .filter(Boolean)
-      .join(' ');
-    return `Publicado em ${ref || 'Diário da República'} a ${date}`;
-  }
-  if (diploma.type === 'Deliberação') {
-    if (diploma.dar_published_at) {
-      return `Publicado em DAR II série A a ${formatDate(diploma.dar_published_at)} (decisão interna, não vai a DR)`;
-    }
-    return 'Decisão interna — sem publicação em DAR registada';
-  }
-  if (diploma.dar_published_at) {
-    return `Sem publicação em Diário da República registada (DAR II série A a ${formatDate(diploma.dar_published_at)})`;
-  }
-  return 'Sem publicação em Diário da República registada — data: sem dados';
-}
+const publicationLine = diplomaPublicationLine;
 
 function formatFactNumber(value: number | null | undefined, hasData: boolean): string {
   if (!hasData || value === null || value === undefined) return 'sem dados';
@@ -152,11 +133,7 @@ export function DiplomasPage() {
 
   return (
     <>
-      <SEO
-        title="Do voto à lei — Diplomas aprovados"
-        description="O que o Parlamento aprovou, o que já foi publicado em Diário da República e quanto tempo demorou cada passo, com dados oficiais."
-        url="/diplomas"
-      />
+      <SEO {...STATIC_PAGES['/diplomas']} url="/diplomas" />
       <Page
         cover={
           <PageHeader

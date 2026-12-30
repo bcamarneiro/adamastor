@@ -7,6 +7,7 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
+import { STATIC_PAGES } from '@/lib/share/previews';
 import {
   answeredProposals,
   answerProposal,
@@ -145,11 +146,7 @@ export function ComoVotavasPage() {
 
   return (
     <>
-      <SEO
-        title="E tu, como votavas?"
-        description="Escolhe primeiro a tua posição em propostas reais do Parlamento e vê só depois o resultado e como votou cada grupo parlamentar."
-        url="/como-votavas"
-      />
+      <SEO {...STATIC_PAGES['/como-votavas']} url="/como-votavas" />
       <Page
         cover={
           <PageHeader

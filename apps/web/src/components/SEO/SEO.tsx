@@ -1,9 +1,13 @@
 import { Helmet } from 'react-helmet-async';
-
-// TODO: Update to actual domain when acquired
-const BASE_URL = 'https://debaixo-dolho.vercel.app';
-const SITE_NAME = "Debaixo d'olho";
-const DEFAULT_OG_IMAGE = '/og-image.png';
+import { ogImagePath, STATIC_PAGES } from '@/lib/share/previews';
+import { matchShareRoute, normalizePath } from '@/lib/share/routes';
+import {
+  BASE_URL,
+  fullTitle as buildFullTitle,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+} from '@/lib/share/site';
 
 interface SEOProps {
   title?: string;
@@ -36,19 +40,21 @@ interface SEOProps {
  */
 export function SEO({
   title,
-  description = 'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.',
-  image = DEFAULT_OG_IMAGE,
+  description = DEFAULT_DESCRIPTION,
+  image,
   url,
   type = 'website',
   noindex = false,
   children,
   structuredData,
 }: SEOProps) {
-  const fullTitle = title
-    ? `${title} | ${SITE_NAME}`
-    : `${SITE_NAME} | Acompanha os teus deputados`;
+  const fullTitle = buildFullTitle(title);
   const fullUrl = url ? `${BASE_URL}${url}` : BASE_URL;
-  const fullImage = image.startsWith('http') ? image : `${BASE_URL}${image}`;
+  // A page with a link preview of its own points to the image the server draws for
+  // it (api/og.ts), the same one the server writes into the HTML it sends.
+  const ownImage = url && matchShareRoute(url) ? ogImagePath(normalizePath(url)) : null;
+  const imagePath = image ?? ownImage ?? DEFAULT_OG_IMAGE;
+  const fullImage = imagePath.startsWith('http') ? imagePath : `${BASE_URL}${imagePath}`;
 
   return (
     <Helmet>
@@ -92,64 +98,24 @@ export function SEO({
 export const SEO_CONFIGS = {
   landing: {
     title: undefined, // Uses default with site name
-    description:
-      'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.',
+    description: DEFAULT_DESCRIPTION,
   },
-  deputyList: {
-    title: 'Deputados',
-    description:
-      'Todos os deputados em funções, por ordem alfabética, com as presenças em plenário e as iniciativas de cada um. Filtra por partido ou círculo.',
-  },
-  parties: {
-    title: 'Partidos',
-    description:
-      'Os partidos com assento parlamentar: número de deputados, assinaturas em iniciativas e presenças em plenário, com dados oficiais do Parlamento.',
-  },
+  // The text of these pages is in lib/share, where the server reads it too.
+  deputyList: STATIC_PAGES['/lista'],
+  parties: STATIC_PAGES['/partidos'],
   districts: {
     title: 'Círculos eleitorais',
     description:
       'Os deputados de cada círculo eleitoral, com as suas presenças em plenário e iniciativas.',
   },
-  about: {
-    title: 'Sobre',
-    description:
-      "O Debaixo d'olho é uma plataforma independente que monitoriza o trabalho dos deputados portugueses usando dados públicos do Parlamento.",
-  },
-  mission: {
-    title: 'A nossa missão',
-    description:
-      'Somos um projeto apartidário, open source, focado em tornar a informação parlamentar acessível a todos. Transparência, imparcialidade e factos.',
-  },
-  reportCard: {
-    title: 'Descobre os deputados do teu círculo',
-    description:
-      'Introduz o teu código postal e descobre quem são os deputados eleitos pelo teu círculo eleitoral. Vê as presenças e as iniciativas de quem te representa.',
-  },
-  methodology: {
-    title: 'Metodologia',
-    description:
-      'O que mostra cada indicador, de onde vêm os dados e o que eles não medem. O site não dá notas nem ordena deputados.',
-  },
-  dataStatus: {
-    title: 'Estado dos dados',
-    description:
-      'De onde vem cada conjunto de dados do Parlamento, quando foi atualizado, o que falta nos registos, descarregamento em CSV e registo público de correções.',
-  },
-  privacidade: {
-    title: 'Política de privacidade',
-    description:
-      "Como o Debaixo d'olho protege a tua privacidade. Explicação sobre que dados recolhemos, como os utilizamos, e os teus direitos.",
-  },
-  parliament: {
-    title: 'Parlamento',
-    description:
-      'Acompanha a atividade do Parlamento português. Vê sessões, votações e o trabalho dos deputados.',
-  },
-  initiatives: {
-    title: 'Iniciativas',
-    description:
-      'Consulta as iniciativas legislativas apresentadas no Parlamento português. Acompanha propostas, projetos de lei e o estado de cada iniciativa.',
-  },
+  about: STATIC_PAGES['/about'],
+  mission: STATIC_PAGES['/missao'],
+  reportCard: STATIC_PAGES['/report-card'],
+  methodology: STATIC_PAGES['/metodologia'],
+  dataStatus: STATIC_PAGES['/dados'],
+  privacidade: STATIC_PAGES['/privacidade'],
+  parliament: STATIC_PAGES['/parliament'],
+  initiatives: STATIC_PAGES['/initiatives'],
   notFound: {
     title: 'Página não encontrada',
     description: 'A página que procuras não existe ou foi movida.',
