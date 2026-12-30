@@ -159,9 +159,6 @@ export function CircleFinder({
             <Link to={`/distrito/${choice.slug}`} className="btn">
               Ver os deputados eleitos
             </Link>
-            <Link to="/semana" className="link inline-flex min-h-11 items-center font-semibold">
-              A tua semana
-            </Link>
             <button
               type="button"
               onClick={() => {
@@ -184,6 +181,9 @@ export function CircleFinder({
             >
               Esquecer
             </button>
+            <Link to="/semana" className="link inline-flex min-h-11 items-center font-semibold">
+              A tua semana
+            </Link>
           </div>
           <p className="mt-2 text-sm">
             {isKept

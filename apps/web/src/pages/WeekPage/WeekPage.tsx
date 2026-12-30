@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_LABEL } from 'shared';
 import { OfficialSource } from '@/components/DataSource';
@@ -47,6 +48,30 @@ const CHOOSER_CRUMBS = [
 
 function formatDataDate(date: Date | null | undefined): string {
   return date ? formatPortugueseDate(date) : 'sem dados';
+}
+
+/** Shows the first item and folds the rest: a week can bring dozens of entries per deputy. */
+function FoldedList({
+  children,
+  more,
+}: {
+  children: ReactNode[];
+  more: (count: number) => string;
+}) {
+  const [first, ...rest] = children;
+  return (
+    <>
+      <ul className="mt-1">{first}</ul>
+      {rest.length > 0 && (
+        <details className="mt-1">
+          <summary className="link flex min-h-11 w-fit cursor-pointer items-center text-sm">
+            {more(rest.length)}
+          </summary>
+          <ul className="space-y-2">{rest}</ul>
+        </details>
+      )}
+    </>
+  );
 }
 
 export function WeekPage() {
@@ -442,7 +467,11 @@ export function WeekPage() {
                             <p className="font-semibold text-neutral-10 text-sm">
                               Iniciativas assinadas
                             </p>
-                            <ul className="mt-1 space-y-2">
+                            <FoldedList
+                              more={(count) =>
+                                `Mais ${count} ${count === 1 ? 'iniciativa' : 'iniciativas'}`
+                              }
+                            >
                               {initiatives.map((ini) => {
                                 const typeLabel = initiativeTypeLabel({
                                   type: ini.type,
@@ -468,7 +497,7 @@ export function WeekPage() {
                                   </li>
                                 );
                               })}
-                            </ul>
+                            </FoldedList>
                           </div>
                         )}
 
@@ -477,7 +506,11 @@ export function WeekPage() {
                             <p className="font-semibold text-neutral-10 text-sm">
                               Perguntas enviadas ao Governo
                             </p>
-                            <ul className="mt-1 space-y-2">
+                            <FoldedList
+                              more={(count) =>
+                                `Mais ${count} ${count === 1 ? 'pergunta' : 'perguntas'}`
+                              }
+                            >
                               {questions.map((question) => (
                                 <li key={question.external_id} className="min-w-0">
                                   <a
@@ -499,7 +532,7 @@ export function WeekPage() {
                                   </p>
                                 </li>
                               ))}
-                            </ul>
+                            </FoldedList>
                           </div>
                         )}
                       </li>
