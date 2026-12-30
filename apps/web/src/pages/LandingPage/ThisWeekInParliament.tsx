@@ -19,7 +19,7 @@ import { formatPortugueseDate } from '@/services/freshness/freshness';
  * - Says "Não há mais reuniões plenárias esta semana" when all plenaries of the week have passed.
  * - Says "Sem reuniões plenárias marcadas esta semana" only when the week truly has none.
  */
-export function ThisWeekInParliament() {
+export function ThisWeekInParliament({ className }: { className?: string }) {
   const { data, isLoading } = useThisWeekPlenary(5);
   const { status: freshness } = useAgendaFreshness();
 
@@ -53,7 +53,7 @@ export function ThisWeekInParliament() {
 
   return (
     <Section
-      className="mt-16 md:mt-24"
+      className={className}
       title="Esta semana no Parlamento"
       note={
         <>
@@ -93,11 +93,11 @@ export function ThisWeekInParliament() {
       )}
 
       {displayedItems.length > 0 ? (
-        <ul className="divide-y divide-neutral-5 border-neutral-12 border-b-2">
+        <ul className="@container divide-y divide-neutral-5 border-neutral-12 border-b-2">
           {displayedItems.map(({ item, isPast }) => (
             <li
               key={item.external_id}
-              className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[15rem_minmax(0,1fr)]"
+              className="grid gap-x-8 gap-y-1 py-4 @2xl:grid-cols-[15rem_minmax(0,1fr)]"
             >
               <div className="type-narrow">
                 <p className="font-semibold">{formatLisbonDate(item.event_date)}</p>

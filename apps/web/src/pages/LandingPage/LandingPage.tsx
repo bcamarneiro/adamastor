@@ -1,9 +1,17 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Page } from '@/components/layout';
+import { OTHER_THEME, OTHER_THEME_NAME, THEMES } from 'shared';
+import { Page, Section } from '@/components/layout';
+import {
+  COMO_VOTAVAS_PATH,
+  pageLabel,
+  REPOSITORY_URL,
+  SECTIONS,
+  tabsOf,
+} from '@/components/layout/siteMap';
 import { getOrganizationSchema, SEO, SEO_CONFIGS } from '@/components/SEO';
 import { cn } from '@/lib/utils';
 import { useCircleChoice } from '@/services/circle/savedDistrict';
+import { findThemeInfo, type ThemeInfo, themePath } from '@/services/themes';
 import { CircleDeputies } from './CircleDeputies';
 import { CircleFinder } from './CircleFinder';
 import { CircleList } from './CircleList';
@@ -12,52 +20,136 @@ import { SinceLastVisit } from './SinceLastVisit';
 import { ThisWeekInParliament } from './ThisWeekInParliament';
 import { WeekVotes } from './WeekVotes';
 
-const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
-
 /**
- * A box of the directory. Boxes come in different sizes, as they did in print,
- * and only for what belongs to this site: never for a deputy or a party.
+ * What the Parliament voted and what it does next, as one block: side by side where there
+ * is room. A reader who has not answered yet sees only what comes next.
  */
-function Box({
-  to,
-  title,
-  children,
-  className,
-  titleClassName,
-}: {
-  to: string;
-  title: string;
-  children: ReactNode;
-  className?: string;
-  titleClassName?: string;
-}) {
-  const classes = cn(
-    'group flex flex-col justify-between gap-6 p-5 md:p-6',
-    'outline-offset-[-6px] focus-visible:outline-current',
-    className
+function VotedAndNext({ withVotes, className }: { withVotes: boolean; className?: string }) {
+  return (
+    <div
+      data-testid="voted-and-next"
+      className={cn(
+        'grid gap-x-10 gap-y-16 empty:hidden lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] *:only:col-span-full',
+        className
+      )}
+    >
+      {withVotes && <WeekVotes />}
+      <ThisWeekInParliament />
+    </div>
   );
-  const content = (
-    <>
-      <h3
-        className={cn(
-          'underline decoration-2 decoration-transparent underline-offset-4 group-hover:decoration-current',
-          titleClassName
-        )}
-      >
-        {title}
-      </h3>
-      <p className="max-w-[44ch] leading-snug">{children}</p>
-    </>
-  );
+}
 
-  return to.startsWith('http') ? (
-    <a href={to} target="_blank" rel="noopener noreferrer" className={classes}>
-      {content}
-    </a>
-  ) : (
-    <Link to={to} className={classes}>
-      {content}
-    </Link>
+/** Every theme the site has, in the order of the themes page. */
+function ThemeList() {
+  const themes = [...THEMES, findThemeInfo(OTHER_THEME) as ThemeInfo];
+
+  return (
+    <Section
+      className="mt-12 md:mt-16"
+      title="Escolhe um tema"
+      note={
+        <>
+          Por ordem alfabética, com «{OTHER_THEME_NAME}» no fim. O tema de cada registo vem de uma
+          regra fixa, igual para todos os partidos.
+        </>
+      }
+      aside={
+        <Link to="/temas" className="link">
+          Ver os números de cada tema
+        </Link>
+      }
+    >
+      <ul
+        data-testid="landing-themes"
+        className="type-narrow gap-x-10 max-sm:flex max-sm:flex-wrap max-sm:gap-x-5 sm:columns-2 lg:columns-4"
+      >
+        {themes.map((theme) => (
+          <li key={theme.id} className="break-inside-avoid">
+            <Link
+              to={themePath(theme.id)}
+              className="link flex min-h-9 items-center py-1 font-semibold sm:min-h-10"
+            >
+              {theme.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+const CELL = 'flex flex-col gap-1.5 bg-neutral-1 px-4 py-3 md:px-5 md:py-4';
+const CELL_LINK =
+  'group flex flex-col gap-1 outline-offset-4 [&>span:first-child]:underline [&>span:first-child]:decoration-2 [&>span:first-child]:decoration-transparent [&>span:first-child]:underline-offset-4 hover:[&>span:first-child]:decoration-current';
+
+/** The whole site in one box: each section of the menu with its pages. */
+function Directory() {
+  return (
+    <section
+      aria-labelledby="ferramentas"
+      data-testid="landing-directory"
+      className="mt-12 md:mt-14"
+    >
+      <h2 id="ferramentas" className="mb-4 text-xl md:text-2xl">
+        O que podes consultar
+      </h2>
+      <ul className="grid gap-0.5 border-2 border-ink bg-ink sm:grid-cols-2 lg:grid-cols-3">
+        {SECTIONS.map((section) => (
+          <li key={section.id} className={CELL}>
+            <Link to={section.path} className={CELL_LINK}>
+              <span className="font-bold text-2xl tracking-tight">{section.label}</span>
+              <span className="max-w-[44ch] text-sm leading-snug">{section.description}</span>
+            </Link>
+            {tabsOf(section).length > 0 && (
+              <ul className="type-narrow flex flex-wrap gap-x-4">
+                {tabsOf(section)
+                  .filter((page) => page.label !== section.label)
+                  .map((page) => (
+                    <li key={page.path}>
+                      <Link
+                        to={page.path}
+                        className="link inline-flex min-h-8 items-center font-semibold"
+                      >
+                        {page.label}
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </li>
+        ))}
+        <li className={cn(CELL, 'bg-yellow text-ink')}>
+          <Link to={COMO_VOTAVAS_PATH} className={CELL_LINK}>
+            <span className="font-bold text-2xl tracking-tight">
+              {pageLabel(COMO_VOTAVAS_PATH)}
+            </span>
+            <span className="max-w-[44ch] text-sm leading-snug">
+              Vota primeiro em propostas reais e vê só depois como votou cada grupo parlamentar.
+            </span>
+          </Link>
+        </li>
+      </ul>
+      <p className="mt-3 text-sm">
+        Não há notas nem rankings: há contagens, com a fonte ao lado. Vê a{' '}
+        <Link to="/metodologia" className="link font-semibold">
+          Metodologia
+        </Link>
+        , como{' '}
+        <Link to="/contribuir" className="link font-semibold">
+          Contribuir
+        </Link>{' '}
+        e o{' '}
+        <a
+          href={REPOSITORY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link font-semibold"
+        >
+          Código aberto no GitHub
+        </a>
+        .
+      </p>
+    </section>
   );
 }
 
@@ -89,89 +181,17 @@ const LandingPage = () => {
         {hasAnswered && (
           <div className="mb-16 md:mb-24">
             {choice.kind === 'district' && <CircleDeputies district={choice} />}
-            <WeekVotes
-              className={choice.kind === 'district' ? 'mt-16 md:mt-24' : 'border-t-0 pt-0'}
+            <VotedAndNext
+              withVotes
+              className={cn(choice.kind === 'district' && 'mt-16 md:mt-24')}
             />
-            <ThisWeekInParliament />
           </div>
         )}
         <SinceLastVisit />
         <CircleList />
-        {!hasAnswered && <ThisWeekInParliament />}
-
-        <section aria-labelledby="ferramentas" className="mt-16 md:mt-24">
-          <h2 id="ferramentas" className="mb-4 text-xl md:text-2xl">
-            O que podes consultar
-          </h2>
-          <div className="grid border-2 border-ink bg-ink md:grid-cols-6 md:gap-0.5">
-            <Box
-              to="/lista"
-              title="Deputados"
-              className="bg-yellow text-ink md:col-span-4 md:row-span-2 md:min-h-80"
-              titleClassName="type-wide text-6xl md:text-8xl"
-            >
-              Todos os deputados em funções, por ordem alfabética, com as presenças e as iniciativas
-              de cada um.
-            </Box>
-            <Box
-              to="/votacoes"
-              title="Votações"
-              className="bg-ink text-yellow md:col-span-2"
-              titleClassName="text-3xl"
-            >
-              Como votou cada partido, votação a votação.
-            </Box>
-            <Box
-              to="/partidos"
-              title="Partidos"
-              className="bg-neutral-1 md:col-span-2"
-              titleClassName="text-3xl"
-            >
-              Os deputados de cada partido e a média de presenças em plenário.
-            </Box>
-            <Box
-              to="/initiatives"
-              title="Iniciativas"
-              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
-              titleClassName="type-narrow text-4xl"
-            >
-              Projetos de lei, propostas e resoluções, com o texto oficial.
-            </Box>
-            <Box
-              to="/como-votavas"
-              title="E tu, como votavas?"
-              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-4"
-              titleClassName="text-3xl"
-            >
-              Vota primeiro em propostas reais e vê só depois como votou cada grupo parlamentar.
-            </Box>
-            <Box
-              to="/metodologia"
-              title="Metodologia"
-              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
-              titleClassName="text-xl"
-            >
-              De onde vem cada número, o que mede e o que não mostra. Não há notas nem rankings: há
-              contagens, com a fonte ao lado.
-            </Box>
-            <Box
-              to="/contribuir"
-              title="Contribuir"
-              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
-              titleClassName="text-xl"
-            >
-              Viste um número errado ou queres ajudar? Começa aqui.
-            </Box>
-            <Box
-              to={REPO}
-              title="Código aberto no GitHub"
-              className="border-ink bg-neutral-1 max-md:border-t-2 md:col-span-2"
-              titleClassName="text-xl"
-            >
-              Tudo o que faz este site funcionar está à vista, com licença MIT.
-            </Box>
-          </div>
-        </section>
+        {!hasAnswered && <VotedAndNext withVotes={false} className="mt-16 md:mt-24" />}
+        <ThemeList />
+        <Directory />
       </Page>
     </>
   );
