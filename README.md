@@ -6,7 +6,7 @@
 
 **The Portuguese Parliament as a phone book: look someone up, read the figures, check the source.**
 
-[**Open the site**](https://debaixo-dolho.vercel.app) · [How it works](#how-it-works) · [Engineering notes](#engineering-notes) · [Run it locally](#run-it-locally)
+[**Open the site**](https://debaixodolho.pt) · [How it works](#how-it-works) · [Engineering notes](#engineering-notes) · [Run it locally](#run-it-locally)
 
 [![CI](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/ci.yml/badge.svg)](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/ci.yml)
 [![Data sync](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/sync-data.yml/badge.svg)](https://github.com/bcamarneiro/debaixo-dolho/actions/workflows/sync-data.yml)
@@ -81,7 +81,7 @@ The project measures recorded activity. It takes no political position and endor
 - **Two pages are one legislature behind.** Parlamento and Iniciativas still show the XVI legislature, and say so on the page.
 - **There is no overall grade and no ranking, on purpose.** Until December 2026 the site showed an A–F grade and a ranking. They were removed because the average behind them included people who were not sitting members and because speeches were estimates. Each figure is now shown on its own, with its source.
 
-The full method is on the [methodology page](https://debaixo-dolho.vercel.app/metodologia) (in Portuguese).
+The full method is on the [methodology page](https://debaixodolho.pt/metodologia) (in Portuguese).
 
 ## Run it locally
 

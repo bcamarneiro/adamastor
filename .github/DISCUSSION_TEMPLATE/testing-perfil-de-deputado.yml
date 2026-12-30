@@ -50,7 +50,7 @@ body:
     attributes:
       label: URL
       description: URL completo onde viste o problema
-      placeholder: https://debaixo-dolho.vercel.app/...
+      placeholder: https://debaixodolho.pt/...
     validations:
       required: false
 

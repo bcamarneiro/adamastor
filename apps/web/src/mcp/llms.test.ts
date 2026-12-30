@@ -39,7 +39,7 @@ describe('public/llms.txt', () => {
   });
 
   it('links only to pages the site has', () => {
-    const paths = [...text.matchAll(/\]\(https:\/\/debaixo-dolho\.vercel\.app\/([a-z-]+)\)/g)].map(
+    const paths = [...text.matchAll(/\]\(https:\/\/debaixodolho\.pt\/([a-z-]+)\)/g)].map(
       (match) => match[1]
     );
     expect(paths.length).toBeGreaterThan(12);

@@ -145,9 +145,7 @@ test.describe('Estado dos dados (/dados)', () => {
     await expect(
       section.getByRole('heading', { level: 2, name: 'Para programadores e assistentes de IA' })
     ).toBeInViewport();
-    await expect(section.getByTestId('mcp-endpoint')).toHaveText(
-      'https://debaixo-dolho.vercel.app/api/mcp'
-    );
+    await expect(section.getByTestId('mcp-endpoint')).toHaveText('https://debaixodolho.pt/api/mcp');
     await expect(section.getByTestId('mcp-tools').getByRole('listitem')).toHaveCount(11);
     await expect(section.getByText('obter_votacao', { exact: true })).toBeVisible();
     await expect(section.getByText(/Nunca são atribuídas a um deputado/)).toBeVisible();

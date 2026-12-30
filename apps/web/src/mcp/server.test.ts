@@ -147,7 +147,7 @@ describe('earlier revisions (initialize handshake)', () => {
     expect(body.result.content[0].text).not.toContain('\n');
     const answer = JSON.parse(body.result.content[0].text);
     expect(answer.votacao.posicoes_por_grupo_parlamentar.a_favor).toEqual(['AAA', 'BBB']);
-    expect(answer.url).toBe('https://debaixo-dolho.vercel.app/votacoes/700001');
+    expect(answer.url).toBe('https://debaixodolho.pt/votacoes/700001');
   });
 
   it('answers an unknown method with «method not found»', async () => {

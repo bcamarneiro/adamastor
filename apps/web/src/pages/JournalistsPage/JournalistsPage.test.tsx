@@ -147,7 +147,7 @@ describe('JournalistsPage', () => {
     const themeSelect = screen.getByLabelText('Tema');
     fireEvent.change(themeSelect, { target: { value: 'habitacao' } });
     const themeUrl = screen.getByTestId('theme-feed-url').textContent ?? '';
-    expect(themeUrl).toBe('https://debaixo-dolho.vercel.app/feeds/temas/habitacao');
+    expect(themeUrl).toBe('https://debaixodolho.pt/feeds/temas/habitacao');
     expect(matchFeedRequest(new Request(themeUrl)).ok).toBe(true);
 
     fireEvent.click(screen.getByTestId('theme-feed-copy'));
@@ -169,7 +169,7 @@ describe('JournalistsPage', () => {
     });
     const ministryUrl = screen.getByTestId('ministry-feed-url').textContent ?? '';
     expect(ministryUrl).toBe(
-      'https://debaixo-dolho.vercel.app/feeds/perguntas/prazo-ultrapassado/ministro-das-infraestruturas-e-habitacao'
+      'https://debaixodolho.pt/feeds/perguntas/prazo-ultrapassado/ministro-das-infraestruturas-e-habitacao'
     );
     expect(matchFeedRequest(new Request(ministryUrl)).ok).toBe(true);
 
@@ -190,9 +190,7 @@ describe('JournalistsPage', () => {
 
     fireEvent.change(searchInput, { target: { value: '  habitação social  ' } });
     const searchUrl = screen.getByTestId('search-feed-url').textContent ?? '';
-    expect(searchUrl).toBe(
-      'https://debaixo-dolho.vercel.app/feeds/pesquisa?q=habita%C3%A7%C3%A3o%20social'
-    );
+    expect(searchUrl).toBe('https://debaixodolho.pt/feeds/pesquisa?q=habita%C3%A7%C3%A3o%20social');
     expect(matchFeedRequest(new Request(searchUrl)).ok).toBe(true);
     expect(screen.getByTestId('search-feed-copy')).toBeEnabled();
 

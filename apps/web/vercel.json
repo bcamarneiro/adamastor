@@ -55,7 +55,13 @@
     {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "adamastor-prod.vercel.app" }],
-      "destination": "https://debaixo-dolho.vercel.app/:path*",
+      "destination": "https://debaixodolho.pt/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api/|assets/|ingest/).*)",
+      "has": [{ "type": "host", "value": "debaixo-dolho.vercel.app" }],
+      "destination": "https://debaixodolho.pt/:path",
       "permanent": true
     }
   ],

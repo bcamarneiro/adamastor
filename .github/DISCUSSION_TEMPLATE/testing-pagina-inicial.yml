@@ -59,8 +59,8 @@ body:
     id: url
     attributes:
       label: URL
-      description: URL completo onde viste o problema (ex https://debaixo-dolho.vercel.app/classificacao)
-      placeholder: https://debaixo-dolho.vercel.app/...
+      description: URL completo onde viste o problema (ex https://debaixodolho.pt/classificacao)
+      placeholder: https://debaixodolho.pt/...
     validations:
       required: false
 

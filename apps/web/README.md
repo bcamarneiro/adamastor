@@ -1,6 +1,6 @@
 # Debaixo d'olho: web app
 
-The site at [debaixo-dolho.vercel.app](https://debaixo-dolho.vercel.app). It only reads: the data comes from the Supabase database that [`apps/watcher`](../watcher) fills. The [main README](../../README.md) explains the project.
+The site at [debaixodolho.pt](https://debaixodolho.pt). It only reads: the data comes from the Supabase database that [`apps/watcher`](../watcher) fills. The [main README](../../README.md) explains the project.
 
 Built with React 19, TypeScript, Vite, Tailwind CSS 4 and React Query.
 

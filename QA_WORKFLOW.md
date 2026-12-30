@@ -13,7 +13,7 @@ Este documento define como testers, maintainers e contributors colaboram atravé
 
 **Ferramentas**:
 - GitHub Discussions (reportar)
-- PRODUÇÃO: https://debaixo-dolho.vercel.app (testar)
+- PRODUÇÃO: https://debaixodolho.pt (testar)
 - STAGING: https://adamastor-staging.vercel.app (validar correções)
 
 **Workflow**:
@@ -86,7 +86,7 @@ Se confirmares que está resolvido, faço deploy para PRODUÇÃO! 🚀"
 gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="✅ **Correção em PRODUÇÃO!**
 
-O bug foi resolvido: https://debaixo-dolho.vercel.app
+O bug foi resolvido: https://debaixodolho.pt
 
 Obrigado pelo report! 🎉"
 ```
@@ -259,7 +259,7 @@ gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="✅ **Correção em PRODUÇÃO!**
 
 O bug foi resolvido e está agora disponível em:
-👉 https://debaixo-dolho.vercel.app
+👉 https://debaixodolho.pt
 
 Obrigado pelo report! O teu feedback ajuda a melhorar o Debaixo d'olho. 🎉"
 ```

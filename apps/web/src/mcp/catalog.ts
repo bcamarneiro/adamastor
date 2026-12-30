@@ -4,7 +4,7 @@
  * the endpoint serves. The code that answers each tool is in `tools.ts`.
  */
 
-export const SITE_URL = 'https://debaixo-dolho.vercel.app';
+export const SITE_URL = 'https://debaixodolho.pt';
 export const MCP_PATH = '/api/mcp';
 export const MCP_URL = `${SITE_URL}${MCP_PATH}`;
 

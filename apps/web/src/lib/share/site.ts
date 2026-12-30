@@ -7,8 +7,7 @@
  * nothing from the rest of the app.
  */
 
-// TODO: Update to actual domain when acquired
-export const BASE_URL = 'https://debaixo-dolho.vercel.app';
+export const BASE_URL = 'https://debaixodolho.pt';
 export const SITE_NAME = "Debaixo d'olho";
 export const DEFAULT_TITLE = `${SITE_NAME} | Acompanha os teus deputados`;
 export const DEFAULT_DESCRIPTION =

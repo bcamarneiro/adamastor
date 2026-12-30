@@ -8,7 +8,7 @@ Toda a documentação de testing está centralizada na discussion acima.
 
 ## Quick Links
 
-- 🌐 **PRODUÇÃO:** https://debaixo-dolho.vercel.app (testa aqui!)
+- 🌐 **PRODUÇÃO:** https://debaixodolho.pt (testa aqui!)
 - 🔧 **STAGING:** https://adamastor-staging.vercel.app (validação de correções)
 - 💬 **Reportar bugs:** [GitHub Discussions](https://github.com/bcamarneiro/debaixo-dolho/discussions)
 

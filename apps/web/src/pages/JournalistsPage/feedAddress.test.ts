@@ -77,9 +77,7 @@ describe('feedAddress builders', () => {
 
     // Single-letter lowercase slugs are accepted by matchFeedRequest (1..120 chars).
     const singleCharUrl = buildMinistryFeedUrl('A');
-    expect(singleCharUrl).toBe(
-      'https://debaixo-dolho.vercel.app/feeds/perguntas/prazo-ultrapassado/a'
-    );
+    expect(singleCharUrl).toBe('https://debaixodolho.pt/feeds/perguntas/prazo-ultrapassado/a');
     expect(matchFeedRequest(new Request(singleCharUrl as string))).toEqual({
       ok: true,
       route: { kind: 'overdue_questions', ministrySlug: 'a' },
@@ -137,7 +135,7 @@ describe('feedAddress builders', () => {
         route: { kind: 'search', query: result.normalized },
       });
       // Analytics scrubbing removes the search query completely.
-      expect(withoutQuery(result.url)).toBe('https://debaixo-dolho.vercel.app/feeds/pesquisa');
+      expect(withoutQuery(result.url)).toBe('https://debaixodolho.pt/feeds/pesquisa');
     }
   });
 
