@@ -17,7 +17,11 @@ export const KNOWN_AGENTS: readonly KnownAgent[] = [
   { name: 'Bingbot', kind: 'search', token: /(?:^|[\s;])bingbot(?:\/|[\s;]|$)/i },
   { name: 'ChatGPT-User', kind: 'user_request', token: /(?:^|[\s;])ChatGPT-User(?:\/|[\s;]|$)/i },
   { name: 'Claude-User', kind: 'user_request', token: /(?:^|[\s;])Claude-User(?:\/|[\s;]|$)/i },
-  { name: 'Perplexity-User', kind: 'user_request', token: /(?:^|[\s;])Perplexity-User(?:\/|[\s;]|$)/i },
+  {
+    name: 'Perplexity-User',
+    kind: 'user_request',
+    token: /(?:^|[\s;])Perplexity-User(?:\/|[\s;]|$)/i,
+  },
 ];
 
 export function identifyAgent(userAgent: string | null): Omit<KnownAgent, 'token'> | null {
@@ -25,6 +29,12 @@ export function identifyAgent(userAgent: string | null): Omit<KnownAgent, 'token
   const found = KNOWN_AGENTS.find(({ token }) => token.test(userAgent));
   return found ? { name: found.name, kind: found.kind } : null;
 }
+
+/** Pages with a fixed address; the test checks this list against `vercel.json`. */
+const FIXED_PAGES =
+  'lista|partidos|distritos|votacoes|como-votavas|agenda|perguntas|peticoes|diplomas|temas|initiatives|parliament|report-card|semana|dados|jornalistas|metodologia|missao|about|contribuir|privacidade'.split(
+    '|'
+  );
 
 const PAGE_ROUTES: readonly [RegExp, string][] = [
   [/^\/$/, '/'],
@@ -35,6 +45,8 @@ const PAGE_ROUTES: readonly [RegExp, string][] = [
   [/^\/peticoes\/[^/]+$/, '/peticoes/:id'],
   [/^\/diplomas\/[^/]+$/, '/diplomas/:id'],
   [/^\/temas\/[^/]+$/, '/temas/:slug'],
+  [/^\/partidos\/comparar$/, '/partidos/comparar'],
+  [/^\/distritos\/comparar$/, '/distritos/comparar'],
   [/^\/partidos\/[^/]+$/, '/partidos/:slug'],
   [/^\/initiatives\/[^/]+\/details$/, '/initiatives/:id/details'],
   [/^\/sitemaps\/[a-z0-9-]+\.xml$/, '/sitemaps/:kind.xml'],
@@ -50,10 +62,12 @@ const PAGE_ROUTES: readonly [RegExp, string][] = [
 
 /** Return a route pattern only; IDs, postal codes, and query strings never leave the request. */
 export function pageTypeForPath(pathname: string): string {
+  const page = pathname.slice(1);
+  if (FIXED_PAGES.includes(page)) return `/${page}`;
   for (const [pattern, type] of PAGE_ROUTES) {
     if (pattern.test(pathname)) return type;
   }
-  return '/:path*';
+  return 'other';
 }
 
 export interface AgentVisitPayload {
@@ -96,9 +110,14 @@ export function scheduleAgentVisit(
   environment: string | undefined,
   agent: Omit<KnownAgent, 'token'> | null,
   url: URL,
-  send: typeof fetch = fetch
+  send: (url: string, init: RequestInit) => Promise<unknown> = fetch
 ): void {
-  if (!key || environment !== 'production' || !agent || pageTypeForPath(url.pathname) === 'static') {
+  if (
+    !key ||
+    environment !== 'production' ||
+    !agent ||
+    pageTypeForPath(url.pathname) === 'static'
+  ) {
     return;
   }
 

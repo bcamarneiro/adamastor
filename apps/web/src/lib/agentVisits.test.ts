@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import vercelConfig from '../../vercel.json';
 import {
   createAgentVisitPayload,
   identifyAgent,
@@ -9,7 +10,9 @@ import {
 
 describe('known agent identification', () => {
   it.each(KNOWN_AGENTS)('$name has its documented kind', ({ name, kind, token }) => {
-    expect(identifyAgent(`Mozilla/5.0 (compatible; ${name}/1.0; +https://example.test/bot)`)).toEqual({
+    expect(
+      identifyAgent(`Mozilla/5.0 (compatible; ${name}/1.0; +https://example.test/bot)`)
+    ).toEqual({
       name,
       kind,
     });
@@ -28,10 +31,10 @@ describe('known agent identification', () => {
 describe('agent visit payload', () => {
   it('sends only allowed fields and replaces private URL details with a route pattern', () => {
     const agent = identifyAgent('ChatGPT-User/1.0');
-    expect(agent).not.toBeNull();
+    if (!agent) throw new Error('ChatGPT-User should be known');
     const payload = createAgentVisitPayload(
       'phc_public_test',
-      agent!,
+      agent,
       new URL('https://debaixodolho.pt/votacoes/V-420?cp=1000-001&q=private')
     );
 
@@ -62,16 +65,33 @@ describe('agent visit payload', () => {
     expect(pageTypeForPath('/assets/site.css')).toBe('static');
     expect(pageTypeForPath('/images/portrait.webp')).toBe('static');
     expect(pageTypeForPath('/fonts/site.woff2')).toBe('static');
-    expect(pageTypeForPath('/1000-001?cp=1000-001')).toBe('/:path*');
+    expect(pageTypeForPath('/1000-001?cp=1000-001')).toBe('other');
+    expect(pageTypeForPath('/partidos/comparar')).toBe('/partidos/comparar');
+  });
+
+  it('names every fixed page that vercel.json serves', () => {
+    const source = vercelConfig.rewrites.find(({ source }) => source.startsWith('/:page('))?.source;
+    const pages = source?.match(/\((.+)\)/)?.[1].split('|') ?? [];
+    expect(pages.length).toBeGreaterThan(10);
+    for (const page of pages) expect(pageTypeForPath(`/${page}`)).toBe(`/${page}`);
   });
 
   it('sends in the background only in production with a key, and failures do not affect the response', async () => {
     const agent = identifyAgent('GPTBot/1.0');
     const url = new URL('https://debaixodolho.pt/votacoes/V-420');
     let task: Promise<unknown> | undefined;
-    const context = { waitUntil: (promise: Promise<unknown>) => { task = promise; } };
-    const response = new Response('page unchanged', { status: 201, headers: { 'cache-control': 'public' } });
-    const failingSend = async () => { throw new Error('PostHog unavailable'); };
+    const context = {
+      waitUntil: (promise: Promise<unknown>) => {
+        task = promise;
+      },
+    };
+    const response = new Response('page unchanged', {
+      status: 201,
+      headers: { 'cache-control': 'public' },
+    });
+    const failingSend = async () => {
+      throw new Error('PostHog unavailable');
+    };
 
     scheduleAgentVisit(context, undefined, 'production', agent, url, failingSend);
     expect(task).toBeUndefined();
@@ -87,7 +107,11 @@ describe('agent visit payload', () => {
   it('swallows timeout failures in the background', async () => {
     const agent = identifyAgent('GPTBot/1.0');
     let task: Promise<unknown> | undefined;
-    const context = { waitUntil: (promise: Promise<unknown>) => { task = promise; } };
+    const context = {
+      waitUntil: (promise: Promise<unknown>) => {
+        task = promise;
+      },
+    };
     const timedOutSend = async () => {
       throw new DOMException('The request timed out', 'TimeoutError');
     };
@@ -105,10 +129,25 @@ describe('agent visit payload', () => {
 
   it('does not send for ingest or assets', () => {
     let scheduled = false;
-    const context = { waitUntil: () => { scheduled = true; } };
+    const context = {
+      waitUntil: () => {
+        scheduled = true;
+      },
+    };
     const agent = identifyAgent('Googlebot/2.1');
-    for (const path of ['/ingest/e/', '/assets/main.css', '/images/member.png', '/fonts/site.woff2']) {
-      scheduleAgentVisit(context, 'phc_public_test', 'production', agent, new URL(`https://debaixodolho.pt${path}`));
+    for (const path of [
+      '/ingest/e/',
+      '/assets/main.css',
+      '/images/member.png',
+      '/fonts/site.woff2',
+    ]) {
+      scheduleAgentVisit(
+        context,
+        'phc_public_test',
+        'production',
+        agent,
+        new URL(`https://debaixodolho.pt${path}`)
+      );
     }
     expect(scheduled).toBe(false);
   });
