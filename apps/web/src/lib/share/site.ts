@@ -14,10 +14,24 @@ export const DEFAULT_DESCRIPTION =
   'Presenças, votações e iniciativas dos deputados, com dados oficiais do Parlamento.';
 export const DEFAULT_OG_IMAGE = '/og-image.png';
 export const SOURCE_NAME = 'Assembleia da República';
+export const CURRENT_LEGISLATURE_LABEL = 'XVII Legislatura';
+/** Target maximum length for the page-specific portion of `<title>` before the site name. */
+export const TITLE_MAX = 60;
 
-/** The title as it goes in `<title>`: the page's own, then the site's name. */
+/** Cuts at a word boundary, with an ellipsis, so a long text stays within `max` characters. */
+export function truncate(value: string, max: number): string {
+  const clean = value.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const boundary = clean[max - 1] === ' ' ? max - 1 : cut.lastIndexOf(' ');
+  const prefix = boundary > max * 0.4 ? clean.slice(0, boundary) : cut;
+  return `${prefix.replace(/[\s,;:.—-]+$/, '')}…`;
+}
+
+/** The title as it goes in `<title>`: the page's own (shortened at a word), then the site's name. */
 export function fullTitle(title?: string | null): string {
-  return title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
+  const clean = title ? truncate(title, TITLE_MAX) : '';
+  return clean ? `${clean} | ${SITE_NAME}` : DEFAULT_TITLE;
 }
 
 /** Who publishes the site, as structured data for the home page. */

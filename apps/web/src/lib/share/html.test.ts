@@ -11,8 +11,8 @@ import {
   injectRootHtml,
   truncate,
 } from './html';
-import type { SharePreview } from './previews';
-import { BASE_URL } from './site';
+import { initiativePreview, type SharePreview, votePreview } from './previews';
+import { BASE_URL, fullTitle, TITLE_MAX } from './site';
 
 /** The app's real index.html, as the build receives it. */
 const SHELL = readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
@@ -56,6 +56,50 @@ describe('truncate', () => {
     const cut = truncate('palavra '.repeat(100), 60);
     expect(cut.length).toBeLessThanOrEqual(60);
     expect(cut.endsWith('palavra…')).toBe(true);
+  });
+
+  it('shortens long titles in fullTitle at a word boundary to at most TITLE_MAX before the site name', () => {
+    const long =
+      'Projeto de Lei n.º 123/XVII — Altera o regime jurídico da mobilidade sustentável nas áreas metropolitanas';
+    const rendered = fullTitle(long);
+    const beforeSite = rendered.replace(/ \| Debaixo d'olho$/, '');
+    expect(beforeSite.length).toBeLessThanOrEqual(TITLE_MAX);
+    expect(beforeSite.endsWith('…')).toBe(true);
+    const stem = beforeSite.slice(0, -1);
+    expect(long.startsWith(stem)).toBe(true);
+    expect(long[stem.length]).toBe(' ');
+  });
+
+  it('gives distinct titles to a vote and its initiative even when optional metadata is missing', () => {
+    const baseInitiative = {
+      external_id: '300123',
+      title: 'Altera o regime de arrendamento urbano',
+      number: null,
+      type: null,
+      type_desc: null,
+      status: null,
+      submitted_at: null,
+    };
+    const undatedVote = votePreview({
+      external_id: 'V-1',
+      voted_at: null,
+      result: 'approved',
+      is_unanimous: false,
+      parties_favor: ['PS'],
+      parties_against: [],
+      parties_abstain: [],
+      initiatives: {
+        external_id: '300123',
+        number: null,
+        type: null,
+        title: baseInitiative.title,
+      },
+    });
+    const init = initiativePreview(baseInitiative);
+
+    expect(fullTitle(undatedVote.title)).not.toBe(fullTitle(init.title));
+    expect(undatedVote.title).toBe('Votação — Altera o regime de arrendamento urbano');
+    expect(init.title).toBe('Altera o regime de arrendamento urbano');
   });
 });
 

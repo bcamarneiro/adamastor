@@ -1,4 +1,5 @@
-**Última atualização:** 30 de dezembro de 2026
+/** Single source for /privacidade, shared by PrivacidadePage and the server HTML. */
+export const PRIVACIDADE_MD = `**Última atualização:** 30 de dezembro de 2026
 
 ---
 
@@ -158,4 +159,4 @@ Para questões sobre privacidade:
 
 ---
 
-**Em resumo:** Respeitamos a tua privacidade. Recolhemos o mínimo necessário, não vendemos dados, e somos transparentes sobre o que fazemos.
+**Em resumo:** Respeitamos a tua privacidade. Recolhemos o mínimo necessário, não vendemos dados, e somos transparentes sobre o que fazemos.`;

@@ -1,4 +1,5 @@
-O Debaixo d'Olho mostra factos sobre a atividade de cada deputado, um de cada vez e com a fonte ao lado. Não dá notas, não soma os números num só valor e não ordena deputados do melhor para o pior.
+/** Single source for /metodologia, shared by MethodologyPage and the server HTML. */
+export const METHODOLOGY_MD = `O Debaixo d'Olho mostra factos sobre a atividade de cada deputado, um de cada vez e com a fonte ao lado. Não dá notas, não soma os números num só valor e não ordena deputados do melhor para o pior.
 
 Esta página explica o que é cada indicador, de onde vem e o que não mede.
 
@@ -12,7 +13,7 @@ Esta página explica o que é cada indicador, de onde vem e o que não mede.
 
 **O que não mede:** o trabalho nas comissões, as reuniões fora do plenário e o motivo das faltas. A percentagem não diz porque é que um deputado faltou.
 
-Quando não há registos para um deputado, o site escreve **«sem dados»**. Nunca mostra 0 % nesse caso, porque não saber não é o mesmo que faltar sempre.
+Quando não há registos para um deputado, o site escreve **«sem dados»**. Nunca mostra 0\u00A0% nesse caso, porque não saber não é o mesmo que faltar sempre.
 
 ### Iniciativas
 
@@ -39,9 +40,9 @@ Quando não há registos para um deputado, o site escreve **«sem dados»**. Nun
 **De onde vem e o que lemos:** esta secção lê exclusivamente os seguintes campos do ficheiro oficial de dados abertos do [Registo Biográfico](https://www.parlamento.pt/Cidadania/Paginas/DARegistoBiografico.aspx) da XVII Legislatura:
 
 - identificador de cadastro do deputado;
-- atividade profissional declarada (`CadProfissao`);
-- cargos e funções declarados (`CadCargosFuncoes`), com a indicação oficial de atuais ou anteriores;
-- participação em comissões, grupos de trabalho e subcomissões na legislatura atual (`CadActividadeOrgaos`), com a condição de membro (efetivo ou suplente) e o cargo ocupado no órgão, quando existe.
+- atividade profissional declarada (\`CadProfissao\`);
+- cargos e funções declarados (\`CadCargosFuncoes\`), com a indicação oficial de atuais ou anteriores;
+- participação em comissões, grupos de trabalho e subcomissões na legislatura atual (\`CadActividadeOrgaos\`), com a condição de membro (efetivo ou suplente) e o cargo ocupado no órgão, quando existe.
 
 Os textos livres são mostrados tal como declarados (com remoção automática de sequências de nove ou mais dígitos, endereços de correio eletrónico e endereços web que possam surgir no texto) e podem estar desatualizados. Quando o deputado não consta do ficheiro publicado, escrevemos **«Sem dados»**; quando consta mas não declarou nada num grupo, escrevemos **«Nada declarado neste campo»**.
 
@@ -100,4 +101,16 @@ Qualquer pessoa pode verificar como se chega a cada número. Se encontrares um e
 
 ---
 
-*Última atualização: dezembro de 2026*
+*Última atualização: dezembro de 2026*`;
+
+export const METHODOLOGY_THEMES_MARKER = '## O que o site não mostra';
+
+/** Inserts the themes section right before «O que o site não mostra», as MethodologyPage does. */
+export function assembleMethodologyMarkdown(themesSection: string): string {
+  return METHODOLOGY_MD.includes(METHODOLOGY_THEMES_MARKER)
+    ? METHODOLOGY_MD.replace(
+        METHODOLOGY_THEMES_MARKER,
+        `${themesSection}\n\n---\n\n${METHODOLOGY_THEMES_MARKER}`
+      )
+    : `${METHODOLOGY_MD}\n\n---\n\n${themesSection}`;
+}

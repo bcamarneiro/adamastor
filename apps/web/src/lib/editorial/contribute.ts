@@ -1,4 +1,5 @@
-O Debaixo d'Olho é um projeto **open source** e a tua ajuda é bem-vinda! Há várias formas de contribuir, independentemente do teu nível técnico.
+/** Single source for /contribuir, shared by ContributePage and the server HTML. */
+export const CONTRIBUTE_MD = `O Debaixo d'Olho é um projeto **open source** e a tua ajuda é bem-vinda! Há várias formas de contribuir, independentemente do teu nível técnico.
 
 ## Para todos
 
@@ -48,7 +49,7 @@ Queres resolver um problema?
 
 1. Comenta no issue que queres trabalhar nele
 2. Faz fork do repositório
-3. Cria uma branch: `git checkout -b fix/issue-XX-descricao`
+3. Cria uma branch: \`git checkout -b fix/issue-XX-descricao\`
 4. Faz as alterações e testa
 5. Abre um Pull Request referenciando o issue
 
@@ -71,7 +72,7 @@ Para novas funcionalidades:
 
 ## Workflow de contribuição
 
-```
+\`\`\`
 1. Issue criado (bug/feature)
         ↓
 2. Alguém comenta que vai trabalhar
@@ -87,7 +88,7 @@ Para novas funcionalidades:
 7. Validador confirma a correção
         ↓
 8. Issue fechado ✓
-```
+\`\`\`
 
 ## Código de conduta
 
@@ -103,4 +104,4 @@ Para novas funcionalidades:
 
 ---
 
-*Obrigado por considerares contribuir! Cada ajuda, por mais pequena que seja, faz diferença.*
+*Obrigado por considerares contribuir! Cada ajuda, por mais pequena que seja, faz diferença.*`;

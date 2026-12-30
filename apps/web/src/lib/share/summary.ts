@@ -1,5 +1,6 @@
 import { SECTIONS } from '../../components/layout/siteMap.js';
 import { formatPlenaryAttendance } from './attendance.js';
+import { renderEditorialHtml } from './editorial.js';
 import { escapeHtml } from './html.js';
 import type { SummaryItem, SummarySection } from './lists.js';
 import type { LoadedPage } from './load.js';
@@ -62,6 +63,8 @@ export interface PageSummary {
   lead?: string;
   facts: CardFact[];
   note?: string;
+  /** Pre-rendered semantic HTML body for editorial pages. */
+  bodyHtml?: string;
   sections?: SummarySection[];
   source: SummarySource;
   related: SummaryLink[];
@@ -265,10 +268,12 @@ function summaryOf(loaded: LoadedPage): PageSummary {
       const related = baseRelated.some((link) => link.href === '/')
         ? baseRelated
         : [{ href: '/', label: 'Início' }, ...baseRelated];
+      const bodyHtml = renderEditorialHtml(loaded.path) ?? undefined;
       return {
         heading: page.title,
         lead: page.description,
         facts: [],
+        bodyHtml,
         source: {
           label: sourceInfo.label,
           url: sourceInfo.url,
@@ -324,7 +329,7 @@ function summaryOf(loaded: LoadedPage): PageSummary {
       ];
       return {
         section: loaded.preview.card.section,
-        heading: loaded.preview.title,
+        heading: loaded.preview.card.title,
         facts: loaded.preview.card.facts,
         note: VOTE_SCOPE_NOTE,
         source: {
@@ -342,7 +347,7 @@ function summaryOf(loaded: LoadedPage): PageSummary {
         safeHref(loaded.facts.source_url) ?? officialInitiativeUrl(loaded.facts.external_id);
       return {
         section: loaded.preview.card.section,
-        heading: loaded.preview.title,
+        heading: loaded.preview.card.title,
         facts: loaded.preview.card.facts,
         source: {
           label: `${SOURCE_NAME} — registo oficial da iniciativa`,
@@ -499,7 +504,7 @@ function summaryOf(loaded: LoadedPage): PageSummary {
           : `${SOURCE_NAME} — Diplomas aprovados`;
       return {
         section: `Do voto à lei · ${ref}`,
-        heading: loaded.preview.title,
+        heading: loaded.preview.card.title,
         facts: [
           { label: 'Referência', value: ref },
           { label: 'Estado', value: diplomaPublicationLine(facts) },
@@ -682,6 +687,7 @@ export function renderSummaryHtml(summary: PageSummary): string {
       summary.note
         ? `<p class="max-w-[65ch] text-sm text-neutral-10">${escapeHtml(summary.note)}</p>`
         : '',
+      summary.bodyHtml ?? '',
       ...(summary.sections ?? []).map(renderSectionHtml),
       `<p class="text-sm text-neutral-10">Fonte: <a class="${LINK}" href="${escapeHtml(sourceHref)}" rel="noopener noreferrer">${escapeHtml(summary.source.label)}</a> (${escapeHtml(summary.source.scope)}).${escapeHtml(dataDateText)}</p>`,
       renderRelatedHtml(summary.related),
@@ -754,13 +760,13 @@ function crumbsFor(loaded: LoadedPage): SummaryCrumb[] | null {
       return [
         { name: 'Início', path: '/' },
         { name: 'Votações', path: '/votacoes' },
-        { name: loaded.preview.title, path: loaded.preview.path },
+        { name: loaded.preview.card.title, path: loaded.preview.path },
       ];
     case 'initiative':
       return [
         { name: 'Início', path: '/' },
         { name: 'Iniciativas', path: '/initiatives' },
-        { name: loaded.preview.title, path: loaded.preview.path },
+        { name: loaded.preview.card.title, path: loaded.preview.path },
       ];
     case 'deputy':
       return [

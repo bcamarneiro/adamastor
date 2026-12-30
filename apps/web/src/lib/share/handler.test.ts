@@ -65,7 +65,9 @@ describe('handleShare', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
     expect(response.headers.get('Cache-Control')).toBe(CACHE_FOUND);
-    expect(html).toContain('<title>Regime de exemplo | Debaixo d&#39;olho</title>');
+    expect(html).toContain(
+      '<title>Votação de 15/03/2026 — Regime de exemplo | Debaixo d&#39;olho</title>'
+    );
     expect(html).toContain(
       'content="Projeto de Lei 123/XVII — Aprovado a 15/03/2026. A favor: PSD, PS. Contra: CH."'
     );
@@ -307,7 +309,7 @@ describe('loadCard', () => {
       })
     );
 
-    expect(card?.preview.title).toBe('Regime de exemplo');
+    expect(card?.preview.title).toBe('Votação de 15/03/2026 — Regime de exemplo');
     expect(card?.dataDate).toBe('2026-12-29T06:10:00+00:00');
   });
 
@@ -317,7 +319,7 @@ describe('loadCard', () => {
       backend({ party_votes: [VOTE] })
     );
 
-    expect(card?.preview.title).toBe('Regime de exemplo');
+    expect(card?.preview.title).toBe('Votação de 15/03/2026 — Regime de exemplo');
     expect(card?.dataDate).toBeNull();
   });
 
@@ -364,5 +366,75 @@ describe('loadCard', () => {
       loadShell: async () => SHELL,
     });
     expect(missing.status).toBe(404);
+  });
+
+  it('gives a vote and its initiative distinct shortened titles while keeping the full name in h1 and JSON-LD', async () => {
+    const LONG_NAME =
+      'Estabelece medidas extraordinárias de transparência e simplificação nos procedimentos administrativos da administração central e local';
+    const longVote = {
+      ...VOTE,
+      initiatives: {
+        external_id: '300123',
+        number: '123/XVII',
+        type: 'Projeto de Lei',
+        title: LONG_NAME,
+      },
+    };
+    const longInitiative = {
+      external_id: '300123',
+      title: LONG_NAME,
+      number: '123/XVII',
+      type: 'J',
+      type_desc: 'Projeto de Lei',
+      status: 'Aprovado',
+      submitted_at: '2026-02-01',
+      legislature: 17,
+      source_url: null,
+    };
+    const tables = {
+      party_votes: [longVote],
+      initiatives: [longInitiative],
+      sync_state: [{ last_synced_at: '2026-03-16T07:00:00+00:00' }],
+    };
+
+    const [voteRes, initRes] = await Promise.all([
+      handleShare(get('/api/share?path=/votacoes/V-420'), {
+        backend: backend(tables),
+        loadShell,
+      }),
+      handleShare(get('/api/share?path=/initiatives/300123/details'), {
+        backend: backend(tables),
+        loadShell,
+      }),
+    ]);
+    const voteHtml = await voteRes.text();
+    const initHtml = await initRes.text();
+
+    const extractTitle = (doc: string) => /<title>([^<]+)<\/title>/.exec(doc)?.[1] ?? '';
+    const voteTitle = extractTitle(voteHtml).replace(/ \| Debaixo d&#39;olho$/, '');
+    const initTitle = extractTitle(initHtml).replace(/ \| Debaixo d&#39;olho$/, '');
+
+    // Distinct, identifier first, shortened at a word boundary to <= 60 chars with ellipsis.
+    expect(voteTitle).not.toBe(initTitle);
+    expect(voteTitle.startsWith('Votação de 15/03/2026 — ')).toBe(true);
+    expect(initTitle.startsWith('Projeto de Lei n.º 123/XVII — ')).toBe(true);
+    for (const part of [voteTitle, initTitle]) {
+      expect(part.length).toBeLessThanOrEqual(60);
+      expect(part.endsWith('…')).toBe(true);
+      // Cut at a word boundary: the prefix before "…" is an exact word prefix of the full text.
+      const stem = part.slice(0, -1);
+      const after = stem.split(' — ')[1] ?? '';
+      expect(LONG_NAME.startsWith(after)).toBe(true);
+      expect(LONG_NAME[after.length]).toBe(' ');
+    }
+
+    // Never says or implies who won in the title.
+    expect(voteTitle).not.toMatch(/aprovad|rejeitad|venceu|ganhou/i);
+
+    // Full official name stays whole in h1 and structured data on both pages.
+    expect(voteHtml).toContain(`>${LONG_NAME}</h1>`);
+    expect(initHtml).toContain(`>${LONG_NAME}</h1>`);
+    expect(voteHtml).toContain(JSON.stringify(LONG_NAME));
+    expect(initHtml).toContain(JSON.stringify(LONG_NAME));
   });
 });

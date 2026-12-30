@@ -1,6 +1,6 @@
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
+import { MISSION_MD } from '@/lib/editorial/mission';
 import { ContentPage } from '../AboutPage/ContentPage';
-import missionPtMd from './mission-pt.md';
 
 const MissionPage: React.FC = () => {
   return (
@@ -9,7 +9,7 @@ const MissionPage: React.FC = () => {
       <ContentPage
         title={SEO_CONFIGS.mission.title}
         description={SEO_CONFIGS.mission.description}
-        markdown={missionPtMd}
+        markdown={MISSION_MD}
       />
     </>
   );

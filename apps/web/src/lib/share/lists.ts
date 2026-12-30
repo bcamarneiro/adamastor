@@ -90,7 +90,7 @@ function voteItem(vote: VoteFacts): SummaryItem {
   const initiative = clean(vote.initiatives?.external_id);
   return {
     href: preview.path,
-    label: preview.title,
+    label: preview.card.title,
     details: preview.description,
     source: initiative ? officialUrl(initiative) : null,
   };
@@ -131,7 +131,7 @@ function initiativeItem(initiative: InitiativeRow): SummaryItem {
   const preview = initiativePreview(initiative);
   return {
     href: preview.path,
-    label: preview.title,
+    label: preview.card.title,
     details: `${preview.description} Apresentada a ${formatIsoDay(initiative.submitted_at)}.`,
     source: clean(initiative.source_url) ?? officialUrl(initiative.external_id),
   };
