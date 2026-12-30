@@ -7,6 +7,7 @@ import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { STATIC_PAGES } from '@/lib/share/previews';
 import { cn } from '@/lib/utils';
 import {
   formatAuthorsSummary,
@@ -147,11 +148,7 @@ export function QuestionsPage() {
 
   return (
     <>
-      <SEO
-        title="Perguntas ao Governo"
-        description="Perguntas escritas dos deputados ao Governo na XVII Legislatura: enviadas, respondidas e com prazo ultrapassado, com ligação aos documentos oficiais."
-        url="/perguntas"
-      />
+      <SEO {...STATIC_PAGES['/perguntas']} url="/perguntas" />
       <Page
         cover={
           <PageHeader

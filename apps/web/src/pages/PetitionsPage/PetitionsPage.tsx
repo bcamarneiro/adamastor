@@ -6,6 +6,7 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { STATIC_PAGES } from '@/lib/share/previews';
 import { cn } from '@/lib/utils';
 import {
   formatPetitionCode,
@@ -89,11 +90,7 @@ export function PetitionsPage() {
 
   return (
     <>
-      <SEO
-        title="Petições"
-        description="O que os cidadãos pediram ao Parlamento e em que fase se encontra cada petição, com dados oficiais da Assembleia da República."
-        url="/peticoes"
-      />
+      <SEO {...STATIC_PAGES['/peticoes']} url="/peticoes" />
       <Page
         cover={
           <PageHeader

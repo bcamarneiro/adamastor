@@ -4,6 +4,7 @@ import { ErrorState, LoadingState } from '@/components/data';
 import FourOFour from '@/components/FourOFour/FourOFour';
 import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { diplomaPreview } from '@/lib/share/previews';
 import {
   computeTimelineMetrics,
   DIPLOMAS_OPEN_DATA_URL,
@@ -88,6 +89,8 @@ export function DiplomaDetailPage() {
   const diplomaRef = formatDiplomaRef(diploma);
   const legislatureRoman = legislatureToRoman(diploma.legislature);
   const canonicalPath = diplomaPath(diploma.external_id);
+  // The same title and sentence the server writes into the link preview of this address.
+  const preview = diplomaPreview(diploma);
   const initiativesByExt = new Map(initiatives.map((ini) => [ini.external_id, ini]));
   const syncDateLabel = lastSyncedAt ? formatPortugueseDate(new Date(lastSyncedAt)) : 'sem dados';
 
@@ -109,11 +112,7 @@ export function DiplomaDetailPage() {
 
   return (
     <>
-      <SEO
-        title={`${diplomaRef} — ${diploma.title}`}
-        description={`Percurso oficial de ${diplomaRef}: iniciativas de origem, votações em plenário e publicação.`}
-        url={canonicalPath}
-      />
+      <SEO title={preview.title} description={preview.description} url={canonicalPath} />
       <Page
         cover={
           <PageHeader

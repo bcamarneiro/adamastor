@@ -9,6 +9,7 @@ import { ReportCardDetail } from '@/components/ReportCard/ReportCardDetail';
 import { ShareButton } from '@/components/ReportCard/ShareButton';
 import { getDeputySchema, SEO } from '@/components/SEO';
 import { PartyVotesList } from '@/components/Votes/PartyVotesList';
+import { deputyPreview } from '@/lib/share/previews';
 import { slugify } from '@/lib/slug';
 import { useDeputyDetail } from '@/services/reportCard/useDeputyDetail';
 import { useDeputyExtendedInfo } from '@/services/reportCard/useDeputyExtendedInfo';
@@ -97,7 +98,7 @@ export function DeputyPage() {
     <>
       <SEO
         title={deputy.name}
-        description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}). Presenças, iniciativas e votações do partido, com dados oficiais do Parlamento.`}
+        description={deputyPreview(deputy).description}
         url={`/deputado/${deputyId}`}
         type="profile"
         structuredData={deputySchema}

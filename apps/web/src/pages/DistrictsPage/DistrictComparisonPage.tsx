@@ -2,15 +2,12 @@ import { Link } from 'react-router-dom';
 import { DistrictComparison } from '@/components/Districts';
 import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { STATIC_PAGES } from '@/lib/share/previews';
 
 export function DistrictComparisonPage() {
   return (
     <>
-      <SEO
-        title="Comparar círculos"
-        description="Põe dois círculos eleitorais lado a lado: deputados, iniciativas e presenças em plenário."
-        url="/distritos/comparar"
-      />
+      <SEO {...STATIC_PAGES['/distritos/comparar']} url="/distritos/comparar" />
       <Page
         cover={
           <PageHeader

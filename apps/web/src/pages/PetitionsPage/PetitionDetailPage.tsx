@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ErrorState, LoadingState } from '@/components/data';
 import { BackButton, Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { petitionPreview } from '@/lib/share/previews';
 import {
   buildPetitionTimeline,
   daysBetweenIso,
@@ -95,7 +96,7 @@ export function PetitionDetailPage() {
       {/* Privacy: page title and meta description NEVER contain the petitioner's name. */}
       <SEO
         title={code}
-        description={`${code}: ${petition.subject}. Estado: ${petition.status}.`}
+        description={petitionPreview(petition).description}
         url={`/peticoes/${petition.external_id}`}
       />
       <Page

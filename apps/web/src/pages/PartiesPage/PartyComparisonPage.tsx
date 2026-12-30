@@ -2,15 +2,12 @@ import { Link } from 'react-router-dom';
 import { Page, PageHeader } from '@/components/layout';
 import { PartyComparison } from '@/components/Parties';
 import { SEO } from '@/components/SEO';
+import { STATIC_PAGES } from '@/lib/share/previews';
 
 export function PartyComparisonPage() {
   return (
     <>
-      <SEO
-        title="Comparar partidos"
-        description="Põe dois partidos lado a lado: deputados, iniciativas, intervenções e presenças em plenário."
-        url="/partidos/comparar"
-      />
+      <SEO {...STATIC_PAGES['/partidos/comparar']} url="/partidos/comparar" />
       <Page
         cover={
           <PageHeader

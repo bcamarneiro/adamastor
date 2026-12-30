@@ -8,6 +8,7 @@ import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { readableName } from '@/lib/names';
+import { initiativePreview } from '@/lib/share/previews';
 import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
 import {
   initiativeOfficialUrl,
@@ -82,14 +83,12 @@ const InitiativeDetails: React.FC = () => {
   const legislatureRoman = legislatureToRoman(initiative.legislature);
   const sourceHref = initiativeOfficialUrl(initiative);
   const authors = initiative.authors ?? [];
+  // The same title and sentence the server writes into the link preview of this address.
+  const preview = initiativePreview(initiative);
 
   return (
     <>
-      <SEO
-        title={initiative.title}
-        description={`${typeLabel}${initiative.number ? ` n.º ${initiative.number}` : ''}. Última fase registada: ${statusLabel}.`}
-        url={`/initiatives/${encodeURIComponent(initiative.external_id)}/details`}
-      />
+      <SEO title={preview.title} description={preview.description} url={preview.path} />
       <Page
         cover={
           <PageHeader

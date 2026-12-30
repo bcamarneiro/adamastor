@@ -92,23 +92,23 @@ const deputyBase = {
 };
 
 describe('DeputyPage — descrição do perfil', () => {
-  it('fecha o parêntese do partido na descrição que os motores de busca lêem', () => {
+  it('diz o nome, o partido e o círculo na descrição que os motores de busca lêem', () => {
     mockDeputy.current = { ...deputyBase, party_acronym: 'PS' };
     mockError.current = null;
     renderPage();
 
     expect(seoProps.current?.description).toBe(
-      'Perfil do deputado João Silva (PS). Presenças, iniciativas e votações do partido, com dados oficiais do Parlamento.'
+      'João Silva. Partido: PS. Círculo eleitoral: Lisboa. Presenças em plenário, iniciativas e votações do partido, com dados oficiais do Parlamento.'
     );
   });
 
-  it('diz «Independente» com parêntese fechado quando o deputado não tem partido', () => {
+  it('diz «sem dados» quando os dados não têm o partido do deputado', () => {
     mockDeputy.current = { ...deputyBase, party_acronym: null };
     mockError.current = null;
     renderPage();
 
     expect(seoProps.current?.description).toBe(
-      'Perfil do deputado João Silva (Independente). Presenças, iniciativas e votações do partido, com dados oficiais do Parlamento.'
+      'João Silva. Partido: sem dados. Círculo eleitoral: Lisboa. Presenças em plenário, iniciativas e votações do partido, com dados oficiais do Parlamento.'
     );
   });
 });
