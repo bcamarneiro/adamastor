@@ -20,6 +20,7 @@ import {
   useDataStatus,
 } from '@/services/dataStatus';
 import { formatPortugueseDate } from '@/services/freshness/freshness';
+import { DevelopersSection } from './DevelopersSection';
 
 const LICENSE_URL = 'https://github.com/bcamarneiro/debaixo-dolho/blob/main/LICENSE';
 
@@ -148,6 +149,11 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
             <li>
               <a href="#correcoes" className="link inline-flex min-h-11 items-center">
                 Correções
+              </a>
+            </li>
+            <li>
+              <a href="#programadores" className="link inline-flex min-h-11 items-center">
+                Para programadores
               </a>
             </li>
           </ul>
@@ -430,6 +436,8 @@ export function DataStatusPage({ corrections = CORRECTIONS }: DataStatusPageProp
               </ol>
             )}
           </Section>
+
+          <DevelopersSection />
         </div>
       </Page>
     </>

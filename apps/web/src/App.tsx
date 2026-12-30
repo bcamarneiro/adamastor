@@ -60,6 +60,8 @@ const PetitionsPage = lazy(() => import('./pages/PetitionsPage/PetitionsPage'));
 const PetitionDetailPage = lazy(() => import('./pages/PetitionsPage/PetitionDetailPage'));
 const DiplomasPage = lazy(() => import('./pages/DiplomasPage/DiplomasPage'));
 const DiplomaDetailPage = lazy(() => import('./pages/DiplomasPage/DiplomaDetailPage'));
+const ThemesPage = lazy(() => import('./pages/ThemesPage/ThemesPage'));
+const ThemeDetailPage = lazy(() => import('./pages/ThemesPage/ThemeDetailPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -133,6 +135,8 @@ const App = () => {
 
             <Route path="diplomas" element={<DiplomasPage />} />
             <Route path="diplomas/:diplomaId" element={<DiplomaDetailPage />} />
+            <Route path="temas" element={<ThemesPage />} />
+            <Route path="temas/:tema" element={<ThemeDetailPage />} />
 
             <Route path="privacidade" element={<PrivacidadePage />} />
 

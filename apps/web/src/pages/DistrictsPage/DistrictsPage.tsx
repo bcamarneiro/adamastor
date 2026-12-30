@@ -7,6 +7,7 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
+import { STATIC_PAGES } from '@/lib/share/previews';
 import { useDistrictStats } from '@/services/districts';
 
 export function DistrictsPage() {
@@ -15,11 +16,7 @@ export function DistrictsPage() {
 
   return (
     <>
-      <SEO
-        title="Círculos eleitorais"
-        description="Os círculos eleitorais portugueses: quantos deputados tem cada um, as assinaturas em iniciativas e as presenças em plenário."
-        url="/distritos"
-      />
+      <SEO {...STATIC_PAGES['/distritos']} url="/distritos" />
       <Page
         cover={
           <PageHeader

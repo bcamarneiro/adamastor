@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiplomaTimelineData } from '@/services/diplomas';
+import { DECREE_SUMMARY, SECOND_VERSION_DECREE, VETOED_DECREE } from '@/test/mocks/decrees';
 import { expectNoScoreLanguage } from '@/test/scoreLanguage';
 import { DiplomaDetailPage } from './DiplomaDetailPage';
 
@@ -28,6 +29,43 @@ vi.mock('@/services/diplomas', async () => {
       isError: mockDetail.isError,
       refetch: mockDetail.refetch,
     }),
+  };
+});
+
+const mockDecrees = vi.hoisted(() => ({
+  rows: [] as import('@/services/decrees').DecreeProcess[],
+  summary: null as import('@/services/decrees').DecreeProcessSummary | null,
+  totalCount: null as number | null,
+  unavailable: false,
+  lastFilter: null as string | null,
+}));
+vi.mock('@/services/decrees', async () => {
+  const helpers = await import('@/services/decrees/decrees');
+  return {
+    ...helpers,
+    useDecreeSummary: () => ({ data: mockDecrees.summary, isLoading: false }),
+    useDecreesByDiploma: () => ({ data: mockDecrees.rows, isLoading: false }),
+    useDecreesByInitiative: () => ({ data: mockDecrees.rows, isLoading: false }),
+    useDecreesList: (filter: string | null) => {
+      mockDecrees.lastFilter = filter;
+      return {
+        data: {
+          pages: [
+            {
+              items: mockDecrees.rows,
+              totalCount: mockDecrees.totalCount,
+              unavailable: mockDecrees.unavailable,
+            },
+          ],
+        },
+        isLoading: false,
+        error: null,
+        hasNextPage: false,
+        fetchNextPage: vi.fn(),
+        isFetchingNextPage: false,
+        refetch: vi.fn(),
+      };
+    },
   };
 });
 
@@ -118,6 +156,10 @@ function renderPage(path = '/diplomas/125303') {
 
 describe('DiplomaDetailPage', () => {
   beforeEach(() => {
+    mockDecrees.rows = [];
+    mockDecrees.summary = null;
+    mockDecrees.totalCount = null;
+    mockDecrees.unavailable = false;
     mockDetail.data = FULL_TIMELINE;
     mockDetail.isFetching = false;
     mockDetail.isError = false;
@@ -324,5 +366,55 @@ describe('DiplomaDetailPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar este diploma.');
     fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
     expect(mockDetail.refetch).toHaveBeenCalledTimes(1);
+  });
+
+  describe('Depois da votação', () => {
+    it('shows the steps of every decree in the chain of this diploma', () => {
+      mockDetail.data = FULL_TIMELINE;
+      mockDecrees.summary = DECREE_SUMMARY;
+      mockDecrees.rows = [VETOED_DECREE, SECOND_VERSION_DECREE];
+      const { container } = renderPage();
+
+      const section = screen
+        .getByRole('heading', { level: 2, name: 'Depois da votação' })
+        .closest('section') as HTMLElement;
+      expect(within(section).getAllByTestId('decree-process')).toHaveLength(2);
+      expect(section).toHaveTextContent('Decreto da Assembleia da República n.º 17/XVII');
+      expect(section).toHaveTextContent('Veto (Receção)');
+      expect(section).toHaveTextContent(
+        'O registo refere: Acórdão do Tribunal Constitucional n.º 1133/2025'
+      );
+      expect(section).toHaveTextContent('Decreto da Assembleia da República n.º 48/XVII');
+      expect(section).toHaveTextContent('Dados atualizados a 30 de dezembro de 2026');
+      expect(section).toHaveTextContent('XVII Legislatura');
+      expect(
+        within(section).getAllByRole('link', { name: /Iniciativa 315160 no parlamento.pt/ })[0]
+      ).toHaveAttribute(
+        'href',
+        'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=315160'
+      );
+      expectNoScoreLanguage(container.textContent);
+    });
+
+    it('says «sem dados» for a law with no steps in the file', () => {
+      mockDetail.data = FULL_TIMELINE;
+      renderPage();
+      const section = screen
+        .getByRole('heading', { level: 2, name: 'Depois da votação' })
+        .closest('section') as HTMLElement;
+      expect(section).toHaveTextContent(
+        'sem dados (o ficheiro oficial de iniciativas não regista passos depois da votação para este diploma).'
+      );
+      expect(section).toHaveTextContent('Dados atualizados a sem dados');
+    });
+
+    it('leaves the section out of acts that are never sent for promulgation', () => {
+      mockDetail.data = {
+        ...FULL_TIMELINE,
+        diploma: { ...FULL_TIMELINE.diploma, type: 'Resolução da Assembleia da República' },
+      };
+      renderPage();
+      expect(screen.queryByRole('heading', { name: 'Depois da votação' })).toBeNull();
+    });
   });
 });

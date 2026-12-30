@@ -20,6 +20,8 @@ const ROUTES = [
   '/como-votavas',
   '/agenda',
   '/diplomas',
+  '/temas',
+  '/temas/habitacao',
   '/perguntas',
   '/peticoes',
   '/initiatives',
@@ -67,6 +69,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
       await page.goto('/');
       await expect(page.getByRole('heading', { name: 'Temas que segues' })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoViolations(page);
+    });
+
+    test('a returning reader with a circle', async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.setItem('dolho:distrito', JSON.stringify({ slug: 'lisboa', name: 'Lisboa' }));
+      });
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: 'Eleitos por Lisboa' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Votado nos últimos 7 dias' })).toBeVisible();
       await page.waitForLoadState('networkidle');
       await expectNoViolations(page);
     });
@@ -158,6 +171,8 @@ test.describe('keyboard and focus', () => {
     '/como-votavas',
     '/agenda',
     '/diplomas',
+    '/temas',
+    '/temas/habitacao',
     '/perguntas',
     '/peticoes',
     '/partidos/psd',

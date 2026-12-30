@@ -69,7 +69,13 @@ export function PostalCodeInput({ onSubmit, isLoading, error }: PostalCodeInputP
           className="grid h-14 min-w-24 place-items-center bg-ink px-6 font-bold text-lg text-yellow hover:bg-[#35332b] disabled:cursor-not-allowed"
         >
           {isLoading ? (
-            <span className="block size-5 animate-spin rounded-full border-2 border-yellow border-t-transparent" />
+            <>
+              <span
+                aria-hidden="true"
+                className="block size-5 animate-spin rounded-full border-2 border-yellow border-t-transparent"
+              />
+              <span className="sr-only">A procurar</span>
+            </>
           ) : (
             'Ver'
           )}

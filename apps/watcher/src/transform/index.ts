@@ -8,6 +8,7 @@ import { countInterventions, distributeInterventionsToDeputies } from './activit
 import { loadAgendaSnapshotFile, transformAgenda } from './agenda.js';
 import { transformAttendance } from './attendance.js';
 import { transformBiographies } from './biography.js';
+import { transformDecreeSteps } from './decree-steps.js';
 import { ensureDeputyStats, syncDeputyExtendedInfo, transformDeputies } from './deputies/index.js';
 import { transformDiplomas } from './diplomas.js';
 import { loadDiplomasFile } from './diplomas-helpers.js';
@@ -28,6 +29,7 @@ import {
   updateDeputyQuestionCounts,
   updatePartyVoteStats,
 } from './stats.js';
+import { transformThemes } from './themes.js';
 
 export async function runTransformPipeline(snapshotTs: string): Promise<number> {
   const snapshotPath = `${SNAPSHOT_PATH}/${snapshotTs}`;
@@ -278,6 +280,44 @@ export async function runTransformPipeline(snapshotTs: string): Promise<number> 
         console.log(`  📜 Starting diplomas transform (${diplomasRaw.length} records)...`);
         const result = await transformDiplomas(diplomasRaw);
         return { processed: result.upsertedDiplomas, failed: result.failedBatches };
+      },
+      { critical: false }
+    ),
+
+    // Task 10: Themes (published rule: official committee or ministry first, title keywords second).
+    // Writes only `theme_items`, keyed by Parliament ids, so it does not wait for the other tasks.
+    runStep(
+      'Themes',
+      async () => {
+        const [diplomasRaw, agenda] = await Promise.all([
+          loadDiplomasFile(`${snapshotPath}/diplomas.json`),
+          loadAgendaSnapshotFile(`${snapshotPath}/agenda.json`),
+        ]);
+        const result = await transformThemes({
+          initiatives: iniciativas,
+          petitions: peticoes,
+          questions: requerimentos,
+          diplomas: diplomasRaw,
+          agenda: agenda.status === 'missing' ? null : agenda.data,
+          legislature: detectedLegislature,
+        });
+        return { processed: result.upserted, failed: result.failedBatches };
+      },
+      { critical: false }
+    ),
+
+    // Task 8b: What happened to each decree after approval (from initiative events;
+    // the diplomas file only supplies each decree's number and title)
+    runStep(
+      'Decree Steps',
+      async () => {
+        const diplomasRaw = await loadDiplomasFile(`${snapshotPath}/diplomas.json`);
+        if (diplomasRaw === null) {
+          console.log('  ⊘ Diplomas file not found in snapshot, skipping decree steps');
+          return { processed: 0, failed: 0 };
+        }
+        const result = await transformDecreeSteps(iniciativas, diplomasRaw, detectedLegislature);
+        return { processed: result.upserted, failed: result.failedBatches };
       },
       { critical: false }
     ),

@@ -8,6 +8,7 @@ import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
 import { MAX_EXPORT_ROWS } from '@/lib/csv';
 import { formatMoment } from '@/lib/formatMoment';
+import { STATIC_PAGES } from '@/lib/share/previews';
 import { cn } from '@/lib/utils';
 import { exportFilteredVotesCsv, formatCount } from '@/services/dataStatus';
 import {
@@ -132,11 +133,7 @@ export function VotesPage() {
 
   return (
     <>
-      <SEO
-        title="Votações"
-        description="Como votou cada partido nas propostas do Parlamento, com ligação à fonte oficial."
-        url="/votacoes"
-      />
+      <SEO {...STATIC_PAGES['/votacoes']} url="/votacoes" />
       <Page
         cover={
           <PageHeader

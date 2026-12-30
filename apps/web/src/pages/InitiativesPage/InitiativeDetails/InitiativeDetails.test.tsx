@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiplomaBrief } from '@/services/diplomas';
 import type { InitiativeRecord } from '@/services/initiatives';
 import {
+  CONFIRMATION_REJECTED_DECREE,
+  DECREE_SUMMARY,
+  SECOND_VERSION_DECREE,
+} from '@/test/mocks/decrees';
+import {
   createInitiativeWithVotes,
   createMockInitiative,
   createMockInitiativeAuthor,
@@ -37,9 +42,48 @@ vi.mock('@/services/diplomas', async () => {
   };
 });
 
+const mockDecrees = vi.hoisted(() => ({
+  rows: [] as import('@/services/decrees').DecreeProcess[],
+  summary: null as import('@/services/decrees').DecreeProcessSummary | null,
+  totalCount: null as number | null,
+  unavailable: false,
+  lastFilter: null as string | null,
+}));
+vi.mock('@/services/decrees', async () => {
+  const helpers = await import('@/services/decrees/decrees');
+  return {
+    ...helpers,
+    useDecreeSummary: () => ({ data: mockDecrees.summary, isLoading: false }),
+    useDecreesByDiploma: () => ({ data: mockDecrees.rows, isLoading: false }),
+    useDecreesByInitiative: () => ({ data: mockDecrees.rows, isLoading: false }),
+    useDecreesList: (filter: string | null) => {
+      mockDecrees.lastFilter = filter;
+      return {
+        data: {
+          pages: [
+            {
+              items: mockDecrees.rows,
+              totalCount: mockDecrees.totalCount,
+              unavailable: mockDecrees.unavailable,
+            },
+          ],
+        },
+        isLoading: false,
+        error: null,
+        hasNextPage: false,
+        fetchNextPage: vi.fn(),
+        isFetchingNextPage: false,
+        refetch: vi.fn(),
+      };
+    },
+  };
+});
+
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
+// The theme labels fetch on their own and have their own test.
+vi.mock('@/components/Themes/ThemeLabels', () => ({ ThemeLabels: () => null }));
 
 function renderDetails(id = '314501') {
   return render(
@@ -53,6 +97,10 @@ function renderDetails(id = '314501') {
 
 describe('InitiativeDetails', () => {
   beforeEach(() => {
+    mockDecrees.rows = [];
+    mockDecrees.summary = null;
+    mockDecrees.totalCount = null;
+    mockDecrees.unavailable = false;
     mockDiplomas.current = [];
     mockHookState = {
       data: null,
@@ -187,5 +235,50 @@ describe('InitiativeDetails', () => {
     renderDetails('315165');
 
     expect(screen.queryByRole('heading', { name: 'Deu origem a' })).not.toBeInTheDocument();
+  });
+
+  it('shows the steps of each decree of the initiative, one decree at a time', () => {
+    mockHookState = {
+      data: createMockInitiative({ external_id: '315160' }),
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    };
+    mockDecrees.summary = DECREE_SUMMARY;
+    mockDecrees.rows = [SECOND_VERSION_DECREE, CONFIRMATION_REJECTED_DECREE];
+    const { container } = renderDetails('315160');
+
+    const section = screen
+      .getByRole('heading', { level: 2, name: 'Depois da votação' })
+      .closest('section') as HTMLElement;
+    const states = Array.from(section.querySelectorAll('[data-testid="decree-state"]')).map(
+      (el) => el.textContent
+    );
+    expect(states).toEqual([
+      'Publicado como lei',
+      'Vetado; reapreciado pela Assembleia da República',
+    ]);
+    expect(section).toHaveTextContent('Resultado da votação: Rejeitado');
+    expect(section).toHaveTextContent('Dados atualizados a 30 de dezembro de 2026');
+    // Already on this initiative: only the official link is offered.
+    expect(section.querySelector('a[href="/initiatives/315160/details"]')).toBeNull();
+    expect(
+      section.querySelector(
+        'a[href="https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=315160"]'
+      )
+    ).not.toBeNull();
+    expectNoScoreLanguage(container.textContent);
+    expectNoGradeLetter(container);
+  });
+
+  it('leaves «Depois da votação» out when the initiative produced no decree', () => {
+    mockHookState = {
+      data: createMockInitiative({ external_id: '315160' }),
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    };
+    renderDetails('315160');
+    expect(screen.queryByRole('heading', { name: 'Depois da votação' })).toBeNull();
   });
 });

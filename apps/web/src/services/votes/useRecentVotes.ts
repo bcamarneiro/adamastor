@@ -104,3 +104,26 @@ export function useVoteParties() {
     staleTime: 1000 * 60 * 60,
   });
 }
+
+/**
+ * The votes held from `fromDay` on (a day, `YYYY-MM-DD`), most recent first, and how many
+ * there are in all. Only `limit` rows travel: the database does the counting.
+ */
+export function useVotesHeldSince(fromDay: string, limit = 5) {
+  return useQuery({
+    queryKey: ['votes-held-since', fromDay, limit],
+    queryFn: async () => {
+      const { data, error, count } = await supabase
+        .from('party_votes')
+        .select(`${VOTE_COLUMNS}, initiatives(${INITIATIVE_COLUMNS})`, { count: 'exact' })
+        .gte('voted_at', fromDay)
+        .order('voted_at', { ascending: false })
+        .order('initiative_id', { ascending: true })
+        .limit(limit);
+      if (error) throw error;
+      const votes = (data ?? []) as unknown as PartyVote[];
+      return { votes, count: count ?? null };
+    },
+    staleTime: 1000 * 60 * 30,
+  });
+}

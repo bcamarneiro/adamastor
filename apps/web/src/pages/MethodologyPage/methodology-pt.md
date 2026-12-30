@@ -88,6 +88,8 @@ Os dados são atualizados **diariamente** por um processo automático que consul
 
 Podes consultar a data de atualização de cada conjunto, o que ainda falta nos registos, o registo público de correções e descarregar todas as tabelas em CSV na página [Estado dos dados](/dados).
 
+Para programadores e assistentes de IA, o site tem um [resumo para modelos de linguagem](/llms.txt) e um servidor MCP só de leitura, descritos na mesma página.
+
 ## Código aberto
 
 O código que recolhe e conta estes dados está no nosso repositório GitHub:

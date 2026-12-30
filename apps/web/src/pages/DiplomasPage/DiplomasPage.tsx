@@ -6,11 +6,10 @@ import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
-import { cn } from '@/lib/utils';
+import { diplomaPublicationLine, STATIC_PAGES } from '@/lib/share/previews';
 import {
   DIPLOMA_TYPES,
   DIPLOMAS_OPEN_DATA_URL,
-  type DiplomaListItem,
   type DiplomaPublicationFilter,
   diplomaPath,
   formatDaysLabel,
@@ -19,31 +18,8 @@ import {
   useDiplomasSummary,
 } from '@/services/diplomas';
 import { formatPortugueseDate } from '@/services/freshness/freshness';
-import { formatDate } from '@/utils/dateUtils';
-
-function Choice({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'type-narrow min-h-11 border-2 border-neutral-12 px-3 text-left font-semibold',
-        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
-      )}
-    >
-      {children}
-    </button>
-  );
-}
+import { Choice } from './Choice';
+import { DecreesAfterVote } from './DecreesAfterVote';
 
 const PUBLICATION_STATES: {
   value: DiplomaPublicationFilter | null;
@@ -55,25 +31,7 @@ const PUBLICATION_STATES: {
   { value: 'unpublished', param: 'por-publicar', label: 'Sem publicação em DR' },
 ];
 
-function publicationLine(diploma: DiplomaListItem): string {
-  if (diploma.is_published_dr) {
-    const date = diploma.published_at ? formatDate(diploma.published_at) : 'sem dados';
-    const ref = [diploma.dr_type, diploma.dr_number ? `n.º ${diploma.dr_number}` : null]
-      .filter(Boolean)
-      .join(' ');
-    return `Publicado em ${ref || 'Diário da República'} a ${date}`;
-  }
-  if (diploma.type === 'Deliberação') {
-    if (diploma.dar_published_at) {
-      return `Publicado em DAR II série A a ${formatDate(diploma.dar_published_at)} (decisão interna, não vai a DR)`;
-    }
-    return 'Decisão interna — sem publicação em DAR registada';
-  }
-  if (diploma.dar_published_at) {
-    return `Sem publicação em Diário da República registada (DAR II série A a ${formatDate(diploma.dar_published_at)})`;
-  }
-  return 'Sem publicação em Diário da República registada — data: sem dados';
-}
+const publicationLine = diplomaPublicationLine;
 
 function formatFactNumber(value: number | null | undefined, hasData: boolean): string {
   if (!hasData || value === null || value === undefined) return 'sem dados';
@@ -152,17 +110,18 @@ export function DiplomasPage() {
 
   return (
     <>
-      <SEO
-        title="Do voto à lei — Diplomas aprovados"
-        description="O que o Parlamento aprovou, o que já foi publicado em Diário da República e quanto tempo demorou cada passo, com dados oficiais."
-        url="/diplomas"
-      />
+      <SEO {...STATIC_PAGES['/diplomas']} url="/diplomas" />
       <Page
         cover={
           <PageHeader
             title="Do voto à lei"
             description="O que o Parlamento aprovou, o que já chegou ao Diário da República e quanto tempo demorou da votação final à publicação."
             aside={<LegislatureBadge className="font-semibold text-base" />}
+            actions={
+              <a href="#depois-da-votacao" className="link font-semibold">
+                Depois da votação: promulgações e vetos
+              </a>
+            }
           />
         }
       >
@@ -507,6 +466,8 @@ export function DiplomasPage() {
               </button>
             )}
           </Section>
+
+          <DecreesAfterVote />
 
           {/* Plain-Portuguese counting rules */}
           <Section

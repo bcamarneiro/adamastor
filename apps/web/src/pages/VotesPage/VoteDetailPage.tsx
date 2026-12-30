@@ -6,7 +6,9 @@ import FourOFour from '@/components/FourOFour/FourOFour';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { ThemeLabels } from '@/components/Themes/ThemeLabels';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
+import { votePreview } from '@/lib/share/previews';
 import { officialUrl, resultLabel, useVote, votePath } from '@/services/votes';
 import { formatDate } from '@/utils/dateUtils';
 import { VoteShareButton } from './VoteShareButton';
@@ -73,13 +75,8 @@ export function VoteDetailPage() {
     ? officialUrl(vote.initiatives.external_id)
     : null;
 
-  const typeAndNumber = [vote.initiatives?.type?.trim(), vote.initiatives?.number?.trim()]
-    .filter(Boolean)
-    .join(' ');
-  const summary = [typeAndNumber, vote.voted_at ? `${result} a ${date}` : result]
-    .filter(Boolean)
-    .join(' — ');
-  const description = `${summary}. Como votou cada grupo parlamentar, com dados oficiais do Parlamento.`;
+  // The same sentence the server writes into the link preview of this address.
+  const { description } = votePreview(vote);
 
   return (
     <>
@@ -104,6 +101,9 @@ export function VoteDetailPage() {
               <DetailRow label="Data" value={date} />
               <DetailRow label="Resultado" value={result} />
             </dl>
+            <div className="mt-4 empty:hidden">
+              <ThemeLabels initiativeExternalId={vote.initiatives?.external_id} />
+            </div>
           </Section>
 
           <Section

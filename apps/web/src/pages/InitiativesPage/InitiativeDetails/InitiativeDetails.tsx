@@ -2,12 +2,16 @@ import type React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { legislatureToRoman } from 'shared';
 import { OfficialSource } from '@/components/DataSource';
+import { DecreeStepsSection } from '@/components/Decrees/DecreeStepsSection';
 import { ErrorState, LoadingState } from '@/components/data';
 import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyMark } from '@/components/PartyMark';
 import { SEO } from '@/components/SEO';
+import { ThemeLabels } from '@/components/Themes/ThemeLabels';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { readableName } from '@/lib/names';
+import { initiativePreview } from '@/lib/share/previews';
+import { useDecreeSummary, useDecreesByInitiative } from '@/services/decrees';
 import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
 import {
   initiativeOfficialUrl,
@@ -36,6 +40,9 @@ const InitiativeDetails: React.FC = () => {
   const { data: relatedDiplomas } = useDiplomasByInitiative(
     initiative?.external_id ?? selectedInitiativeId
   );
+
+  const { data: decrees } = useDecreesByInitiative(initiative?.external_id);
+  const { data: decreeSummary } = useDecreeSummary();
 
   if (isLoading) {
     return (
@@ -82,14 +89,12 @@ const InitiativeDetails: React.FC = () => {
   const legislatureRoman = legislatureToRoman(initiative.legislature);
   const sourceHref = initiativeOfficialUrl(initiative);
   const authors = initiative.authors ?? [];
+  // The same title and sentence the server writes into the link preview of this address.
+  const preview = initiativePreview(initiative);
 
   return (
     <>
-      <SEO
-        title={initiative.title}
-        description={`${typeLabel}${initiative.number ? ` n.º ${initiative.number}` : ''}. Última fase registada: ${statusLabel}.`}
-        url={`/initiatives/${encodeURIComponent(initiative.external_id)}/details`}
-      />
+      <SEO title={preview.title} description={preview.description} url={preview.path} />
       <Page
         cover={
           <PageHeader
@@ -115,6 +120,7 @@ const InitiativeDetails: React.FC = () => {
       >
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
           <div className="flex min-w-0 flex-col gap-10">
+            <ThemeLabels initiativeExternalId={initiative.external_id} />
             <Section title="Votações">
               {initiative.party_votes.length > 0 ? (
                 <>
@@ -149,6 +155,12 @@ const InitiativeDetails: React.FC = () => {
                 </p>
               )}
             </Section>
+
+            <DecreeStepsSection
+              decrees={decrees}
+              lastSyncedAt={decreeSummary?.last_synced_at}
+              currentInitiativeId={initiative.external_id}
+            />
 
             {authors.length > 0 && (
               <Section title="Autores">

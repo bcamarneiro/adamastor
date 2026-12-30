@@ -1,9 +1,9 @@
 import { SEO } from '@/components/SEO';
+import { STATIC_PAGES } from '@/lib/share/previews';
 import { ContentPage } from '../AboutPage/ContentPage';
 import contributePtMd from './contribute-pt.md';
 
-const DESCRIPTION =
-  "Como podes ajudar o projeto Debaixo d'Olho. Reportar erros, validar correções, sugerir melhorias ou contribuir com código.";
+const DESCRIPTION = STATIC_PAGES['/contribuir'].description;
 
 const ContributePage: React.FC = () => {
   return (

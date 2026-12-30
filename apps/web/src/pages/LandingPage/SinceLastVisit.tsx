@@ -4,14 +4,13 @@ import { Link } from 'react-router-dom';
 import { OfficialSource } from '@/components/DataSource';
 import { ErrorState, LoadingState } from '@/components/data';
 import { Section } from '@/components/layout';
-import { VoteOutcome } from '@/components/Votes/VoteOutcome';
+import { VoteTeaser, voteKey } from '@/components/Votes/VoteTeaser';
 import { formatMoment } from '@/lib/formatMoment';
 import { formatPortugueseDate } from '@/services/freshness/freshness';
 import { useDataFreshness } from '@/services/freshness/useDataFreshness';
 import { countTopic, useTopics } from '@/services/topics/topics';
 import { useVisitStore } from '@/services/visit/visit';
 import { useNewVotes } from '@/services/votes';
-import { votePath } from '@/services/votes/votes';
 
 const SHOWN = 3;
 
@@ -131,24 +130,7 @@ export function SinceLastVisit() {
       {data && data.count > 0 && (
         <ul>
           {data.votes.slice(0, SHOWN).map((vote) => (
-            <li
-              key={
-                vote.external_id || `${vote.initiative_id}-${vote.voted_at}-${vote.session_number}`
-              }
-              className="grid gap-x-8 gap-y-3 border-neutral-12 border-t-2 py-4 md:grid-cols-[1fr_20rem]"
-            >
-              <div>
-                <h3 className="max-w-[60ch] text-lg leading-snug">
-                  <Link to={votePath(vote.external_id)} className="link">
-                    {vote.initiatives?.title ?? 'Sem título'}
-                  </Link>
-                </h3>
-                <p className="mt-1 text-sm">
-                  Votada a {new Date(vote.voted_at).toLocaleDateString('pt-PT')}
-                </p>
-              </div>
-              <VoteOutcome vote={vote} />
-            </li>
+            <VoteTeaser key={voteKey(vote)} vote={vote} />
           ))}
         </ul>
       )}

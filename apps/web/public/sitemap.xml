@@ -49,6 +49,11 @@
 
   <!-- Approved Diplomas -->
   <url>
+    <loc>https://debaixo-dolho.vercel.app/temas</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://debaixo-dolho.vercel.app/diplomas</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>

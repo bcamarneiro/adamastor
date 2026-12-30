@@ -1,3 +1,5 @@
+import { petitionCode } from '../../lib/share/previews.js';
+
 export interface PetitionDocument {
   title: string;
   type: string | null;
@@ -471,8 +473,7 @@ export function buildPetitionTimeline(
 export function formatPetitionCode(
   petition: Pick<PetitionListItem, 'number' | 'legislature_roman' | 'session'>
 ): string {
-  const base = `Petição n.º ${petition.number}/${petition.legislature_roman}`;
-  return petition.session ? `${base}/${petition.session}` : base;
+  return petitionCode(petition);
 }
 
 export function formatSignatures(count: number | null): string {
