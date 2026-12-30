@@ -93,6 +93,10 @@
       "destination": "/api/share?path=/:page"
     },
     {
+      "source": "/feeds/:path*",
+      "destination": "/api/feeds?path=/feeds/:path*"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
