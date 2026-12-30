@@ -12,12 +12,13 @@ export function DataFreshnessBanner() {
 
   return (
     <div
+      data-under-menu
       role="status"
-      className="fixed bottom-0 left-0 right-0 z-50 bg-warning-3 text-warning-12 border-t border-warning-6 px-4 py-2 text-sm text-center font-sans"
+      className="border-ink border-y-2 bg-yellow px-4 py-2 text-center text-ink text-sm"
     >
-      <strong>Dados desactualizados.</strong> A última actualização a partir do Parlamento foi a{' '}
+      <strong>Dados desatualizados.</strong> A última atualização a partir do Parlamento foi a{' '}
       {formatPortugueseDate(freshness.lastSyncedAt)} ({freshness.ageDays}{' '}
-      {freshness.ageDays === 1 ? 'dia' : 'dias'}). Os números podem não reflectir a actividade
+      {freshness.ageDays === 1 ? 'dia' : 'dias'}). Os números podem não refletir a atividade
       recente.
     </div>
   );

@@ -1,139 +1,145 @@
-import { Github } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { type Theme, useAppSettingsStore } from '@/store/useAppSettingsStore';
 import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
+
+const REPO = 'https://github.com/bcamarneiro/debaixo-dolho';
+
+interface FooterLink {
+  label: string;
+  /** A route of this site, or the full address of another one. */
+  to: string;
+}
+
+const groups: { title: string; links: FooterLink[] }[] = [
+  {
+    title: 'Consultar',
+    links: [
+      { to: '/report-card', label: 'Deputados do teu círculo' },
+      { to: '/lista', label: 'Deputados' },
+      { to: '/distritos', label: 'Círculos' },
+      { to: '/partidos', label: 'Partidos' },
+      { to: '/votacoes', label: 'Votações' },
+      { to: '/como-votavas', label: 'E tu, como votavas?' },
+      { to: '/agenda', label: 'Agenda' },
+      { to: '/initiatives', label: 'Iniciativas' },
+      { to: '/diplomas', label: 'Do voto à lei (Diplomas)' },
+      { to: '/perguntas', label: 'Perguntas ao Governo' },
+      { to: '/peticoes', label: 'Petições' },
+      { to: '/parliament', label: 'Parlamento' },
+    ],
+  },
+  {
+    title: 'O projeto',
+    links: [
+      { to: '/missao', label: 'A nossa missão' },
+      { to: '/about', label: 'Sobre' },
+      { to: '/metodologia', label: 'Metodologia' },
+      { to: '/dados', label: 'Estado dos dados' },
+      { to: '/contribuir', label: 'Contribuir' },
+      { to: '/privacidade', label: 'Privacidade' },
+      { to: REPO, label: 'Código fonte (GitHub)' },
+    ],
+  },
+  {
+    title: 'Fontes oficiais',
+    links: [
+      { to: 'https://www.parlamento.pt/', label: 'Assembleia da República' },
+      {
+        to: 'https://www.parlamento.pt/DeputadoGP/Paginas/Deputados.aspx',
+        label: 'Lista oficial de deputados',
+      },
+      {
+        to: 'https://www.parlamento.pt/Legislacao/Paginas/ConstituicaoRepublicaPortuguesa.aspx',
+        label: 'Constituição da República',
+      },
+    ],
+  },
+];
+
+const linkClass = 'inline-block py-1.5 hover:text-yellow hover:underline underline-offset-4';
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'system', label: 'Como no aparelho' },
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Escuro' },
+];
+
+function ThemeChoice() {
+  const { theme, setTheme } = useAppSettingsStore();
+
+  return (
+    <fieldset className="mt-10">
+      <legend className="mb-1 font-bold text-white">Aspeto</legend>
+      <div className="type-narrow flex flex-wrap gap-x-5">
+        {THEMES.map(({ value, label }) => (
+          <label key={value} className="inline-flex min-h-8 cursor-pointer items-center gap-2">
+            <input
+              type="radio"
+              name="tema"
+              value={value}
+              checked={theme === value}
+              onChange={() => setTheme(value)}
+              className="size-4 accent-yellow"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 const Footer = () => {
   return (
-    <footer className="bg-neutral-12 text-neutral-1 py-16 md:py-20">
-      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
-          {/* Brand */}
+    <footer className="bg-ink text-[#d5d3ca]">
+      <div className="page-width pt-12 pb-8 md:pt-16">
+        <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <Link to="/" className="inline-flex items-center gap-3 group">
-              <DebaixoDolhoLogo size="md" className="text-neutral-1" />
-              <span className="text-lg font-bold text-neutral-1">Debaixo d'olho</span>
-            </Link>
-            <p className="mt-4 text-sm text-neutral-9 leading-relaxed max-w-xs">
-              Tornando os dados parlamentares acessíveis e transparentes para todos. Projecto
-              open-source de cidadania activa.
-            </p>
-            <a
-              href="https://github.com/bcamarneiro/adamastor"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-4 text-sm text-neutral-8 hover:text-neutral-1 transition-colors"
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 font-bold text-lg text-yellow tracking-tight"
             >
-              <Github className="w-4 h-4" />
-              <span>Ver no GitHub</span>
-            </a>
+              <DebaixoDolhoLogo size="md" decorative className="bg-yellow p-1 text-ink" />
+              Debaixo d'olho
+            </Link>
+            <p className="mt-3 max-w-[34ch]">
+              Projeto aberto de cidadania ativa, feito com os dados públicos da Assembleia da
+              República.
+            </p>
           </div>
 
-          {/* Navigation */}
-          <div>
-            <h3 className="font-semibold text-sm uppercase tracking-widest text-neutral-8 mb-5">
-              Navegação
-            </h3>
-            <ul className="space-y-3">
-              {[
-                { to: '/missao', label: 'A Nossa Missão' },
-                { to: '/about', label: 'Sobre' },
-                { to: '/contribuir', label: 'Contribuir' },
-                { to: '/report-card', label: 'Deputados' },
-                { to: '/lista', label: 'Lista' },
-                { to: '/parliament', label: 'Parlamento' },
-                { to: '/initiatives', label: 'Iniciativas' },
-              ].map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="text-sm text-neutral-9 hover:text-neutral-1 transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div>
-            <h3 className="font-semibold text-sm uppercase tracking-widest text-neutral-8 mb-5">
-              Recursos
-            </h3>
-            <ul className="space-y-3">
-              <li>
-                <a
-                  href="https://www.parlamento.pt/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-neutral-9 hover:text-neutral-1 transition-colors"
-                >
-                  Assembleia da República
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.parlamento.pt/Legislacao/Paginas/ConstituicaoRepublicaPortuguesa.aspx"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-neutral-9 hover:text-neutral-1 transition-colors"
-                >
-                  Constituição da República
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.parlamento.pt/DeputadoGP/Paginas/Deputados.aspx"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-neutral-9 hover:text-neutral-1 transition-colors"
-                >
-                  Lista de Deputados
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Data */}
-          <div>
-            <h3 className="font-semibold text-sm uppercase tracking-widest text-neutral-8 mb-5">
-              Dados
-            </h3>
-            <ul className="space-y-3">
-              <li>
-                <Link
-                  to="/metodologia"
-                  className="text-sm text-neutral-9 hover:text-neutral-1 transition-colors"
-                >
-                  Metodologia
-                </Link>
-              </li>
-              <li>
-                <span className="text-sm text-neutral-9">Fonte: Dados públicos da AR</span>
-              </li>
-              <li>
-                <span className="text-sm text-neutral-9">Atualização: Diária</span>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/bcamarneiro/adamastor"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-neutral-9 hover:text-neutral-1 transition-colors"
-                >
-                  Código Fonte (GitHub)
-                </a>
-              </li>
-            </ul>
-          </div>
+          {groups.map((group) => (
+            <div key={group.title}>
+              <h2 className="mb-2 font-bold text-white">{group.title}</h2>
+              <ul className="type-narrow">
+                {group.links.map((link) => (
+                  <li key={link.to}>
+                    {link.to.startsWith('http') ? (
+                      <a
+                        href={link.to}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={linkClass}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link to={link.to} className={linkClass}>
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-16 pt-8 border-t border-neutral-7/30 flex flex-col sm:flex-row justify-between items-center gap-3">
-          <p className="text-sm text-neutral-9 text-center">
-            © {new Date().getFullYear()} Debaixo d'olho. Projecto open-source de cidadania activa.
-          </p>
-          <p className="text-xs text-neutral-10">v{__APP_VERSION__}</p>
+        <ThemeChoice />
+
+        <div className="type-narrow mt-6 flex flex-wrap justify-between gap-x-6 gap-y-1 border-[#4a483f] border-t pt-4 text-sm">
+          <p>© {new Date().getFullYear()} Debaixo d'olho. Fonte: dados públicos da AR.</p>
+          <p>v{__APP_VERSION__}</p>
         </div>
       </div>
     </footer>

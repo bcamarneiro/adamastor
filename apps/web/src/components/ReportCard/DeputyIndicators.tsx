@@ -19,19 +19,19 @@ export function DeputyIndicators({ deputy, className = '' }: DeputyIndicatorsPro
   return (
     <div
       data-testid="deputy-indicators"
-      className={`flex flex-col items-end text-right text-xs text-neutral-11 whitespace-nowrap ${className}`}
+      className={`flex flex-col items-end text-right text-sm ${className}`}
     >
       <span data-testid="indicator-attendance">
         {attendance ? (
           <>
-            <span className="text-sm font-semibold text-neutral-12">{attendance}</span> presenças
+            <span className="text-base font-semibold">{attendance}</span> presenças
           </>
         ) : (
           'presenças: sem dados'
         )}
       </span>
       <span data-testid="indicator-initiatives">
-        <span className="text-sm font-semibold text-neutral-12">{deputy.proposal_count}</span>{' '}
+        <span className="text-base font-semibold">{deputy.proposal_count}</span>{' '}
         {initiativesLabel(deputy.proposal_count)}
       </span>
     </div>

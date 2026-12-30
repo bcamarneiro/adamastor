@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DeputyListItem } from '@/lib/deputyIndicators';
@@ -8,10 +8,6 @@ import { expectNoGradeLetter, expectNoScoreLanguage } from '@/test/scoreLanguage
 import { DeputyListPage } from './DeputyListPage';
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
-// Section animates on scroll; the test only needs its children.
-vi.mock('@/components/layout/Section', () => ({
-  default: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
-}));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null, SEO_CONFIGS: { deputyList: {} } }));
@@ -55,9 +51,9 @@ function mockDeputies(data: DeputyListItem[]) {
   } as unknown as ReturnType<typeof useActiveDeputies>);
 }
 
-function renderPage() {
+function renderPage(url = '/lista') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <DeputyListPage />
     </MemoryRouter>
   );
@@ -93,23 +89,33 @@ describe('DeputyListPage', () => {
     const { container } = renderPage();
 
     expectNoScoreLanguage(container.textContent);
-    expectNoGradeLetter(container);
+    // The letters of the directory are headings and index entries, never part of a deputy's row.
+    for (const row of screen.getAllByTestId('deputy-list-row')) expectNoGradeLetter(row);
     expect(screen.queryByLabelText(/Nota/)).toBeNull();
   });
 
   it('filtra por partido', () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'party-b' } });
+    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'pb' } });
 
     expect(rowNames()).toEqual(['Álvaro Modelo']);
     expect(screen.getByTestId('deputy-list-count').textContent).toBe('1 deputado');
   });
 
+  it('abre já filtrada quando o endereço traz os filtros', () => {
+    renderPage('/lista?q=alvaro&partido=pb&ordem=attendance');
+
+    expect(rowNames()).toEqual(['Álvaro Modelo']);
+    expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('alvaro');
+    expect((screen.getByLabelText('Partido') as HTMLSelectElement).value).toBe('pb');
+    expect((screen.getByLabelText('Ordenar por') as HTMLSelectElement).value).toBe('attendance');
+  });
+
   it('filtra por distrito', () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText('Distrito'), { target: { value: 'district-lisboa' } });
+    fireEvent.change(screen.getByLabelText('Círculo eleitoral'), { target: { value: 'lisboa' } });
 
     expect(rowNames()).toEqual(['Ana Exemplo', 'Zulmira Amostra']);
   });
@@ -133,14 +139,30 @@ describe('DeputyListPage', () => {
   it('diz quando nenhum deputado corresponde aos filtros', () => {
     renderPage();
 
-    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'party-b' } });
-    fireEvent.change(screen.getByLabelText('Distrito'), { target: { value: 'district-lisboa' } });
+    fireEvent.change(screen.getByLabelText('Partido'), { target: { value: 'pb' } });
+    fireEvent.change(screen.getByLabelText('Círculo eleitoral'), { target: { value: 'lisboa' } });
 
     expect(screen.getByText('Nenhum deputado corresponde a estes filtros.')).toBeTruthy();
     expect(screen.queryAllByTestId('deputy-list-row')).toHaveLength(0);
   });
 
-  it('pagina de 20 em 20 e volta à primeira página ao mudar a ordem', () => {
+  it('arruma os nomes por letra, com um índice que só tem as letras que existem', () => {
+    renderPage();
+
+    const index = screen.getByRole('navigation', { name: 'Índice por letra' });
+    expect(
+      within(index)
+        .getAllByRole('link')
+        .map((link) => link.textContent)
+    ).toEqual(['A', 'Z']);
+    expect(within(index).getByRole('link', { name: 'A' }).getAttribute('href')).toBe('#letra-A');
+
+    const letterA = screen.getByRole('region', { name: 'Letra A' });
+    expect(within(letterA).getAllByTestId('deputy-list-row')).toHaveLength(2);
+    expect(within(letterA).getByRole('heading').textContent).toBe('AÁlvaro Modelo – Ana Exemplo');
+  });
+
+  it('mostra todos de uma vez e tira o índice quando a ordem não é alfabética', () => {
     mockDeputies(
       Array.from({ length: 45 }, (_, index) =>
         createMockDeputyListItem({
@@ -151,16 +173,11 @@ describe('DeputyListPage', () => {
       )
     );
     renderPage();
-
-    expect(screen.getAllByTestId('deputy-list-row')).toHaveLength(20);
-    expect(screen.getByText('Página 1 de 3')).toBeTruthy();
-
-    fireEvent.click(screen.getByLabelText('Página seguinte'));
-    expect(screen.getByText('Página 2 de 3')).toBeTruthy();
-    expect(rowNames()[0]).toBe('Deputado 21');
+    expect(screen.getAllByTestId('deputy-list-row')).toHaveLength(45);
 
     fireEvent.change(screen.getByLabelText('Ordenar por'), { target: { value: 'initiatives' } });
-    expect(screen.getByText('Página 1 de 3')).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Índice por letra' })).toBeNull();
+    expect(screen.getAllByTestId('deputy-list-row')).toHaveLength(45);
     expect(rowNames()[0]).toBe('Deputado 45');
   });
 

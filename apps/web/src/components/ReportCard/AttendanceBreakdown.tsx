@@ -6,19 +6,20 @@ export function AttendanceBreakdown({ deputyId }: { deputyId: string }) {
   if (buckets.length === 0) return null;
 
   return (
-    <div className="mt-3 text-sm text-neutral-11" data-testid="attendance-breakdown">
-      <ul className="space-y-1">
+    <div className="max-w-md text-sm" data-testid="attendance-breakdown">
+      <ul>
         {buckets.map((b) => (
-          <li key={b.key} className="flex justify-between gap-2">
+          <li key={b.key} className="type-narrow flex items-baseline gap-2 py-0.5 text-base">
             <span>
-              {b.label}
-              {b.note && <span className="text-xs text-neutral-9"> ({b.note})</span>}
+              <span>{b.label}</span>
+              {b.note && <span className="text-neutral-10 text-sm"> ({b.note})</span>}
             </span>
-            <span className="font-medium text-neutral-12">{b.count}</span>
+            <span className="leader" aria-hidden="true" />
+            <span className="font-semibold">{b.count}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-neutral-9">
+      <p className="mt-1 text-neutral-10">
         Missão parlamentar e faltas justificadas são ausências autorizadas.
       </p>
     </div>

@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { DataFreshnessBanner } from './DataFreshnessBanner';
+import { DataFreshnessBanner } from '@/components/DataFreshnessBanner';
+
+vi.unmock('@/components/DataFreshnessBanner');
 
 const freshness = vi.fn();
 
@@ -39,7 +41,7 @@ describe('DataFreshnessBanner', () => {
     render(<DataFreshnessBanner />);
 
     const banner = screen.getByRole('status');
-    expect(banner.textContent).toContain('Dados desactualizados.');
+    expect(banner.textContent).toContain('Dados desatualizados.');
     expect(banner.textContent).toContain('15 de dezembro de 2026');
     expect(banner.textContent).toContain('(6 dias)');
   });

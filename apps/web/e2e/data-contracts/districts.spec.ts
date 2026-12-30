@@ -1,40 +1,39 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
+
+async function loadDistrictStats(page: import('@playwright/test').Page, url: string) {
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (res) => res.url().includes('/rest/v1/district_stats') && res.request().method() === 'GET'
+    ),
+    page.goto(url),
+  ]);
+  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
+  return (await response.json()) as any[];
+}
 
 test('districts page renders API data correctly', async ({ page }) => {
-  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-  let apiDistricts: any[] = [];
-
-  // Intercept Supabase REST API for districts
-  // May be a view or aggregated query
-  await page.route('**/rest/v1/district*', async (route) => {
-    const response = await route.fetch();
-    apiDistricts = await response.json();
-    await route.fulfill({ response });
-  });
-
-  await page.goto('/distritos');
-  await page.waitForLoadState('networkidle');
-
-  // Skip if no data
-  if (!apiDistricts || apiDistricts.length === 0) {
-    test.skip();
-    return;
-  }
+  const apiDistricts = await loadDistrictStats(page, '/distritos');
+  expect(apiDistricts.length).toBeGreaterThan(0);
 
   // Validate basic schema
   const firstDistrict = apiDistricts[0];
   expect(firstDistrict).toHaveProperty('name');
   expect(typeof firstDistrict.name).toBe('string');
 
+  await expect(page.locator('[data-testid="district-card"]').first()).toBeVisible({
+    timeout: 10_000,
+  });
+
+  // The page sorts districts alphabetically with Portuguese collation
+  const expected = [...apiDistricts].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+
   // Validate rendered matches API (first 5 districts)
-  for (let i = 0; i < Math.min(5, apiDistricts.length); i++) {
-    const district = apiDistricts[i];
+  for (let i = 0; i < Math.min(5, expected.length); i++) {
+    const district = expected[i];
     const card = page.locator('[data-testid="district-card"]').nth(i);
 
-    // Validate district name (rendered in span, not h3)
     await expect(card).toContainText(district.name);
 
-    // Validate deputy count if present (API field: active_deputies)
     if (district.active_deputies !== undefined) {
       await expect(card.locator('[data-testid="deputy-count"]')).toContainText(
         String(district.active_deputies)
@@ -44,67 +43,42 @@ test('districts page renders API data correctly', async ({ page }) => {
 });
 
 test('districts page aggregated metrics match API', async ({ page }) => {
-  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-  let apiDistricts: any[] = [];
+  const apiDistricts = await loadDistrictStats(page, '/distritos');
+  expect(apiDistricts.length).toBeGreaterThan(0);
 
-  // Intercept districts API with aggregated metrics
-  await page.route('**/rest/v1/district*', async (route) => {
-    const response = await route.fetch();
-    apiDistricts = await response.json();
-    await route.fulfill({ response });
-  });
-
-  await page.goto('/distritos');
-  await page.waitForLoadState('networkidle');
-
-  // Skip if no data
-  if (!apiDistricts || apiDistricts.length === 0) {
-    test.skip();
-    return;
-  }
-
-  // Validate first district's aggregated metrics
-  const firstDistrict = apiDistricts[0];
+  const expected = [...apiDistricts].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+  const firstDistrict = expected[0];
   const firstCard = page.locator('[data-testid="district-card"]').first();
+  await expect(firstCard).toBeVisible({ timeout: 10_000 });
 
-  // The card shows deputies and initiatives, never an average score
+  // The card shows deputies and signatures, never an average score
   await expect(firstCard.locator('[data-testid="deputy-count"]')).toContainText(
     String(firstDistrict.active_deputies)
   );
-  await expect(firstCard.locator('[data-testid="total-initiatives"]')).toContainText(
-    /\d+ iniciativas?/
+  await expect(firstCard.locator('[data-testid="total-signatures"]')).toContainText(
+    /\d+ assinaturas?/
   );
   await expect(firstCard.locator('[data-testid="avg-grade"]')).toHaveCount(0);
 });
 
-test('districts page comparison chart matches API', async ({ page }) => {
-  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-  let apiDistricts: any[] = [];
+test('districts comparison chart matches API', async ({ page }) => {
+  const apiDistricts = await loadDistrictStats(page, '/distritos/comparar?a=lisboa&b=porto');
+  expect(apiDistricts.length).toBeGreaterThan(0);
 
-  await page.route('**/rest/v1/district*', async (route) => {
-    const response = await route.fetch();
-    apiDistricts = await response.json();
-    await route.fulfill({ response });
-  });
-
-  await page.goto('/distritos');
-  await page.waitForLoadState('networkidle');
-
-  // Skip if no data or no chart
-  if (!apiDistricts || apiDistricts.length === 0) {
-    test.skip();
-    return;
-  }
-
-  // Check if comparison chart/visualization exists
   const chart = page.locator('[data-testid="district-comparison-chart"]');
-  if (!(await chart.isVisible())) {
-    test.skip();
-    return;
-  }
+  await expect(chart).toBeVisible({ timeout: 10_000 });
 
-  // Validate chart has correct number of data points
-  const chartItems = await page.locator('[data-testid="chart-item"]').count();
-  expect(chartItems).toBeGreaterThan(0);
-  expect(chartItems).toBeLessThanOrEqual(apiDistricts.length);
+  const chartItems = chart.locator('[data-testid="chart-item"]');
+  await expect(chartItems).toHaveCount(3);
+
+  const lisboa = apiDistricts.find((d) => d.name === 'Lisboa');
+  const porto = apiDistricts.find((d) => d.name === 'Porto');
+  expect(lisboa, 'Lisboa in district_stats API').toBeTruthy();
+  expect(porto, 'Porto in district_stats API').toBeTruthy();
+
+  const deputiesItem = chartItems.filter({ hasText: 'Deputados ativos' });
+  await expect(deputiesItem).toContainText('Lisboa');
+  await expect(deputiesItem).toContainText(String(lisboa.active_deputies));
+  await expect(deputiesItem).toContainText('Porto');
+  await expect(deputiesItem).toContainText(String(porto.active_deputies));
 });

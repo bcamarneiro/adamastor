@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T16:36:34+00:00",
+  "title": "Design System: Debaixo d'olho",
+  "extensions": {
+    "colorMeta": {
+      "yellow": {
+        "role": "primary",
+        "displayName": "Directory Yellow",
+        "canonical": "#ffd91a",
+        "tonalRamp": [
+          "#43390a",
+          "#877000",
+          "#c1a100",
+          "#fbd200",
+          "#ffde37",
+          "#ffe771",
+          "#fff1ab",
+          "#fcf9e9"
+        ]
+      },
+      "yellow-deep": {
+        "role": "primary",
+        "displayName": "Yellow Deep",
+        "canonical": "#f2c500",
+        "tonalRamp": [
+          "#43380a",
+          "#876e00",
+          "#c19d00",
+          "#fbcd00",
+          "#ffda37",
+          "#ffe571",
+          "#ffefab",
+          "#fcf8e9"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#16150f",
+        "tonalRamp": [
+          "#2c2a21",
+          "#504d37",
+          "#736e4e",
+          "#958f66",
+          "#aea888",
+          "#c5c2ab",
+          "#dddbcd",
+          "#f4f4f0"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Ink Hover",
+        "canonical": "#35332b",
+        "tonalRamp": [
+          "#292823",
+          "#4a483c",
+          "#6b6756",
+          "#8b8671",
+          "#a5a190",
+          "#bfbcb1",
+          "#d9d8d1",
+          "#f3f3f1"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "paper-shade": {
+        "role": "neutral",
+        "displayName": "Paper Shade",
+        "canonical": "#eeede8",
+        "tonalRamp": [
+          "#2b2922",
+          "#4e4a39",
+          "#6f6a52",
+          "#918a6b",
+          "#aaa58c",
+          "#c3bfad",
+          "#dbd9cf",
+          "#f4f3f1"
+        ]
+      },
+      "blank": {
+        "role": "neutral",
+        "displayName": "Blank",
+        "canonical": "#e4e2db",
+        "tonalRamp": [
+          "#2a2922",
+          "#4d493a",
+          "#6e6853",
+          "#90886c",
+          "#a9a38d",
+          "#c2beae",
+          "#dbd8cf",
+          "#f4f3f1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5d3ca",
+        "tonalRamp": [
+          "#2a2823",
+          "#4b483c",
+          "#6c6855",
+          "#8c876f",
+          "#a6a28f",
+          "#c0bdb0",
+          "#dad8d0",
+          "#f3f3f1"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#7f7c71",
+        "tonalRamp": [
+          "#282725",
+          "#47463f",
+          "#66645b",
+          "#858276",
+          "#a19e95",
+          "#bcbab4",
+          "#d8d7d3",
+          "#f3f3f2"
+        ]
+      },
+      "small-print": {
+        "role": "neutral",
+        "displayName": "Small Print",
+        "canonical": "#5c594f",
+        "tonalRamp": [
+          "#282724",
+          "#49463e",
+          "#686459",
+          "#878374",
+          "#a29f93",
+          "#bdbbb3",
+          "#d8d7d2",
+          "#f3f3f2"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger",
+        "canonical": "#a3210f",
+        "tonalRamp": [
+          "#3e140e",
+          "#7b190b",
+          "#b12410",
+          "#e62f15",
+          "#ee5c48",
+          "#f38b7d",
+          "#f8bbb2",
+          "#faecea"
+        ]
+      },
+      "map-few": {
+        "role": "tertiary",
+        "displayName": "Map Few",
+        "canonical": "#fff0a3",
+        "tonalRamp": [
+          "#433a0a",
+          "#877100",
+          "#c1a200",
+          "#fbd200",
+          "#ffde37",
+          "#ffe871",
+          "#fff1ab",
+          "#fcf9e9"
+        ]
+      },
+      "map-many": {
+        "role": "tertiary",
+        "displayName": "Map Many",
+        "canonical": "#b58f00",
+        "tonalRamp": [
+          "#43370a",
+          "#876a00",
+          "#c19900",
+          "#fbc700",
+          "#ffd537",
+          "#ffe171",
+          "#ffedab",
+          "#fcf8e9"
+        ]
+      },
+      "map-most": {
+        "role": "tertiary",
+        "displayName": "Map Most",
+        "canonical": "#3b3000",
+        "tonalRamp": [
+          "#43380a",
+          "#876e00",
+          "#c19d00",
+          "#fbcc00",
+          "#ffda37",
+          "#ffe571",
+          "#ffefab",
+          "#fcf8e9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home title only."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "Covers of all other pages."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose."
+      },
+      "listing": {
+        "displayName": "Listing",
+        "purpose": "Rows of names and figures."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and counts."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "pupil-follow",
+        "value": "transform 200ms ease-out",
+        "purpose": "The large eye follows a fine pointer; off with reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition durations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Solid button",
+      "kind": "button",
+      "refersTo": "button-primary-on-yellow",
+      "description": "Main action on the yellow cover.",
+      "html": "<button class=\"ds-btn\">Ver</button>",
+      "css": ".ds-btn{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.5rem 1.125rem;border-radius:0;font-weight:650;line-height:1.2;cursor:pointer;border:0;background:#16150f;color:#ffd91a} .ds-btn:hover{background:#35332b} .ds-btn:active{background:#35332b} .ds-btn:focus-visible{outline:3px solid #16150f;outline-offset:2px}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Second choice.",
+      "html": "<button class=\"ds-btn-outline\">Lisboa</button>",
+      "css": ".ds-btn-outline{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.5rem 1.125rem;border-radius:0;font-weight:650;line-height:1.2;cursor:pointer;border:2px solid currentColor;background:#fff;color:#16150f} .ds-btn-outline:hover{background:#eeede8} .ds-btn-outline:active{background:#e4e2db} .ds-btn-outline:focus-visible{outline:3px solid #16150f;outline-offset:2px}"
+    },
+    {
+      "name": "Postcode field",
+      "kind": "input",
+      "refersTo": "postcode-field",
+      "description": "Main action of the site, joined to its button.",
+      "html": "<form class=\"ds-post\"><input aria-label=\"O teu código postal\" placeholder=\"1000-001\"><button type=\"button\">Ver</button></form>",
+      "css": ".ds-post{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;display:flex;max-width:24rem} .ds-post input{flex:1;min-width:0;height:3.5rem;padding:0 1rem;border:2px solid #16150f;border-right:0;border-radius:0;background:#fff;color:#16150f;font:inherit;font-size:1.25rem} .ds-post button{height:3.5rem;min-width:6rem;border:0;background:#16150f;color:#ffd91a;font:inherit;font-weight:700;font-size:1.125rem;cursor:pointer} .ds-post button:hover,.ds-post button:active{background:#35332b} .ds-post :focus-visible{outline:3px solid #16150f;outline-offset:2px}"
+    },
+    {
+      "name": "Navigation tabs",
+      "kind": "nav",
+      "refersTo": "nav-tab-active",
+      "description": "Active section as a full-height ink tab.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Partidos</a><a href=\"#\">Votações</a></nav>",
+      "css": ".ds-nav{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums;display:flex;height:3.5rem;background:#ffd91a} .ds-nav a{display:flex;align-items:center;padding:0 .875rem;font-weight:600;color:#16150f;text-decoration:none} .ds-nav a:hover{background:#f2c500} .ds-nav a:active{background:#f2c500} .ds-nav a[aria-current]{background:#16150f;color:#ffd91a} .ds-nav a:focus-visible{outline:3px solid #16150f;outline-offset:-3px}"
+    },
+    {
+      "name": "Filter choice",
+      "kind": "chip",
+      "description": "Pressable filter.",
+      "html": "<button class=\"ds-choice\" aria-pressed=\"false\">Aprovado</button>",
+      "css": ".ds-choice{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums;min-height:2.75rem;padding:0 .75rem;border:2px solid #16150f;border-radius:0;background:#fff;color:#16150f;font-weight:600;cursor:pointer} .ds-choice:hover{background:#ffd91a} .ds-choice:active{background:#f2c500} .ds-choice[aria-pressed=true]{background:#16150f;color:#fff} .ds-choice:focus-visible{outline:3px solid #16150f;outline-offset:2px}"
+    },
+    {
+      "name": "Listing row",
+      "kind": "custom",
+      "refersTo": "listing-row",
+      "description": "Name, leader, figure.",
+      "html": "<a class=\"ds-row\" href=\"#\"><b>Lisboa</b><i aria-hidden=\"true\"></i><b>48</b></a>",
+      "css": ".ds-row{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.375rem;min-height:2.75rem;padding:.375rem 0;font-size:1.125rem;color:#16150f;text-decoration:none} .ds-row b{font-weight:600} .ds-row i{flex:1;height:3px;align-self:flex-end;margin-bottom:.42em;opacity:.55;background:radial-gradient(circle at center,currentColor .9px,transparent 1.2px) left bottom/6px 3px repeat-x} .ds-row:hover,.ds-row:active{background:#ffd91a} .ds-row:focus-visible{outline:3px solid #16150f;outline-offset:2px}"
+    },
+    {
+      "name": "Party mark",
+      "kind": "chip",
+      "description": "Small colour sample and acronym; the fill shown is the no-colour fallback.",
+      "html": "<span class=\"ds-party\"><i aria-hidden=\"true\"></i>Sigla</span>",
+      "css": ".ds-party{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums;display:inline-flex;align-items:baseline;gap:.375rem;color:#16150f} .ds-party i{width:.62em;height:.62em;background:#7f7c71;outline:1px solid rgb(22 21 15/.4);outline-offset:-1px}"
+    },
+    {
+      "name": "Thumb index",
+      "kind": "nav",
+      "description": "Letter tabs at the page edge.",
+      "html": "<nav class=\"ds-thumb\" aria-label=\"Índice por letra\"><a href=\"#\" aria-current=\"true\">A</a><a href=\"#\">B</a></nav>",
+      "css": ".ds-thumb{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;width:2.5rem;background:#16150f} .ds-thumb a{display:grid;place-items:center;height:2.125rem;color:#ffd91a;font-weight:700;font-size:.875rem;text-decoration:none} .ds-thumb a:hover,.ds-thumb a:active{background:#35332b} .ds-thumb a[aria-current]{background:#ffd91a;color:#16150f} .ds-thumb a:focus-visible{outline:3px solid #ffd91a;outline-offset:-3px}"
+    },
+    {
+      "name": "Tool box",
+      "kind": "card",
+      "description": "Boxed notice for a tool of the site.",
+      "html": "<a class=\"ds-box\" href=\"#\"><h3>Votações</h3><p>Como votou cada partido, votação a votação.</p></a>",
+      "css": ".ds-box{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;padding:1.5rem;border:2px solid #16150f;background:#16150f;color:#ffd91a;text-decoration:none} .ds-box h3{margin:0;font-size:1.875rem;font-stretch:108%;text-decoration:underline 2px transparent;text-underline-offset:4px} .ds-box p{margin:0;line-height:1.375} .ds-box:hover h3,.ds-box:active h3{text-decoration-color:currentColor} .ds-box:focus-visible{outline:3px solid currentColor;outline-offset:-6px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The phone book of Parliament",
+    "overview": "The Parliament is a telephone directory. You look someone up, read the line and check the source; the book never says who is best. Yellow covers own whole regions of the screen, white pages carry the listings, and a black thumb index runs down the edge. The visitor finds their circle, then the name, then the figures.\n\nThe voice is print: square, flat, dense and plain. Hierarchy comes from one typeface changing width, from heavy black rules and from large fields of colour.",
+    "keyCharacteristics": [
+      "Yellow cover edge to edge, navigation included, over white listing pages.",
+      "Guide words, letter blocks and a thumb index on the full list.",
+      "Dot leaders running from a name to its figure.",
+      "Boxes of mixed sizes, only for the site's own tools.",
+      "One eye, very large, resting on the bottom edge of the home cover."
+    ],
+    "rules": [
+      {
+        "name": "The Small Square Rule",
+        "body": "A party's colour appears only as a small square beside its written acronym. It never fills a row, a button, a bar or a heading, and its value comes from the data, not from these tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Verdict Rule",
+        "body": "No colour says good or bad. Comparison bars are both ink. The map's single-hue ramp is the one place colour carries a quantity, and it carries a count of seats, explained in a legend.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Typeface Rule",
+        "body": "Contrast comes from width and weight, never from a second family. The only exception is monospace for code inside long-form text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Equal Line Rule",
+        "body": "Every party, circle and deputy gets a row of the same size and weight. Boxes of mixed sizes belong to the site's own tools and never to a person or a party.",
+        "section": "layout"
+      },
+      {
+        "name": "The Stated Order Rule",
+        "body": "Every list says how it is ordered. The default is alphabetical; parties go by number of deputies, then by name. Readers may sort the full list by a figure, but no position number, medal or highlight is ever added.",
+        "section": "layout"
+      },
+      {
+        "name": "The Printed Page Rule",
+        "body": "Nothing floats. A dropdown or a notice gets a 2px border, not a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** let yellow own a whole region, edge to edge.",
+      "**Do** set names and numbers in the narrow listing voice.",
+      "**Do** give every figure its source link and its scope.",
+      "**Do** write \"sem dados\" when a value is missing.",
+      "**Do** say in words what colour or position shows."
+    ],
+    "donts": [
+      "**Don't** use a party's colour as interface colour.",
+      "**Don't** colour, resize or number rows by their value.",
+      "**Don't** use red and green for votes, results or attendance.",
+      "**Don't** show a zero for something unknown.",
+      "**Don't** round corners or add shadows.",
+      "**Don't** add a second typeface or load one from a third party."
+    ]
+  }
+}

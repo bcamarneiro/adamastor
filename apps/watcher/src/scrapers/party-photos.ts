@@ -93,7 +93,8 @@ async function scrapePage(config: PartyPhotoConfig): Promise<ScrapedPhoto[]> {
   try {
     const response = await fetch(config.listPageUrl, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; AdamastorBot/1.0; +https://debaixodolho.pt)',
+        'User-Agent':
+          'Mozilla/5.0 (compatible; DebaixoDolhoBot/1.0; +https://debaixo-dolho.vercel.app)',
       },
     });
 
@@ -240,7 +241,8 @@ async function downloadAndUploadPhoto(
   try {
     const response = await fetch(photoUrl, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; AdamastorBot/1.0; +https://debaixodolho.pt)',
+        'User-Agent':
+          'Mozilla/5.0 (compatible; DebaixoDolhoBot/1.0; +https://debaixo-dolho.vercel.app)',
       },
     });
 

@@ -5,7 +5,7 @@ name: Migrate Database
 # in this repo and `supabase db push` refuses to run unattended. Check the drift
 # first:
 #   select version from supabase_migrations.schema_migrations order by version;
-# and apply missing adamastor migrations deliberately.
+# and apply missing debaixo-dolho migrations deliberately.
 on:
   workflow_dispatch:
     inputs:

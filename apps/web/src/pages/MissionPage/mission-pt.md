@@ -1,16 +1,14 @@
-# A Nossa Missão
-
 ## Democracia precisa de transparência
 
 Acreditamos que uma democracia saudável exige cidadãos informados. Não basta votar de quatro em quatro anos - é preciso acompanhar o trabalho dos eleitos entre eleições. O nosso objetivo é simples: **tornar a informação parlamentar acessível a todos**.
 
 ---
 
-## Os Nossos Valores
+## Os nossos valores
 
-### Transparência Total
+### Transparência total
 
-Somos um projeto **open source**. Todo o nosso código está disponível no [GitHub](https://github.com/bcamarneiro/adamastor). Qualquer pessoa pode verificar como calculamos as métricas, de onde vêm os dados, e sugerir melhorias.
+Somos um projeto **open source**. Todo o nosso código está disponível no [GitHub](https://github.com/bcamarneiro/debaixo-dolho). Qualquer pessoa pode verificar como calculamos as métricas, de onde vêm os dados, e sugerir melhorias.
 
 ### Imparcialidade
 
@@ -26,7 +24,7 @@ Respeitamos a privacidade dos utilizadores. Não rastreamos comportamentos indiv
 
 ---
 
-## O Que NÃO Somos
+## O que não somos
 
 Para evitar mal-entendidos, queremos ser claros:
 
@@ -64,7 +62,7 @@ Não se trata de vigilância hostil, mas de cidadania ativa. Os deputados trabal
 
 ---
 
-## Junta-te a Nós
+## Junta-te a nós
 
 Este projeto só faz sentido se for útil para os cidadãos. Se partilhas da nossa visão:
 
@@ -75,4 +73,4 @@ Este projeto só faz sentido se for útil para os cidadãos. Se partilhas da nos
 
 Juntos, podemos tornar a democracia portuguesa mais transparente.
 
-[Como Contribuir](/contribuir) | [Metodologia](/metodologia) | [GitHub](https://github.com/bcamarneiro/adamastor)
+[Como Contribuir](/contribuir) | [Metodologia](/metodologia) | [GitHub](https://github.com/bcamarneiro/debaixo-dolho)

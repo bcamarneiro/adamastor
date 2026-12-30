@@ -1,7 +1,7 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 // Issue #88: Add e2e tests for new content pages
-// @see https://github.com/bcamarneiro/adamastor/issues/88
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/88
 
 test.describe('Content Pages', () => {
   test.describe('Methodology Page (/metodologia)', () => {
@@ -19,7 +19,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible
@@ -102,7 +102,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible
@@ -162,7 +162,7 @@ test.describe('Content Pages', () => {
       if (count > 0) {
         // Verify GitHub links point to the correct repository
         const href = await githubLinks.first().getAttribute('href');
-        expect(href).toContain('github.com/bcamarneiro/adamastor');
+        expect(href).toContain('github.com/bcamarneiro/debaixo-dolho');
       }
     });
 
@@ -200,7 +200,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Main navigation should be visible
-      const nav = page.locator('header');
+      const nav = page.getByRole('banner');
       await expect(nav).toBeVisible();
 
       // Back button should be visible
@@ -245,7 +245,7 @@ test.describe('Content Pages', () => {
       await page.waitForLoadState('networkidle');
 
       const title = await page.title();
-      expect(title).toContain('Missão');
+      expect(title).toMatch(/missão/i);
       expect(title).toContain("Debaixo d'olho");
     });
 
@@ -260,7 +260,7 @@ test.describe('Content Pages', () => {
       if (count > 0) {
         // Verify GitHub links point to the correct repository
         const href = await githubLinks.first().getAttribute('href');
-        expect(href).toContain('github.com/bcamarneiro/adamastor');
+        expect(href).toContain('github.com/bcamarneiro/debaixo-dolho');
       }
     });
 

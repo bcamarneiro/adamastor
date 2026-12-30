@@ -1,182 +1,203 @@
 import { Menu, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { type FeatureFlags, useFeatureFlags } from '../store/useFeatureFlags';
-import { GlobalSearch } from './Search';
 import DebaixoDolhoLogo from './ui/Icons/DebaixoDolhoLogo';
-
-interface MainNavProps {
-  scrollY: number;
-}
 
 interface NavItem {
   path: string;
   label: string;
+  /** Pages of this section that live under another address. */
+  also?: string[];
   featureFlag?: keyof FeatureFlags;
 }
 
 const allNavItems: NavItem[] = [
-  { path: '/report-card', label: 'Deputados' },
-  { path: '/parliament', label: 'Parlamento' },
+  { path: '/lista', label: 'Deputados', also: ['/deputado'] },
+  { path: '/report-card', label: 'O teu círculo', also: ['/distritos', '/distrito'] },
   { path: '/partidos', label: 'Partidos' },
-  { path: '/votacoes', label: 'Votações' },
-  { path: '/lista', label: 'Lista' },
+  { path: '/votacoes', label: 'Votações', also: ['/como-votavas'] },
+  { path: '/agenda', label: 'Agenda' },
   { path: '/initiatives', label: 'Iniciativas' },
+  { path: '/diplomas', label: 'Diplomas' },
+  { path: '/perguntas', label: 'Perguntas' },
+  { path: '/peticoes', label: 'Petições' },
   { path: '/about', label: 'Sobre' },
 ];
 
-const MainNav: React.FC<MainNavProps> = ({ scrollY }) => {
+/** The search and its data only load when somebody opens it. */
+const GlobalSearch = lazy(() =>
+  import('./Search/GlobalSearch').then((m) => ({ default: m.GlobalSearch }))
+);
+
+const MainNav = () => {
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [open, setOpen] = useState<'menu' | 'search' | null>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const { flags } = useFeatureFlags();
+  const menuOpen = open === 'menu';
+  const searchOpen = open === 'search';
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = ({ path, also = [] }: NavItem) =>
+    [path, ...also].some(
+      (base) => location.pathname === base || location.pathname.startsWith(`${base}/`)
+    );
+  // «page» is only for the link to this very page; inside a section it is «true».
+  const ariaCurrent = (item: NavItem) => {
+    if (location.pathname === item.path) return 'page';
+    return isActive(item) ? 'true' : undefined;
+  };
 
-  // Close mobile menu on route change
   // biome-ignore lint/correctness/useExhaustiveDependencies: location.pathname is the trigger; the effect must re-run on navigation
   useEffect(() => {
-    setMobileMenuOpen(false);
+    setOpen(null);
   }, [location.pathname]);
 
-  // Prevent body scroll when mobile menu is open
+  // The menu covers the page, so while it is open the page neither scrolls nor takes the focus.
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!menuOpen) return;
+    const covered = document.querySelectorAll<HTMLElement>('main, footer, [data-under-menu]');
+    document.body.style.overflow = 'hidden';
+    for (const element of covered) element.inert = true;
+    // A wider window shows the full navigation and has no button left to close this with.
+    const closeWhenWide = () => {
+      if (menuButton.current?.offsetParent === null) setOpen(null);
+    };
+    window.addEventListener('resize', closeWhenWide);
     return () => {
       document.body.style.overflow = '';
+      for (const element of covered) element.inert = false;
+      window.removeEventListener('resize', closeWhenWide);
     };
-  }, [mobileMenuOpen]);
+  }, [menuOpen]);
 
-  // Handle Escape key to close mobile menu
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
-      }
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(null);
+      (open === 'menu' ? menuButton : searchButton).current?.focus();
     };
-
-    document.addEventListener('keydown', handleKeyDown);
+    const onPointerDown = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [mobileMenuOpen]);
+  }, [open]);
 
-  // Filter nav items based on feature flags
-  const navItems = useMemo(() => {
-    return allNavItems.filter((item) => {
-      if (!item.featureFlag) return true;
-      return flags[item.featureFlag];
-    });
-  }, [flags]);
+  const navItems = useMemo(
+    () => allNavItems.filter((item) => !item.featureFlag || flags[item.featureFlag]),
+    [flags]
+  );
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrollY > 0
-          ? 'bg-neutral-1 md:bg-neutral-1/80 backdrop-blur-sm shadow-sm'
-          : 'bg-neutral-1 md:bg-transparent'
-      }`}
-    >
-      <div className="container px-6 md:px-8">
-        <div
-          className="flex items-center justify-between"
-          style={{ height: 'var(--header-height, 4rem)' }}
-        >
-          <Link to="/" className="flex items-center gap-2">
-            <DebaixoDolhoLogo size="md" className="text-neutral-12" />
-            <span className="text-lg font-medium text-neutral-12">Debaixo d'olho</span>
-          </Link>
+    <header ref={header} className="sticky top-0 z-40 bg-yellow text-ink">
+      <div className="page-width">
+        {/* The layout follows the room there is for the text, so large letters get the menu too. */}
+        <div className="@container">
+          <div className="flex h-(--header-height) items-stretch justify-between gap-4">
+            <Link
+              to="/"
+              className="flex min-w-0 items-center gap-2 font-bold text-lg leading-none tracking-tight"
+            >
+              <DebaixoDolhoLogo size="md" decorative />
+              Debaixo d'olho
+            </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`text-sm font-medium transition-colors ${
-                  isActive(item.path) ? 'text-accent-9' : 'text-neutral-11 hover:text-neutral-12'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+            <div className="flex items-stretch gap-1">
+              {/* The active page is a thumb-index tab: black, cut into the yellow. */}
+              <nav aria-label="Principal" className="hidden items-stretch @3xl:flex">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    aria-current={ariaCurrent(item)}
+                    className={cn(
+                      'type-narrow flex items-center px-2.5 font-semibold @5xl:px-3.5',
+                      isActive(item) ? 'bg-ink text-yellow' : 'hover:bg-yellow-deep'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
 
-          {/* Desktop Search - Only render on desktop */}
-          <div className="hidden md:flex items-center gap-2">
-            {searchOpen ? (
-              <GlobalSearch className="w-64" onClose={() => setSearchOpen(false)} />
-            ) : (
               <button
+                ref={searchButton}
                 type="button"
-                onClick={() => setSearchOpen(true)}
-                className="p-2 text-neutral-11 hover:text-neutral-12 hover:bg-neutral-3 rounded-lg transition-colors"
-                aria-label="Pesquisar"
+                onClick={() => setOpen(searchOpen ? null : 'search')}
+                className="grid min-w-11 place-items-center hover:bg-yellow-deep"
+                aria-label={searchOpen ? 'Fechar pesquisa' : 'Pesquisar'}
+                aria-expanded={searchOpen}
                 data-testid="search-toggle"
               >
-                <Search className="w-5 h-5" />
+                {searchOpen ? (
+                  <X className="size-5" aria-hidden="true" />
+                ) : (
+                  <Search className="size-5" aria-hidden="true" />
+                )}
               </button>
-            )}
-          </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            className="md:hidden p-2 text-neutral-11 hover:text-neutral-12 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-7 rounded"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+              <button
+                ref={menuButton}
+                type="button"
+                className="-mr-2.5 grid min-w-11 place-items-center @3xl:hidden"
+                onClick={() => setOpen(menuOpen ? null : 'menu')}
+                aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+                aria-expanded={menuOpen}
+                aria-controls={menuOpen ? 'mobile-navigation' : undefined}
+              >
+                {menuOpen ? (
+                  <X className="size-6" aria-hidden="true" />
+                ) : (
+                  <Menu className="size-6" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Navigation Backdrop */}
-      <div
-        className={`md:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-200 ${
-          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={() => setMobileMenuOpen(false)}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setMobileMenuOpen(false);
-        }}
-        aria-hidden="true"
-      />
+      {searchOpen && (
+        <div className="absolute inset-x-0 top-full border-ink border-b-2 bg-yellow">
+          <div className="page-width pt-1 pb-4">
+            <Suspense fallback={<div className="h-18" />}>
+              <GlobalSearch onNavigate={() => setOpen(null)} />
+            </Suspense>
+          </div>
+        </div>
+      )}
 
-      {/* Mobile Navigation - Only render on mobile when menu is open */}
-      <div
-        id="mobile-navigation"
-        className={`md:hidden fixed left-0 right-0 bottom-0 z-50 bg-neutral-1 transition-transform duration-300 ease-in-out overflow-y-auto ${
-          mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-        style={{ top: 'var(--header-height, 4rem)' }}
-        aria-hidden={!mobileMenuOpen}
-      >
-        <div className="container px-6 py-4">
-          {/* Mobile Search - Only visible on mobile */}
-          <GlobalSearch className="mb-4" onClose={() => setMobileMenuOpen(false)} />
-          <nav className="flex flex-col gap-3">
+      {menuOpen && (
+        <div
+          id="mobile-navigation"
+          className="fixed inset-x-0 top-(--header-height) bottom-0 overflow-y-auto bg-yellow"
+        >
+          <nav aria-label="Principal" className="flex flex-col px-4 pt-2 pb-8">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`text-base font-medium py-2 transition-colors ${
-                  isActive(item.path) ? 'text-accent-9' : 'text-neutral-11 hover:text-neutral-12'
-                }`}
+                onClick={() => setOpen(null)}
+                aria-current={ariaCurrent(item)}
+                className={cn(
+                  '-mx-4 border-ink border-t px-4 py-3 font-bold text-2xl tracking-tight',
+                  isActive(item) && 'bg-ink text-yellow'
+                )}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
         </div>
-      </div>
+      )}
     </header>
   );
 };

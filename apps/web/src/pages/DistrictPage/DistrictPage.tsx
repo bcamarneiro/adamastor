@@ -1,28 +1,37 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import Footer from '@/components/Footer';
-import MainNav from '@/components/MainNav';
+import { Link, useParams } from 'react-router-dom';
+import { ErrorState, LoadingState } from '@/components/data';
+import { LegislatureBadge } from '@/components/LegislatureBadge';
+import { BackButton, Page, PageHeader, SeeAlso } from '@/components/layout';
 import { DistrictDeputyList } from '@/components/ReportCard/DistrictDeputyList';
 import { SEO } from '@/components/SEO';
 import { type District, supabase } from '@/lib/supabase';
 import { useDeputiesByDistrict } from '@/services/reportCard/useDeputiesByDistrict';
 
+/** Null when no circle has this address. A failure throws, so it can be tried again. */
 async function fetchDistrictBySlug(slug: string): Promise<District | null> {
-  const { data, error } = await supabase.from('districts').select('*').eq('slug', slug).single();
+  const { data, error } = await supabase
+    .from('districts')
+    .select('*')
+    .eq('slug', slug)
+    .maybeSingle();
 
   if (error) {
     console.error('Error fetching district:', error);
-    return null;
+    throw new Error('Erro ao carregar o círculo');
   }
   return data;
 }
 
 export function DistrictPage() {
   const { districtSlug } = useParams<{ districtSlug: string }>();
-  const navigate = useNavigate();
 
-  const { data: district, isLoading: districtLoading } = useQuery({
+  const {
+    data: district,
+    isFetching,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['district', 'slug', districtSlug],
     queryFn: () => fetchDistrictBySlug(districtSlug as string),
     enabled: !!districtSlug,
@@ -32,89 +41,80 @@ export function DistrictPage() {
     district?.id || null
   );
 
-  if (districtLoading) {
+  if (!district && isFetching) {
     return (
-      <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="animate-pulse text-neutral-9">A carregar...</div>
-        </main>
-      </div>
+      <Page cover={<PageHeader title="A carregar…" />}>
+        <LoadingState />
+      </Page>
+    );
+  }
+
+  if (!district && isError) {
+    return (
+      <>
+        <SEO title="Círculo eleitoral" noindex />
+        <Page cover={<PageHeader title="Círculo eleitoral" />}>
+          <ErrorState
+            title="Não foi possível carregar este círculo"
+            onRetry={() => refetch()}
+            action={
+              <Link to="/distritos" className="link">
+                Ver todos os círculos
+              </Link>
+            }
+          />
+        </Page>
+      </>
     );
   }
 
   if (!district) {
     return (
-      <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
-        <main className="flex-1 flex flex-col items-center justify-center p-4">
-          <h1 className="text-2xl font-bold text-neutral-12 mb-4">Distrito não encontrado</h1>
-          <Link to="/" className="text-accent-9 hover:underline">
-            Voltar ao início
+      <>
+        <SEO title="Círculo não encontrado" noindex />
+        <Page
+          cover={
+            <PageHeader
+              title="Círculo não encontrado"
+              description="O endereço não corresponde a nenhum círculo eleitoral."
+            />
+          }
+        >
+          <Link to="/distritos" className="btn">
+            Ver todos os círculos
           </Link>
-        </main>
-        <Footer />
-      </div>
+        </Page>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-neutral-2 flex flex-col">
+    <>
       <SEO
         title={`Deputados de ${district.name}`}
         description={`Lista de deputados eleitos pelo círculo eleitoral de ${district.name}. Vê as presenças e as iniciativas de cada deputado e descobre quem te representa.`}
         url={`/distrito/${districtSlug}`}
       />
-      <MainNav scrollY={0} />
-
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-neutral-11 hover:text-neutral-12 mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Voltar</span>
-        </button>
-
+      <Page
+        cover={
+          <PageHeader
+            title={district.name}
+            aside={<LegislatureBadge className="font-semibold text-lg" />}
+            description="Quem este círculo elegeu para a Assembleia da República, com as presenças em plenário e as iniciativas de cada um."
+            actions={<BackButton />}
+          />
+        }
+      >
         <DistrictDeputyList district={district} deputies={deputies} isLoading={deputiesLoading} />
-
-        {/* Cross-links Section */}
-        <div className="mt-8 bg-neutral-1 rounded-xl p-6 border border-neutral-5">
-          <h2 className="text-lg font-semibold text-neutral-12 mb-4">Ver também</h2>
-          <div className="space-y-3">
-            <Link
-              to="/distritos/comparar"
-              className="flex items-center justify-between p-3 bg-neutral-2 hover:bg-neutral-3 rounded-lg transition-colors group"
-            >
-              <span className="text-neutral-12">
-                <strong>Comparar Distritos</strong>
-              </span>
-              <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
-            </Link>
-            <Link
-              to="/initiatives"
-              className="flex items-center justify-between p-3 bg-neutral-2 hover:bg-neutral-3 rounded-lg transition-colors group"
-            >
-              <span className="text-neutral-12">
-                <strong>Iniciativas Legislativas</strong>
-              </span>
-              <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
-            </Link>
-            <Link
-              to="/lista"
-              className="flex items-center justify-between p-3 bg-neutral-2 hover:bg-neutral-3 rounded-lg transition-colors group"
-            >
-              <span className="text-neutral-12">
-                <strong>Lista de todos os deputados</strong>
-              </span>
-              <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
-            </Link>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+        <SeeAlso
+          links={[
+            { to: '/distritos', label: 'Todos os círculos' },
+            { to: '/distritos/comparar', label: 'Comparar círculos' },
+            { to: '/lista', label: 'Todos os deputados' },
+          ]}
+        />
+      </Page>
+    </>
   );
 }
 

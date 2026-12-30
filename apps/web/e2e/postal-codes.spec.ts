@@ -1,8 +1,8 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Postal Code Lookup', () => {
   // Issue #116: Postal code 3700 shows wrong district
-  // @see https://github.com/bcamarneiro/adamastor/issues/116
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/116
   test('postal code 3700 should map to Aveiro district', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -34,7 +34,7 @@ test.describe('Postal Code Lookup', () => {
   });
 
   // Issue #116: Postal code 3720 (Oliveira de Azeméis)
-  // @see https://github.com/bcamarneiro/adamastor/issues/116
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/116
   test('postal code 3720 should map to Aveiro', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -57,7 +57,7 @@ test.describe('Postal Code Lookup', () => {
   });
 
   // Issue #109: Postal code mappings incorrect
-  // @see https://github.com/bcamarneiro/adamastor/issues/109
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/109
   test('postal code 6300 should map to Guarda (not Castelo Branco)', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -81,7 +81,7 @@ test.describe('Postal Code Lookup', () => {
   });
 
   // Issue #109: Postal code 2800 (Almada area)
-  // @see https://github.com/bcamarneiro/adamastor/issues/109
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/109
   test('postal code 2800 should map to Setúbal', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');

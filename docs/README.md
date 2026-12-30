@@ -1,11 +1,11 @@
 # Documentation Index
 
-Welcome to the Adamastor technical documentation. This directory contains guides for contributors, architecture decisions, and operational procedures.
+Welcome to the Debaixo d'olho technical documentation. This directory contains guides for contributors, architecture decisions, and operational procedures.
 
 ## 📚 Quick Links
 
 ### For Contributors
-- **[AI Agents Guidelines](AI_AGENTS.md)** - Best practices for AI-assisted development with Claude Code, Cursor, GitHub Copilot
+- **[AGENTS.md](../AGENTS.md)** - Rules and commands for coding agents
 - **[Testing Guide](TESTING.md)** - How to write and run tests (unit, E2E, data contract)
 - **[TODO List](TODO.md)** - Project roadmap and outstanding tasks
 
@@ -66,4 +66,4 @@ When adding new documentation:
 ---
 
 **Last Updated:** 2025-01-23
-**Maintained by:** Adamastor Contributors
+**Maintained by:** Debaixo d'olho Contributors

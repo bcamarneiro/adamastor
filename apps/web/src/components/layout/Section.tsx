@@ -1,70 +1,30 @@
-import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
 interface SectionProps {
+  title: ReactNode;
+  /** What the section covers, and what it leaves out. */
+  note?: ReactNode;
+  /** Sits on the title line, at the right. */
+  aside?: ReactNode;
   children: ReactNode;
-  variant?: 'light' | 'dark' | 'muted';
-  size?: 'sm' | 'md' | 'lg';
   className?: string;
-  animate?: boolean;
   id?: string;
 }
 
-const sectionVariants = {
-  light: 'bg-neutral-1',
-  dark: 'bg-neutral-12',
-  muted: 'bg-neutral-2',
-};
-
-const sizeVariants = {
-  sm: 'py-12 md:py-16',
-  md: 'py-16 md:py-24',
-  lg: 'py-20 md:py-32',
-};
-
-const fadeIn = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-};
-
-export function Section({
-  children,
-  variant = 'light',
-  size = 'md',
-  className,
-  animate = true,
-  id,
-}: SectionProps) {
-  const content = (
-    <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">{children}</div>
-  );
-
+/** A listing section: a heavy rule, a title, and what follows it. */
+export function Section({ title, note, aside, children, className, id }: SectionProps) {
   return (
-    <section
-      id={id}
-      className={cn(sectionVariants[variant], sizeVariants[size], 'w-full', className)}
-    >
-      {animate ? (
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={fadeIn}
-        >
-          {content}
-        </motion.div>
-      ) : (
-        content
-      )}
+    <section id={id} className={cn('border-neutral-12 border-t-2 pt-3', className)}>
+      <div className="mb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="text-xl md:text-2xl">{title}</h2>
+          {aside}
+        </div>
+        {note && <p className="mt-1 max-w-[75ch] text-neutral-10 text-sm">{note}</p>}
+      </div>
+      {children}
     </section>
   );
 }

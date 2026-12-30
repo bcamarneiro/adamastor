@@ -1,385 +1,358 @@
-import { motion } from 'framer-motion';
-import { Building, Filter, Landmark, MapPin, Search, Users, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-
-import { EmptyState } from '@/components/data/EmptyState';
-import { ErrorState } from '@/components/data/ErrorState';
-import { LoadingState } from '@/components/data/LoadingState';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { Section } from '@/components/layout/Section';
-import { StatCard } from '@/components/layout/StatCard';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { legislatureToRoman } from 'shared';
+import { OfficialSource } from '@/components/DataSource';
+import { EmptyState, ErrorState, LoadingState } from '@/components/data';
+import { Page, PageHeader } from '@/components/layout';
+import { PartyMark } from '@/components/PartyMark';
+import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { readableName } from '@/lib/names';
 import { cn } from '@/lib/utils';
-import { PARTY_COLORS } from '@/services/parliament/constants';
-import { useParliament } from '@/services/parliament/useParliament';
-import { useDeputyIdMap } from '@/services/reportCard/useDeputyIdMap';
+import { useCurrentLegislature } from '@/services/legislature';
+import {
+  deputyDisplayName,
+  latestDeputyStatus,
+  useParliamentDeputies,
+  useParliamentSummary,
+} from '@/services/parliament';
+
+const labelClass = 'mb-1 block font-semibold text-sm';
+
+function Choice({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'type-narrow min-h-11 border-2 border-neutral-12 px-3 font-semibold',
+        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
+      )}
+    >
+      {children}
+    </button>
+  );
+}
 
 const ParliamentList = () => {
-  const { parliament, metadata, isLoading, isError, error } = useParliament();
-  const { data: deputyIdMap } = useDeputyIdMap();
-  const [filterText, setFilterText] = useState('');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('');
-  const [selectedParty, setSelectedParty] = useState<string>('');
-  const [showFilters, setShowFilters] = useState(false);
+  const { get, set } = useUrlFilters();
+  const { input, setInput, value: query } = useUrlText('q');
+  const selectedDistrict = get('circulo');
+  const selectedParty = get('partido');
+  const includeFormer = get('mandato') === 'todos';
 
-  // Memoize filtered MPs
-  const filteredMPs = useMemo(() => {
-    if (!parliament?.Deputados) return [];
-    return parliament.Deputados.filter((mp) => {
-      const matchesSearch =
-        mp.DepNomeCompleto.toLowerCase().includes(filterText.toLowerCase()) ||
-        mp.DepNomeParlamentar.toLowerCase().includes(filterText.toLowerCase());
-      const matchesDistrict = selectedDistrict ? mp.DepCPDes === selectedDistrict : true;
-      const matchesParty = selectedParty
-        ? mp.DepGP[mp.DepGP.length - 1]?.gpSigla === selectedParty
-        : true;
-      return matchesSearch && matchesDistrict && matchesParty;
-    });
-  }, [parliament?.Deputados, filterText, selectedDistrict, selectedParty]);
+  const { data: activeLegislature, isPending: isLegislaturePending } = useCurrentLegislature();
+  const legislatureNumber = activeLegislature?.number ?? null;
 
-  // Get unique parties for filter
-  const parties = useMemo(() => {
-    if (!parliament?.Deputados) return [];
-    const partySet = new Set<string>();
-    for (const mp of parliament.Deputados) {
-      const currentParty = mp.DepGP[mp.DepGP.length - 1]?.gpSigla;
-      if (currentParty) {
-        partySet.add(currentParty);
-      }
-    }
-    return Array.from(partySet).sort();
-  }, [parliament?.Deputados]);
+  const { data: summary, isLoading: isSummaryLoading } = useParliamentSummary(legislatureNumber, {
+    enabled: !isLegislaturePending,
+  });
 
-  // Get districts for filter
-  const districts = useMemo(() => {
-    if (!parliament?.CirculosEleitorais) return [];
-    return parliament.CirculosEleitorais.sort((a, b) => a.cpDes.localeCompare(b.cpDes));
-  }, [parliament?.CirculosEleitorais]);
+  const {
+    data,
+    isLoading: isDeputiesLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useParliamentDeputies(
+    {
+      search: query,
+      district: selectedDistrict || null,
+      party: selectedParty || null,
+      legislature: legislatureNumber,
+      includeFormer,
+    },
+    { enabled: !isLegislaturePending }
+  );
 
-  // Check if any filters are active
-  const hasActiveFilters = filterText || selectedDistrict || selectedParty;
+  const deputies = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
+  const totalCount = data?.pages[0]?.totalCount ?? null;
+  const isLoading = isLegislaturePending || isDeputiesLoading;
 
-  // Clear all filters
+  const legislatureRoman = useMemo(() => {
+    if (activeLegislature?.roman) return activeLegislature.roman;
+    const firstLegislature = deputies[0]?.legislature;
+    return firstLegislature != null ? legislatureToRoman(firstLegislature) : null;
+  }, [activeLegislature?.roman, deputies]);
+
+  // «Ver mais» moves focus to the first newly appended deputy so keyboard users keep their place.
+  const firstNew = useRef<number | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (firstNew.current === null || deputies.length <= firstNew.current) return;
+    const links = listRef.current?.querySelectorAll<HTMLAnchorElement>('a[href^="/deputado/"]');
+    links?.[firstNew.current]?.focus();
+    firstNew.current = null;
+  }, [deputies.length]);
+
+  const parties = summary?.parties ?? [];
+  const districts = summary?.districts ?? [];
+  const hasSelectedDistrictOption =
+    !selectedDistrict || districts.some((d) => d.name === selectedDistrict);
+  const hasSelectedPartyOption = !selectedParty || parties.some((p) => p.acronym === selectedParty);
+
+  const hasActiveFilters = Boolean(query || selectedDistrict || selectedParty || includeFormer);
+
   const clearFilters = () => {
-    setFilterText('');
-    setSelectedDistrict('');
-    setSelectedParty('');
+    setInput('');
+    set({ q: null, circulo: null, partido: null, mandato: null });
   };
+
+  const cover = (
+    <PageHeader
+      title="Parlamento"
+      aside={
+        legislatureRoman ? (
+          <span className="font-semibold text-lg">{legislatureRoman} Legislatura</span>
+        ) : undefined
+      }
+      description="Os deputados em funções na Assembleia da República, por ordem alfabética, com opção para ver também quem ocupou lugar anteriormente nesta legislatura."
+      breadcrumbs={[{ label: 'Início', href: '/' }, { label: 'Parlamento' }]}
+    />
+  );
 
   if (isError) {
     return (
-      <div className="min-h-screen bg-neutral-1">
-        <PageHeader
-          title="Parlamento"
-          description="Explore os deputados da Assembleia da República."
-          breadcrumbs={[{ label: 'Início', href: '/' }, { label: 'Parlamento' }]}
+      <Page cover={cover}>
+        <ErrorState
+          title="Erro ao carregar dados"
+          message="A lista vem do Parlamento e não chegou. Tenta outra vez dentro de uns minutos."
+          onRetry={() => refetch()}
         />
-        <Section size="lg">
-          <ErrorState
-            title="Erro ao carregar dados"
-            error={error instanceof Error ? error : null}
-          />
-        </Section>
-      </div>
+      </Page>
     );
   }
 
+  const facts = [
+    {
+      label: 'Deputados em funções',
+      value: summary?.totalDeputies != null ? String(summary.totalDeputies) : 'sem dados',
+    },
+    {
+      label: 'Círculos eleitorais',
+      value: summary ? String(districts.length) : 'sem dados',
+    },
+    {
+      label: 'Partidos',
+      value: summary ? String(parties.length) : 'sem dados',
+    },
+  ];
+
+  const countStatus = (() => {
+    if (isLoading) return 'A carregar deputados…';
+    if (deputies.length === 0) return 'Nenhum deputado encontrado';
+    const shown = deputies.length;
+    const scopeSuffix = includeFormer ? ' (em funções e mandatos anteriores)' : ' em funções';
+    if (hasNextPage) {
+      return totalCount !== null
+        ? `A mostrar ${shown} de ${totalCount} deputados${scopeSuffix}, por ordem alfabética`
+        : `A mostrar ${shown} deputados${scopeSuffix}, por ordem alfabética`;
+    }
+    const total = totalCount ?? shown;
+    return `${total} ${total === 1 ? 'deputado' : 'deputados'}${scopeSuffix}, por ordem alfabética`;
+  })();
+
   return (
-    <div className="min-h-screen bg-neutral-1">
-      {/* Header */}
-      <PageHeader
-        title="Parlamento"
-        description="Conhece os 230 deputados eleitos para a Assembleia da República e os círculos eleitorais que representam."
-        breadcrumbs={[{ label: 'Início', href: '/' }, { label: 'Parlamento' }]}
-      />
-
-      {/* Stats Section */}
-      <Section variant="muted" size="sm">
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-            <LoadingState variant="grid" count={3} />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-            <StatCard
-              value={metadata?.total || 0}
-              label="Deputados"
-              description="Na legislatura atual"
-              icon={<Users className="h-6 w-6" />}
-              variant="accent"
-            />
-            <StatCard
-              value={districts.length}
-              label="Círculos Eleitorais"
-              description="Incluindo Europa e Fora da Europa"
-              icon={<MapPin className="h-6 w-6" />}
-            />
-            <StatCard
-              value={parties.length}
-              label="Partidos"
-              description="Com representação parlamentar"
-              icon={<Landmark className="h-6 w-6" />}
-            />
-          </div>
-        )}
-      </Section>
-
-      {/* Filters and List Section */}
-      <Section size="md">
-        {/* Search and Filter Bar */}
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
-            {/* Search */}
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-9" />
-              <input
-                type="text"
-                placeholder="Pesquisar deputados..."
-                value={filterText}
-                onChange={(e) => setFilterText(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-neutral-4 bg-white focus:ring-2 focus:ring-accent-9 focus:border-transparent transition-all text-neutral-12 placeholder:text-neutral-9"
-                aria-label="Pesquisar deputados"
-              />
-              {filterText && (
-                <button
-                  type="button"
-                  onClick={() => setFilterText('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-9 hover:text-neutral-12"
-                  aria-label="Limpar pesquisa"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+    <Page cover={cover}>
+      {!isLoading && !isSummaryLoading && (
+        <dl className="mb-10 flex flex-wrap gap-x-12 gap-y-3">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex items-baseline gap-2">
+              <dt className="order-2">{fact.label}</dt>
+              <dd className="font-bold text-2xl tabular-nums">{fact.value}</dd>
             </div>
+          ))}
+        </dl>
+      )}
 
-            {/* Filter Toggle (Mobile) */}
-            <Button
-              variant="outline"
-              className="sm:hidden"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              <Filter className="h-4 w-4 mr-2" />
-              Filtros
-              {hasActiveFilters && (
-                <span className="ml-2 bg-accent-9 text-white px-2 py-0.5 rounded-full text-xs">
-                  {[selectedDistrict, selectedParty].filter(Boolean).length}
-                </span>
-              )}
-            </Button>
-
-            {/* Filters (Desktop always visible, Mobile toggle) */}
-            <div
-              className={cn(
-                'flex flex-col sm:flex-row gap-3',
-                showFilters ? 'flex' : 'hidden sm:flex'
-              )}
-            >
-              <select
-                value={selectedDistrict}
-                onChange={(e) => setSelectedDistrict(e.target.value)}
-                className="px-4 py-3 rounded-xl border border-neutral-4 bg-white focus:ring-2 focus:ring-accent-9 focus:border-transparent transition-all text-neutral-12 min-w-[160px]"
-                aria-label="Filtrar por círculo"
-              >
-                <option value="">Todos os círculos</option>
-                {districts.map((district) => (
-                  <option key={district.cpId} value={district.cpDes}>
-                    {district.cpDes}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={selectedParty}
-                onChange={(e) => setSelectedParty(e.target.value)}
-                className="px-4 py-3 rounded-xl border border-neutral-4 bg-white focus:ring-2 focus:ring-accent-9 focus:border-transparent transition-all text-neutral-12 min-w-[140px]"
-                aria-label="Filtrar por partido"
-              >
-                <option value="">Todos os partidos</option>
-                {parties.map((party) => (
-                  <option key={party} value={party}>
-                    {party}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Active Filters */}
-          {hasActiveFilters && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-4 flex flex-wrap items-center gap-2"
-            >
-              <span className="text-sm text-neutral-11">Filtros ativos:</span>
-              {filterText && (
-                <Badge variant="secondary" className="flex items-center gap-1">
-                  Pesquisa: "{filterText}"
-                  <button
-                    type="button"
-                    onClick={() => setFilterText('')}
-                    className="ml-1 hover:text-danger-9"
-                    aria-label="Remover filtro de pesquisa"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              )}
-              {selectedDistrict && (
-                <Badge variant="secondary" className="flex items-center gap-1">
-                  {selectedDistrict}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDistrict('')}
-                    className="ml-1 hover:text-danger-9"
-                    aria-label="Remover filtro de círculo"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              )}
-              {selectedParty && (
-                <Badge
-                  className="flex items-center gap-1"
-                  style={{
-                    backgroundColor: PARTY_COLORS[selectedParty] || '#666',
-                    color: 'white',
-                  }}
-                >
-                  {selectedParty}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedParty('')}
-                    className="ml-1 hover:opacity-70"
-                    aria-label="Remover filtro de partido"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearFilters}
-                className="text-neutral-11 hover:text-neutral-12"
-              >
-                Limpar todos
-              </Button>
-            </motion.div>
-          )}
-        </div>
-
-        {/* Results Count */}
-        {!isLoading && (
-          <div className="mb-6 flex items-center justify-between">
-            <p className="text-neutral-11">
-              {hasActiveFilters ? (
-                <>
-                  <span className="font-semibold text-neutral-12">{filteredMPs.length}</span>{' '}
-                  {filteredMPs.length === 1 ? 'deputado encontrado' : 'deputados encontrados'}
-                </>
-              ) : (
-                <>
-                  A mostrar{' '}
-                  <span className="font-semibold text-neutral-12">{filteredMPs.length}</span>{' '}
-                  deputados
-                </>
-              )}
+      <div className="mb-8 space-y-5">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label htmlFor="parliament-name" className={labelClass}>
+              Nome
+            </label>
+            <input
+              id="parliament-name"
+              type="search"
+              autoComplete="off"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setInput('');
+              }}
+              aria-describedby="parliament-name-hint"
+              className="field"
+            />
+            <p id="parliament-name-hint" className="mt-1 text-neutral-10 text-sm">
+              Procura pelo nome parlamentar ou completo, com ou sem acentos.
             </p>
           </div>
-        )}
-
-        {/* Deputies Grid */}
-        {isLoading ? (
-          <LoadingState variant="card" count={12} />
-        ) : filteredMPs.length === 0 ? (
-          <EmptyState
-            variant="users"
-            action={
-              hasActiveFilters && (
-                <Button variant="outline" onClick={clearFilters}>
-                  Limpar filtros
-                </Button>
-              )
-            }
-          />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredMPs.map((mp, index) => {
-              const currentParty = mp.DepGP[mp.DepGP.length - 1]?.gpSigla;
-              const currentStatus = mp.DepSituacao[mp.DepSituacao.length - 1]?.sioDes;
-              const partyColor = PARTY_COLORS[currentParty] || '#666';
-              const supabaseId = deputyIdMap?.get(String(mp.DepId));
-
-              const cardInner = (
-                <div className="flex items-start gap-4">
-                  {/* Avatar placeholder */}
-                  <div
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full"
-                    style={{ backgroundColor: `${partyColor}20` }}
-                  >
-                    <Building className="h-6 w-6" style={{ color: partyColor }} />
-                  </div>
-
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-neutral-12 truncate group-hover:text-accent-9 transition-colors">
-                      {mp.DepNomeParlamentar}
-                    </div>
-                    <div className="text-sm text-neutral-11 truncate">{mp.DepNomeCompleto}</div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      {currentParty && (
-                        <Badge
-                          style={{
-                            backgroundColor: partyColor,
-                            color: 'white',
-                          }}
-                        >
-                          {currentParty}
-                        </Badge>
-                      )}
-                      <span className="text-xs text-neutral-9">{mp.DepCPDes}</span>
-                    </div>
-                    {currentStatus && currentStatus !== 'Efetivo' && (
-                      <Badge variant="secondary" className="mt-2">
-                        {currentStatus}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              );
-
-              const cardClassName =
-                'group block rounded-xl border border-neutral-4 bg-white p-4 hover:border-accent-7 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-9 transition-all duration-300';
-
-              return (
-                <motion.div
-                  key={mp.DepId}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: Math.min(index * 0.02, 0.3), duration: 0.4 }}
-                >
-                  {supabaseId ? (
-                    <Link
-                      to={`/deputado/${supabaseId}`}
-                      aria-label={`Ver perfil de ${mp.DepNomeParlamentar}`}
-                      className={cardClassName}
-                    >
-                      {cardInner}
-                    </Link>
-                  ) : (
-                    <div className={cardClassName}>{cardInner}</div>
-                  )}
-                </motion.div>
-              );
-            })}
+          <div>
+            <label htmlFor="parliament-district" className={labelClass}>
+              Círculo
+            </label>
+            <select
+              id="parliament-district"
+              value={selectedDistrict}
+              onChange={(e) => set({ circulo: e.target.value })}
+              className="field"
+            >
+              <option value="">Todos os círculos</option>
+              {!hasSelectedDistrictOption && (
+                <option value={selectedDistrict}>{readableName(selectedDistrict)}</option>
+              )}
+              {districts.map((district) => (
+                <option key={district.id} value={district.name}>
+                  {readableName(district.name)}
+                </option>
+              ))}
+            </select>
           </div>
+          <div>
+            <label htmlFor="parliament-party" className={labelClass}>
+              Partido
+            </label>
+            <select
+              id="parliament-party"
+              value={selectedParty}
+              onChange={(e) => set({ partido: e.target.value })}
+              className="field"
+            >
+              <option value="">Todos os partidos</option>
+              {!hasSelectedPartyOption && <option value={selectedParty}>{selectedParty}</option>}
+              {parties.map((party) => (
+                <option key={party.id} value={party.acronym}>
+                  {party.acronym}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend className="mb-1 font-semibold text-sm">Mandato</legend>
+          <div className="flex flex-wrap gap-2">
+            <Choice active={!includeFormer} onClick={() => set({ mandato: null })}>
+              Em funções
+            </Choice>
+            <Choice
+              active={includeFormer}
+              onClick={() => set({ mandato: includeFormer ? null : 'todos' })}
+            >
+              Em funções e mandatos anteriores
+            </Choice>
+          </div>
+          <p className="mt-1.5 max-w-[70ch] text-neutral-10 text-sm">
+            «Em funções e mandatos anteriores» inclui quem ocupou lugar nesta legislatura (efetivo
+            ou efetivo temporário) e já cessou ou suspendeu o mandato. Suplentes que nunca tomaram
+            posse ficam de fora.
+          </p>
+        </fieldset>
+      </div>
+
+      <div className="mb-3 flex min-h-8 flex-wrap items-baseline gap-x-4 gap-y-1">
+        <p role="status">{countStatus}</p>
+        {hasActiveFilters && (
+          <button type="button" onClick={clearFilters} className="link min-h-8">
+            Limpar filtros
+          </button>
         )}
-      </Section>
-    </div>
+      </div>
+
+      {isLoading && <LoadingState count={16} />}
+
+      {!isLoading && deputies.length === 0 && (
+        <EmptyState
+          title="Sem deputados"
+          description={
+            hasActiveFilters
+              ? 'Nenhum deputado corresponde a estes filtros.'
+              : 'Não há deputados em funções disponíveis para esta legislatura.'
+          }
+        />
+      )}
+
+      {!isLoading && deputies.length > 0 && (
+        <ul
+          ref={listRef}
+          aria-label="Deputados do Parlamento"
+          className="type-narrow gap-x-10 border-neutral-12 border-t-2 pt-1 md:columns-2"
+        >
+          {deputies.map((deputy) => {
+            const displayName = deputyDisplayName(deputy);
+            const fullName = readableName(deputy.name);
+            const showFullName = fullName !== displayName;
+            const status = latestDeputyStatus(deputy);
+            const districtName = deputy.districts?.name
+              ? readableName(deputy.districts.name)
+              : 'sem dados';
+
+            return (
+              <li key={deputy.id} className="break-inside-avoid">
+                <Link
+                  to={`/deputado/${deputy.id}`}
+                  className="group flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 hover:bg-yellow hover:text-ink"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-lg leading-tight">{displayName}</span>
+                    {showFullName && (
+                      <span className="block text-neutral-10 text-sm leading-tight group-hover:text-current">
+                        {fullName}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap items-baseline justify-end gap-x-2 text-right text-sm">
+                    {status && status !== 'Efetivo' && <span className="italic">{status}</span>}
+                    {deputy.parties?.acronym ? (
+                      <PartyMark acronym={deputy.parties.acronym} color={deputy.parties.color} />
+                    ) : (
+                      <span>sem dados</span>
+                    )}
+                    <span>{districtName}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {!isLoading && hasNextPage && (
+        <button
+          type="button"
+          onClick={() => {
+            if (isFetchingNextPage) return;
+            firstNew.current = deputies.length;
+            fetchNextPage();
+          }}
+          aria-disabled={isFetchingNextPage}
+          className="btn-outline mt-4 w-full"
+        >
+          {isFetchingNextPage ? 'A carregar…' : 'Ver mais deputados'}
+        </button>
+      )}
+
+      <p className="mt-10 max-w-[75ch] text-neutral-10 text-sm">
+        Registo de deputados
+        {legislatureRoman ? ` da ${legislatureRoman} Legislatura` : ''}. Por omissão mostra apenas
+        os deputados em funções; suplentes que nunca tomaram posse ficam de fora. Para ver presenças
+        em plenário e iniciativas por deputado, consulta a{' '}
+        <Link to="/lista" className="link">
+          lista de deputados
+        </Link>
+        . <OfficialSource />
+      </p>
+    </Page>
   );
 };
 

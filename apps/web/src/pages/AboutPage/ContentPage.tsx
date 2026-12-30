@@ -1,0 +1,46 @@
+import { ArrowLeft } from 'lucide-react';
+import Markdown, { type Components } from 'react-markdown';
+import { Link } from 'react-router-dom';
+import remarkGfm from 'remark-gfm';
+import { Page } from '@/components/layout/Page';
+import { PageHeader } from '@/components/layout/PageHeader';
+
+/** Whatever scrolls sideways can also be reached and scrolled with the keyboard. */
+const components: Components = {
+  pre: ({ node: _node, ...props }) => (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
+    <pre tabIndex={0} {...props} />
+  ),
+  table: ({ node: _node, ...props }) => (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
+    <section className="table-scroll" tabIndex={0} aria-label="Tabela">
+      <table {...props} />
+    </section>
+  ),
+};
+
+interface ContentPageProps {
+  /** The only h1 of the page: the Markdown starts below it. */
+  title: string;
+  description: string;
+  markdown: string;
+}
+
+/** A long text under the cover. */
+export function ContentPage({ title, description, markdown }: ContentPageProps) {
+  return (
+    <Page cover={<PageHeader title={title} description={description} />}>
+      <Link to="/" className="link -mt-2 mb-6 inline-flex min-h-10 items-center gap-1.5 text-sm">
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Voltar
+      </Link>
+
+      {/* A section already opens with a rule, so the Markdown rule before it is dropped. */}
+      <article className="prose [&>h2:first-child]:mt-0 [&>hr:has(+h2)]:hidden">
+        <Markdown remarkPlugins={[remarkGfm]} components={components}>
+          {markdown}
+        </Markdown>
+      </article>
+    </Page>
+  );
+}

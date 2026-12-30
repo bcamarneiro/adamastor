@@ -3,15 +3,19 @@ import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from 'react-router';
 import '@styles/index.css';
-import { Theme } from '@radix-ui/themes';
 // import AuthProvider from '@services/auth/AuthProvider.tsx';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from '@/App.tsx';
 import { initSentry } from '@/lib/sentry';
+import { withoutQuery } from '@/lib/withoutQuery';
 
-import '@radix-ui/themes/styles.css';
+/** Vercel learns which page was opened, not what was searched for in it. */
+const onlyThePage = <T extends { url: string }>(event: T): T => ({
+  ...event,
+  url: withoutQuery(event.url),
+});
 
 // Initialize Sentry before rendering
 initSentry();
@@ -24,17 +28,15 @@ if (root) {
   createRoot(root).render(
     <StrictMode>
       <HelmetProvider>
-        <Theme>
-          <QueryClientProvider client={queryClient}>
-            {/* <AuthProvider> */}
-            <BrowserRouter>
-              <App />
-            </BrowserRouter>
-            {/* </AuthProvider> */}
-          </QueryClientProvider>
-          <Analytics />
-          <SpeedInsights />
-        </Theme>
+        <QueryClientProvider client={queryClient}>
+          {/* <AuthProvider> */}
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+          {/* </AuthProvider> */}
+        </QueryClientProvider>
+        <Analytics beforeSend={onlyThePage} />
+        <SpeedInsights beforeSend={onlyThePage} />
       </HelmetProvider>
     </StrictMode>
   );

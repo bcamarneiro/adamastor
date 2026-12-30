@@ -2,18 +2,19 @@ import { lazy, Suspense } from 'react';
 
 const PrivacidadePage = lazy(() => import('./pages/PrivacidadePage/PrivacidadePage'));
 
-import { useAppSettingsStore } from '@store/useAppSettingsStore';
-import { cn } from '@utils/cn';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { DataFreshnessBanner } from './components/DataFreshnessBanner';
+import { RouteFocus } from './components/a11y/RouteFocus';
+import { SkipLink } from './components/a11y/SkipLink';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import FourOFour from './components/FourOFour/FourOFour';
 import LoadingScreen from './components/LoadingScreen/LoadingScreen';
-import { OnboardingModal } from './components/Onboarding';
-
+import { Page } from './components/layout/Page';
+import { ScrollToTop } from './components/ScrollToTop';
 // Core pages - loaded eagerly
 import LandingPage from './pages/LandingPage/LandingPage';
+import { useTrackVisit } from './services/visit/visit';
+import { useApplyTheme } from './store/useAppSettingsStore';
 
 // Lazy-loaded pages for code splitting
 const AboutPage = lazy(() => import('./pages/AboutPage/AboutPage'));
@@ -46,36 +47,39 @@ const DistrictComparisonPage = lazy(() =>
 const MethodologyPage = lazy(() =>
   import('./pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage }))
 );
+const DataStatusPage = lazy(() => import('./pages/DataStatusPage/DataStatusPage'));
 const ContributePage = lazy(() =>
   import('./pages/ContributePage').then((m) => ({ default: m.ContributePage }))
 );
 const VotesPage = lazy(() => import('./pages/VotesPage/VotesPage'));
+const VoteDetailPage = lazy(() => import('./pages/VotesPage/VoteDetailPage'));
+const ComoVotavasPage = lazy(() => import('./pages/ComoVotavasPage/ComoVotavasPage'));
+const AgendaPage = lazy(() => import('./pages/AgendaPage/AgendaPage'));
+const QuestionsPage = lazy(() => import('./pages/QuestionsPage/QuestionsPage'));
+const PetitionsPage = lazy(() => import('./pages/PetitionsPage/PetitionsPage'));
+const PetitionDetailPage = lazy(() => import('./pages/PetitionsPage/PetitionDetailPage'));
+const DiplomasPage = lazy(() => import('./pages/DiplomasPage/DiplomasPage'));
+const DiplomaDetailPage = lazy(() => import('./pages/DiplomasPage/DiplomaDetailPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
 
+/** Keeps the navigation, the cover and the footer in place while a route's code arrives. */
 function PageLoader() {
-  return (
-    <div className="flex items-center justify-center min-h-[50vh]">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent-9" />
-    </div>
-  );
+  return <Page cover={<div className="min-h-44 bg-yellow" />} />;
 }
 
 const App = () => {
-  const { theme } = useAppSettingsStore();
+  useApplyTheme();
+  useTrackVisit();
 
   return (
     <ErrorBoundary>
-      <div
-        className={cn(
-          'flex flex-col h-[100vh] w-[100vw] bg-neutral-1 text-neutral-12 font-serif',
-          theme === 'dark' && 'dark'
-        )}
-      >
-        <OnboardingModal />
+      <div className="min-h-dvh bg-neutral-1 text-neutral-12">
+        <SkipLink />
+        <ScrollToTop />
+        <RouteFocus />
         <LoadingScreen />
-        <DataFreshnessBanner />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -91,6 +95,7 @@ const App = () => {
 
             <Route path="about" element={<AboutPage />} />
             <Route path="metodologia" element={<MethodologyPage />} />
+            <Route path="dados" element={<DataStatusPage />} />
             <Route path="contribuir" element={<ContributePage />} />
             <Route path="missao" element={<MissionPage />} />
 
@@ -118,6 +123,16 @@ const App = () => {
             <Route path="distritos/comparar" element={<DistrictComparisonPage />} />
 
             <Route path="votacoes" element={<VotesPage />} />
+            <Route path="votacoes/:voteId" element={<VoteDetailPage />} />
+            <Route path="como-votavas" element={<ComoVotavasPage />} />
+            <Route path="agenda" element={<AgendaPage />} />
+            <Route path="perguntas" element={<QuestionsPage />} />
+
+            <Route path="peticoes" element={<PetitionsPage />} />
+            <Route path="peticoes/:petitionId" element={<PetitionDetailPage />} />
+
+            <Route path="diplomas" element={<DiplomasPage />} />
+            <Route path="diplomas/:diplomaId" element={<DiplomaDetailPage />} />
 
             <Route path="privacidade" element={<PrivacidadePage />} />
 

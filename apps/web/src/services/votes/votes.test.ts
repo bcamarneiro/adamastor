@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatList,
-  ilikePattern,
+  hasPartyRecord,
   officialUrl,
   partyFilterExpr,
   positionOf,
   resultLabel,
+  votePath,
 } from './votes';
 
 const vote = {
@@ -28,6 +29,15 @@ describe('positionOf', () => {
   });
 });
 
+describe('hasPartyRecord', () => {
+  it('distingue uma votação sem partidos registados', () => {
+    expect(hasPartyRecord(vote)).toBe(true);
+    expect(hasPartyRecord({ parties_favor: [], parties_against: null, parties_abstain: [] })).toBe(
+      false
+    );
+  });
+});
+
 describe('helpers', () => {
   it('resultLabel', () => {
     expect(resultLabel({ result: 'approved', is_unanimous: false })).toBe('Aprovado');
@@ -39,13 +49,14 @@ describe('helpers', () => {
   it('officialUrl', () => {
     expect(officialUrl('123')).toContain('BID=123');
   });
+  it('votePath', () => {
+    expect(votePath('12345')).toBe('/votacoes/12345');
+    expect(votePath('vote/a b')).toBe('/votacoes/vote%2Fa%20b');
+  });
   it('formatList', () => {
     expect(formatList(['A', 'B'])).toBe('A, B');
     expect(formatList([])).toBe('—');
     expect(formatList(null)).toBe('—');
-  });
-  it('ilikePattern limpa caracteres especiais', () => {
-    expect(ilikePattern('  saúde, (SNS)  ')).toBe('%saúde SNS%');
   });
   it('partyFilterExpr cobre as três colunas', () => {
     const e = partyFilterExpr('CDS-PP');

@@ -1,140 +1,104 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 import { InitiativeSchema } from '../helpers/schemas';
 
 // Issue #171: Initiatives Page Data Contract Tests
-// @see https://github.com/bcamarneiro/adamastor/issues/171
+// @see https://github.com/bcamarneiro/debaixo-dolho/issues/171
 
-test('initiatives page renders API data correctly', async ({ page }) => {
-  let apiInitiatives: unknown;
+interface ApiPartyVote {
+  id: string;
+  voted_at: string;
+  result: 'approved' | 'rejected';
+  is_unanimous: boolean;
+  parties_favor?: string[] | null;
+  parties_against?: string[] | null;
+  parties_abstain?: string[] | null;
+}
 
-  // Intercept initiatives JSON file endpoint (Vercel Blob Storage)
-  await page.route('**/latest/iniciativas.json', async (route) => {
+interface ApiInitiative {
+  id: string;
+  external_id: string;
+  title: string;
+  number: string | null;
+  type: string | null;
+  type_desc: string | null;
+  status: string | null;
+  submitted_at: string | null;
+  legislature: number;
+  party_votes?: ApiPartyVote[] | null;
+}
+
+test('initiatives page renders Supabase data correctly', async ({ page }) => {
+  let apiInitiatives: ApiInitiative[] = [];
+
+  await page.route('**/rest/v1/initiatives*', async (route) => {
     const response = await route.fetch();
-    apiInitiatives = await response.json();
+    const json = await response.json();
+    if (Array.isArray(json) && json.length > 0 && 'title' in json[0]) {
+      apiInitiatives = json as ApiInitiative[];
+    }
     await route.fulfill({ response });
   });
 
   await page.goto('/initiatives');
   await page.waitForLoadState('networkidle', { timeout: 10000 });
 
-  // Skip if no data
-  if (!apiInitiatives || !Array.isArray(apiInitiatives) || apiInitiatives.length === 0) {
+  if (apiInitiatives.length === 0) {
     test.skip();
     return;
   }
 
-  // Validate schema for first initiative
   InitiativeSchema.validate(apiInitiatives[0]);
 
-  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-  const initiatives = apiInitiatives as any[];
+  const rows = page.getByRole('list', { name: 'Iniciativas' }).getByRole('listitem');
+  await expect(rows.first()).toBeVisible();
 
-  // Wait for initiative rows to be rendered
-  const initiativeRows = page
-    .locator('[role="row"]')
-    .filter({ has: page.locator('[role="rowheader"]') });
-  const rowCount = await initiativeRows.count();
+  for (const row of (await rows.all()).slice(0, 5)) {
+    const title = (await row.getByRole('heading', { level: 2 }).innerText()).trim();
+    const match = apiInitiatives.find((i) => i.title.trim() === title);
+    expect(match, `matched initiative "${title}"`).toBeTruthy();
 
-  // Skip if no rows rendered (feature not implemented yet)
-  if (rowCount === 0) {
-    test.skip();
-    return;
-  }
-
-  // Validate rendered matches API (first 5 initiatives)
-  const sampleSize = Math.min(5, Math.min(rowCount, initiatives.length));
-  for (let i = 0; i < sampleSize; i++) {
-    const initiative = initiatives[i];
-    const row = initiativeRows.nth(i);
-
-    // Validate initiative number (IniNr)
-    if (initiative.IniNr) {
-      await expect(row.locator('[role="rowheader"]')).toContainText(initiative.IniNr);
+    if (match?.number) {
+      await expect(row).toContainText(`n.º ${match.number}`);
     }
-
-    // Validate title (IniTitulo)
-    if (initiative.IniTitulo) {
-      await expect(row).toContainText(initiative.IniTitulo);
-    }
-
-    // Validate latest phase (Fase from latestEvent)
-    if (initiative.IniEventos && initiative.IniEventos.length > 0) {
-      const latestEvent = initiative.IniEventos[initiative.IniEventos.length - 1];
-      if (latestEvent.Fase) {
-        await expect(row).toContainText(latestEvent.Fase.trim());
-      }
+    if (match?.status) {
+      await expect(row).toContainText(match.status.trim());
     }
   }
 });
 
-test('initiatives page voting results match API', async ({ page }) => {
-  let apiInitiatives: unknown;
+test('initiatives page voting results match Supabase party_votes', async ({ page }) => {
+  let apiInitiatives: ApiInitiative[] = [];
 
-  // Intercept initiatives JSON file endpoint (Vercel Blob Storage)
-  await page.route('**/latest/iniciativas.json', async (route) => {
+  await page.route('**/rest/v1/initiatives*', async (route) => {
     const response = await route.fetch();
-    apiInitiatives = await response.json();
+    const json = await response.json();
+    if (Array.isArray(json) && json.length > 0 && 'title' in json[0]) {
+      apiInitiatives = json as ApiInitiative[];
+    }
     await route.fulfill({ response });
   });
 
-  await page.goto('/initiatives');
+  await page.goto('/initiatives?votacao=com');
   await page.waitForLoadState('networkidle', { timeout: 10000 });
 
-  // Skip if no data
-  if (!apiInitiatives || !Array.isArray(apiInitiatives) || apiInitiatives.length === 0) {
+  const withVotes = apiInitiatives.find((i) => (i.party_votes?.length ?? 0) > 0);
+  if (!withVotes) {
     test.skip();
     return;
   }
 
-  // Type definitions for unknown API response
-  type InitiativeEvent = { Fase?: string; [key: string]: unknown };
-  type Initiative = { IniEventos?: InitiativeEvent[]; IniNr?: string; [key: string]: unknown };
+  const row = page
+    .getByRole('list', { name: 'Iniciativas' })
+    .getByRole('listitem')
+    .filter({ hasText: withVotes.title })
+    .first();
 
-  const initiatives = apiInitiatives as Initiative[];
+  await row.getByRole('heading', { level: 2 }).getByRole('button').click();
+  await expect(row.getByRole('heading', { level: 3, name: 'Votações registadas' })).toBeVisible();
 
-  // Find first initiative with voting phases
-  const initiativeWithVotes = initiatives.find((i) => {
-    if (!i.IniEventos || !Array.isArray(i.IniEventos)) return false;
-    return i.IniEventos.some((event) => event.Fase?.toLowerCase().includes('votação'));
-  });
-
-  if (!initiativeWithVotes) {
-    test.skip();
-    return;
-  }
-
-  // Find the initiative row by its number
-  const initiativeNumber = initiativeWithVotes.IniNr;
-  const initiativeRows = page.locator('[role="row"]').filter({
-    has: page.locator('[role="rowheader"]').filter({ hasText: initiativeNumber }),
-  });
-
-  const rowCount = await initiativeRows.count();
-  if (rowCount === 0) {
-    test.skip();
-    return;
-  }
-
-  // Expand the initiative row to see details
-  await initiativeRows.first().click();
-  await page.waitForTimeout(500); // Wait for expansion animation
-
-  // Check if voting information section is visible
-  const votingSection = page.locator('text=Informação de votação').first();
-  const isVotingSectionVisible = await votingSection.isVisible().catch(() => false);
-
-  if (!isVotingSectionVisible) {
-    test.skip();
-    return;
-  }
-
-  // Validate voting phases are displayed
-  // biome-ignore lint/suspicious/noExplicitAny: API response type is unknown in E2E tests
-  const votingPhases = initiativeWithVotes.IniEventos.filter((event: any) =>
-    event.Fase?.toLowerCase().includes('votação')
-  );
-
-  for (const votingPhase of votingPhases) {
-    await expect(page.locator('body')).toContainText(votingPhase.Fase);
+  const firstVote = withVotes.party_votes?.[0];
+  if (firstVote) {
+    const expectedOutcome = firstVote.result === 'approved' ? 'Aprovado' : 'Rejeitado';
+    await expect(row).toContainText(expectedOutcome);
   }
 });

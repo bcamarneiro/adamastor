@@ -1,4 +1,6 @@
 import { byShortName, type DeputyListItem, hasAttendanceData } from '../../lib/deputyIndicators';
+import { slugify } from '../../lib/slug';
+import { matchesQuery } from '../../lib/text';
 
 /** The orders a reader can choose. Alphabetical is the default; nothing is ranked for them. */
 export type DeputySortKey = 'name' | 'attendance' | 'initiatives';
@@ -9,17 +11,24 @@ export const DEPUTY_SORT_OPTIONS: { value: DeputySortKey; label: string }[] = [
   { value: 'initiatives', label: 'Iniciativas (do maior número para o menor)' },
 ];
 
+/** Parties and districts go by the same slugs as their pages, so the filters fit in an address. */
 export interface DeputyListFilters {
-  partyId?: string | null;
-  districtId?: string | null;
+  query?: string;
+  party?: string;
+  district?: string;
 }
+
+const slugOf = (name: string | null) => (name ? slugify(name) : '');
 
 export function filterDeputies(
   deputies: DeputyListItem[],
-  { partyId, districtId }: DeputyListFilters
+  { query = '', party, district }: DeputyListFilters
 ): DeputyListItem[] {
   return deputies.filter(
-    (d) => (!partyId || d.party_id === partyId) && (!districtId || d.district_id === districtId)
+    (d) =>
+      (!party || slugOf(d.party_acronym) === party) &&
+      (!district || slugOf(d.district_name) === district) &&
+      matchesQuery(`${d.short_name} ${d.name}`, query)
   );
 }
 
@@ -55,8 +64,16 @@ export function sortDeputies(deputies: DeputyListItem[], key: DeputySortKey): De
 }
 
 interface FilterOption {
-  id: string;
+  /** The slug, as in the address. */
+  value: string;
   label: string;
+}
+
+function distinctOptions(names: (string | null)[]): FilterOption[] {
+  return [...new Set(names)]
+    .filter((name) => name !== null)
+    .sort((a, b) => a.localeCompare(b, 'pt'))
+    .map((name) => ({ value: slugify(name), label: name }));
 }
 
 /** The parties and districts that have deputies in the list, alphabetical, for the filters. */
@@ -64,18 +81,8 @@ export function filterOptions(deputies: DeputyListItem[]): {
   parties: FilterOption[];
   districts: FilterOption[];
 } {
-  const parties = new Map<string, string>();
-  const districts = new Map<string, string>();
-
-  for (const d of deputies) {
-    if (d.party_id && d.party_acronym) parties.set(d.party_id, d.party_acronym);
-    if (d.district_id && d.district_name) districts.set(d.district_id, d.district_name);
-  }
-
-  const toOptions = (map: Map<string, string>) =>
-    [...map]
-      .map(([id, label]) => ({ id, label }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'pt'));
-
-  return { parties: toOptions(parties), districts: toOptions(districts) };
+  return {
+    parties: distinctOptions(deputies.map((d) => d.party_acronym)),
+    districts: distinctOptions(deputies.map((d) => d.district_name)),
+  };
 }

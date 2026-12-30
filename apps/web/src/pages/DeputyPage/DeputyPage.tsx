@@ -1,48 +1,75 @@
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import Footer from '@/components/Footer';
-import MainNav from '@/components/MainNav';
+import { Link, useParams } from 'react-router-dom';
+import { ErrorState, LoadingState } from '@/components/data';
+import { BackButton } from '@/components/layout/BackButton';
+import { Page } from '@/components/layout/Page';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Section } from '@/components/layout/Section';
+import { DeputyQuestionsList } from '@/components/Questions/DeputyQuestionsList';
 import { ReportCardDetail } from '@/components/ReportCard/ReportCardDetail';
 import { ShareButton } from '@/components/ReportCard/ShareButton';
 import { getDeputySchema, SEO } from '@/components/SEO';
 import { PartyVotesList } from '@/components/Votes/PartyVotesList';
+import { slugify } from '@/lib/slug';
 import { useDeputyDetail } from '@/services/reportCard/useDeputyDetail';
 import { useDeputyExtendedInfo } from '@/services/reportCard/useDeputyExtendedInfo';
+import { useDeputyInterests } from '@/services/reportCard/useDeputyInterests';
 
 export function DeputyPage() {
   const { deputyId } = useParams<{ deputyId: string }>();
-  const navigate = useNavigate();
 
-  const {
-    data: deputy,
-    isLoading: deputyLoading,
-    error: deputyError,
-  } = useDeputyDetail(deputyId || null);
+  const { data: deputy, isError, isFetching, refetch } = useDeputyDetail(deputyId || null);
   const { data: extendedInfo } = useDeputyExtendedInfo(deputy?.id || null);
+  const {
+    data: interests,
+    isPending: isInterestsPending,
+    refetch: refetchInterests,
+  } = useDeputyInterests(deputy?.id || null);
 
-  if (deputyLoading) {
+  if (!deputy && isFetching) {
     return (
-      <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="animate-pulse text-neutral-9">A carregar...</div>
-        </main>
-      </div>
+      <Page cover={<PageHeader title="A carregar…" />}>
+        <LoadingState count={4} />
+      </Page>
     );
   }
 
-  if (deputyError || !deputy) {
+  if (!deputy && isError) {
     return (
-      <div className="min-h-screen bg-neutral-2 flex flex-col">
-        <MainNav scrollY={0} />
-        <main className="flex-1 flex flex-col items-center justify-center p-4">
-          <h1 className="text-2xl font-bold text-neutral-12 mb-4">Deputado não encontrado</h1>
-          <button onClick={() => navigate(-1)} className="text-accent-9 hover:underline">
-            Voltar ao início
-          </button>
-        </main>
-        <Footer />
-      </div>
+      <>
+        <SEO title="Deputado" noindex />
+        <Page cover={<PageHeader title="Deputado" />}>
+          <ErrorState
+            title="Não foi possível carregar este deputado"
+            onRetry={() => refetch()}
+            action={
+              <Link to="/lista" className="link">
+                Ver todos os deputados
+              </Link>
+            }
+          />
+        </Page>
+      </>
+    );
+  }
+
+  if (!deputy) {
+    return (
+      <>
+        <SEO title="Deputado não encontrado" noindex />
+        <Page
+          cover={
+            <PageHeader
+              title="Deputado não encontrado"
+              description="A ligação pode estar errada, ou este deputado já não está na lista."
+              actions={
+                <Link to="/lista" className="btn">
+                  Ver todos os deputados
+                </Link>
+              }
+            />
+          }
+        />
+      </>
     );
   }
 
@@ -53,8 +80,21 @@ export function DeputyPage() {
     photoUrl: deputy.photo_url,
   });
 
+  const related = [
+    deputy.party_acronym && {
+      to: `/partidos/${deputy.party_acronym.toLowerCase()}`,
+      label: `Partido ${deputy.party_acronym}`,
+    },
+    deputy.district_name && {
+      to: `/distrito/${slugify(deputy.district_name)}`,
+      label: `Deputados de ${deputy.district_name}`,
+    },
+    { to: '/initiatives', label: 'Todas as iniciativas legislativas' },
+    { to: '/perguntas', label: 'Perguntas ao Governo' },
+  ].filter((item) => !!item);
+
   return (
-    <div className="min-h-screen bg-neutral-2 flex flex-col">
+    <>
       <SEO
         title={deputy.name}
         description={`Perfil do deputado ${deputy.name} (${deputy.party_acronym || 'Independente'}). Presenças, iniciativas e votações do partido, com dados oficiais do Parlamento.`}
@@ -62,69 +102,50 @@ export function DeputyPage() {
         type="profile"
         structuredData={deputySchema}
       />
-      <MainNav scrollY={0} />
-
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-24 pb-8">
-        <div className="flex items-center justify-between mb-6">
-          <button
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-neutral-11 hover:text-neutral-12"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Voltar</span>
-          </button>
-
-          <ShareButton deputy={deputy} />
-        </div>
-
-        <ReportCardDetail deputy={deputy} extendedInfo={extendedInfo} />
-        {deputy.party_acronym && (
-          <div className="mt-6">
-            <PartyVotesList partyAcronym={deputy.party_acronym} />
-          </div>
-        )}
-
-        {/* Cross-links Section */}
-        <div className="mt-8 bg-neutral-1 rounded-xl p-6 border border-neutral-5">
-          <h2 className="text-lg font-semibold text-neutral-12 mb-4">Ver também</h2>
-          <div className="space-y-3">
-            {deputy.party_acronym && (
-              <Link
-                to={`/partidos/${deputy.party_acronym.toLowerCase()}`}
-                className="flex items-center justify-between p-3 bg-neutral-2 hover:bg-neutral-3 rounded-lg transition-colors group"
-              >
-                <span className="text-neutral-12">
-                  Partido <strong>{deputy.party_acronym}</strong>
-                </span>
-                <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
-              </Link>
-            )}
-            {deputy.district_name && (
-              <Link
-                to={`/distrito/${deputy.district_name.toLowerCase().replace(/\s+/g, '-')}`}
-                className="flex items-center justify-between p-3 bg-neutral-2 hover:bg-neutral-3 rounded-lg transition-colors group"
-              >
-                <span className="text-neutral-12">
-                  Deputados de <strong>{deputy.district_name}</strong>
-                </span>
-                <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
-              </Link>
-            )}
-            <Link
-              to="/initiatives"
-              className="flex items-center justify-between p-3 bg-neutral-2 hover:bg-neutral-3 rounded-lg transition-colors group"
-            >
-              <span className="text-neutral-12">
-                Todas as <strong>Iniciativas Legislativas</strong>
-              </span>
-              <ExternalLink className="w-4 h-4 text-neutral-11 group-hover:text-accent-9 transition-colors" />
-            </Link>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+      <Page
+        cover={
+          <ReportCardDetail
+            deputy={deputy}
+            extendedInfo={extendedInfo}
+            interests={interests}
+            interestsLoading={isInterestsPending && !interests}
+            onRetryInterests={() => {
+              void refetchInterests();
+            }}
+            toolbar={
+              <>
+                <BackButton />
+                <ShareButton deputy={deputy} />
+              </>
+            }
+            votes={
+              deputy.party_acronym ? (
+                <PartyVotesList partyAcronym={deputy.party_acronym} />
+              ) : undefined
+            }
+            questions={
+              <DeputyQuestionsList
+                deputyId={deputy.id}
+                deputyName={deputy.short_name || deputy.name}
+              />
+            }
+            related={
+              <Section title="Ver também">
+                <ul>
+                  {related.map((item) => (
+                    <li key={item.to}>
+                      <Link to={item.to} className="link inline-block py-2">
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            }
+          />
+        }
+      />
+    </>
   );
 }
 

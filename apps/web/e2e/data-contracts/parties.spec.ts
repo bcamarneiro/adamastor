@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test } from '@playwright/test';
 
 /** The same words the party card prints. */
 function deputyCountText(count: number): string {
@@ -43,11 +43,9 @@ test('parties page renders API data correctly', async ({ page }) => {
     const party = expectedOrder[i];
     const card = cards.nth(i);
 
-    // Validate party acronym (shown as bold text with party name)
-    await expect(card.locator('span.font-bold.text-lg')).toContainText(party.acronym);
-
-    // Validate party name (shown in truncated text)
-    await expect(card.locator('p.text-sm.text-neutral-11.truncate')).toContainText(party.name);
+    // Validate party acronym and name
+    await expect(card.getByText(party.acronym, { exact: true })).toBeVisible();
+    await expect(card.getByText(party.name, { exact: true })).toBeVisible();
 
     // Validate deputy count if present
     if (party.deputy_count !== undefined) {
@@ -58,7 +56,7 @@ test('parties page renders API data correctly', async ({ page }) => {
 
     // Validate party color indicator if present
     if (party.color) {
-      const colorIndicator = card.locator('.w-2.h-16.rounded-full');
+      const colorIndicator = card.getByTestId('party-swatch');
       const bgColor = await colorIndicator.evaluate(
         (el) => window.getComputedStyle(el).backgroundColor
       );
@@ -103,13 +101,13 @@ test('parties page aggregated metrics match API', async ({ page }) => {
   // Validate one party's aggregated indicators
   const party = apiParties[0];
   const card = page.locator('a[data-testid="party-card"]', {
-    has: page.locator('span.font-bold.text-lg', { hasText: new RegExp(`^${party.acronym}$`) }),
+    has: page.getByText(party.acronym, { exact: true }),
   });
 
   await expect(card.getByTestId('deputy-count')).toHaveText(deputyCountText(party.deputy_count));
 
   // Initiatives (total)
-  await expect(card.getByTestId('total-initiatives')).toContainText(
+  await expect(card.getByTestId('total-signatures')).toContainText(
     String(party.total_proposals ?? 0)
   );
 
@@ -150,24 +148,11 @@ test('parties page summary stats match API', async ({ page }) => {
   const expectedPartyCount = apiParties.length;
   const expectedTotalDeputies = apiParties.reduce((sum, p) => sum + (p.deputy_count || 0), 0);
 
-  // Validate summary stats section
-  const summaryStats = page.locator('.grid.grid-cols-2.gap-4').first();
-
-  // Validate party count
-  const partyCountCard = summaryStats.locator('.bg-neutral-1.rounded-xl').nth(0);
-  await expect(partyCountCard.locator('.text-2xl.font-bold')).toContainText(
-    String(expectedPartyCount)
-  );
-  await expect(partyCountCard.locator('.text-sm.text-neutral-11')).toContainText('Partidos');
-
-  // Validate total deputies
-  const deputiesCard = summaryStats.locator('.bg-neutral-1.rounded-xl').nth(1);
-  await expect(deputiesCard.locator('.text-2xl.font-bold')).toContainText(
-    String(expectedTotalDeputies)
-  );
-  await expect(deputiesCard.locator('.text-sm.text-neutral-11')).toContainText('Deputados');
+  // Both totals sit beside the title of the list
+  await expect(
+    page.getByText(`${expectedPartyCount} partidos, ${expectedTotalDeputies} deputados`)
+  ).toBeVisible();
 
   // There is no «Média Global» tile any more
-  await expect(summaryStats.locator('.bg-neutral-1.rounded-xl')).toHaveCount(2);
   await expect(page.getByText('Média Global')).toHaveCount(0);
 });

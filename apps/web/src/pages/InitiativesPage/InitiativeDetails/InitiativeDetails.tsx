@@ -1,331 +1,230 @@
 import type React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Spinner } from '@/components/Spinner';
-import { type Initiative, useInitiatives } from '@/services/initiatives/useInitiatives';
-import { officialUrl } from '@/services/votes/votes';
+import { legislatureToRoman } from 'shared';
+import { OfficialSource } from '@/components/DataSource';
+import { ErrorState, LoadingState } from '@/components/data';
+import { Page, PageHeader, Section } from '@/components/layout';
+import { PartyMark } from '@/components/PartyMark';
+import { SEO } from '@/components/SEO';
+import { VoteOutcome } from '@/components/Votes/VoteOutcome';
+import { readableName } from '@/lib/names';
+import { diplomaPath, formatDiplomaRef, useDiplomasByInitiative } from '@/services/diplomas';
+import {
+  initiativeOfficialUrl,
+  initiativeTypeLabel,
+  useInitiativeDetail,
+} from '@/services/initiatives';
 import { formatDate } from '@/utils/dateUtils';
 
-/**
- * Calculates the duration in days between two dates
- * @param inicio - Start date string in ISO format
- * @param fim - End date string in ISO format (optional, defaults to current date)
- * @returns Number of days between the dates
- */
-const calcularDuracao = (inicio: string, fim?: string): number => {
-  try {
-    const dataInicio = new Date(inicio);
-
-    // Check if the start date is valid
-    if (Number.isNaN(dataInicio.getTime())) {
-      console.error('Data de início inválida:', inicio);
-      return 0;
-    }
-
-    const dataFim = fim ? new Date(fim) : new Date();
-
-    // Check if the end date is valid
-    if (Number.isNaN(dataFim.getTime())) {
-      console.error('Data de fim inválida:', fim);
-      return 0;
-    }
-
-    const diferencaTempo = Math.abs(dataFim.getTime() - dataInicio.getTime());
-    const diferencaDias = Math.ceil(diferencaTempo / (1000 * 60 * 60 * 24));
-
-    return diferencaDias;
-  } catch (error) {
-    console.error('Erro ao calcular duração:', error);
-    return 0;
-  }
-};
+const crumbs = [
+  { label: 'Início', href: '/' },
+  { label: 'Iniciativas', href: '/initiatives' },
+  { label: 'Detalhes' },
+];
 
 const InitiativeDetails: React.FC = () => {
   const { selectedInitiativeId } = useParams<{
     selectedInitiativeId: string;
   }>();
 
-  const { initiatives, isLoading, isError, error } = useInitiatives();
-  const initiative = initiatives.find(
-    (initiative: Initiative) => initiative.IniId === selectedInitiativeId
+  const {
+    data: initiative,
+    isLoading,
+    isError,
+    refetch,
+  } = useInitiativeDetail(selectedInitiativeId);
+  const { data: relatedDiplomas } = useDiplomasByInitiative(
+    initiative?.external_id ?? selectedInitiativeId
   );
 
   if (isLoading) {
     return (
-      <div className="w-full h-full flex items-center justify-center">
-        <Spinner size="lg" />
-      </div>
+      <Page cover={<PageHeader title="Iniciativas" breadcrumbs={crumbs} />}>
+        <LoadingState count={8} />
+      </Page>
     );
   }
 
   if (isError) {
     return (
-      <div className="w-full h-full flex items-center justify-center">
-        <div className="text-red-600 text-center">
-          <h2 className="text-xl font-bold mb-2">Erro ao carregar a iniciativa</h2>
-          <p>{error instanceof Error ? error.message : 'Ocorreu um erro inesperado'}</p>
-        </div>
-      </div>
+      <Page cover={<PageHeader title="Iniciativas" breadcrumbs={crumbs} />}>
+        <ErrorState title="Erro ao carregar a iniciativa" onRetry={() => refetch()} />
+      </Page>
     );
   }
 
   if (!initiative) {
     return (
-      <div className="w-full h-full flex items-center justify-center">
-        <p className="text-neutral-8">Iniciativa não encontrada</p>
-      </div>
+      <>
+        <SEO title="Iniciativa não encontrada" noindex />
+        <Page
+          cover={
+            <PageHeader
+              title="Iniciativa não encontrada"
+              description="O endereço pode estar errado, ou a iniciativa não está nos dados atuais da Assembleia da República."
+              breadcrumbs={crumbs}
+            />
+          }
+        >
+          <Link to="/initiatives" className="btn">
+            Ver todas as iniciativas
+          </Link>
+        </Page>
+      </>
     );
   }
 
-  const currentPhase = initiative.latestEvent.Fase;
-  const totalDuration = calcularDuracao(
-    typeof initiative.IniEventos[0].DataFase === 'string'
-      ? initiative.IniEventos[0].DataFase
-      : initiative.IniEventos[0].DataFase.toISOString(),
-    typeof initiative.latestEvent.DataFase === 'string'
-      ? initiative.latestEvent.DataFase
-      : initiative.latestEvent.DataFase.toISOString()
-  );
-
-  // Find related initiatives (same type or similar title keywords)
-  const relatedInitiatives = initiatives
-    .filter((ini) => {
-      if (ini.IniId === initiative.IniId) return false;
-      return (
-        ini.IniTipo === initiative.IniTipo ||
-        initiative.IniTitulo.split(' ').some((word) =>
-          ini.IniTitulo.toLowerCase().includes(word.toLowerCase())
-        )
-      );
-    })
-    .slice(0, 3);
-
-  // Get voting phases
-  const votingPhases = initiative.IniEventos.filter((event) =>
-    event.Fase.toLowerCase().includes('votação')
-  );
+  const typeLabel = initiativeTypeLabel(initiative);
+  const statusLabel = initiative.status?.trim() || 'sem dados';
+  const submittedLabel = initiative.submitted_at
+    ? formatDate(initiative.submitted_at)
+    : 'sem dados';
+  const legislatureRoman = legislatureToRoman(initiative.legislature);
+  const sourceHref = initiativeOfficialUrl(initiative);
+  const authors = initiative.authors ?? [];
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto">
-      {/* Quick Summary Card */}
-      <div className="bg-white rounded-lg shadow p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-            #{initiative.IniNr}
-          </span>
-          <span className="bg-neutral-100 text-neutral-700 px-3 py-1 rounded-full text-sm">
-            {initiative.IniTipo === 'P' ? 'Proposta de Lei' : initiative.IniTipo}
-          </span>
-        </div>
-        <h1>{initiative.IniTitulo}</h1>
-        {initiative.description && <p className="text-gray-700 mb-3">{initiative.description}</p>}
-        <a
-          href={officialUrl(initiative.IniId)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-block text-sm text-accent-11 underline"
-        >
-          Ver no parlamento.pt
-        </a>
-      </div>
-
-      {/* What This Means Card */}
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2>O que isto significa</h2>
-        <div className="space-y-4">
-          <div className="flex items-start gap-3">
-            <div className="mt-1 p-2 bg-blue-100 rounded-full">
-              <svg
-                className="w-4 h-4 text-blue-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-label="Ícone de estado"
-                role="img"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <div>
-              <h3 className="font-medium text-gray-900">Estado atual</h3>
-              <p className="text-gray-600">
-                Esta iniciativa está atualmente na fase «{currentPhase}».
-                {currentPhase.toLowerCase().includes('votação')
-                  ? ' Isto significa que está a ser votada pelo Parlamento.'
-                  : currentPhase.toLowerCase().includes('promulgação')
-                    ? ' Isto significa que foi aprovada e está a ser preparada para se tornar lei.'
-                    : ' Isto significa que está a ser analisada e tratada pelo Parlamento.'}
+    <>
+      <SEO
+        title={initiative.title}
+        description={`${typeLabel}${initiative.number ? ` n.º ${initiative.number}` : ''}. Última fase registada: ${statusLabel}.`}
+        url={`/initiatives/${encodeURIComponent(initiative.external_id)}/details`}
+      />
+      <Page
+        cover={
+          <PageHeader
+            title={
+              // Legislative titles run to several lines: smaller than a section name.
+              <span className="block break-words text-2xl md:text-4xl">{initiative.title}</span>
+            }
+            aside={
+              <p className="font-semibold text-lg">
+                {typeLabel}
+                {initiative.number ? ` n.º ${initiative.number}` : ''}, {legislatureRoman}{' '}
+                Legislatura
               </p>
-            </div>
+            }
+            breadcrumbs={crumbs}
+            actions={
+              <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="btn">
+                Ver no parlamento.pt
+              </a>
+            }
+          />
+        }
+      >
+        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+          <div className="flex min-w-0 flex-col gap-10">
+            <Section title="Votações">
+              {initiative.party_votes.length > 0 ? (
+                <>
+                  <p className="mb-4 max-w-[65ch] text-neutral-10 text-sm">
+                    Os votos são registados por grupo parlamentar; o voto individual de cada
+                    deputado só é público em votações nominais.
+                  </p>
+                  <ul>
+                    {initiative.party_votes.map((vote) => (
+                      <li
+                        key={vote.id}
+                        className="grid gap-x-6 gap-y-2 border-neutral-5 border-t py-4 first:border-t-0 first:pt-0 sm:grid-cols-[8rem_minmax(0,1fr)]"
+                      >
+                        <div className="text-neutral-10 text-sm tabular-nums">
+                          <p className="font-semibold text-neutral-12">
+                            {formatDate(vote.voted_at)}
+                          </p>
+                          {vote.session_number != null && <p>Reunião n.º {vote.session_number}</p>}
+                        </div>
+                        <VoteOutcome vote={vote} />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="max-w-[65ch] text-neutral-10">
+                  Sem votações registadas nos dados disponíveis. Consulta o registo completo no{' '}
+                  <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="link">
+                    parlamento.pt
+                  </a>
+                  .
+                </p>
+              )}
+            </Section>
+
+            {authors.length > 0 && (
+              <Section title="Autores">
+                <ul className="type-narrow border-neutral-5 border-t">
+                  {authors.map((author) => (
+                    <li key={author.id} className="border-neutral-5 border-b">
+                      <Link
+                        to={`/deputado/${author.id}`}
+                        className="flex min-h-11 flex-wrap items-center justify-between gap-2 py-2 hover:bg-yellow hover:text-ink"
+                      >
+                        <span className="font-semibold">
+                          {readableName(author.short_name || author.name)}
+                        </span>
+                        {author.party_acronym && (
+                          <PartyMark acronym={author.party_acronym} color={author.party_color} />
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
           </div>
 
-          <div className="flex items-start gap-3">
-            <div className="mt-1 p-2 bg-green-100 rounded-full">
-              <svg
-                className="w-4 h-4 text-green-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-label="Ícone de duração"
-                role="img"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <div>
-              <h3 className="font-medium text-gray-900">Duração</h3>
-              <p className="text-gray-600">
-                Esta iniciativa está em processo há {totalDuration} dias
-                {totalDuration > 180
-                  ? ' (mais do que o habitual)'
-                  : totalDuration < 30
-                    ? ' (relativamente rápido)'
-                    : ''}
-                .
+          <div className="flex min-w-0 flex-col gap-10">
+            <Section title="Resumo">
+              <dl>
+                <dt className="text-neutral-10 text-sm">Tipo</dt>
+                <dd className="break-words font-bold text-lg">{typeLabel}</dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Número</dt>
+                <dd className="font-bold text-lg tabular-nums">
+                  {initiative.number?.trim() || 'sem dados'}
+                </dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Última fase registada</dt>
+                <dd className="break-words font-bold text-lg">{statusLabel}</dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Data de entrada</dt>
+                <dd className="font-bold text-lg tabular-nums">{submittedLabel}</dd>
+                <dt className="mt-3 text-neutral-10 text-sm">Legislatura</dt>
+                <dd className="font-bold text-lg">{legislatureRoman} Legislatura</dd>
+              </dl>
+              <p className="mt-6 text-neutral-10 text-sm">
+                <OfficialSource />
               </p>
-            </div>
-          </div>
-        </div>
-      </div>
+            </Section>
 
-      {/* Voting Information Card */}
-      {votingPhases.length > 0 && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2>Informação de votação</h2>
-          <div className="space-y-4">
-            {votingPhases.map((phase) => (
-              <div key={`${phase.Fase}-${phase.DataFase}`} className="bg-neutral-50 p-4 rounded">
-                <h3 className="font-medium text-gray-900 mb-2">{phase.Fase}</h3>
-                {phase.Observacoes && <p className="text-gray-600 mb-2">{phase.Observacoes}</p>}
-                <p className="text-sm text-gray-500">
-                  {formatDate(
-                    typeof phase.DataFase === 'string'
-                      ? phase.DataFase
-                      : phase.DataFase.toISOString()
-                  )}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Current Status Card */}
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2>Estado atual</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-neutral-50 p-4 rounded">
-            <p className="text-sm text-neutral-600">Fase atual</p>
-            <p className="text-lg font-medium">{currentPhase}</p>
-          </div>
-          <div className="bg-neutral-50 p-4 rounded">
-            <p className="text-sm text-neutral-600">Tempo em processo</p>
-            <p className="text-lg font-medium">{totalDuration} dias</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Timeline */}
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2>Cronologia</h2>
-        <div className="relative">
-          {initiative.IniEventos.map((event, index) => {
-            const prevEvent = index > 0 ? initiative.IniEventos[index - 1] : null;
-            const duration = prevEvent
-              ? calcularDuracao(
-                  typeof prevEvent.DataFase === 'string'
-                    ? prevEvent.DataFase
-                    : prevEvent.DataFase.toISOString(),
-                  typeof event.DataFase === 'string' ? event.DataFase : event.DataFase.toISOString()
-                )
-              : 0;
-
-            return (
-              <div
-                key={event.EvtId || index}
-                className="relative pl-8 pb-8 border-l-2 border-neutral-200 last:border-l-0"
-              >
-                {/* Timeline dot */}
-                <div className="absolute -left-[9px] w-4 h-4 bg-blue-500 rounded-full border-4 border-white" />
-
-                <div className="bg-neutral-50 p-4 rounded">
-                  <div className="flex flex-wrap items-baseline gap-3 mb-2">
-                    <span className="font-medium">{event.Fase}</span>
-                    <span className="text-sm text-neutral-600">
-                      {typeof event.DataFase === 'string'
-                        ? formatDate(event.DataFase)
-                        : formatDate(event.DataFase.toISOString())}
-                    </span>
-                    {duration > 0 && (
-                      <span className="text-sm text-neutral-500">({duration} dias)</span>
-                    )}
-                  </div>
-
-                  {event.Observacoes && (
-                    <p className="text-neutral-700 mt-2">{event.Observacoes}</p>
-                  )}
-
-                  <div className="mt-2 space-y-1">
-                    {event.Responsavel && (
-                      <p className="text-sm text-neutral-600">
-                        <span className="font-medium">Responsável:</span> {event.Responsavel}
+            {relatedDiplomas && relatedDiplomas.length > 0 && (
+              <Section title="Deu origem a">
+                <ul className="space-y-3">
+                  {relatedDiplomas.map((diploma) => (
+                    <li
+                      key={diploma.external_id}
+                      className="border-neutral-5 border-t pt-3 first:border-t-0 first:pt-0"
+                    >
+                      <Link
+                        to={diplomaPath(diploma.external_id)}
+                        className="link block break-words font-bold"
+                      >
+                        {formatDiplomaRef(diploma)}
+                      </Link>
+                      <p className="mt-0.5 break-words text-sm">{diploma.title}</p>
+                      <p className="mt-1 text-neutral-10 text-sm">
+                        {diploma.is_published_dr && diploma.published_at
+                          ? `Publicado em Diário da República a ${formatDate(diploma.published_at)}`
+                          : diploma.dar_published_at
+                            ? `Sem publicação em Diário da República registada (DAR a ${formatDate(diploma.dar_published_at)})`
+                            : 'Sem publicação em Diário da República registada'}
                       </p>
-                    )}
-                    {event.Estado && (
-                      <p className="text-sm text-neutral-600">
-                        <span className="font-medium">Estado:</span> {event.Estado}
-                      </p>
-                    )}
-                    {event.DataPrevista && (
-                      <p className="text-sm text-neutral-600">
-                        <span className="font-medium">Data prevista:</span>{' '}
-                        {formatDate(event.DataPrevista)}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Iniciativas relacionadas */}
-      {relatedInitiatives.length > 0 && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2>Iniciativas relacionadas</h2>
-          <div className="space-y-4">
-            {relatedInitiatives.map((related) => (
-              <Link
-                key={related.IniId}
-                to={`/initiatives/${related.IniId}/details`}
-                className="block p-4 bg-neutral-50 rounded hover:bg-neutral-100 transition-colors"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-sm text-neutral-600">#{related.IniNr}</span>
-                  <span className="text-sm text-neutral-600">
-                    {related.IniTipo === 'P' ? 'Proposta de Lei' : related.IniTipo}
-                  </span>
-                </div>
-                <h3 className="font-medium text-gray-900">{related.IniTitulo}</h3>
-                <p className="text-sm text-neutral-600 mt-1">
-                  Fase atual: {related.latestEvent.Fase}
-                </p>
-              </Link>
-            ))}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
           </div>
         </div>
-      )}
-    </div>
+      </Page>
+    </>
   );
 };
 

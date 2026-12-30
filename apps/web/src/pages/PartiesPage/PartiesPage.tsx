@@ -1,94 +1,68 @@
-import { ArrowLeft, Flag, Scale, Users } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import Footer from '@/components/Footer';
+import { Link } from 'react-router-dom';
+import { OfficialSource } from '@/components/DataSource';
+import { ErrorState, LoadingState } from '@/components/data';
+import { FigureCaptions } from '@/components/data/FigureRow';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
-import MainNav from '@/components/MainNav';
+import { Page, PageHeader, Section } from '@/components/layout';
 import { PartyCard } from '@/components/Parties';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
+import { SIGNATURES_NOTE } from '@/lib/deputyIndicators';
 import { usePartyStats } from '@/services/parties';
 
 export function PartiesPage() {
-  const navigate = useNavigate();
-  const { data: parties, isLoading, error } = usePartyStats();
-
+  const { data: parties, isLoading, error, refetch } = usePartyStats();
   const totalDeputies = parties?.reduce((sum, p) => sum + p.deputy_count, 0) ?? 0;
+
   return (
-    <div className="min-h-screen bg-neutral-2 flex flex-col">
+    <>
       <SEO {...SEO_CONFIGS.parties} url="/partidos" />
-      <MainNav scrollY={0} />
-
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-neutral-11 hover:text-neutral-12 mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Voltar</span>
-        </button>
-
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-bold text-neutral-12">Partidos</h1>
-            <LegislatureBadge />
-          </div>
-          <p className="text-neutral-11">
-            Deputados, iniciativas e presenças de cada partido com assento parlamentar
-          </p>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="mb-8">
-          <Link
-            to="/partidos/comparar"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 transition-colors font-medium"
-          >
-            <Scale className="w-4 h-4" />
-            Comparar Partidos
-          </Link>
-        </div>
-
-        {/* Summary Stats */}
-        <div className="grid grid-cols-2 gap-4 mb-8">
-          <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
-            <Flag className="w-5 h-5 mx-auto mb-1 text-accent-9" />
-            <div className="text-2xl font-bold text-neutral-12">{parties?.length ?? 0}</div>
-            <div className="text-sm text-neutral-11">Partidos</div>
-          </div>
-          <div className="bg-neutral-1 rounded-xl p-4 border border-neutral-5 text-center">
-            <Users className="w-5 h-5 mx-auto mb-1 text-accent-9" />
-            <div className="text-2xl font-bold text-neutral-12">{totalDeputies}</div>
-            <div className="text-sm text-neutral-11">Deputados</div>
-          </div>
-        </div>
-
-        {/* Party List */}
-        {isLoading && (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent-9" />
-          </div>
-        )}
-
+      <Page
+        cover={
+          <PageHeader
+            title="Partidos"
+            aside={<LegislatureBadge className="font-semibold text-lg" />}
+            description="Deputados, assinaturas em iniciativas e presenças de cada partido com assento parlamentar"
+            actions={
+              <Link to="/partidos/comparar" className="btn">
+                Comparar partidos
+              </Link>
+            }
+          />
+        }
+      >
+        {isLoading && <LoadingState count={9} />}
         {error && (
-          <div className="bg-danger-3 text-danger-11 p-4 rounded-xl text-center">
-            Erro ao carregar partidos. Tenta novamente mais tarde.
-          </div>
+          <ErrorState title="Não foi possível carregar os partidos" onRetry={() => refetch()} />
         )}
-
         {parties && (
-          <div className="space-y-3">
-            <h2 className="text-lg font-semibold text-neutral-12 mb-1">Partidos</h2>
-            <p className="text-sm text-neutral-10 mb-4" data-testid="list-order">
-              Por número de deputados; em caso de igualdade, por ordem alfabética.
-            </p>
-            {parties.map((party) => (
-              <PartyCard key={party.id} party={party} />
-            ))}
-          </div>
+          <Section
+            title="Partidos"
+            aside={
+              <span className="type-narrow">
+                {parties.length} partidos, {totalDeputies} deputados
+              </span>
+            }
+            note={
+              <>
+                <span data-testid="list-order">
+                  Por número de deputados; em caso de igualdade, por ordem alfabética.
+                </span>{' '}
+                {SIGNATURES_NOTE} <OfficialSource />
+              </>
+            }
+          >
+            <FigureCaptions />
+            <ul className="divide-y divide-neutral-6 md:divide-y-0 md:pt-1">
+              {parties.map((party) => (
+                <li key={party.id}>
+                  <PartyCard party={party} />
+                </li>
+              ))}
+            </ul>
+          </Section>
         )}
-      </main>
-
-      <Footer />
-    </div>
+      </Page>
+    </>
   );
 }
 

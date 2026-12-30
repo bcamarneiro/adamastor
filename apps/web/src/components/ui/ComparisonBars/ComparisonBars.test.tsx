@@ -49,7 +49,7 @@ describe('ComparisonBars', () => {
       <ComparisonBars
         metrics={[
           { label: 'Deputados ativos', valueA: 10, valueB: 8 },
-          { label: 'Iniciativas (total)', valueA: 5, valueB: 5 },
+          { label: 'Assinaturas em iniciativas', valueA: 5, valueB: 5 },
         ]}
         nameA="Lisboa"
         nameB="Porto"

@@ -1,10 +1,10 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Navigation', () => {
   test('should navigate to the deputy list page', async ({ page }) => {
     await page.goto('/');
 
-    // Click on the list link (labeled "Lista" in MainNav)
+    // Click on the list link (labeled "Deputados" in MainNav)
     await page.locator('a[href="/lista"]').first().click();
 
     // Should be on the list page
@@ -19,7 +19,7 @@ test.describe('Navigation', () => {
   });
 
   // Issue #94: Add links to initiatives page
-  // @see https://github.com/bcamarneiro/adamastor/issues/94
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/94
   test('should navigate to initiatives page from landing page', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -49,7 +49,7 @@ test.describe('Navigation', () => {
   });
 
   // Issue #20: Hidden pages navigation
-  // @see https://github.com/bcamarneiro/adamastor/issues/20
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/20
   test('footer should have links to informational pages', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -74,7 +74,7 @@ test.describe('Navigation', () => {
   });
 
   // Issue #20: Hidden pages navigation
-  // @see https://github.com/bcamarneiro/adamastor/issues/20
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/20
   test('/metodologia page should be accessible', async ({ page }) => {
     await page.goto('/metodologia');
     await page.waitForLoadState('networkidle');
@@ -86,7 +86,7 @@ test.describe('Navigation', () => {
   });
 
   // Issue #20: Hidden pages navigation
-  // @see https://github.com/bcamarneiro/adamastor/issues/20
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/20
   test('/contribuir page should be accessible', async ({ page }) => {
     await page.goto('/contribuir');
     await page.waitForLoadState('networkidle');
@@ -98,7 +98,7 @@ test.describe('Navigation', () => {
   });
 
   // Issue #20: Hidden pages navigation
-  // @see https://github.com/bcamarneiro/adamastor/issues/20
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/20
   test('/missao page should be accessible', async ({ page }) => {
     await page.goto('/missao');
     await page.waitForLoadState('networkidle');
@@ -107,7 +107,7 @@ test.describe('Navigation', () => {
   });
 
   // Issue #21: Remove unused WhatHappened page
-  // @see https://github.com/bcamarneiro/adamastor/issues/21
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/21
   test('/what-happened should not exist (renders 404 page)', async ({ page }) => {
     await page.goto('/what-happened');
     await page.waitForLoadState('networkidle');
@@ -120,7 +120,7 @@ test.describe('Navigation', () => {
   });
 
   // Issue #118: Correct GitHub repository link on About page
-  // @see https://github.com/bcamarneiro/adamastor/issues/118
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/118
   test('/missao page should link to correct GitHub repository', async ({ page }) => {
     await page.goto('/missao');
     await page.waitForLoadState('networkidle');
@@ -132,12 +132,12 @@ test.describe('Navigation', () => {
     if (linkCount > 0) {
       // Check the first GitHub link
       const href = await githubLinks.first().getAttribute('href');
-      expect(href).toContain('github.com/bcamarneiro/adamastor');
+      expect(href).toContain('github.com/bcamarneiro/debaixo-dolho');
     }
   });
 
   // Issue #24: Back button navigation should use browser history
-  // @see https://github.com/bcamarneiro/adamastor/issues/24
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/24
   test('page back buttons should use navigate(-1) not hardcoded paths', async ({ page }) => {
     // Test that back buttons use browser history (navigate(-1)) rather than hardcoded paths
     // This verifies the fix for issue #24 where buttons were using Link to="/hardcoded-path"

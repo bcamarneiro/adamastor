@@ -209,7 +209,7 @@ async function main() {
   let failCount = 0;
 
   // Process sequentially to avoid Bun memory corruption with Sharp library
-  // See: https://github.com/bcamarneiro/adamastor/issues/192
+  // See: https://github.com/bcamarneiro/debaixo-dolho/issues/192
   let processed = 0;
   for (const deputy of deputies) {
     const result = await syncPhotoForDeputy(deputy, options.dryRun);

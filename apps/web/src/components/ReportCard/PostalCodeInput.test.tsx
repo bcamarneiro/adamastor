@@ -53,13 +53,20 @@ describe('PostalCodeInput', () => {
   });
 
   describe('submit button state', () => {
-    it('should disable submit button when input has less than 4 digits', () => {
+    it('says what is missing when submitted with less than 4 digits', () => {
       render(<PostalCodeInput onSubmit={() => {}} />);
       const input = screen.getByLabelText('O teu código postal') as HTMLInputElement;
       const button = screen.getByRole('button', { name: 'Ver' });
 
       fireEvent.change(input, { target: { value: '100' } });
-      expect(button.hasAttribute('disabled')).toBe(true);
+      fireEvent.click(button);
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Escreve pelo menos os quatro primeiros algarismos.'
+      );
+      expect(document.activeElement).toBe(input);
+
+      fireEvent.change(input, { target: { value: '1000' } });
+      expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it('should enable submit button when input has 4 or more digits', () => {

@@ -32,16 +32,18 @@ export const DeputySchema = {
     expect(deputy, 'Deputy object should exist').toBeTruthy();
     expect(deputy).toHaveProperty('id');
     expect(deputy).toHaveProperty('name');
-    expect(deputy).toHaveProperty('external_id');
-    expect(deputy).toHaveProperty('is_active');
 
     // Type checks
     expect(typeof getProp(deputy, 'id')).toBe('string');
     expect(typeof getProp(deputy, 'name')).toBe('string');
-    expect(typeof getProp(deputy, 'external_id')).toBe('string');
-    expect(typeof getProp(deputy, 'is_active')).toBe('boolean');
 
-    // Optional fields that may be present
+    // Optional fields that may be present depending on endpoint/projection
+    if (getProp(deputy, 'external_id') !== undefined) {
+      expect(typeof getProp(deputy, 'external_id')).toBe('string');
+    }
+    if (getProp(deputy, 'is_active') !== undefined) {
+      expect(typeof getProp(deputy, 'is_active')).toBe('boolean');
+    }
     if (getProp(deputy, 'party_id')) {
       expect(typeof getProp(deputy, 'party_id')).toBe('string');
     }
@@ -140,8 +142,8 @@ export const DistrictSchema = {
 /**
  * Initiative Schema Validator
  *
- * Validates initiative data from the initiatives JSON API (Vercel Blob Storage).
- * Raw Portuguese field names from the parliamentary API.
+ * Validates initiative data from Supabase `initiatives` table.
+ * Fields based on: supabase/migrations/20241224000001_initial_schema.sql
  */
 export const InitiativeSchema = {
   /**
@@ -150,24 +152,25 @@ export const InitiativeSchema = {
   validate(initiative: unknown) {
     // Required fields
     expect(initiative, 'Initiative object should exist').toBeTruthy();
-    expect(initiative).toHaveProperty('IniId');
-    expect(initiative).toHaveProperty('IniTitulo');
-    expect(initiative).toHaveProperty('IniNr');
+    expect(initiative).toHaveProperty('id');
+    expect(initiative).toHaveProperty('external_id');
+    expect(initiative).toHaveProperty('title');
 
     // Type checks
-    expect(typeof getProp(initiative, 'IniId')).toBe('string');
-    expect(typeof getProp(initiative, 'IniTitulo')).toBe('string');
-    expect(typeof getProp(initiative, 'IniNr')).toBe('string');
+    expect(typeof getProp(initiative, 'id')).toBe('string');
+    expect(typeof getProp(initiative, 'external_id')).toBe('string');
+    expect(typeof getProp(initiative, 'title')).toBe('string');
 
     // Optional fields that may be present
-    if (getProp(initiative, 'IniTipo')) {
-      expect(typeof getProp(initiative, 'IniTipo')).toBe('string');
+    for (const field of ['number', 'type', 'type_desc', 'status', 'submitted_at']) {
+      const value = getProp(initiative, field);
+      if (value !== undefined && value !== null) {
+        expect(typeof value).toBe('string');
+      }
     }
-    if (getProp(initiative, 'IniEventos')) {
-      expect(Array.isArray(getProp(initiative, 'IniEventos'))).toBe(true);
-    }
-    if (getProp(initiative, 'IniDescTipo')) {
-      expect(typeof getProp(initiative, 'IniDescTipo')).toBe('string');
+    const legislature = getProp(initiative, 'legislature');
+    if (legislature !== undefined && legislature !== null) {
+      expect(typeof legislature).toBe('number');
     }
   },
 };

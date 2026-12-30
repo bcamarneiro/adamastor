@@ -105,8 +105,8 @@ describe('comparações sem vencedor', () => {
 
     expect(metrics.map((m) => m.label)).toEqual([
       'Deputados',
-      'Iniciativas (total)',
-      'Iniciativas por deputado',
+      'Assinaturas em iniciativas',
+      'Assinaturas por deputado',
       'Intervenções em plenário (total)',
       'Presenças (média)',
     ]);
@@ -137,7 +137,7 @@ describe('comparações sem vencedor', () => {
 
     expect(districtComparisonMetrics(a, b)).toEqual([
       { label: 'Deputados ativos', valueA: 16, valueB: 3 },
-      { label: 'Iniciativas (total)', valueA: 40, valueB: 4 },
+      { label: 'Assinaturas em iniciativas', valueA: 40, valueB: 4 },
       { label: 'Presenças (média)', valueA: 91, valueB: 91, decimals: 1, suffix: ' %' },
     ]);
   });

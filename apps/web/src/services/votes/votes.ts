@@ -2,6 +2,8 @@ export type VoteResult = 'approved' | 'rejected';
 export type VotePosition = 'favor' | 'contra' | 'abstenção' | 'sem registo';
 
 export interface PartyVote {
+  /** Official Parliament vote identifier (`Votacao.id`), unique and stable across syncs. */
+  external_id: string;
   initiative_id: string;
   session_number: number | null;
   voted_at: string;
@@ -27,6 +29,13 @@ export function positionOf(vote: VoteLists, party: string): VotePosition {
   return 'sem registo';
 }
 
+/** Some votes are published with the result only, without the parties. */
+export function hasPartyRecord(vote: VoteLists): boolean {
+  return [vote.parties_favor, vote.parties_against, vote.parties_abstain].some(
+    (parties) => !!parties?.length
+  );
+}
+
 export const POSITION_LABEL: Record<VotePosition, string> = {
   favor: 'A favor',
   contra: 'Contra',
@@ -43,17 +52,12 @@ export function officialUrl(externalId: string): string {
   return `https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=${encodeURIComponent(externalId)}`;
 }
 
-export function formatList(parties: string[] | null | undefined): string {
-  return parties && parties.length > 0 ? parties.join(', ') : '—';
+export function votePath(externalId: string): string {
+  return `/votacoes/${encodeURIComponent(externalId)}`;
 }
 
-/** Escapes characters that would break PostgREST ilike patterns. */
-export function ilikePattern(term: string): string {
-  const clean = term
-    .replace(/[%_\\,()*]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return `%${clean}%`;
+export function formatList(parties: string[] | null | undefined): string {
+  return parties && parties.length > 0 ? parties.join(', ') : '—';
 }
 
 export function partyFilterExpr(party: string): string {

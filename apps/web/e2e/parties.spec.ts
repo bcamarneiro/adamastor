@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 test.describe('Parties Page', () => {
   test('should load the parties page', async ({ page }) => {
@@ -8,31 +8,31 @@ test.describe('Parties Page', () => {
   });
 
   // Issue #25: Party colors transparency in dark mode
-  // @see https://github.com/bcamarneiro/adamastor/issues/25
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/25
   test('party cards should have visible colors', async ({ page }) => {
     await page.goto('/partidos');
-    await page.waitForLoadState('networkidle');
 
-    const partyCards = page.locator('[class*="party"], [data-party]');
+    const firstCard = page.locator('a[data-testid="party-card"]').first();
+    await expect(firstCard).toBeVisible({ timeout: 10_000 });
 
-    if ((await partyCards.count()) === 0) {
-      test.skip();
-      return;
-    }
+    const swatch = firstCard.getByTestId('party-swatch');
+    await expect(swatch).toBeVisible();
 
-    const firstCard = partyCards.first();
-    await expect(firstCard).toBeVisible();
+    const bgColor = await swatch.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bgColor).toBeTruthy();
+    expect(bgColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(bgColor).not.toBe('transparent');
   });
 
-  // Issue #45: "Comparar Partidos" button illegible
-  // @see https://github.com/bcamarneiro/adamastor/issues/45
+  // Issue #45: "Comparar partidos" button illegible
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/45
   test('compare parties button should be visible', async ({ page }) => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
 
     const compareButton = page
-      .getByRole('button', { name: /comparar/i })
-      .or(page.locator('button').filter({ hasText: /comparar/i }))
+      .getByRole('main')
+      .getByRole('link', { name: /comparar/i })
       .first();
 
     if ((await compareButton.count()) === 0) {
@@ -46,35 +46,14 @@ test.describe('Parties Page', () => {
     expect(buttonText?.trim().length).toBeGreaterThan(0);
   });
 
-  // Issue #96: Missing emoji in '10 partidos' section
-  // @see https://github.com/bcamarneiro/adamastor/issues/96
-  test('parties stat card should have an icon', async ({ page }) => {
-    await page.goto('/partidos');
-    await page.waitForLoadState('networkidle');
-
-    // Find the stat card containing "Partidos" text
-    const partidosStatCard = page
-      .locator('.bg-neutral-1, [class*="stat"], [class*="card"]')
-      .filter({ hasText: /^Partidos$/i });
-
-    if ((await partidosStatCard.count()) === 0) {
-      test.skip();
-      return;
-    }
-
-    // Verify the stat card has an icon (SVG element - the Flag icon)
-    const icon = partidosStatCard.first().locator('svg').first();
-    await expect(icon).toBeVisible();
-  });
-
   // Issue #95: Party entries should link to party details page
-  // @see https://github.com/bcamarneiro/adamastor/issues/95
+  // @see https://github.com/bcamarneiro/debaixo-dolho/issues/95
   test('party cards should link to party details page', async ({ page }) => {
     await page.goto('/partidos');
     await page.waitForLoadState('networkidle');
 
     // Wait for party cards to load - look for links that match party URL pattern
-    // Exclude the "Comparar Partidos" button
+    // Exclude the "Comparar partidos" button
     const partyCardLinks = page.locator('a[data-testid="party-card"]');
 
     // Wait for at least one party card to appear
@@ -98,7 +77,7 @@ test.describe('Parties Page', () => {
     await expect(firstPartyCard.getByTestId('deputy-count')).toHaveText(
       /^\s*(1 deputado|\d+ deputados)\s*$/
     );
-    await expect(firstPartyCard.getByTestId('total-initiatives')).toContainText(/\d+ iniciativas?/);
+    await expect(firstPartyCard.getByTestId('total-signatures')).toContainText(/\d+ assinaturas?/);
     await expect(firstPartyCard).not.toContainText(/pontos|\bpt[s]\b/); // No score
 
     // Click the link and verify the party details page loads

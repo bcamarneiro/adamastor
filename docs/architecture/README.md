@@ -1,6 +1,6 @@
 # Architecture Documentation
 
-This directory contains Architecture Decision Records (ADRs) documenting key architectural patterns and decisions in the Adamastor codebase.
+This directory contains Architecture Decision Records (ADRs) documenting key architectural patterns and decisions in the Debaixo d'olho codebase.
 
 ## What are ADRs?
 
@@ -31,7 +31,7 @@ Architecture Decision Records (ADRs) are lightweight documents that capture impo
 
 ### Repository Structure
 ```
-adamastor/
+debaixo-dolho/
 ├── apps/
 │   ├── web/              # React frontend (Vite)
 │   └── watcher/          # Data sync service (Bun)
@@ -39,7 +39,6 @@ adamastor/
 │   └── shared/           # Shared types & utilities
 ├── docs/
 │   ├── architecture/     # ADRs (this directory)
-│   ├── AI_AGENTS.md      # AI collaboration guidelines
 │   └── TESTING.md        # Testing guide
 └── .github/workflows/    # CI/CD pipelines
 ```
@@ -96,7 +95,7 @@ Save as `docs/architecture/ADR-XXX-short-title.md` (use next available number).
 
 ## Related Documentation
 
-- **[docs/AI_AGENTS.md](../AI_AGENTS.md)**: AI agent collaboration guidelines
+- **[AGENTS.md](../../AGENTS.md)**: rules for coding agents
 - **[docs/TESTING.md](../TESTING.md)**: How to run tests locally
 - **[.claude/CLAUDE.md](../../.claude/CLAUDE.md)**: Claude Code project guidelines
 - **[README.md](../../README.md)**: Project overview and setup
@@ -112,4 +111,4 @@ When updating architecture:
 ---
 
 **Last Updated**: 2026-01-14
-**Maintained By**: Adamastor Core Team
+**Maintained By**: Debaixo d'olho Core Team

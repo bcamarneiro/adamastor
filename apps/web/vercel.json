@@ -33,7 +33,7 @@
         },
         {
           "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
+          "value": "strict-origin"
         },
         {
           "key": "Permissions-Policy",
@@ -44,6 +44,14 @@
           "value": "default-src 'self'; script-src 'self' https://*.vercel-scripts.com; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://app.parlamento.pt https://*.public.blob.vercel-storage.com; connect-src 'self' https://*.supabase.co https://*.sentry.io https://*.ingest.sentry.io https://*.vercel-insights.com https://*.public.blob.vercel-storage.com; worker-src 'self' blob:; frame-ancestors 'none'"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "adamastor-prod.vercel.app" }],
+      "destination": "https://debaixo-dolho.vercel.app/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [

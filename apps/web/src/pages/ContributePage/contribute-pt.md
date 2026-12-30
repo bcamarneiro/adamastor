@@ -1,13 +1,11 @@
-# Contribuir
-
 O Debaixo d'Olho é um projeto **open source** e a tua ajuda é bem-vinda! Há várias formas de contribuir, independentemente do teu nível técnico.
 
-## Para Todos
+## Para todos
 
-### Reportar Problemas
+### Reportar problemas
 Encontraste um erro ou algo que não funciona bem? Ajuda-nos a melhorar:
 
-1. Vai aos [GitHub Issues](https://github.com/bcamarneiro/adamastor/issues)
+1. Vai aos [GitHub Issues](https://github.com/bcamarneiro/debaixo-dolho/issues)
 2. Clica em "New Issue"
 3. Descreve o problema:
    - O que estavas a fazer?
@@ -15,17 +13,17 @@ Encontraste um erro ou algo que não funciona bem? Ajuda-nos a melhorar:
    - O que aconteceu realmente?
    - Se possível, inclui uma captura de ecrã
 
-### Validar Correções
+### Validar correções
 Quando corrigimos um problema, precisamos de alguém para confirmar que está resolvido:
 
-1. Vai aos [issues com label "needs validation"](https://github.com/bcamarneiro/adamastor/issues?q=is%3Aissue+label%3A%22needs+validation%22)
+1. Vai aos [issues com label "needs validation"](https://github.com/bcamarneiro/debaixo-dolho/issues?q=is%3Aissue+label%3A%22needs+validation%22)
 2. Segue os passos de validação descritos no issue
 3. Comenta se funcionou ou se ainda há problemas
 
-### Sugerir Melhorias
+### Sugerir melhorias
 Tens ideias para novas funcionalidades ou melhorias?
 
-1. Cria um [novo issue](https://github.com/bcamarneiro/adamastor/issues/new)
+1. Cria um [novo issue](https://github.com/bcamarneiro/debaixo-dolho/issues/new)
 2. Descreve a tua ideia e porque achas que seria útil
 3. Se possível, inclui exemplos ou mockups
 
@@ -35,17 +33,17 @@ Ajuda-nos a chegar a mais pessoas:
 - Fala sobre ele com amigos e família
 - Menciona-o em discussões sobre transparência política
 
-## Para Técnicos
+## Para técnicos
 
 ### Investigar Issues
 Ajuda a diagnosticar problemas:
 
-1. Escolhe um [issue aberto](https://github.com/bcamarneiro/adamastor/issues?q=is%3Aissue+is%3Aopen)
+1. Escolhe um [issue aberto](https://github.com/bcamarneiro/debaixo-dolho/issues?q=is%3Aissue+is%3Aopen)
 2. Tenta reproduzir o problema
 3. Investiga a causa
 4. Comenta com as tuas descobertas
 
-### Corrigir Bugs
+### Corrigir bugs
 Queres resolver um problema?
 
 1. Comenta no issue que queres trabalhar nele
@@ -54,14 +52,14 @@ Queres resolver um problema?
 4. Faz as alterações e testa
 5. Abre um Pull Request referenciando o issue
 
-### Adicionar Funcionalidades
+### Adicionar funcionalidades
 Para novas funcionalidades:
 
 1. Discute primeiro no issue para alinhar a abordagem
 2. Segue o mesmo processo de fork + branch + PR
 3. Inclui testes se aplicável
 
-### Stack Técnica
+### Stack técnica
 
 | Componente | Tecnologia |
 |------------|------------|
@@ -71,7 +69,7 @@ Para novas funcionalidades:
 | Data Pipeline | Bun + TypeScript |
 | Monorepo | Turborepo |
 
-## Workflow de Contribuição
+## Workflow de contribuição
 
 ```
 1. Issue criado (bug/feature)
@@ -91,7 +89,7 @@ Para novas funcionalidades:
 8. Issue fechado ✓
 ```
 
-## Código de Conduta
+## Código de conduta
 
 - Sê respeitoso e construtivo
 - Foca-te no problema, não na pessoa
@@ -100,8 +98,8 @@ Para novas funcionalidades:
 
 ## Dúvidas?
 
-- Abre um [issue de discussão](https://github.com/bcamarneiro/adamastor/issues/new)
-- Consulta a [documentação do projeto](https://github.com/bcamarneiro/adamastor)
+- Abre um [issue de discussão](https://github.com/bcamarneiro/debaixo-dolho/issues/new)
+- Consulta a [documentação do projeto](https://github.com/bcamarneiro/debaixo-dolho)
 
 ---
 

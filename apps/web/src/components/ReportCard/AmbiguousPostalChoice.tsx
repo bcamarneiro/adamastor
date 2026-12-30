@@ -1,4 +1,3 @@
-import { AlertTriangle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -31,33 +30,18 @@ export function AmbiguousPostalChoice({
   }, [alternativeDistrictName]);
 
   return (
-    <div className="mt-6 bg-warning-2 border border-warning-6 rounded-xl p-6 text-left">
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-warning-9 mt-0.5 flex-shrink-0" />
-        <div className="flex-1">
-          <h3 className="font-semibold text-warning-11 mb-2">
-            O código postal {postalCode} abrange dois distritos
-          </h3>
-          <p className="text-sm text-neutral-11 mb-4">
-            Este código postal inclui localidades de distritos diferentes. Escolhe o teu distrito:
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={() => onChoice(districtA.slug)}
-              className="flex-1 px-4 py-3 bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 transition-colors font-medium"
-            >
-              {districtA.name}
-            </button>
-            {altSlug && (
-              <button
-                onClick={() => onChoice(altSlug)}
-                className="flex-1 px-4 py-3 bg-accent-9 text-monochrome-white rounded-lg hover:bg-accent-10 transition-colors font-medium"
-              >
-                {alternativeDistrictName}
-              </button>
-            )}
-          </div>
-        </div>
+    <div role="alert" className="mt-5 border-2 border-ink bg-white p-5 text-ink">
+      <h2 className="text-lg">O código postal {postalCode} abrange dois círculos</h2>
+      <p className="mt-1 mb-4">Escolhe o teu:</p>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={() => onChoice(districtA.slug)} className="btn-outline">
+          {districtA.name}
+        </button>
+        {altSlug && (
+          <button type="button" onClick={() => onChoice(altSlug)} className="btn-outline">
+            {alternativeDistrictName}
+          </button>
+        )}
       </div>
     </div>
   );

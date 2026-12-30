@@ -3,9 +3,9 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 
-vi.mock('./components/DataFreshnessBanner', () => ({ DataFreshnessBanner: () => null }));
 vi.mock('./components/LoadingScreen/LoadingScreen', () => ({ default: () => null }));
-vi.mock('./components/Onboarding', () => ({ OnboardingModal: () => null }));
+vi.mock('./components/FourOFour/FourOFour', () => ({ default: () => null }));
+vi.mock('./components/layout/Page', () => ({ Page: () => null }));
 vi.mock('./pages/LandingPage/LandingPage', () => ({ default: () => <div>início</div> }));
 vi.mock('./pages/DeputyListPage', () => ({
   DeputyListPage: () => <div data-testid="deputy-list-page">{useLocation().pathname}</div>,

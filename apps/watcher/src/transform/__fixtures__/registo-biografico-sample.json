@@ -1,0 +1,148 @@
+[
+  {
+    "CadId": 90001,
+    "CadProfissao": "Economista",
+    "CadCargosFuncoes": [
+      {
+        "FunId": 70001,
+        "FunDes": "Membro da Assembleia Municipal de Exemplo\nDireção de associação cívica (2019)",
+        "FunAntiga": "N",
+        "FunOrdem": 1
+      },
+      {
+        "FunId": 70002,
+        "FunDes": "Consultor de gestão no setor privado (2015-2019)",
+        "FunAntiga": "S",
+        "FunOrdem": 1
+      }
+    ],
+    "CadActividadeOrgaos": {
+      "actividadeCom": [
+        {
+          "orgId": 8101,
+          "orgSigla": "CEC",
+          "orgDes": "Comissão de Educação e Ciência",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": [{ "tiaDes": "CGP" }]
+        },
+        {
+          "orgId": 8102,
+          "orgSigla": "CCCJD",
+          "orgDes": "Comissão de Cultura, Comunicação, Juventude e Desporto",
+          "legDes": "XVII",
+          "timDes": "Suplente",
+          "cargoDes": null
+        },
+        {
+          "orgId": 8103,
+          "orgSigla": "CIMH",
+          "orgDes": "Comissão de Infraestruturas, Mobilidade e Habitação",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": [{ "tiaDes": "CGP" }]
+        }
+      ],
+      "actividadeGT": [
+        {
+          "orgId": 8201,
+          "orgSigla": "GT-PJ",
+          "orgDes": "Grupo de Trabalho - Parlamento dos Jovens",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": null
+        },
+        {
+          "orgId": 8202,
+          "orgSigla": "GT-EX",
+          "orgDes": "Grupo de Trabalho - Revisão de Carreira",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": [{ "tiaDes": "Coordenador " }]
+        }
+      ],
+      "actividadeSCom": [
+        {
+          "orgId": 8301,
+          "orgSigla": "SIND",
+          "orgDes": "Subcomissão para a Igualdade e Não Discriminação",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": null
+        }
+      ]
+    }
+  },
+  {
+    "CadId": 90002,
+    "CadProfissao": "Técnica Superior de Serviço Social",
+    "CadCargosFuncoes": [
+      {
+        "FunId": 70011,
+        "FunDes": "Direção executiva de instituição de solidariedade",
+        "FunAntiga": "N",
+        "FunOrdem": 0
+      },
+      {
+        "FunId": 70012,
+        "FunDes": "Técnica especialista em gabinete ministerial",
+        "FunAntiga": "S",
+        "FunOrdem": 0
+      },
+      {
+        "FunId": 70013,
+        "FunDes": "Coordenação técnica de projeto social local",
+        "FunAntiga": "S",
+        "FunOrdem": 1
+      }
+    ],
+    "CadActividadeOrgaos": {
+      "actividadeCom": [
+        {
+          "orgId": 8104,
+          "orgSigla": "CACDLG",
+          "orgDes": "Comissão de Assuntos Constitucionais, Direitos, Liberdades e Garantias",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": null
+        },
+        {
+          "orgId": 8105,
+          "orgSigla": "CDN",
+          "orgDes": "Comissão de Defesa Nacional",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": [{ "tiaDes": "Vice-Presidente" }, { "tiaDes": "Vice-Presidente" }]
+        },
+        {
+          "orgId": 7001,
+          "orgSigla": "OLD",
+          "orgDes": "Comissão de legislatura anterior",
+          "legDes": "XVI",
+          "timDes": "Efetivo",
+          "cargoDes": null
+        }
+      ],
+      "actividadeGT": [
+        {
+          "orgId": 8203,
+          "orgSigla": "GT-IDPD",
+          "orgDes": "Grupo de Trabalho - Inclusão e Direitos",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": null
+        }
+      ],
+      "actividadeSCom": [
+        {
+          "orgId": 8301,
+          "orgSigla": "SIND",
+          "orgDes": "Subcomissão para a Igualdade e Não Discriminação",
+          "legDes": "XVII",
+          "timDes": "Efetivo",
+          "cargoDes": null
+        }
+      ]
+    }
+  }
+]

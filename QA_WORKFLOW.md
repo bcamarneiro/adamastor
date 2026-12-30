@@ -13,7 +13,7 @@ Este documento define como testers, maintainers e contributors colaboram atravé
 
 **Ferramentas**:
 - GitHub Discussions (reportar)
-- PRODUÇÃO: https://adamastor-prod.vercel.app (testar)
+- PRODUÇÃO: https://debaixo-dolho.vercel.app (testar)
 - STAGING: https://adamastor-staging.vercel.app (validar correções)
 
 **Workflow**:
@@ -44,7 +44,7 @@ Este documento define como testers, maintainers e contributors colaboram atravé
 
 ```bash
 # 1. Ver discussions novas
-gh api repos/bcamarneiro/adamastor/discussions \
+gh api repos/bcamarneiro/debaixo-dolho/discussions \
   --jq '.[] | select(.category.name | contains("Testing")) | {number, title, url}'
 
 # 2. Para cada discussion:
@@ -55,7 +55,7 @@ gh api repos/bcamarneiro/adamastor/discussions \
 # 3. Se válido, criar issue:
 gh issue create \
   --title "Bug: [descrição]" \
-  --body "Reportado em: https://github.com/bcamarneiro/adamastor/discussions/XXX
+  --body "Reportado em: https://github.com/bcamarneiro/debaixo-dolho/discussions/XXX
 
 ## Problema
 [Copia da discussion]
@@ -67,13 +67,13 @@ gh issue create \
   --label "type:bug,status:from-qa,page:classificacao,severity:medium"
 
 # 4. Comentar na discussion original:
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="✅ Issue criada: #YYY - Vou trabalhar nisto!"
 
 # 5. Corrigir bug (branch, PR to staging, merge)
 
 # 6. Após merge em staging, pedir validação:
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="🔧 **Correção implementada em STAGING**
 
 Podes testar aqui: https://adamastor-staging.vercel.app/[página]
@@ -83,10 +83,10 @@ Se confirmares que está resolvido, faço deploy para PRODUÇÃO! 🚀"
 # 7. Após validação, deploy para produção
 
 # 8. Confirmar resolução:
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="✅ **Correção em PRODUÇÃO!**
 
-O bug foi resolvido: https://adamastor-prod.vercel.app
+O bug foi resolvido: https://debaixo-dolho.vercel.app
 
 Obrigado pelo report! 🎉"
 ```
@@ -118,7 +118,7 @@ Obrigado pelo report! 🎉"
 gh issue list --label "status:from-qa" --state open
 
 # ou via Project Board:
-# https://github.com/bcamarneiro/adamastor/projects/1
+# https://github.com/bcamarneiro/debaixo-dolho/projects/1
 
 # 2. Escolher issue com labels claras
 
@@ -234,17 +234,17 @@ gh pr create --base staging --title "Fix #XXX: description"
 
 ### Template: Comentar na discussion após criar issue
 ```bash
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="✅ **Issue criada: #YYY**
 
 Obrigado pelo report! Vou investigar isto.
 
-Podes acompanhar o progresso aqui: https://github.com/bcamarneiro/adamastor/issues/YYY"
+Podes acompanhar o progresso aqui: https://github.com/bcamarneiro/debaixo-dolho/issues/YYY"
 ```
 
 ### Template: Pedir validação em staging
 ```bash
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="🔧 **Correção implementada em STAGING**
 
 Podes testar a correção aqui:
@@ -255,18 +255,18 @@ Se confirmares que está resolvido, faço deploy para PRODUÇÃO! 🚀"
 
 ### Template: Confirmar correção em produção
 ```bash
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="✅ **Correção em PRODUÇÃO!**
 
 O bug foi resolvido e está agora disponível em:
-👉 https://adamastor-prod.vercel.app
+👉 https://debaixo-dolho.vercel.app
 
-Obrigado pelo report! O teu feedback ajuda a melhorar o Adamastor. 🎉"
+Obrigado pelo report! O teu feedback ajuda a melhorar o Debaixo d'olho. 🎉"
 ```
 
 ### Template: Fechar como duplicado
 ```bash
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="Este problema já foi reportado em: #YYY
 
 Vou fechar esta discussão como duplicado. Podes acompanhar o progresso lá!
@@ -276,7 +276,7 @@ Obrigado pelo report! 🙏"
 
 ### Template: Fechar como inválido
 ```bash
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments \
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments \
   -f body="Obrigado pelo report!
 
 Testei isto e na verdade [explicação do comportamento esperado].
@@ -315,20 +315,20 @@ Agrupa por `severity:*`
 
 ```bash
 # Listar discussions novas (Testing categories)
-gh api repos/bcamarneiro/adamastor/discussions \
+gh api repos/bcamarneiro/debaixo-dolho/discussions \
   --jq '.[] | select(.category.name | contains("Testing")) | select(.locked == false) | {number, title, created: .createdAt}'
 
 # Criar issue a partir de discussion
 gh issue create --title "..." --body "..." --label "..."
 
 # Comentar em discussion
-gh api repos/bcamarneiro/adamastor/discussions/XXX/comments -f body="..."
+gh api repos/bcamarneiro/debaixo-dolho/discussions/XXX/comments -f body="..."
 
 # Listar issues de QA não resolvidas
 gh issue list --label "status:from-qa" --state open
 
 # Adicionar issue ao project board
-gh project item-add <PROJECT_NUMBER> --owner bcamarneiro --url https://github.com/bcamarneiro/adamastor/issues/XXX
+gh project item-add <PROJECT_NUMBER> --owner bcamarneiro --url https://github.com/bcamarneiro/debaixo-dolho/issues/XXX
 ```
 
 ---

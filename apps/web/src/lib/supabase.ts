@@ -125,6 +125,58 @@ export interface DeputyStatusHistory {
   end_date: string | null;
 }
 
+// Declared interests, positions, and parliamentary organs (RegistoBiografico open data)
+export type ParliamentaryOrganType = 'commission' | 'working_group' | 'subcommission';
+
+export interface DeputyDeclaredProfile {
+  id: string;
+  deputy_id: string;
+  cadastro_id: number;
+  legislature: number;
+  profession: string | null;
+  source_url: string;
+  synced_at: string;
+}
+
+export interface DeputyDeclaredPosition {
+  id: string;
+  deputy_id: string;
+  legislature: number;
+  external_id: number;
+  description: string;
+  is_former: boolean;
+  sort_order: number;
+  synced_at: string;
+}
+
+export interface DeputyParliamentaryOrgan {
+  id: string;
+  deputy_id: string;
+  legislature: number;
+  organ_type: ParliamentaryOrganType;
+  organ_external_id: number;
+  organ_acronym: string | null;
+  organ_name: string;
+  membership_type: string | null;
+  roles: string[];
+  synced_at: string;
+}
+
+export interface DeputyInterestsData {
+  profile: DeputyDeclaredProfile | null;
+  positions: DeputyDeclaredPosition[];
+  organs: DeputyParliamentaryOrgan[];
+  profileError: boolean;
+  positionsError: boolean;
+  organsError: boolean;
+  /** True only when at least one profile row exists for the legislature (file has been synced). */
+  hasAnyProfiles: boolean;
+  /** From the deputy's profile row synced_at (never sync_state). */
+  profileSyncedAt: string | null;
+  /** From sync_state for registo_biografico; used only when a deputy is absent from the file. */
+  fileSyncedAt: string | null;
+}
+
 // Data source types for traceability
 export interface DataSource {
   id: string;

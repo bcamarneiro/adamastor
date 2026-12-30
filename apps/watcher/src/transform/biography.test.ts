@@ -30,13 +30,12 @@ describe('biography TTL helpers', () => {
 describe('summarizeBiographies', () => {
   it('counts only the populated optional fields per scraped bio', () => {
     const summary = summarizeBiographies([
-      { birthDate: '1970-05-01', profession: 'Lawyer', education: 'Law degree' },
-      { birthDate: null, profession: 'Engineer', education: null },
-      { birthDate: '1985-09-12', profession: null, education: 'PhD' },
+      { profession: 'Lawyer', education: 'Law degree' },
+      { profession: 'Engineer', education: null },
+      { profession: null, education: 'PhD' },
     ]);
 
     expect(summary.scraped).toBe(3);
-    expect(summary.withBirthDate).toBe(2);
     expect(summary.withProfession).toBe(2);
     expect(summary.withEducation).toBe(2);
   });
@@ -44,7 +43,6 @@ describe('summarizeBiographies', () => {
   it('returns zeroes for an empty input list', () => {
     expect(summarizeBiographies([])).toEqual({
       scraped: 0,
-      withBirthDate: 0,
       withProfession: 0,
       withEducation: 0,
     });

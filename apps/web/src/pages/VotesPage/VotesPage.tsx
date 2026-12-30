@@ -1,189 +1,322 @@
-import { useEffect, useState } from 'react';
-import Footer from '@/components/Footer';
-import MainNav from '@/components/MainNav';
+import { Download, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { EmptyState, ErrorState, LoadingState } from '@/components/data';
+import { Page, PageHeader } from '@/components/layout';
 import { SEO } from '@/components/SEO';
+import { VoteOutcome } from '@/components/Votes/VoteOutcome';
+import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
+import { MAX_EXPORT_ROWS } from '@/lib/csv';
+import { formatMoment } from '@/lib/formatMoment';
+import { cn } from '@/lib/utils';
+import { exportFilteredVotesCsv, formatCount } from '@/services/dataStatus';
 import {
-  formatList,
   officialUrl,
-  resultLabel,
   useRecentVotes,
   useVoteParties,
   type VoteResult,
+  votePath,
 } from '@/services/votes';
+import { FollowTopic } from './FollowTopic';
 
-const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1 text-sm ${
-    active
-      ? 'border-neutral-12 bg-neutral-12 text-neutral-1'
-      : 'border-neutral-6 bg-neutral-1 text-neutral-11 hover:border-neutral-8'
-  }`;
+function Choice({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'type-narrow min-h-11 border-2 border-neutral-12 px-3 font-semibold',
+        active ? 'bg-neutral-12 text-neutral-1' : 'hover:bg-yellow hover:text-ink'
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** `param` is the word in the address. */
+const RESULTS: { value: VoteResult | null; param: string; label: string }[] = [
+  { value: null, param: '', label: 'Qualquer resultado' },
+  { value: 'approved', param: 'aprovado', label: 'Aprovado' },
+  { value: 'rejected', param: 'rejeitado', label: 'Rejeitado' },
+];
 
 export function VotesPage() {
-  const [party, setParty] = useState<string | null>(null);
-  const [result, setResult] = useState<VoteResult | null>(null);
-  const [input, setInput] = useState('');
-  const [search, setSearch] = useState('');
-
-  useEffect(() => {
-    const t = setTimeout(() => setSearch(input), 350);
-    return () => clearTimeout(t);
-  }, [input]);
+  const { get, set } = useUrlFilters();
+  const { input, setInput, value: search } = useUrlText('q');
+  const party = get('partido') || null;
+  const result = RESULTS.find(({ param }) => param === get('resultado'))?.value ?? null;
+  // Rewritten in full: the browser reads dates that the database would refuse.
+  const sinceMs = Date.parse(get('desde'));
+  const since = Number.isFinite(sinceMs) ? new Date(sinceMs).toISOString() : null;
+  const hasFilters = Boolean(party || result || search || since);
 
   const { data: parties } = useVoteParties();
-  const { data, isLoading, error, hasNextPage, fetchNextPage, isFetchingNextPage } = useRecentVotes(
-    { party, result, search }
-  );
+  const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useRecentVotes({ party, result, search, since });
   const votes = data?.pages.flat() ?? [];
 
+  // «Ver mais» takes the reader to the first of the new votes: the button moves down the
+  // page, or disappears, and would take the focus with it.
+  const firstNew = useRef<number | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (firstNew.current === null || votes.length <= firstNew.current) return;
+    list.current?.querySelectorAll('h2')[firstNew.current]?.focus();
+    firstNew.current = null;
+  }, [votes.length]);
+
+  const clearFilters = () => {
+    setInput('');
+    set({ q: null, partido: null, resultado: null, desde: null });
+  };
+
+  type ExportState =
+    | { status: 'idle' }
+    | { status: 'downloading'; loaded: number }
+    | { status: 'done'; count: number; truncated: boolean }
+    | { status: 'cancelled' }
+    | { status: 'error' };
+
+  const [exportState, setExportState] = useState<ExportState>({ status: 'idle' });
+  const exportControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      exportControllerRef.current?.abort();
+    };
+  }, []);
+
+  const handleDownloadCsv = async () => {
+    exportControllerRef.current?.abort();
+    const controller = new AbortController();
+    exportControllerRef.current = controller;
+    setExportState({ status: 'downloading', loaded: 0 });
+
+    try {
+      const { count: exported, truncated } = await exportFilteredVotesCsv(
+        { party, result, search, since },
+        {
+          signal: controller.signal,
+          onProgress: (loaded) => setExportState({ status: 'downloading', loaded }),
+        }
+      );
+      setExportState({ status: 'done', count: exported, truncated });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setExportState({ status: 'cancelled' });
+      } else {
+        setExportState({ status: 'error' });
+      }
+    } finally {
+      if (exportControllerRef.current === controller) {
+        exportControllerRef.current = null;
+      }
+    }
+  };
+
+  const handleCancelCsv = () => {
+    exportControllerRef.current?.abort();
+  };
+
+  const count = votes.length === 1 ? '1 votação' : `${votes.length} votações`;
+
   return (
-    <div className="min-h-screen bg-neutral-2 flex flex-col">
+    <>
       <SEO
         title="Votações"
         description="Como votou cada partido nas propostas do Parlamento, com ligação à fonte oficial."
         url="/votacoes"
       />
-      <MainNav scrollY={0} />
-
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 pt-24 pb-8">
-        <h1 className="text-3xl font-bold text-neutral-12">Votações</h1>
-        <p className="mt-2 text-neutral-11">
-          Como votou cada partido nas propostas do Parlamento. Os votos são registados por grupo
-          parlamentar.
-        </p>
-        <p className="mt-1 text-xs text-neutral-11">
-          O voto individual de cada deputado só é público em votações nominais.
-        </p>
-
-        <div className="mt-6 space-y-3">
-          <input
-            type="search"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Pesquisar no título da proposta"
-            aria-label="Pesquisar votações"
-            className="w-full rounded-lg border border-neutral-6 bg-neutral-1 px-3 py-2 text-sm"
+      <Page
+        cover={
+          <PageHeader
+            title="Votações"
+            description="Como votou cada partido nas propostas do Parlamento. Os votos são registados por grupo parlamentar; o voto individual de cada deputado só é público em votações nominais."
+            actions={
+              <Link to="/como-votavas" className="btn">
+                E tu, como votavas?
+              </Link>
+            }
           />
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por partido">
-            <button
-              type="button"
-              aria-pressed={party === null}
-              className={chip(party === null)}
-              onClick={() => setParty(null)}
-            >
-              Todos
-            </button>
-            {parties?.map((p) => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={party === p}
-                className={chip(party === p)}
-                onClick={() => setParty(party === p ? null : p)}
-              >
-                {p}
+        }
+      >
+        <div className="mb-10 space-y-5">
+          <div className="max-w-xl">
+            <label htmlFor="vote-search" className="mb-1 block font-semibold text-sm">
+              Pesquisar votações
+            </label>
+            <input
+              id="vote-search"
+              type="search"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              aria-describedby="vote-search-hint"
+              className="field"
+            />
+            <p id="vote-search-hint" className="mt-1 text-neutral-10 text-sm">
+              Procura no título da proposta, com ou sem acentos.
+            </p>
+          </div>
+          <fieldset>
+            <legend className="mb-1 font-semibold text-sm">Filtrar por partido</legend>
+            <div className="flex flex-wrap gap-2">
+              <Choice active={party === null} onClick={() => set({ partido: null })}>
+                Todos
+              </Choice>
+              {parties?.map((p) => (
+                <Choice
+                  key={p}
+                  active={party === p}
+                  onClick={() => set({ partido: party === p ? null : p })}
+                >
+                  {p}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1 font-semibold text-sm">Filtrar por resultado</legend>
+            <div className="flex flex-wrap gap-2">
+              {RESULTS.map(({ value, param, label }) => (
+                <Choice
+                  key={label}
+                  active={result === value}
+                  onClick={() => set({ resultado: param })}
+                >
+                  {label}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+          {since && (
+            <p className="flex flex-wrap items-center gap-x-4">
+              <span>Só as que chegaram ao site depois de {formatMoment(since)}.</span>
+              <button type="button" onClick={() => set({ desde: null })} className="link min-h-11">
+                Mostrar todas
               </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por resultado">
-            <button
-              type="button"
-              aria-pressed={result === null}
-              className={chip(result === null)}
-              onClick={() => setResult(null)}
-            >
-              Qualquer resultado
-            </button>
-            <button
-              type="button"
-              aria-pressed={result === 'approved'}
-              className={chip(result === 'approved')}
-              onClick={() => setResult('approved')}
-            >
-              Aprovado
-            </button>
-            <button
-              type="button"
-              aria-pressed={result === 'rejected'}
-              className={chip(result === 'rejected')}
-              onClick={() => setResult('rejected')}
-            >
-              Rejeitado
-            </button>
-          </div>
+            </p>
+          )}
         </div>
 
-        <div className="mt-6 space-y-3">
-          {isLoading && <p className="text-neutral-11">A carregar votações…</p>}
-          {error && <p className="text-danger-11">Não foi possível carregar as votações.</p>}
-          {!isLoading && !error && votes.length === 0 && (
-            <p className="text-neutral-11">Nenhuma votação encontrada com estes filtros.</p>
+        <div className="mb-3 flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2">
+          <p role="status" className="font-semibold">
+            {isLoading && 'A carregar votações…'}
+            {!isLoading &&
+              !error &&
+              (votes.length === 0
+                ? 'Nenhuma votação encontrada'
+                : `${hasNextPage ? 'A mostrar ' : ''}${count}, da mais recente para a mais antiga`)}
+          </p>
+          {hasFilters && (
+            <button type="button" onClick={clearFilters} className="link min-h-11">
+              Limpar filtros
+            </button>
           )}
+          <FollowTopic topic={search} />
+          {!isLoading && !error && votes.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {exportState.status === 'downloading' ? (
+                <button
+                  type="button"
+                  onClick={handleCancelCsv}
+                  className="link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                  Cancelar ({formatCount(exportState.loaded)})
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleDownloadCsv}
+                  className="link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  Descarregar CSV
+                </button>
+              )}
+              <span role="status" aria-live="polite" className="text-neutral-10 text-sm">
+                {exportState.status === 'done' &&
+                  (exportState.truncated
+                    ? `CSV pronto (${formatCount(exportState.count)} registos — limite de segurança de ${formatCount(MAX_EXPORT_ROWS)} registos atingido).`
+                    : `CSV pronto (${formatCount(exportState.count)} ${exportState.count === 1 ? 'registo' : 'registos'}).`)}
+                {exportState.status === 'cancelled' && 'Descarregamento cancelado.'}
+                {exportState.status === 'error' && 'Não foi possível gerar o CSV.'}
+              </span>
+            </div>
+          )}
+        </div>
 
+        {isLoading && <LoadingState count={10} />}
+        {error && (
+          <ErrorState title="Não foi possível carregar as votações." onRetry={() => refetch()} />
+        )}
+        {!isLoading && !error && votes.length === 0 && (
+          <EmptyState
+            title="Não há votações com estes filtros."
+            description="Experimenta outro partido, outro resultado ou menos palavras."
+          />
+        )}
+
+        <div ref={list}>
           {votes.map((v) => (
             <article
-              key={`${v.initiative_id}-${v.voted_at}-${v.session_number}`}
-              className="rounded-lg border border-neutral-6 bg-neutral-1 p-4"
+              key={v.external_id || `${v.initiative_id}-${v.voted_at}-${v.session_number}`}
+              className="grid gap-x-8 gap-y-3 border-neutral-12 border-t-2 py-5 md:grid-cols-[1fr_20rem]"
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs text-neutral-11">
+              <div>
+                <h2 tabIndex={-1} className="max-w-[60ch] text-lg leading-snug">
+                  <Link to={votePath(v.external_id)} className="link">
+                    {v.initiatives?.title ?? 'Sem título'}
+                  </Link>
+                </h2>
+                <p className="mt-1 text-sm">
                   {new Date(v.voted_at).toLocaleDateString('pt-PT')}
-                  {v.initiatives?.type ? ` · ${v.initiatives.type}` : ''}
+                  {v.initiatives?.type ? `, ${v.initiatives.type}` : ''}
                   {v.initiatives?.number ? ` ${v.initiatives.number}` : ''}
                 </p>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    v.result === 'approved'
-                      ? 'bg-success-3 text-success-11'
-                      : 'bg-danger-3 text-danger-11'
-                  }`}
-                >
-                  {resultLabel(v)}
-                </span>
+                {v.initiatives?.external_id && (
+                  <a
+                    href={officialUrl(v.initiatives.external_id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link mt-1 inline-flex min-h-10 items-center text-sm"
+                  >
+                    Ver no parlamento.pt
+                    <span className="sr-only">: {v.initiatives.title}</span>
+                  </a>
+                )}
               </div>
-              <h2 className="mt-2 text-base font-semibold text-neutral-12">
-                {v.initiatives?.title ?? 'Sem título'}
-              </h2>
-              <div className="mt-2 space-y-1 text-sm text-neutral-11">
-                <p>
-                  <span className="font-semibold text-success-11">A favor:</span>{' '}
-                  {formatList(v.parties_favor)}
-                </p>
-                <p>
-                  <span className="font-semibold text-danger-11">Contra:</span>{' '}
-                  {formatList(v.parties_against)}
-                </p>
-                <p>
-                  <span className="font-semibold text-warning-11">Abstenção:</span>{' '}
-                  {formatList(v.parties_abstain)}
-                </p>
-              </div>
-              {v.initiatives?.external_id && (
-                <a
-                  href={officialUrl(v.initiatives.external_id)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-block text-sm text-accent-11 underline"
-                >
-                  Ver no parlamento.pt
-                </a>
-              )}
+              <VoteOutcome vote={v} />
             </article>
           ))}
-
-          {hasNextPage && (
-            <button
-              type="button"
-              onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
-              className="w-full rounded-lg border border-neutral-6 bg-neutral-1 py-2 text-sm text-neutral-12"
-            >
-              {isFetchingNextPage ? 'A carregar…' : 'Ver mais votações'}
-            </button>
-          )}
         </div>
-      </main>
-      <Footer />
-    </div>
+
+        {hasNextPage && (
+          <button
+            type="button"
+            onClick={() => {
+              if (isFetchingNextPage) return;
+              firstNew.current = votes.length;
+              fetchNextPage();
+            }}
+            aria-disabled={isFetchingNextPage}
+            className="btn-outline mt-4 w-full"
+          >
+            {isFetchingNextPage ? 'A carregar…' : 'Ver mais votações'}
+          </button>
+        )}
+      </Page>
+    </>
   );
 }
 

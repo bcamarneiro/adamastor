@@ -40,30 +40,29 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
+      // Plain markup on purpose: the navigation or the footer may be what broke.
       return (
-        <div className="flex flex-col items-center justify-center min-h-[50vh] p-8 text-center">
-          <div className="text-6xl mb-4">😵</div>
-          <h1 className="text-2xl font-bold text-neutral-12 mb-2">Algo correu mal</h1>
-          <p className="text-neutral-11 mb-6 max-w-md">
-            Ocorreu um erro inesperado. Por favor, tente recarregar a página.
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-6 py-3 bg-accent-9 text-white rounded-lg hover:bg-accent-10 transition-colors"
-          >
-            Recarregar página
-          </button>
+        <main className="min-h-dvh bg-neutral-1 text-neutral-12">
+          <div role="alert" className="bg-yellow pt-8 pb-7 text-ink md:pt-12 md:pb-9">
+            <div className="page-width flex flex-col items-start gap-3">
+              <h1 className="type-wide text-4xl md:text-6xl">Algo correu mal</h1>
+              <p className="max-w-[62ch] text-lg leading-snug">
+                Ocorreu um erro inesperado. Por favor, tenta recarregar a página.
+              </p>
+              <button type="button" onClick={() => window.location.reload()} className="btn">
+                Recarregar página
+              </button>
+            </div>
+          </div>
           {import.meta.env.DEV && this.state.error && (
-            <details className="mt-6 text-left w-full max-w-2xl">
-              <summary className="cursor-pointer text-neutral-9 hover:text-neutral-11">
-                Detalhes do erro (dev)
-              </summary>
-              <pre className="mt-2 p-4 bg-neutral-3 rounded-lg overflow-auto text-xs text-red-11">
+            <details className="page-width py-6">
+              <summary className="cursor-pointer">Detalhes do erro (dev)</summary>
+              <pre className="mt-2 overflow-auto bg-neutral-3 p-4 text-danger-11 text-sm">
                 {this.state.error.stack || this.state.error.message}
               </pre>
             </details>
           )}
-        </div>
+        </main>
       );
     }
 

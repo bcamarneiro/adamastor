@@ -1,14 +1,39 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import InitiativeList from './InitiativeList/InitiativeList';
 import InitiativesPage from './InitiativesPage';
 
+vi.mock('@/components/Footer', () => ({ default: () => null }));
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null, SEO_CONFIGS: { initiatives: {} } }));
+vi.mock('@/services/legislature', () => ({
+  useCurrentLegislature: () => ({ data: { number: 17, roman: 'XVII' }, isPending: false }),
+}));
+vi.mock('@/services/initiatives', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/initiatives')>();
+  return {
+    ...actual,
+    useInitiatives: () => ({
+      data: { pages: [{ items: [], totalCount: 0 }] },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }),
+  };
+});
 
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/initiatives']}>
-      <InitiativesPage />
+      <Routes>
+        <Route path="/initiatives" element={<InitiativesPage />}>
+          <Route index element={<InitiativeList />} />
+        </Route>
+      </Routes>
     </MemoryRouter>
   );
 }
