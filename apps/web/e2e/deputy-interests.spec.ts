@@ -343,11 +343,12 @@ test.describe('Deputy biographical register section (/deputado/:deputyId)', () =
     // A column the record leaves empty is said to be missing.
     await expect(list.getByRole('listitem').nth(1)).toContainText('sem data');
     await expect(list.getByRole('listitem').nth(1)).toContainText('sem dados');
-    // The general lists stay in the menu: the page does not repeat them as «Ver também».
+    // The general lists stay in the menu and in the section tabs: the page does not repeat
+    // them as «Ver também».
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { name: 'Ver também' })).toHaveCount(0);
     await expect(main.locator('a[href="/initiatives"]')).toHaveCount(0);
-    await expect(main.locator('a[href="/perguntas"]')).toHaveCount(0);
+    await expect(main.locator('a[href="/perguntas"]:not(nav a)')).toHaveCount(0);
   });
 
   test('shows plain "Sem dados" for empty/unmigrated tables and absence message with date only when legislature has synced profiles', async ({

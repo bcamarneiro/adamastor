@@ -222,6 +222,15 @@ async function mockCommonRoutes(page: Page) {
 }
 
 async function mockQuestionsEndpoints(page: Page, rows: MockListRow[] = MOCK_LIST_ROWS) {
+  // The list links the authors the database matched to a deputy; the mocked ids are not uuids.
+  await page.route('**/rest/v1/government_question_authors*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ question_id: 'q-1', deputy_id: 'dep-1', author_name: 'Ana Costa' }]),
+    })
+  );
+
   await page.route('**/rest/v1/rpc/get_government_questions_summary*', (route) =>
     route.fulfill({
       status: 200,
@@ -317,6 +326,11 @@ test.describe('Perguntas ao Governo (/perguntas)', () => {
     await expect(
       page.locator('p').filter({ hasText: /^Autores: João Silva e mais 8 \(IL\)$/ })
     ).toBeVisible();
+
+    // An author the database matched to a deputy links to the page of that deputy
+    await expect(page.locator('#lista-perguntas a[href="/deputado/dep-1"]')).toHaveText(
+      'Ana Costa'
+    );
 
     // Ministry summary table starts alphabetically
     const table = page.getByRole('table');
@@ -498,6 +512,9 @@ test.describe('Perguntas ao Governo (/perguntas)', () => {
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
     );
     await page.route('**/rest/v1/party_votes*', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+    );
+    await page.route('**/rest/v1/initiatives*', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
     );
     await page.route('**/rest/v1/government_question_authors*', (route) =>

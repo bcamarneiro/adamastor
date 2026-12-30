@@ -173,7 +173,7 @@ describe('VoteDetailPage', () => {
     // The cover names the initiative, links it, and keeps the facts of the vote.
     const facts = screen.getByTestId('vote-cover-facts');
     expect(facts).toHaveTextContent(
-      'Votação de Projeto de Lei n.º 123/XVII. Tipo: Projeto de Lei. Número: 123/XVII. Data: 15/03/2026. Resultado: Aprovado.'
+      'Votação de Projeto de Lei n.º 123/XVII. Data: 15/03/2026. Resultado: Aprovado.'
     );
     expect(
       within(facts).getByRole('link', { name: 'Projeto de Lei n.º 123/XVII' })

@@ -95,7 +95,9 @@ test('initiatives page voting results match Supabase party_votes', async ({ page
 
   // The list no longer opens a row: the votes are on the page of the initiative.
   await row.getByRole('heading', { level: 2 }).getByRole('link').click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Votações' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'O percurso desta proposta' })
+  ).toBeVisible();
 
   const firstVote = withVotes.party_votes?.[0];
   if (firstVote) {

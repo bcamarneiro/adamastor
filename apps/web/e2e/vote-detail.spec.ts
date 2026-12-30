@@ -138,8 +138,6 @@ test.describe('Vote detail page', () => {
     ).toBeVisible();
     // The cover names the initiative that was voted and links to its page.
     const facts = page.getByTestId('vote-cover-facts');
-    await expect(facts).toContainText('Tipo: Projeto de Lei');
-    await expect(facts).toContainText('Número: 12/XVII');
     await expect(facts).toContainText('Data: 15/03/2026');
     await expect(facts.getByRole('link', { name: 'Projeto de Lei n.º 12/XVII' })).toHaveAttribute(
       'href',
@@ -176,8 +174,7 @@ test.describe('Vote detail page', () => {
       page.getByRole('heading', { level: 1, name: 'Recomendação sobre a rede escolar pública' })
     ).toBeVisible();
     const facts = page.getByTestId('vote-cover-facts');
-    await expect(facts).toContainText('Tipo: Projeto de Resolução');
-    await expect(facts).toContainText('Número: 34/XVII');
+    await expect(facts).toContainText('Votação de Projeto de Resolução n.º 34/XVII');
     await expect(facts).toContainText('Data: 10/03/2026');
     await expect(page.getByText('BE, PCP')).toBeVisible();
     await expect(page.getByText('PS, PSD, CH, IL')).toBeVisible();

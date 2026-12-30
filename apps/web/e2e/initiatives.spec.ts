@@ -409,7 +409,9 @@ test.describe('Initiatives (database-backed)', () => {
     await first.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/initiatives\/315001\/details$/);
-    await expect(page.getByRole('heading', { level: 2, name: 'Votações' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'O percurso desta proposta' })
+    ).toBeVisible();
     await expect(page.getByText('PSD, CDS-PP, PS')).toBeVisible();
   });
 

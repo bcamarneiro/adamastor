@@ -91,8 +91,10 @@ export function VoteDetailPage() {
                 ) : (
                   'iniciativa sem registo nos dados oficiais'
                 )}
-                . Tipo: {type ?? 'sem dados'}. Número: {number ?? 'sem dados'}. Data: {date}.
-                Resultado: {result}.
+                . {/* The name above already says both, unless the record lacks one. */}
+                {!(initiativeId && type && number) &&
+                  `Tipo: ${type ?? 'sem dados'}. Número: ${number ?? 'sem dados'}. `}
+                Data: {date}. Resultado: {result}.
               </span>
             }
             actions={<VoteShareButton title={title} path={canonicalPath} />}
