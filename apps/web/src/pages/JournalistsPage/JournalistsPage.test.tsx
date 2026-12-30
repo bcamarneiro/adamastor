@@ -131,7 +131,7 @@ describe('JournalistsPage', () => {
 
     expect(hrefs).toEqual([
       '/perguntas?estado=prazo-ultrapassado',
-      '/diplomas?decreto=vetados',
+      '/diplomas?decreto=vetados#depois-da-votacao',
       '/diplomas?tipo=Lei&estado=publicado',
       '/votacoes?resultado=aprovado',
       '/temas/agricultura?ver=votacoes',

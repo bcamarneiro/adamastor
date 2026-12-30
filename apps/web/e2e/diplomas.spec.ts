@@ -960,6 +960,13 @@ test.describe('Depois da votação', () => {
       'true'
     );
     await expect(section.getByTestId('decree-process')).toHaveCount(2);
+
+    // From another page, the hash brings the reader to the decrees and not to the top.
+    await page.goto('/jornalistas');
+    await page.getByRole('link', { name: /foram vetados pelo Presidente/ }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Depois da votação', exact: true })
+    ).toBeInViewport();
   });
 
   for (const state of ['emptyTables', 'missingTables'] as const) {

@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_LABEL } from 'shared';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
@@ -79,6 +79,18 @@ export function DiplomasPage() {
       search,
       theme,
     });
+
+  // The decrees sit below the list, so an address that points at them waits until the list has its
+  // height; the router does not scroll to a hash by itself.
+  const { hash } = useLocation();
+  const isSettled = !isLoading && !isSummaryLoading;
+  useEffect(() => {
+    if (!hash || !isSettled) return;
+    const timer = setTimeout(() => {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [hash, isSettled]);
 
   const pages = data?.pages ?? [];
   const diplomas = pages.flatMap((page) => page.items);

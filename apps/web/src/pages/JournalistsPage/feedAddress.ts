@@ -36,7 +36,7 @@ export const JOURNALIST_QUESTIONS: readonly JournalistQuestion[] = [
     question: 'Que decretos aprovados pelo Parlamento foram vetados pelo Presidente da República?',
     detail:
       'Decretos com veto registado na secção «Depois da votação», com as datas de envio, veto, reapreciação e eventual confirmação.',
-    to: '/diplomas?decreto=vetados',
+    to: '/diplomas?decreto=vetados#depois-da-votacao',
   },
   {
     id: 'leis-publicadas',
