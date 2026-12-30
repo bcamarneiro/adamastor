@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { CURRENT_LEGISLATURE_LABEL, OTHER_THEME, THEMES } from 'shared';
 import { ErrorState, LoadingState } from '@/components/data';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
-import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
+import { Page, PageHeader, Section } from '@/components/layout';
 import { SEO } from '@/components/SEO';
 import { STATIC_PAGES, staticPageSeo } from '@/lib/share/previews';
 import {
@@ -102,15 +102,6 @@ export function ThemesPage() {
             </p>
           </div>
         </Section>
-
-        <SeeAlso
-          links={[
-            { to: '/votacoes', label: 'Votações' },
-            { to: '/initiatives', label: 'Iniciativas' },
-            { to: '/diplomas', label: 'Diplomas' },
-            { to: '/agenda', label: 'Agenda' },
-          ]}
-        />
       </Page>
     </>
   );

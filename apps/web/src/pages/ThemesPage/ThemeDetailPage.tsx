@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '@/components/data';
 import FourOFour from '@/components/FourOFour/FourOFour';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
-import { Page, PageHeader, Section, SeeAlso } from '@/components/layout';
+import { Page, PageHeader, Section } from '@/components/layout';
+import { pageLabel } from '@/components/layout/siteMap';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
@@ -65,6 +66,16 @@ const RESULTS: { value: VoteResult | null; param: string; label: string }[] = [
   { value: 'approved', param: 'aprovado', label: 'Aprovado' },
   { value: 'rejected', param: 'rejeitado', label: 'Rejeitado' },
 ];
+
+/** The page of the site that lists each kind. The choice below uses that page's name. */
+const KIND_PAGE: Record<ThemeKind, string> = {
+  votes: '/votacoes',
+  initiatives: '/initiatives',
+  diplomas: '/diplomas',
+  agenda: '/agenda',
+  petitions: '/peticoes',
+  questions: '/perguntas',
+};
 
 /** How each list is described: what it holds, its order, and what to say when it is empty. */
 const LISTS: Record<
@@ -416,7 +427,7 @@ export function ThemeDetailPage() {
                   active={kind === option.id}
                   onClick={() => set({ ver: option.id === 'votes' ? null : option.param })}
                 >
-                  {option.label}
+                  {pageLabel(KIND_PAGE[option.id])}
                 </Choice>
               ))}
             </div>
@@ -558,15 +569,6 @@ export function ThemeDetailPage() {
         </Section>
 
         <HowWeClassify theme={theme} />
-
-        <SeeAlso
-          links={[
-            { to: '/temas', label: 'Todos os temas' },
-            { to: '/votacoes', label: 'Todas as votações' },
-            { to: '/initiatives', label: 'Iniciativas' },
-            { to: '/diplomas', label: 'Diplomas' },
-          ]}
-        />
       </Page>
     </>
   );
