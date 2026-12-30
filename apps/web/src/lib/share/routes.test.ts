@@ -111,11 +111,14 @@ describe('vercel.json', () => {
     });
   });
 
-  it('sends pages to the page function and /og addresses to the image function', () => {
+  it('sends pages to the page function, /og addresses to the image function and /feeds to the feeds function', () => {
     for (const { source, destination } of config.rewrites.slice(0, -1)) {
-      expect(destination).toMatch(
-        source.startsWith('/og/') ? /^\/api\/og\?path=\// : /^\/api\/share\?path=\//
-      );
+      const expected = source.startsWith('/og/')
+        ? /^\/api\/og\?path=\//
+        : source.startsWith('/feeds/')
+          ? /^\/api\/feeds\?path=\/feeds\//
+          : /^\/api\/share\?path=\//;
+      expect(destination).toMatch(expected);
     }
   });
 
