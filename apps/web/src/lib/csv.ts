@@ -1,3 +1,5 @@
+import { measure } from './measure';
+
 /** UTF-8 Byte Order Mark so Excel and LibreOffice open accents without extra steps. */
 export const UTF8_BOM = '\uFEFF';
 
@@ -78,6 +80,7 @@ export function triggerCsvDownload(filename: string, csvContent: string): void {
   anchor.style.display = 'none';
   document.body.appendChild(anchor);
   anchor.click();
+  measure('descarregou', { kind: 'csv' });
   document.body.removeChild(anchor);
   URL.revokeObjectURL(url);
 }

@@ -54,7 +54,13 @@ function FeedAddressBox({
         {url}
       </p>
       <div className="shrink-0">
-        <CopyButton text={url} label="Copiar endereço" subject={copySubject} testId={copyTestId} />
+        <CopyButton
+          kind="feed"
+          text={url}
+          label="Copiar endereço"
+          subject={copySubject}
+          testId={copyTestId}
+        />
       </div>
     </div>
   );
@@ -390,6 +396,7 @@ export function JournalistsPage() {
                       </p>
                       <div className="shrink-0">
                         <CopyButton
+                          kind="feed"
                           text=""
                           label="Copiar endereço"
                           subject="feed de pesquisa por palavras"
@@ -432,6 +439,7 @@ export function JournalistsPage() {
                   </p>
                   <div className="mt-4">
                     <CopyButton
+                      kind="citação"
                       text={CITATION_TEMPLATE}
                       label="Copiar citação"
                       subject="texto de citação"

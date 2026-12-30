@@ -5,7 +5,7 @@ import FourOFour from '@/components/FourOFour/FourOFour';
 import { LegislatureBadge } from '@/components/LegislatureBadge';
 import { FeedLinks } from '@/components/ListPage';
 import { Page, PageHeader, Section } from '@/components/layout';
-import { pageLabel } from '@/components/layout/siteMap';
+import { pageLabel, TAXES_SITE } from '@/components/layout/siteMap';
 import { SEO } from '@/components/SEO';
 import { VoteOutcome } from '@/components/Votes/VoteOutcome';
 import { useUrlFilters, useUrlText } from '@/hooks/useUrlFilters';
@@ -568,6 +568,18 @@ export function ThemeDetailPage() {
             </button>
           )}
         </Section>
+
+        {theme.id === 'impostos' && (
+          <Section title="Quanto pagas de cada imposto" className="mt-12">
+            <p className="max-w-[75ch]">
+              O que é cada imposto, quanto custa e onde a lei o diz está em{' '}
+              <a href={TAXES_SITE.path} className="link">
+                {TAXES_SITE.label}
+              </a>
+              , outro site do mesmo autor.
+            </p>
+          </Section>
+        )}
 
         <HowWeClassify theme={theme} />
         <FeedLinks

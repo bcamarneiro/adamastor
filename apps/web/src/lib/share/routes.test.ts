@@ -122,6 +122,9 @@ describe('vercel.json', () => {
         expect(destination).toMatch(/^\/api\/og\?path=\//);
       } else if (source.startsWith('/feeds/')) {
         expect(destination).toMatch(/^\/api\/feeds\?path=\/feeds\//);
+      } else if (source.startsWith('/ingest/')) {
+        // Audience measurement: the European servers of PostHog, and nowhere else.
+        expect(destination).toBe('https://eu.i.posthog.com/:path');
       } else {
         expect(destination).toMatch(/^\/api\/share\?path=\//);
       }
