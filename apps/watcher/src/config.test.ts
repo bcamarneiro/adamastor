@@ -4,6 +4,7 @@ import {
   DATASETS,
   FEATURES,
   HTTP_CONFIG,
+  POLITENESS_UA,
   RATE_LIMIT_CONFIG,
   RETRY_CONFIG,
   SNAPSHOT_PATH,
@@ -45,8 +46,11 @@ describe('config', () => {
       expect(HTTP_CONFIG.timeout).toBeLessThanOrEqual(120000);
     });
 
-    it('should have user agent', () => {
+    it('should have an honest user agent with the public repository URL and no email', () => {
       expect(HTTP_CONFIG.userAgent).toBeTruthy();
+      expect(POLITENESS_UA).toContain('https://github.com/bcamarneiro/debaixo-dolho');
+      expect(POLITENESS_UA).not.toContain('@');
+      expect(POLITENESS_UA).not.toContain('Mozilla');
     });
   });
 
