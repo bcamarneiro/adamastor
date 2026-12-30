@@ -31,6 +31,38 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Arial at the width of Archivo in each voice, for the moment before Archivo arrives. Text
+   then keeps its lines and its size when the letters change. */
+@font-face {
+  font-family: "Archivo Fallback";
+  font-weight: 100 599;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 98%;
+  ascent-override: 89.6%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  font-weight: 600 699;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 96%;
+  ascent-override: 91.5%;
+  descent-override: 21.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  font-weight: 700 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 117%;
+  ascent-override: 75.0%;
+  descent-override: 17.9%;
+  line-gap-override: 0%;
+}
+
 /* Static: components read some of these as var(--color-…) in inline styles. */
 @theme static {
   --color-neutral-1: #ffffff;
@@ -90,7 +122,7 @@
   --color-yellow-deep: #f2c500;
   --color-ink: #16150f;
 
-  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
 
   /* Print has square corners. */
   --radius-xs: 0;
