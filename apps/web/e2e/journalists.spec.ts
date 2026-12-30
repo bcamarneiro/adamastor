@@ -168,7 +168,7 @@ test.describe('Journalists page (/jornalistas)', () => {
 
     // Theme select -> copy with keyboard Enter
     await page.getByLabel('Tema').selectOption('habitacao');
-    const expectedThemeUrl = 'https://debaixo-dolho.vercel.app/feeds/temas/habitacao';
+    const expectedThemeUrl = 'https://debaixodolho.pt/feeds/temas/habitacao';
     await expect(page.getByTestId('theme-feed-url')).toHaveText(expectedThemeUrl);
 
     const themeCopy = page.getByTestId('theme-feed-copy');
@@ -182,7 +182,7 @@ test.describe('Journalists page (/jornalistas)', () => {
     await expect(ministrySelect).toBeVisible();
     await ministrySelect.selectOption('Ministra da Saúde');
     const expectedMinistryUrl =
-      'https://debaixo-dolho.vercel.app/feeds/perguntas/prazo-ultrapassado/ministra-da-saude';
+      'https://debaixodolho.pt/feeds/perguntas/prazo-ultrapassado/ministra-da-saude';
     await expect(page.getByTestId('ministry-feed-url')).toHaveText(expectedMinistryUrl);
 
     const ministryCopy = page.getByTestId('ministry-feed-copy');
@@ -199,7 +199,7 @@ test.describe('Journalists page (/jornalistas)', () => {
 
     await searchField.fill('habitação social');
     const expectedSearchUrl =
-      'https://debaixo-dolho.vercel.app/feeds/pesquisa?q=habita%C3%A7%C3%A3o%20social';
+      'https://debaixodolho.pt/feeds/pesquisa?q=habita%C3%A7%C3%A3o%20social';
     await expect(page.getByTestId('search-feed-url')).toHaveText(expectedSearchUrl);
 
     const searchCopy = page.getByTestId('search-feed-copy');

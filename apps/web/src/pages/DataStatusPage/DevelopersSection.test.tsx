@@ -11,9 +11,7 @@ describe('DevelopersSection', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Para programadores e assistentes de IA' })
     ).toBeInTheDocument();
-    expect(screen.getByTestId('mcp-endpoint')).toHaveTextContent(
-      'https://debaixo-dolho.vercel.app/api/mcp'
-    );
+    expect(screen.getByTestId('mcp-endpoint')).toHaveTextContent('https://debaixodolho.pt/api/mcp');
     expect(screen.getByRole('link', { name: '/llms.txt' })).toHaveAttribute('href', '/llms.txt');
     expect(screen.getByRole('link', { name: '/feeds/index.json' })).toHaveAttribute(
       'href',

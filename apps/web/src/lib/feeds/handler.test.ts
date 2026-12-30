@@ -95,10 +95,11 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       return jsonResponse([]);
     };
 
-    const res = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/votacoes'),
-      { env: ENV, fetch: fetchMock, now: NOW }
-    );
+    const res = await handleFeedRequest(new Request('https://debaixodolho.pt/feeds/votacoes'), {
+      env: ENV,
+      fetch: fetchMock,
+      now: NOW,
+    });
 
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('application/atom+xml; charset=utf-8');
@@ -122,7 +123,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       'Votação a 08/04/2026 sobre Projeto de Lei n.º 12/XVII: Aprovado — a favor: PA, PB; contra: PC; abstenção: PD (posições por grupo parlamentar, XVII Legislatura; fonte: Assembleia da República).'
     );
     expect(entries[0].querySelector('link[rel="alternate"]')?.getAttribute('href')).toBe(
-      'https://debaixo-dolho.vercel.app/votacoes/V-101'
+      'https://debaixodolho.pt/votacoes/V-101'
     );
     expect(entries[0].querySelector('link[rel="via"]')?.getAttribute('href')).toBe(
       'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=300101'
@@ -171,7 +172,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
     };
 
     const res = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/temas/habitacao'),
+      new Request('https://debaixodolho.pt/feeds/temas/habitacao'),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
 
@@ -231,10 +232,11 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       return jsonResponse([{ last_synced_at: '2026-04-10T07:00:00Z' }]);
     };
 
-    const res = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/leis'),
-      { env: ENV, fetch: fetchMock, now: NOW }
-    );
+    const res = await handleFeedRequest(new Request('https://debaixodolho.pt/feeds/leis'), {
+      env: ENV,
+      fetch: fetchMock,
+      now: NOW,
+    });
 
     expect(res.status).toBe(200);
     const doc = parseAtom(await res.text());
@@ -246,7 +248,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       'Lei n.º 14/2026, publicada em DR I série n.º 65/2026 a 02/04/2026 (XVII Legislatura; fonte: Assembleia da República).'
     );
     expect(entry?.querySelector('link[rel="alternate"]')?.getAttribute('href')).toBe(
-      'https://debaixo-dolho.vercel.app/diplomas/D-201'
+      'https://debaixodolho.pt/diplomas/D-201'
     );
     expect(entry?.querySelector('link[rel="via"]')?.getAttribute('href')).toBe(
       'https://diariodarepublica.pt/dr/detalhe/lei/14-2026'
@@ -294,10 +296,11 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       return jsonResponse([{ last_synced_at: '2026-04-10T07:00:00Z' }]);
     };
 
-    const res = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/vetos'),
-      { env: ENV, fetch: fetchMock, now: NOW }
-    );
+    const res = await handleFeedRequest(new Request('https://debaixodolho.pt/feeds/vetos'), {
+      env: ENV,
+      fetch: fetchMock,
+      now: NOW,
+    });
 
     expect(res.status).toBe(200);
     const doc = parseAtom(await res.text());
@@ -311,7 +314,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       'Veto presidencial registado a 18/03/2026 sobre Decreto da Assembleia da República n.º 17/XVII; estado: Vetado; confirmado pela Assembleia da República; acórdão referido: Acórdão n.º 12/2026 (XVII Legislatura; fonte: Assembleia da República).'
     );
     expect(entry?.querySelector('link[rel="alternate"]')?.getAttribute('href')).toBe(
-      'https://debaixo-dolho.vercel.app/diplomas/DEC-17'
+      'https://debaixodolho.pt/diplomas/DEC-17'
     );
     expect(entry?.querySelector('link[rel="via"]')?.getAttribute('href')).toBe(
       'https://debates.parlamento.pt/dar/veto-17'
@@ -373,9 +376,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
     };
 
     const res = await handleFeedRequest(
-      new Request(
-        'https://debaixo-dolho.vercel.app/feeds/perguntas/prazo-ultrapassado/ministra-da-saude'
-      ),
+      new Request('https://debaixodolho.pt/feeds/perguntas/prazo-ultrapassado/ministra-da-saude'),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
     expect(res.status).toBe(200);
@@ -391,7 +392,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
 
     const unknown = await handleFeedRequest(
       new Request(
-        'https://debaixo-dolho.vercel.app/feeds/perguntas/prazo-ultrapassado/ministerio-inexistente'
+        'https://debaixodolho.pt/feeds/perguntas/prazo-ultrapassado/ministerio-inexistente'
       ),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
@@ -439,7 +440,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
     };
 
     const res = await handleFeedRequest(
-      new Request(`https://debaixo-dolho.vercel.app/feeds/deputado/${DEPUTY_UUID}/iniciativas`),
+      new Request(`https://debaixodolho.pt/feeds/deputado/${DEPUTY_UUID}/iniciativas`),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
     expect(res.status).toBe(200);
@@ -452,12 +453,12 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       'Iniciativa (Projeto de Lei n.º 88/XVII), assinada por Pessoa Exemplo (PA), data de entrada: 03/04/2026; última fase registada: Em apreciação na comissão (XVII Legislatura; fonte: Assembleia da República).'
     );
     expect(entry?.querySelector('link[rel="alternate"]')?.getAttribute('href')).toBe(
-      'https://debaixo-dolho.vercel.app/initiatives/300888/details'
+      'https://debaixodolho.pt/initiatives/300888/details'
     );
 
     const missing = await handleFeedRequest(
       new Request(
-        'https://debaixo-dolho.vercel.app/feeds/deputado/99999999-2222-4333-8444-555555555555/iniciativas'
+        'https://debaixodolho.pt/feeds/deputado/99999999-2222-4333-8444-555555555555/iniciativas'
       ),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
@@ -559,7 +560,7 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
 
     try {
       const res = await handleFeedRequest(
-        new Request('https://debaixo-dolho.vercel.app/feeds/pesquisa?q=habitacao%20social'),
+        new Request('https://debaixodolho.pt/feeds/pesquisa?q=habitacao%20social'),
         { env: ENV, fetch: fetchMock, now: NOW }
       );
 
@@ -596,10 +597,11 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       return jsonResponse([{ last_synced_at: '2026-04-10T07:00:00Z' }]);
     };
 
-    const res = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/index.json'),
-      { env: ENV, fetch: fetchMock, now: NOW }
-    );
+    const res = await handleFeedRequest(new Request('https://debaixodolho.pt/feeds/index.json'), {
+      env: ENV,
+      fetch: fetchMock,
+      now: NOW,
+    });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
     expect(res.headers.get('cache-control')).toBe(CACHE_FEED);
@@ -620,9 +622,9 @@ describe('handleFeedRequest — all Atom feeds and index.json', () => {
       {
         slug: 'ministra-da-saude',
         name: 'Ministra da Saúde',
-        url: 'https://debaixo-dolho.vercel.app/feeds/perguntas/prazo-ultrapassado/ministra-da-saude',
+        url: 'https://debaixodolho.pt/feeds/perguntas/prazo-ultrapassado/ministra-da-saude',
         page_url:
-          'https://debaixo-dolho.vercel.app/perguntas?estado=prazo-ultrapassado&entidade=Ministra%20da%20Sa%C3%BAde',
+          'https://debaixodolho.pt/perguntas?estado=prazo-ultrapassado&entidade=Ministra%20da%20Sa%C3%BAde',
       },
     ]);
     expect(body.templates.map((t) => t.id)).toEqual([
@@ -638,15 +640,16 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
   it('supports HEAD, 304 Not Modified, and 405 Method Not Allowed', async () => {
     const fetchMock: FeedFetch = async () => jsonResponse([]);
 
-    const first = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/leis'),
-      { env: ENV, fetch: fetchMock, now: NOW }
-    );
+    const first = await handleFeedRequest(new Request('https://debaixodolho.pt/feeds/leis'), {
+      env: ENV,
+      fetch: fetchMock,
+      now: NOW,
+    });
     const etag = first.headers.get('etag') ?? '';
     const lastModified = first.headers.get('last-modified') ?? '';
 
     const notModEtag = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/leis', {
+      new Request('https://debaixodolho.pt/feeds/leis', {
         headers: { 'If-None-Match': etag },
       }),
       { env: ENV, fetch: fetchMock, now: NOW }
@@ -655,7 +658,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
     expect(await notModEtag.text()).toBe('');
 
     const notModDate = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/leis', {
+      new Request('https://debaixodolho.pt/feeds/leis', {
         headers: { 'If-Modified-Since': lastModified },
       }),
       { env: ENV, fetch: fetchMock, now: NOW }
@@ -663,7 +666,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
     expect(notModDate.status).toBe(304);
 
     const head = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/leis', { method: 'HEAD' }),
+      new Request('https://debaixodolho.pt/feeds/leis', { method: 'HEAD' }),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
     expect(head.status).toBe(200);
@@ -671,7 +674,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
     expect(await head.text()).toBe('');
 
     const post = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/leis', { method: 'POST' }),
+      new Request('https://debaixodolho.pt/feeds/leis', { method: 'POST' }),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
     expect(post.status).toBe(405);
@@ -683,7 +686,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
     const fetchMock = vi.fn<FeedFetch>();
 
     const badSearch = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/pesquisa?q=ab'),
+      new Request('https://debaixodolho.pt/feeds/pesquisa?q=ab'),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
     expect(badSearch.status).toBe(400);
@@ -691,7 +694,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
     expect(fetchMock).not.toHaveBeenCalled();
 
     const badTheme = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/temas/inexistente'),
+      new Request('https://debaixodolho.pt/feeds/temas/inexistente'),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
     expect(badTheme.status).toBe(404);
@@ -702,7 +705,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
   it('answers 503 in plain text on database errors, network failures, or missing config without leaking URLs', async () => {
     const failStatus: FeedFetch = async () => new Response('boom', { status: 500 });
     const res500 = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/pesquisa?q=termo-privado'),
+      new Request('https://debaixodolho.pt/feeds/pesquisa?q=termo-privado'),
       { env: ENV, fetch: failStatus, now: NOW }
     );
     expect(res500.status).toBe(503);
@@ -716,15 +719,16 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
     const networkFail: FeedFetch = async () => {
       throw new Error('ECONNREFUSED https://db.example.test/?q=termo-privado');
     };
-    const resNet = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/votacoes'),
-      { env: ENV, fetch: networkFail, now: NOW }
-    );
+    const resNet = await handleFeedRequest(new Request('https://debaixodolho.pt/feeds/votacoes'), {
+      env: ENV,
+      fetch: networkFail,
+      now: NOW,
+    });
     expect(resNet.status).toBe(503);
     expect(await resNet.text()).not.toContain('db.example.test');
 
     const resUnconfigured = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/votacoes'),
+      new Request('https://debaixodolho.pt/feeds/votacoes'),
       { env: {}, fetch: failStatus, now: NOW }
     );
     expect(resUnconfigured.status).toBe(503);
@@ -804,7 +808,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
     };
 
     const res = await handleFeedRequest(
-      new Request('https://debaixo-dolho.vercel.app/feeds/pesquisa?q=energia'),
+      new Request('https://debaixodolho.pt/feeds/pesquisa?q=energia'),
       { env: ENV, fetch: fetchMock, now: NOW }
     );
     expect(res.status).toBe(200);
@@ -814,7 +818,7 @@ describe('handleFeedRequest — HTTP semantics and error handling', () => {
 
   it('wires api/feeds.ts default export to handleFeedRequest', async () => {
     const res = await feedsEndpoint.fetch(
-      new Request('https://debaixo-dolho.vercel.app/api/feeds?path=/feeds/pesquisa&q=ab')
+      new Request('https://debaixodolho.pt/api/feeds?path=/feeds/pesquisa&q=ab')
     );
     expect(res.status).toBe(400);
     expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');

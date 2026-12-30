@@ -78,7 +78,7 @@ describe('buildCard', () => {
       'Abstenção',
       '—',
       'Fonte: Assembleia da República · Dados de 29/12/2026',
-      'debaixo-dolho.vercel.app',
+      'debaixodolho.pt',
     ]);
   });
 

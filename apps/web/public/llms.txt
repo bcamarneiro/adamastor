@@ -2,7 +2,7 @@
 
 > Site público e independente que mostra o que faz cada deputado da Assembleia da República, com os dados oficiais do Parlamento português. Só factos: sem notas, sem classificações e sem favorecer nenhum partido. Âmbito atual: XVII Legislatura.
 
-Base URL: https://debaixo-dolho.vercel.app/
+Base URL: https://debaixodolho.pt/
 
 As páginas deste site são uma aplicação que precisa de JavaScript e ainda não têm versão em Markdown. Para ler os dados sem navegador, usa o servidor MCP descrito mais abaixo: devolve os mesmos factos, cada um com a ligação à página onde a pessoa os pode confirmar.
 
@@ -22,11 +22,11 @@ Indica a fonte oficial (Assembleia da República), a página do Debaixo d'olho o
 
 ### Ficheiros CSV
 
-Na página [Estado dos dados](https://debaixo-dolho.vercel.app/dados), na secção «Descarregar», cada tabela pública pode ser descarregada em CSV (UTF-8 com BOM, separador ponto e vírgula, datas em formato ISO). Os ficheiros são gerados no navegador de quem os pede: não há um endereço fixo para cada CSV.
+Na página [Estado dos dados](https://debaixodolho.pt/dados), na secção «Descarregar», cada tabela pública pode ser descarregada em CSV (UTF-8 com BOM, separador ponto e vírgula, datas em formato ISO). Os ficheiros são gerados no navegador de quem os pede: não há um endereço fixo para cada CSV.
 
 ### Servidor MCP
 
-Endereço: `https://debaixo-dolho.vercel.app/api/mcp` (Model Context Protocol, por HTTP, sem estado, só de leitura, sem conta nem chave). Cada resposta traz `fonte`, `ambito`, `data_dos_dados` e `url`. Cada pedido devolve no máximo 30 resultados.
+Endereço: `https://debaixodolho.pt/api/mcp` (Model Context Protocol, por HTTP, sem estado, só de leitura, sem conta nem chave). Cada resposta traz `fonte`, `ambito`, `data_dos_dados` e `url`. Cada pedido devolve no máximo 30 resultados.
 
 Ferramentas:
 
@@ -48,34 +48,34 @@ Debaixo d'olho ("keeping an eye on it") is an independent public site showing wh
 
 Rules to follow when using or citing it: report facts only, with the official source, the scope and the date of the data. Votes are recorded per parliamentary group, never per member, so never attribute a vote to an individual. Do not compute scores, rankings, agreement percentages or winners. Attendance covers plenary meetings only. When a value is missing, say "sem dados" (no data), never zero.
 
-A public, read-only MCP server is available at `https://debaixo-dolho.vercel.app/api/mcp` (stateless HTTP, no account or key). Tool names and results are in Portuguese; each result carries its source (`fonte`), scope (`ambito`), data date (`data_dos_dados`) and the matching page (`url`).
+A public, read-only MCP server is available at `https://debaixodolho.pt/api/mcp` (stateless HTTP, no account or key). Tool names and results are in Portuguese; each result carries its source (`fonte`), scope (`ambito`), data date (`data_dos_dados`) and the matching page (`url`).
 
 ## Páginas principais
 
-- [Deputados](https://debaixo-dolho.vercel.app/lista): todos os deputados em funções, por ordem alfabética, com filtros por círculo eleitoral e partido.
-- [Deputados do teu círculo](https://debaixo-dolho.vercel.app/report-card): os deputados eleitos pelo círculo de um código postal.
-- [A tua semana](https://debaixo-dolho.vercel.app/semana): resumo semanal por círculo eleitoral, com votações da semana por grupo parlamentar, atividade dos deputados do círculo e próximos eventos da agenda.
-- [Círculos eleitorais](https://debaixo-dolho.vercel.app/distritos): os deputados eleitos por cada círculo.
-- [Partidos](https://debaixo-dolho.vercel.app/partidos): o número de deputados, as assinaturas em iniciativas e as presenças em plenário de cada partido com assento parlamentar.
-- [Votações](https://debaixo-dolho.vercel.app/votacoes): votações em plenário, com a posição de cada grupo parlamentar. Cada votação tem a sua página.
-- [E tu, como votavas?](https://debaixo-dolho.vercel.app/como-votavas): responde a votações reais e vê como votou cada grupo parlamentar, sem percentagens de concordância.
-- [Agenda](https://debaixo-dolho.vercel.app/agenda): reuniões plenárias, comissões e outros eventos do Parlamento.
-- [Iniciativas](https://debaixo-dolho.vercel.app/initiatives): projetos e propostas de lei, projetos de resolução e outras iniciativas, com autores, estado e votações.
-- [Diplomas](https://debaixo-dolho.vercel.app/diplomas): do voto à lei, os diplomas aprovados e a sua publicação em Diário da República.
-- [Perguntas ao Governo](https://debaixo-dolho.vercel.app/perguntas): perguntas escritas dos deputados, o destinatário, o prazo e a resposta.
-- [Petições](https://debaixo-dolho.vercel.app/peticoes): petições entregues à Assembleia, o seu estado e o número de assinaturas.
-- [Temas](https://debaixo-dolho.vercel.app/temas): iniciativas, votações, diplomas, petições e perguntas por assunto, com a regra de classificação publicada.
-- [Parlamento](https://debaixo-dolho.vercel.app/parliament): a atividade do Parlamento, com sessões, votações e o trabalho dos deputados.
+- [Deputados](https://debaixodolho.pt/lista): todos os deputados em funções, por ordem alfabética, com filtros por círculo eleitoral e partido.
+- [Deputados do teu círculo](https://debaixodolho.pt/report-card): os deputados eleitos pelo círculo de um código postal.
+- [A tua semana](https://debaixodolho.pt/semana): resumo semanal por círculo eleitoral, com votações da semana por grupo parlamentar, atividade dos deputados do círculo e próximos eventos da agenda.
+- [Círculos eleitorais](https://debaixodolho.pt/distritos): os deputados eleitos por cada círculo.
+- [Partidos](https://debaixodolho.pt/partidos): o número de deputados, as assinaturas em iniciativas e as presenças em plenário de cada partido com assento parlamentar.
+- [Votações](https://debaixodolho.pt/votacoes): votações em plenário, com a posição de cada grupo parlamentar. Cada votação tem a sua página.
+- [E tu, como votavas?](https://debaixodolho.pt/como-votavas): responde a votações reais e vê como votou cada grupo parlamentar, sem percentagens de concordância.
+- [Agenda](https://debaixodolho.pt/agenda): reuniões plenárias, comissões e outros eventos do Parlamento.
+- [Iniciativas](https://debaixodolho.pt/initiatives): projetos e propostas de lei, projetos de resolução e outras iniciativas, com autores, estado e votações.
+- [Diplomas](https://debaixodolho.pt/diplomas): do voto à lei, os diplomas aprovados e a sua publicação em Diário da República.
+- [Perguntas ao Governo](https://debaixodolho.pt/perguntas): perguntas escritas dos deputados, o destinatário, o prazo e a resposta.
+- [Petições](https://debaixodolho.pt/peticoes): petições entregues à Assembleia, o seu estado e o número de assinaturas.
+- [Temas](https://debaixodolho.pt/temas): iniciativas, votações, diplomas, petições e perguntas por assunto, com a regra de classificação publicada.
+- [Parlamento](https://debaixodolho.pt/parliament): a atividade do Parlamento, com sessões, votações e o trabalho dos deputados.
 
 ## Dados e métodos
 
-- [Metodologia](https://debaixo-dolho.vercel.app/metodologia): o que cada indicador conta, o que o site não mostra e porquê.
-- [Estado dos dados](https://debaixo-dolho.vercel.app/dados): quando foi verificado cada conjunto de dados, o que falta, as correções, os CSV e o servidor MCP.
-- [Para jornalistas](https://debaixo-dolho.vercel.app/jornalistas): guia rápido com perguntas filtradas, endereços de feeds Atom, modelo de citação, ficheiros CSV e limites dos dados.
-- [Feeds Atom](https://debaixo-dolho.vercel.app/feeds/index.json): catálogo em JSON dos feeds Atom (votações, temas, novas leis, vetos presidenciais, perguntas com prazo ultrapassado, iniciativas por deputado e pesquisa).
-- [Privacidade](https://debaixo-dolho.vercel.app/privacidade): o que o site regista e o que não regista.
-- [Sobre](https://debaixo-dolho.vercel.app/about): o que é o projeto.
-- [Contribuir](https://debaixo-dolho.vercel.app/contribuir): como ajudar ou apontar um erro.
+- [Metodologia](https://debaixodolho.pt/metodologia): o que cada indicador conta, o que o site não mostra e porquê.
+- [Estado dos dados](https://debaixodolho.pt/dados): quando foi verificado cada conjunto de dados, o que falta, as correções, os CSV e o servidor MCP.
+- [Para jornalistas](https://debaixodolho.pt/jornalistas): guia rápido com perguntas filtradas, endereços de feeds Atom, modelo de citação, ficheiros CSV e limites dos dados.
+- [Feeds Atom](https://debaixodolho.pt/feeds/index.json): catálogo em JSON dos feeds Atom (votações, temas, novas leis, vetos presidenciais, perguntas com prazo ultrapassado, iniciativas por deputado e pesquisa).
+- [Privacidade](https://debaixodolho.pt/privacidade): o que o site regista e o que não regista.
+- [Sobre](https://debaixodolho.pt/about): o que é o projeto.
+- [Contribuir](https://debaixodolho.pt/contribuir): como ajudar ou apontar um erro.
 - [Código fonte](https://github.com/bcamarneiro/debaixo-dolho): a recolha dos dados e o site, sob licença MIT.
 
 ## Fontes oficiais

@@ -24,7 +24,7 @@ function sampleEntry(index: number, overrides: Partial<AtomEntry> = {}): AtomEnt
     id: `tag:debaixo-dolho.vercel.app,2026:votacao:V-${index}`,
     title: `Proposta de exemplo ${index}`,
     updated: `2026-03-${String((index % 28) + 1).padStart(2, '0')}T00:00:00Z`,
-    pageUrl: `https://debaixo-dolho.vercel.app/votacoes/V-${index}`,
+    pageUrl: `https://debaixodolho.pt/votacoes/V-${index}`,
     officialUrl: `https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=${index}`,
     summary: `Votação a 15/03/2026: Aprovado — a favor: PA; contra: PB (posições por grupo parlamentar, XVII Legislatura; fonte: Assembleia da República).`,
     category: { term: 'votacao', label: 'Votação' },
@@ -77,12 +77,12 @@ describe('toAtomTimestamp', () => {
 describe('renderAtomFeed', () => {
   it('produces well-formed RFC 4287 Atom XML with required feed and entry elements', () => {
     const feed: AtomFeed = {
-      id: 'https://debaixo-dolho.vercel.app/feeds/votacoes',
+      id: 'https://debaixodolho.pt/feeds/votacoes',
       title: "Votações em plenário — Debaixo d'olho",
       subtitle: 'Votações em plenário da XVII Legislatura. Fonte: Assembleia da República.',
       updated: '2026-03-15T00:00:00Z',
-      selfUrl: 'https://debaixo-dolho.vercel.app/feeds/votacoes',
-      alternateUrl: 'https://debaixo-dolho.vercel.app/votacoes',
+      selfUrl: 'https://debaixodolho.pt/feeds/votacoes',
+      alternateUrl: 'https://debaixodolho.pt/votacoes',
       entries: [sampleEntry(1, { published: '2026-03-14T00:00:00Z' })],
     };
 
@@ -114,7 +114,7 @@ describe('renderAtomFeed', () => {
     );
     expect(entry.querySelector('published')?.textContent).toBe('2026-03-14T00:00:00Z');
     expect(entry.querySelector('link[rel="alternate"]')?.getAttribute('href')).toBe(
-      'https://debaixo-dolho.vercel.app/votacoes/V-1'
+      'https://debaixodolho.pt/votacoes/V-1'
     );
     expect(entry.querySelector('link[rel="via"]')?.getAttribute('href')).toBe(
       'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=1'
@@ -124,12 +124,12 @@ describe('renderAtomFeed', () => {
 
   it('escapes hostile characters in every text node and attribute', () => {
     const feed: AtomFeed = {
-      id: 'https://debaixo-dolho.vercel.app/feeds/pesquisa?q=a&b=<c>',
+      id: 'https://debaixodolho.pt/feeds/pesquisa?q=a&b=<c>',
       title: 'Pesquisa «<script> & "x"»',
       subtitle: "Subtítulo 'com' <xml> & \u0000 controlo",
       updated: '2026-03-15T00:00:00Z',
-      selfUrl: 'https://debaixo-dolho.vercel.app/feeds/pesquisa?q=a&b=1',
-      alternateUrl: 'https://debaixo-dolho.vercel.app/initiatives?q=a&b=1',
+      selfUrl: 'https://debaixodolho.pt/feeds/pesquisa?q=a&b=1',
+      alternateUrl: 'https://debaixodolho.pt/initiatives?q=a&b=1',
       entries: [
         sampleEntry(9, {
           title: 'Lei <1> & "2" \'3\' ]]>',
@@ -153,12 +153,12 @@ describe('renderAtomFeed', () => {
 
   it('caps rendered entries at MAX_ENTRIES (50)', () => {
     const feed: AtomFeed = {
-      id: 'https://debaixo-dolho.vercel.app/feeds/votacoes',
+      id: 'https://debaixodolho.pt/feeds/votacoes',
       title: 'Votações',
       subtitle: 'Subtítulo',
       updated: '2026-03-28T00:00:00Z',
-      selfUrl: 'https://debaixo-dolho.vercel.app/feeds/votacoes',
-      alternateUrl: 'https://debaixo-dolho.vercel.app/votacoes',
+      selfUrl: 'https://debaixodolho.pt/feeds/votacoes',
+      alternateUrl: 'https://debaixodolho.pt/votacoes',
       entries: Array.from({ length: 75 }, (_, index) => sampleEntry(index + 1)),
     };
 

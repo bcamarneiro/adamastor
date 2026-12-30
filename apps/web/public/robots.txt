@@ -1,11 +1,11 @@
 # Robots.txt for Debaixo d'olho
-# https://debaixo-dolho.vercel.app
+# https://debaixodolho.pt
 
 User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://debaixo-dolho.vercel.app/sitemap.xml
+Sitemap: https://debaixodolho.pt/sitemap.xml
 
 # Disallow admin/internal paths (if any)
 Disallow: /api/
