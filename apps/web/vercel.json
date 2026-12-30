@@ -61,6 +61,10 @@
   ],
   "rewrites": [
     {
+      "source": "/ingest/:path(.*)",
+      "destination": "https://eu.i.posthog.com/:path"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },

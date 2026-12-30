@@ -92,6 +92,9 @@ export interface ProjectPage {
   menu?: true;
 }
 
+/** The other site by the same author: what each tax is, what it costs and where the law says so. */
+export const TAXES_SITE = { path: 'https://camarneiro.com/impostos/', label: 'Os teus impostos' };
+
 /** The pages about the site itself. They live in the footer. */
 export const PROJECT_PAGES: ProjectPage[] = [
   { path: '/missao', label: 'A nossa missão' },
@@ -102,6 +105,7 @@ export const PROJECT_PAGES: ProjectPage[] = [
   { path: '/contribuir', label: 'Contribuir' },
   { path: '/privacidade', label: 'Privacidade' },
   { path: REPOSITORY_URL, label: 'Código fonte (GitHub)' },
+  { ...TAXES_SITE, label: `${TAXES_SITE.label} (do mesmo autor)` },
 ];
 
 const isUnder = (pathname: string, base: string) =>

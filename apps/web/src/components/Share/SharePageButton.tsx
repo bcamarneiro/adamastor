@@ -1,6 +1,8 @@
 import { Check, Share2 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { measure } from '@/lib/measure';
+
 export interface SharePageButtonProps {
   title: string;
   path: string;
@@ -56,6 +58,7 @@ export function SharePageButton({ title, path, note, label = 'Partilhar' }: Shar
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, url });
+        measure('partilhou', { via: 'sistema' });
         announce('shared', 'Ligação partilhada.');
         return;
       } catch (error) {
@@ -68,6 +71,7 @@ export function SharePageButton({ title, path, note, label = 'Partilhar' }: Shar
         throw new Error('Clipboard unavailable');
       }
       await navigator.clipboard.writeText(url);
+      measure('partilhou', { via: 'copiar' });
       announce('copied', 'Ligação copiada.');
     } catch {
       announce('error', 'Não foi possível copiar a ligação.');

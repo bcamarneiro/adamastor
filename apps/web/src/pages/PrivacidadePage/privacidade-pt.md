@@ -1,4 +1,4 @@
-**Última atualização:** 29 de dezembro de 2026
+**Última atualização:** 30 de dezembro de 2026
 
 ---
 
@@ -14,12 +14,26 @@ O **Debaixo d'Olho** respeita a privacidade dos seus utilizadores. Esta polític
 
 Quando visitas o nosso site, recolhemos automaticamente:
 
-- **Endereço IP** (anonimizado)
+- **Endereço IP**, que serve para contar visitantes e não fica guardado nas estatísticas
 - **Tipo de navegador** e sistema operativo
 - **Páginas visitadas** e tempo de permanência
 - **Fonte de referência** (de onde vieste)
 
-Estes dados são recolhidos através do Vercel Analytics e do Vercel Speed Insights e são agregados: não identificamos utilizadores individuais. Quando o site dá um erro, o Sentry recebe os detalhes técnicos desse erro; de algumas visitas recebe também os tempos de carregamento. Estas ferramentas ficam a saber que página abriste, mas não o que pesquisaste nela: essa parte do endereço é cortada antes do envio.
+Estes dados são recolhidos através do PostHog, do Vercel Analytics e do Vercel Speed Insights, e só os usamos em conjunto: não identificamos utilizadores individuais. Quando o site dá um erro, o Sentry recebe os detalhes técnicos desse erro; de algumas visitas recebe também os tempos de carregamento. Estas ferramentas ficam a saber que página abriste, mas não o que pesquisaste nela: essa parte do endereço é cortada antes do envio.
+
+### Como contamos as visitas
+
+O PostHog conta as visitas sem cookies e sem guardar nada no teu aparelho. Os dados ficam em servidores na União Europeia. De cada página que abres, recebe:
+
+- O endereço da página, sem o que pesquisaste nem o círculo eleitoral
+- O nome do site de onde vieste e, se a ligação que seguiste a trouxer, a etiqueta da campanha
+- O navegador, o sistema operativo, o tipo de aparelho e o fuso horário
+
+Regista também quando partilhas uma página, copias uma citação ou o endereço de um feed, descarregas uma tabela ou segues uma ligação para outro site. Desse outro site só fica o nome.
+
+Para não contar a mesma pessoa duas vezes no mesmo dia, o PostHog junta o endereço IP e a identificação do navegador a um número aleatório que muda todos os dias, e transforma tudo num código. O IP e a identificação completa do navegador são apagados antes de o registo ser guardado, e o número aleatório é apagado dias depois. No dia seguinte o teu código é outro, por isso não sabemos se voltaste.
+
+Não gravamos o ecrã, os movimentos do rato nem o que escreves. Se o teu navegador pedir para não ser seguido (*Do Not Track* ou *Global Privacy Control*), o PostHog não é sequer carregado.
 
 ### Dados que não recolhemos
 
@@ -34,7 +48,7 @@ Estes dados são recolhidos através do Vercel Analytics e do Vercel Speed Insig
 
 - Cookies de terceiros para publicidade
 - Rastreamento entre sites (cross-site tracking)
-- Técnicas de fingerprinting para identificação individual
+- Técnicas para te reconhecer de um dia para o outro ou noutros sites
 
 ---
 
@@ -76,6 +90,7 @@ Podes apagar estes dados nas definições do teu navegador, e o site continua a 
 O site usa:
 
 - **Vercel**, que aloja o site e conta as visitas (Analytics) e a velocidade das páginas (Speed Insights)
+- **PostHog**, que conta as visitas sem cookies, em servidores na União Europeia
 - **Supabase**, onde estão os dados parlamentares que o site lê
 - **Sentry**, que recebe os erros técnicos e os tempos de carregamento
 
@@ -106,7 +121,7 @@ Como não recolhemos informação identificável, é improvável que tenhamos da
 Tomamos medidas razoáveis para proteger os dados que recolhemos:
 
 - **HTTPS** em todas as páginas (ligação encriptada)
-- **Anonimização** de endereços IP
+- **Endereços IP** apagados das estatísticas do PostHog antes de serem guardadas
 - **Acesso restrito** a dados analíticos (apenas membros da equipa)
 - **Infraestrutura segura** com fornecedores respeitáveis
 

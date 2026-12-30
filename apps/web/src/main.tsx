@@ -8,13 +8,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from '@/App.tsx';
+import { pageOnly } from '@/lib/pageOnly';
 import { initSentry } from '@/lib/sentry';
-import { withoutQuery } from '@/lib/withoutQuery';
 
-/** Vercel learns which page was opened, not what was searched for in it. */
+/** Vercel learns which page was opened, not the search nor the circle in its address. */
 const onlyThePage = <T extends { url: string }>(event: T): T => ({
   ...event,
-  url: withoutQuery(event.url),
+  url: pageOnly(event.url),
 });
 
 // Initialize Sentry before rendering

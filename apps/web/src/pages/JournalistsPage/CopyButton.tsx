@@ -1,7 +1,10 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { measure } from '@/lib/measure';
 
 interface CopyButtonProps {
+  /** What is being copied. It is all the statistics learn. */
+  kind: 'citação' | 'feed';
   /** Text copied to the clipboard when activated. Never sent to analytics. */
   text: string;
   /** Visible label on the button. */
@@ -14,6 +17,7 @@ interface CopyButtonProps {
 
 /** Accessible copy button with polite live-region confirmation and keyboard support. */
 export function CopyButton({
+  kind,
   text,
   label = 'Copiar',
   subject,
@@ -48,6 +52,7 @@ export function CopyButton({
         throw new Error('Clipboard unavailable');
       }
       await navigator.clipboard.writeText(text);
+      measure('copiou', { kind });
       announce('copied', `Copiado: ${subject}.`);
     } catch {
       announce('error', `Não foi possível copiar ${subject}.`);

@@ -227,4 +227,15 @@ describe('ThemeDetailPage', () => {
     renderPage('/temas/nao-existe');
     expect(screen.getByText('Página não encontrada')).toBeInTheDocument();
   });
+
+  it('points to the site about taxes from the theme of taxes, and from no other', () => {
+    const { unmount } = renderPage('/temas/impostos');
+    expect(screen.getByRole('link', { name: 'Os teus impostos' })).toHaveAttribute(
+      'href',
+      'https://camarneiro.com/impostos/'
+    );
+    unmount();
+    renderPage('/temas/habitacao');
+    expect(screen.queryByRole('link', { name: 'Os teus impostos' })).toBeNull();
+  });
 });

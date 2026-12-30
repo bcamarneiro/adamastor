@@ -1,6 +1,7 @@
 import { toPng } from 'html-to-image';
 import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
+import { measure } from '@/lib/measure';
 import { useFeatureFlags } from '@/store/useFeatureFlags';
 import type { DeputyDetail } from '../../lib/supabase';
 import { ShareableCard } from './ShareableCard';
@@ -61,6 +62,7 @@ export function ShareButton({ deputy }: ShareButtonProps) {
             url,
             files: [file],
           });
+          measure('partilhou', { via: 'sistema' });
           return;
         }
       } catch (err) {
@@ -68,6 +70,7 @@ export function ShareButton({ deputy }: ShareButtonProps) {
         // If file sharing fails, try without file
         try {
           await navigator.share({ title: deputy.short_name, text, url });
+          measure('partilhou', { via: 'sistema' });
           return;
         } catch (e) {
           if (isCancel(e)) return;
@@ -92,6 +95,7 @@ export function ShareButton({ deputy }: ShareButtonProps) {
 
   const handleCopyLink = async () => {
     await navigator.clipboard.writeText(window.location.href);
+    measure('partilhou', { via: 'copiar' });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
