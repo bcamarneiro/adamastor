@@ -71,6 +71,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test('a returning reader with a circle', async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.setItem('dolho:distrito', JSON.stringify({ slug: 'lisboa', name: 'Lisboa' }));
+      });
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: 'Eleitos por Lisboa' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Votado nos últimos 7 dias' })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoViolations(page);
+    });
+
     test('open states', async ({ page }) => {
       await page.goto('/');
       await page.getByTestId('search-toggle').click();
