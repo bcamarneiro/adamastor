@@ -33,10 +33,9 @@ function brokenImports(file: string, seen = new Set<string>()): string[] {
 describe('functions in api/', () => {
   const folder = path.resolve(process.cwd(), 'api');
 
-  it.each(readdirSync(folder).filter((name) => name.endsWith('.ts')))(
-    '%s only imports what Node can resolve',
-    (name) => {
-      expect(brokenImports(path.join(folder, name))).toEqual([]);
-    }
-  );
+  it.each(
+    readdirSync(folder).filter((name) => name.endsWith('.ts'))
+  )('%s only imports what Node can resolve', (name) => {
+    expect(brokenImports(path.join(folder, name))).toEqual([]);
+  });
 });
