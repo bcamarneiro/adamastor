@@ -2,6 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { CURRENT_LEGISLATURE } from 'shared';
 import { supabase } from '@/lib/supabase';
 import { accentInsensitivePattern } from '@/lib/text';
+import { fetchThemeIds, inIdOrder } from '@/services/themes/themeIds';
 import {
   computePetitionFacts,
   isMissingTableError,
@@ -20,6 +21,8 @@ export interface PetitionFilters {
   search?: string;
   status?: string | null;
   year?: number | null;
+  /** Only the petitions of this theme. */
+  theme?: string | null;
 }
 
 /**
@@ -43,6 +46,37 @@ async function fetchPetitionsPage(
   page: number,
   pageSize: number
 ): Promise<PetitionListItem[]> {
+  if (filters.theme) {
+    // The theme view picks and orders the petitions (it has no author column either); the
+    // table gives the rows themselves.
+    const { ids } = await fetchThemeIds(
+      'petitions',
+      filters.theme,
+      (refined) => {
+        let next = refined;
+        const words = filters.search?.trim();
+        if (words) next = next.filter('subject', 'imatch', accentInsensitivePattern(words));
+        if (filters.status) next = next.eq('status', filters.status);
+        if (filters.year) {
+          next = next
+            .gte('entered_at', `${filters.year}-01-01`)
+            .lte('entered_at', `${filters.year}-12-31`);
+        }
+        return next
+          .order('entered_at', { ascending: false, nullsFirst: false })
+          .order('external_id', { ascending: false });
+      },
+      { from: page * pageSize, to: page * pageSize + pageSize - 1 }
+    );
+    if (ids.length === 0) return [];
+    const { data, error } = await supabase
+      .from('petitions')
+      .select(LIST_COLUMNS)
+      .in('external_id', ids);
+    if (error) throw error;
+    return inIdOrder(ids, (data ?? []) as unknown as PetitionListItem[], (row) => row.external_id);
+  }
+
   let q = supabase
     .from('petitions')
     .select(LIST_COLUMNS)
@@ -78,6 +112,7 @@ export function usePetitionsList(filters: PetitionFilters, pageSize = PETITIONS_
       filters.search ?? '',
       filters.status ?? null,
       filters.year ?? null,
+      filters.theme ?? null,
       pageSize,
     ],
     queryFn: ({ pageParam }) => fetchPetitionsPage(filters, pageParam, pageSize),

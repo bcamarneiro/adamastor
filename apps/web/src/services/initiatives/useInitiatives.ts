@@ -2,6 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { supabase } from '@/lib/supabase';
 import { accentInsensitivePattern } from '@/lib/text';
 import { unwrapRelation } from '@/services/parliament/parliament';
+import { fetchThemeIds, inIdOrder } from '@/services/themes/themeIds';
 import {
   buildTypeFilterExpr,
   type InitiativeAuthor,
@@ -109,6 +110,34 @@ export async function fetchInitiativesPage(
   const status = filters.status?.trim();
   const voteJoin = filters.withVotes ? 'party_votes!inner' : 'party_votes';
 
+  if (filters.theme) {
+    // The theme view picks and orders the initiatives; the table gives the rows themselves.
+    const { ids, totalCount } = await fetchThemeIds(
+      'initiatives',
+      filters.theme,
+      (q) => {
+        let refined = q;
+        if (filters.type) refined = refined.or(buildTypeFilterExpr(filters.type));
+        if (status) refined = refined.filter('status', 'imatch', accentInsensitivePattern(status));
+        if (search) refined = refined.filter('title', 'imatch', accentInsensitivePattern(search));
+        if (filters.withVotes) refined = refined.eq('has_vote', true);
+        return refined
+          .order('submitted_at', { ascending: false, nullsFirst: false })
+          .order('external_id', { ascending: false });
+      },
+      { from: page * pageSize, to: page * pageSize + pageSize - 1 },
+      { count: true, legislature: filters.legislature ?? null }
+    );
+    if (ids.length === 0) return { items: [], totalCount: totalCount ?? 0 };
+    const { data, error } = await supabase
+      .from('initiatives')
+      .select(`${INITIATIVE_COLUMNS}, party_votes(${VOTE_COLUMNS})`)
+      .in('external_id', ids);
+    if (error) throw error;
+    const rows = ((data ?? []) as unknown as RawInitiativeRow[]).map(normalizeInitiative);
+    return { items: inIdOrder(ids, rows, (row) => row.external_id), totalCount };
+  }
+
   let query = supabase
     .from('initiatives')
     .select(`${INITIATIVE_COLUMNS}, ${voteJoin}(${VOTE_COLUMNS})`, { count: 'exact' })
@@ -155,6 +184,7 @@ export function useInitiatives(
       filters.type ?? null,
       filters.status ?? null,
       Boolean(filters.withVotes),
+      filters.theme ?? null,
       pageSize,
     ],
     queryFn: ({ pageParam }) => fetchInitiativesPage(filters, pageParam, pageSize),

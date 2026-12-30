@@ -2,6 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { CURRENT_LEGISLATURE } from 'shared';
 import { supabase } from '../../lib/supabase';
 import { accentInsensitivePattern } from '../../lib/text';
+import { fetchThemeIds, inIdOrder } from '../themes/themeIds';
 import {
   type DiplomaBrief,
   type DiplomaDetail,
@@ -22,6 +23,8 @@ export interface DiplomaFilters {
   status?: DiplomaPublicationFilter | null;
   year?: number | null;
   search?: string;
+  /** Only the diplomas of this theme. */
+  theme?: string | null;
 }
 
 export const DIPLOMA_LIST_COLUMNS =
@@ -66,6 +69,48 @@ export async function fetchDiplomasPage(
   pageSize: number,
   legislature = CURRENT_LEGISLATURE
 ): Promise<DiplomasPageResult> {
+  if (filters.theme) {
+    // The theme view picks and orders the diplomas; the table gives the rows themselves.
+    const picked = await fetchThemeIds(
+      'diplomas',
+      filters.theme,
+      (q) => {
+        let refined = q;
+        if (filters.type) refined = refined.eq('type', filters.type);
+        if (filters.status === 'published') refined = refined.eq('is_published_dr', true);
+        if (filters.status === 'unpublished') {
+          refined = refined.eq('is_published_dr', false).neq('type', 'Deliberação');
+        }
+        if (filters.year) refined = refined.eq('civil_year', filters.year);
+        const words = filters.search?.trim();
+        if (words) refined = refined.filter('title', 'imatch', accentInsensitivePattern(words));
+        return refined
+          .order('activity_date', { ascending: false, nullsFirst: false })
+          .order('external_id', { ascending: false });
+      },
+      { from: page * pageSize, to: page * pageSize + pageSize - 1 },
+      { count: true, legislature }
+    );
+    if (picked.unavailable) return { items: [], totalCount: null, unavailable: false };
+    if (picked.ids.length === 0) {
+      return { items: [], totalCount: picked.totalCount ?? 0, unavailable: false };
+    }
+    const { data, error } = await supabase
+      .from('diplomas')
+      .select(DIPLOMA_LIST_COLUMNS)
+      .in('external_id', picked.ids);
+    if (error) throw error;
+    return {
+      items: inIdOrder(
+        picked.ids,
+        (data ?? []) as unknown as DiplomaListItem[],
+        (row) => row.external_id
+      ),
+      totalCount: picked.totalCount,
+      unavailable: false,
+    };
+  }
+
   let query = supabase
     .from('diplomas')
     .select(DIPLOMA_LIST_COLUMNS, { count: 'exact' })
@@ -108,6 +153,7 @@ export function useDiplomasList(filters: DiplomaFilters, pageSize = DIPLOMAS_PAG
       filters.status ?? null,
       filters.year ?? null,
       filters.search ?? '',
+      filters.theme ?? null,
       pageSize,
     ],
     queryFn: ({ pageParam }) => fetchDiplomasPage(filters, pageParam, pageSize),

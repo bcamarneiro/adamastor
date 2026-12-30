@@ -52,6 +52,8 @@ export interface InitiativeFilters {
   status?: string | null;
   withVotes?: boolean;
   legislature?: number | null;
+  /** Only the initiatives of this theme. */
+  theme?: string | null;
 }
 
 export interface InitiativesPageResult {

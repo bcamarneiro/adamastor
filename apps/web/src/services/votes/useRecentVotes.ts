@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { accentInsensitivePattern } from '../../lib/text';
+import { fetchThemeIds, inIdOrder } from '../themes/themeIds';
 import { type PartyVote, partyFilterExpr, type VoteResult } from './votes';
 
 export const VOTES_PAGE_SIZE = 30;
@@ -11,7 +12,64 @@ export interface VoteFilters {
   search?: string;
   /** Only the votes that reached the site after this moment, whenever they were held. */
   since?: string | null;
+  /**
+   * Only the votes on initiatives of this theme. The theme view does not know when a vote
+   * reached the site, so `since` wins when both are given.
+   */
+  theme?: string | null;
 }
+
+/** Whether the theme takes part in the query (see `VoteFilters.theme`). */
+export function votesThemeOf(filters: VoteFilters): string | null {
+  return filters.theme && !filters.since ? filters.theme : null;
+}
+
+/**
+ * Rows `from`..`to` of the votes of one theme: the theme view picks and orders them with
+ * the same filters, and `party_votes` then gives the rows themselves.
+ */
+export async function fetchVotesOfTheme(
+  theme: string,
+  filters: VoteFilters,
+  from: number,
+  to: number,
+  signal?: AbortSignal
+): Promise<PartyVote[]> {
+  const search = filters.search?.trim();
+  const { ids } = await fetchThemeIds(
+    'votes',
+    theme,
+    (q) => {
+      let refined = q;
+      if (filters.party) refined = refined.or(partyFilterExpr(filters.party));
+      if (filters.result) refined = refined.eq('result', filters.result);
+      if (search) {
+        refined = refined.filter('initiative_title', 'imatch', accentInsensitivePattern(search));
+      }
+      return refined
+        .order('voted_at', { ascending: false })
+        .order('external_id', { ascending: false });
+    },
+    { from, to },
+    { signal }
+  );
+
+  const rows: PartyVote[] = [];
+  for (let start = 0; start < ids.length; start += VOTES_BY_ID_CHUNK) {
+    let q = supabase
+      .from('party_votes')
+      .select(`${VOTE_COLUMNS}, initiatives(${INITIATIVE_COLUMNS})`)
+      .in('external_id', ids.slice(start, start + VOTES_BY_ID_CHUNK));
+    if (signal) q = q.abortSignal(signal);
+    const { data, error } = await q;
+    if (error) throw error;
+    rows.push(...((data ?? []) as unknown as PartyVote[]));
+  }
+  return inIdOrder(ids, rows, (vote) => vote.external_id);
+}
+
+/** Ids travel in the address of the request: few enough to fit. */
+const VOTES_BY_ID_CHUNK = 100;
 
 export const VOTE_COLUMNS =
   'external_id, initiative_id, session_number, voted_at, result, is_unanimous, parties_favor, parties_against, parties_abstain';
@@ -22,6 +80,10 @@ async function fetchVotesPage(
   page: number,
   pageSize: number
 ): Promise<PartyVote[]> {
+  const theme = votesThemeOf(filters);
+  if (theme) {
+    return fetchVotesOfTheme(theme, filters, page * pageSize, page * pageSize + pageSize - 1);
+  }
   const search = filters.search?.trim();
   const join = search ? 'initiatives!inner' : 'initiatives';
   let q = supabase
@@ -49,6 +111,7 @@ export function useRecentVotes(filters: VoteFilters, pageSize = VOTES_PAGE_SIZE)
       filters.result ?? null,
       filters.search ?? '',
       filters.since ?? null,
+      votesThemeOf(filters),
       pageSize,
     ],
     queryFn: ({ pageParam }) => fetchVotesPage(filters, pageParam, pageSize),
