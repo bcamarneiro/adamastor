@@ -181,6 +181,13 @@ describe('CircleFinder', () => {
     expect(screen.getByLabelText('O teu código postal')).toBeInTheDocument();
   });
 
+  it('keeps the circle select form rendered and disabled while loading to avoid layout shift', () => {
+    stats.mockReturnValue({ data: undefined, isLoading: true, error: null });
+    show();
+    expect(screen.getByLabelText('Ou escolhe o círculo na lista')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Escolher' })).toBeDisabled();
+  });
+
   it('can be used without choosing, and that can be undone', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: 'Usar sem escolher' }));

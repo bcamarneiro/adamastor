@@ -87,7 +87,9 @@ describe('SEO', () => {
     );
 
     // A tag only the client writes shows that the component has run.
-    await waitFor(() => expect(document.title).toBe("Regime de exemplo | Debaixo d'olho"));
+    await waitFor(() =>
+      expect(document.title).toBe("Votação de 15/03/2026 — Regime de exemplo | Debaixo d'olho")
+    );
     await waitFor(() =>
       expect(document.head.querySelectorAll('meta[property="og:site_name"]')).toHaveLength(1)
     );
@@ -123,5 +125,36 @@ describe('SEO', () => {
       expect(document.head.querySelectorAll(tag), tag).toHaveLength(1);
       expect(content(tag), tag).toBe(fromServer[tag]);
     }
+  });
+
+  it('matches the server shortened title when the official initiative name is long', async () => {
+    const longVote = votePreview({
+      external_id: 'V-999',
+      voted_at: '2026-03-15',
+      result: 'approved',
+      is_unanimous: false,
+      parties_favor: ['PSD'],
+      parties_against: ['PS'],
+      parties_abstain: [],
+      initiatives: {
+        number: '123/XVII',
+        type: 'Projeto de Lei',
+        title:
+          'Estabelece medidas extraordinárias de proteção dos consumidores nos contratos de fornecimento de serviços essenciais',
+      },
+    });
+    document.head.innerHTML = serverHead(injectHead(SHELL, longVote));
+    const titleFromServer = document.head.querySelector('title')?.textContent ?? '';
+
+    render(
+      <HelmetProvider>
+        <SEO title={longVote.title} description={longVote.description} url={longVote.path} />
+      </HelmetProvider>
+    );
+
+    await waitFor(() => expect(document.title).toBe(titleFromServer));
+    const beforeSite = document.title.replace(/ \| Debaixo d'olho$/, '');
+    expect(beforeSite.length).toBeLessThanOrEqual(60);
+    expect(beforeSite.endsWith('…')).toBe(true);
   });
 });

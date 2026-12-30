@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from '@/App.tsx';
-import { takeServerPage } from '@/components/ServerPage/ServerPage';
+import { prepareServerPage } from '@/components/ServerPage/ServerPage';
 import { pageOnly } from '@/lib/pageOnly';
 import { initSentry } from '@/lib/sentry';
 
@@ -25,10 +25,10 @@ const root = document.getElementById('root');
 
 if (root) {
   const queryClient = new QueryClient();
-  // Before the first render, which empties the root.
-  const serverPage = takeServerPage(root, window.location.pathname);
+  // Keep the server's HTML untouched in #root while React boots in a hidden sibling container.
+  const { mount, snapshot: serverPage } = prepareServerPage(root, window.location.pathname);
 
-  createRoot(root).render(
+  createRoot(mount).render(
     <StrictMode>
       <HelmetProvider>
         <QueryClientProvider client={queryClient}>

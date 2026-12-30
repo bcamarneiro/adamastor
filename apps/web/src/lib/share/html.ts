@@ -1,5 +1,7 @@
 import type { SharePreview } from './previews.js';
-import { BASE_URL, fullTitle, SITE_NAME } from './site.js';
+import { BASE_URL, fullTitle, SITE_NAME, truncate } from './site.js';
+
+export { truncate };
 
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
@@ -20,15 +22,6 @@ export function escapeHtml(value: string): string {
       .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
       .replace(/[&<>"']/g, (char) => ENTITIES[char])
   );
-}
-
-/** Cuts at a word, with an ellipsis, so a long title does not fill the preview. */
-export function truncate(value: string, max: number): string {
-  const clean = value.replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max - 1);
-  const lastSpace = cut.lastIndexOf(' ');
-  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.—-]+$/, '')}…`;
 }
 
 export const DESCRIPTION_MAX = 300;

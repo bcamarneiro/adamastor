@@ -217,7 +217,7 @@ describe('VoteDetailPage', () => {
     );
 
     expect(seoProps.current).toEqual({
-      title: 'Cria medidas de apoio ao transporte público regional',
+      title: 'Votação de 15/03/2026 — Cria medidas de apoio ao transporte público regional',
       description:
         'Projeto de Lei 123/XVII — Aprovado a 15/03/2026. A favor: PS, PSD, IL. Contra: CH, BE. Abstenção: PCP, L.',
       url: '/votacoes/V-420',

@@ -109,9 +109,13 @@ function groups(parties: string[] | null | undefined): string[] {
 }
 
 export function votePreview(vote: VoteFacts): SharePreview {
-  const title = text(vote.initiatives?.title) ?? 'Sem título';
+  const officialTitle = text(vote.initiatives?.title);
+  const displayTitle = officialTitle ?? 'Sem título';
   const hasResult = vote.result === 'approved' || vote.result === 'rejected';
-  const date = vote.voted_at ? formatIsoDay(vote.voted_at) : null;
+  const rawDate = text(vote.voted_at);
+  const date = rawDate ? formatIsoDay(rawDate) : null;
+  const voteLabel = date ? `Votação de ${date}` : 'Votação';
+  const title = officialTitle ? `${voteLabel} — ${officialTitle}` : voteLabel;
   const outcome = hasResult
     ? [voteResultLabel(vote), date].filter(Boolean).join(' a ')
     : date
@@ -144,7 +148,7 @@ export function votePreview(vote: VoteFacts): SharePreview {
     type: 'website',
     card: {
       section: typeAndNumber ? `Votação · ${typeAndNumber}` : 'Votação',
-      title,
+      title: displayTitle,
       facts: [
         { label: 'Resultado', value: hasResult ? voteResultLabel(vote) : NO_DATA },
         { label: 'Data', value: date ?? NO_DATA },
@@ -176,11 +180,18 @@ export interface InitiativeFacts {
 }
 
 export function initiativePreview(initiative: InitiativeFacts): SharePreview {
-  const typeLabel = text(initiative.type_desc) ?? text(initiative.type) ?? 'Iniciativa';
+  const rawType = text(initiative.type_desc) ?? text(initiative.type);
+  const typeLabel = rawType ?? 'Iniciativa';
   const number = text(initiative.number);
   const status = text(initiative.status) ?? NO_DATA;
-  const title = text(initiative.title) ?? 'Sem título';
+  const officialTitle = text(initiative.title);
+  const displayTitle = officialTitle ?? 'Sem título';
   const typeAndNumber = `${typeLabel}${number ? ` n.º ${number}` : ''}`;
+  const titlePrefix = rawType ? typeAndNumber : number ? `Iniciativa n.º ${number}` : null;
+  const title =
+    titlePrefix && officialTitle
+      ? `${titlePrefix} — ${officialTitle}`
+      : (titlePrefix ?? displayTitle);
   const path = `/initiatives/${encodeURIComponent(initiative.external_id)}/details`;
 
   return {
@@ -191,7 +202,7 @@ export function initiativePreview(initiative: InitiativeFacts): SharePreview {
     type: 'website',
     card: {
       section: typeAndNumber,
-      title,
+      title: displayTitle,
       facts: [
         { label: 'Última fase registada', value: status },
         { label: 'Apresentada a', value: formatIsoDay(initiative.submitted_at) },
@@ -687,6 +698,11 @@ export const PAGE_INTRO = {
     title: 'Os deputados do teu círculo',
     description:
       'Descobre quem te representa na Assembleia da República e vê o trabalho dos deputados eleitos pelo teu círculo.',
+  },
+  '/about': {
+    title: "Sobre o Debaixo d'olho",
+    description:
+      "O Debaixo d'olho é uma plataforma independente que monitoriza o trabalho dos deputados portugueses usando dados públicos do Parlamento.",
   },
 } as const satisfies Partial<Record<StaticPagePath, { title: string; description: string }>>;
 

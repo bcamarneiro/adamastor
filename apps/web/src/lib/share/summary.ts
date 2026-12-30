@@ -1,5 +1,6 @@
 import { SECTIONS } from '../../components/layout/siteMap.js';
 import { formatPlenaryAttendance } from './attendance.js';
+import { renderEditorialHtml } from './editorial.js';
 import { escapeHtml } from './html.js';
 import type { SummaryItem, SummarySection } from './lists.js';
 import type { LoadedPage } from './load.js';
@@ -62,6 +63,8 @@ export interface PageSummary {
   lead?: string;
   facts: CardFact[];
   note?: string;
+  /** Pre-rendered semantic HTML body for editorial pages. */
+  bodyHtml?: string;
   sections?: SummarySection[];
   source: SummarySource;
   related: SummaryLink[];
@@ -265,10 +268,12 @@ function summaryOf(loaded: LoadedPage): PageSummary {
       const related = baseRelated.some((link) => link.href === '/')
         ? baseRelated
         : [{ href: '/', label: 'Início' }, ...baseRelated];
+      const bodyHtml = renderEditorialHtml(loaded.path) ?? undefined;
       return {
         heading: page.title,
         lead: page.description,
         facts: [],
+        bodyHtml,
         source: {
           label: sourceInfo.label,
           url: sourceInfo.url,
@@ -324,7 +329,7 @@ function summaryOf(loaded: LoadedPage): PageSummary {
       ];
       return {
         section: loaded.preview.card.section,
-        heading: loaded.preview.title,
+        heading: loaded.preview.card.title,
         facts: loaded.preview.card.facts,
         note: VOTE_SCOPE_NOTE,
         source: {
@@ -342,7 +347,7 @@ function summaryOf(loaded: LoadedPage): PageSummary {
         safeHref(loaded.facts.source_url) ?? officialInitiativeUrl(loaded.facts.external_id);
       return {
         section: loaded.preview.card.section,
-        heading: loaded.preview.title,
+        heading: loaded.preview.card.title,
         facts: loaded.preview.card.facts,
         source: {
           label: `${SOURCE_NAME} — registo oficial da iniciativa`,
@@ -499,7 +504,7 @@ function summaryOf(loaded: LoadedPage): PageSummary {
           : `${SOURCE_NAME} — Diplomas aprovados`;
       return {
         section: `Do voto à lei · ${ref}`,
-        heading: loaded.preview.title,
+        heading: loaded.preview.card.title,
         facts: [
           { label: 'Referência', value: ref },
           { label: 'Estado', value: diplomaPublicationLine(facts) },
@@ -559,9 +564,16 @@ function renderNavHtml(): string {
   ].join('');
 }
 
-/** `main` has the id of the app's (MAIN_ID), so its skip link works before the page changes. */
+/**
+ * Same address and words as the app's SkipLink. The first Tab may come before the app does, and
+ * the focus then moves to the link in the app that matches this one.
+ */
+const SKIP_LINK_HTML =
+  '<a class="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60" href="#conteudo">Saltar para o conteúdo</a>';
+
+/** `main` has the id of the app's (MAIN_ID), so the skip link works before the page changes. */
 function renderShellHtml(mainHtml: string): string {
-  return `<div class="flex min-h-dvh flex-col bg-neutral-1 text-neutral-12">${renderNavHtml()}<main id="conteudo" tabindex="-1" class="flex-1 focus:outline-none">${mainHtml}</main></div>`;
+  return `<div class="flex min-h-dvh flex-col bg-neutral-1 text-neutral-12">${SKIP_LINK_HTML}${renderNavHtml()}<main id="conteudo" tabindex="-1" class="flex-1 focus:outline-none">${mainHtml}</main></div>`;
 }
 
 function renderCrumbsHtml(crumbs: SummaryCrumb[] | undefined): string {
@@ -600,7 +612,7 @@ function renderHomeCoverHtml(heading: string): string {
   return [
     '<div class="relative overflow-hidden border-ink border-b-[10px] bg-yellow text-ink md:border-b-[14px]">',
     '<div class="page-width relative flex flex-col gap-8 pt-8 pb-8 md:min-h-[34rem] md:justify-center md:pt-10 md:pb-12">',
-    `<h1 class="type-wide max-w-[12ch] text-[min(11.5vw,3.5rem)] leading-[0.98] md:text-[clamp(3.5rem,6.6vw,6rem)]">${escapeHtml(heading)}</h1>`,
+    `<h1 class="type-wide text-[min(11.5vw,3.5rem)] leading-[0.98] md:max-w-[13ch] md:text-[clamp(3.5rem,6.6vw,6rem)]">${escapeHtml(heading)}</h1>`,
     '</div></div>',
   ].join('');
 }
@@ -682,6 +694,7 @@ export function renderSummaryHtml(summary: PageSummary): string {
       summary.note
         ? `<p class="max-w-[65ch] text-sm text-neutral-10">${escapeHtml(summary.note)}</p>`
         : '',
+      summary.bodyHtml ?? '',
       ...(summary.sections ?? []).map(renderSectionHtml),
       `<p class="text-sm text-neutral-10">Fonte: <a class="${LINK}" href="${escapeHtml(sourceHref)}" rel="noopener noreferrer">${escapeHtml(summary.source.label)}</a> (${escapeHtml(summary.source.scope)}).${escapeHtml(dataDateText)}</p>`,
       renderRelatedHtml(summary.related),
@@ -754,13 +767,13 @@ function crumbsFor(loaded: LoadedPage): SummaryCrumb[] | null {
       return [
         { name: 'Início', path: '/' },
         { name: 'Votações', path: '/votacoes' },
-        { name: loaded.preview.title, path: loaded.preview.path },
+        { name: loaded.preview.card.title, path: loaded.preview.path },
       ];
     case 'initiative':
       return [
         { name: 'Início', path: '/' },
         { name: 'Iniciativas', path: '/initiatives' },
-        { name: loaded.preview.title, path: loaded.preview.path },
+        { name: loaded.preview.card.title, path: loaded.preview.path },
       ];
     case 'deputy':
       return [

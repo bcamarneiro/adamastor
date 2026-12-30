@@ -1,4 +1,5 @@
-## Democracia precisa de transparência
+/** Single source for /missao, shared by MissionPage and the server HTML. */
+export const MISSION_MD = `## Democracia precisa de transparência
 
 Acreditamos que uma democracia saudável exige cidadãos informados. Não basta votar de quatro em quatro anos - é preciso acompanhar o trabalho dos eleitos entre eleições. O nosso objetivo é simples: **tornar a informação parlamentar acessível a todos**.
 
@@ -73,4 +74,4 @@ Este projeto só faz sentido se for útil para os cidadãos. Se partilhas da nos
 
 Juntos, podemos tornar a democracia portuguesa mais transparente.
 
-[Como Contribuir](/contribuir) | [Metodologia](/metodologia) | [GitHub](https://github.com/bcamarneiro/debaixo-dolho)
+[Como Contribuir](/contribuir) | [Metodologia](/metodologia) | [GitHub](https://github.com/bcamarneiro/debaixo-dolho)`;

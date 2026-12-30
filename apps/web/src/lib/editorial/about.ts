@@ -1,4 +1,5 @@
-## Porquê este projeto?
+/** Single source for /about, shared by AboutPage and the server HTML. */
+export const ABOUT_MD = `## Porquê este projeto?
 
 A informação sobre a Assembleia da República está disponível online, mas dispersa por múltiplas fontes e apresentada de forma técnica. Este projeto torna essa informação mais clara e acessível.
 
@@ -12,4 +13,4 @@ A informação sobre a Assembleia da República está disponível online, mas di
 
 Este é um projeto **open source**. A primeira fase está focada na organização e visualização das iniciativas parlamentares, mapeando todas as fases do processo legislativo.
 
-Explora o nosso repositório no [GitHub](https://github.com/bcamarneiro/debaixo-dolho) e junta-te à discussão!
+Explora o nosso repositório no [GitHub](https://github.com/bcamarneiro/debaixo-dolho) e junta-te à discussão!`;

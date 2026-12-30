@@ -70,12 +70,12 @@ export function VoteDetailPage() {
   const officialHref = initiativeId ? officialUrl(initiativeId) : null;
   const initiativeName = `${type ?? 'Iniciativa'}${number ? ` n.º ${number}` : ''}`;
 
-  // The same sentence the server writes into the link preview of this address.
-  const { description } = votePreview(vote);
+  // The same title and sentence the server writes into the link preview of this address.
+  const preview = votePreview(vote);
 
   return (
     <>
-      <SEO title={title} description={description} url={canonicalPath} />
+      <SEO title={preview.title} description={preview.description} url={canonicalPath} />
       <Page
         cover={
           <PageHeader

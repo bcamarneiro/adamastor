@@ -50,7 +50,7 @@ describe('vote', () => {
 
     const preview = await loadPreview(route('/votacoes/V-420'), backend);
 
-    expect(preview?.title).toBe('Regime de exemplo');
+    expect(preview?.title).toBe('Votação de 15/03/2026 — Regime de exemplo');
     expect(preview?.description).toBe(
       'Projeto de Lei 123/XVII — Aprovado a 15/03/2026. A favor: PSD, PS, IL. Contra: CH. Abstenção: L.'
     );
@@ -133,7 +133,8 @@ describe('vote', () => {
 
     const preview = await loadPreview(route('/votacoes/V-421'), backend);
 
-    expect(preview?.title).toBe('Sem título');
+    expect(preview?.title).toBe('Votação');
+    expect(preview?.card.title).toBe('Sem título');
     expect(preview?.description).toBe(
       'Resultado: sem dados. Os dados do Parlamento não dizem como votou cada partido.'
     );
@@ -174,7 +175,8 @@ describe('initiative', () => {
 
     const preview = await loadPreview(route('/initiatives/300123/details'), backend);
 
-    expect(preview?.title).toBe('Altera o regime de exemplo');
+    expect(preview?.title).toBe('Projeto de Lei n.º 45 — Altera o regime de exemplo');
+    expect(preview?.card.title).toBe('Altera o regime de exemplo');
     expect(preview?.description).toBe(
       'Projeto de Lei n.º 45. Última fase registada: Votação na generalidade.'
     );

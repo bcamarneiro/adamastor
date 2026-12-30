@@ -1,15 +1,12 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
+import { assembleMethodologyMarkdown } from '@/lib/editorial/methodology';
 import { themesMethodologyMarkdown } from '@/services/themes/themes';
 import { ContentPage } from '../AboutPage/ContentPage';
-import methodologyPtMd from './methodology-pt.md';
 
 /** The theme tables come from the classifier itself, so the page cannot drift from the rule. */
-const BEFORE = '## O que o site não mostra';
-const markdown = methodologyPtMd.includes(BEFORE)
-  ? methodologyPtMd.replace(BEFORE, `${themesMethodologyMarkdown()}\n\n---\n\n${BEFORE}`)
-  : `${methodologyPtMd}\n\n---\n\n${themesMethodologyMarkdown()}`;
+const markdown = assembleMethodologyMarkdown(themesMethodologyMarkdown());
 
 const MethodologyPage: React.FC = () => {
   const { hash } = useLocation();

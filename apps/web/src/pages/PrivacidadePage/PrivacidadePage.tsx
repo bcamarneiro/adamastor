@@ -1,6 +1,6 @@
 import { SEO, SEO_CONFIGS } from '@/components/SEO';
+import { PRIVACIDADE_MD } from '@/lib/editorial/privacidade';
 import { ContentPage } from '../AboutPage/ContentPage';
-import privacidadePtMd from './privacidade-pt.md';
 
 const PrivacidadePage: React.FC = () => {
   return (
@@ -9,7 +9,7 @@ const PrivacidadePage: React.FC = () => {
       <ContentPage
         title={SEO_CONFIGS.privacidade.title}
         description={SEO_CONFIGS.privacidade.description}
-        markdown={privacidadePtMd}
+        markdown={PRIVACIDADE_MD}
       />
     </>
   );
