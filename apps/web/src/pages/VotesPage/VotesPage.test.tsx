@@ -6,6 +6,11 @@ import { VotesPage } from './VotesPage';
 const mockVotes = vi.hoisted(() => ({ current: [] as unknown[] }));
 const mockExportVotes = vi.hoisted(() => vi.fn());
 
+// The themes of each row are read apart from the list; these tests are about the list.
+vi.mock('@/services/themes/useThemes', () => ({
+  useRowThemes: () => new Map<string, string[]>(),
+  useThemeFilterReady: () => false,
+}));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));

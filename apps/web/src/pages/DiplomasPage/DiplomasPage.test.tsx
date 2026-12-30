@@ -28,6 +28,11 @@ const mockList = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 
+// The themes of each row are read apart from the list; these tests are about the list.
+vi.mock('@/services/themes/useThemes', () => ({
+  useRowThemes: () => new Map<string, string[]>(),
+  useThemeFilterReady: () => false,
+}));
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
