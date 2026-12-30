@@ -117,23 +117,25 @@ export interface PathDiplomasResult {
 type DiplomaRow = Omit<PathDiploma, 'initiative_external_ids'>;
 
 /**
- * The diplomas these initiatives gave rise to. A record that gave way to
+ * The diplomas these initiatives gave rise to. Asked from the side of the
+ * diploma, so each record comes once however many initiatives it joins, with
+ * only its links to the initiatives of this page. A record that gave way to
  * another (a decree that became a law) is shown as the one that replaced it,
- * which is fetched when the link table does not already return it.
+ * which is fetched when the first answer does not already hold it.
  */
 export async function fetchPathDiplomas(ids: string[]): Promise<PathDiplomasResult> {
   const { data, error } = await supabase
-    .from('diploma_initiatives')
+    .from('diplomas')
     .select(
-      `initiative_external_id, initiative_number, initiative_type, initiative_text_url, diplomas(${PATH_DIPLOMA_COLUMNS})`
+      `${PATH_DIPLOMA_COLUMNS}, diploma_initiatives!inner(initiative_external_id, initiative_number, initiative_type, initiative_text_url)`
     )
-    .in('initiative_external_id', ids);
+    .in('diploma_initiatives.initiative_external_id', ids);
   if (error) {
     if (isMissingRelationError(error)) return { diplomas: [], refs: [] };
     throw error;
   }
 
-  type Row = PathInitiativeRef & { diplomas: DiplomaRow | null };
+  type Row = DiplomaRow & { diploma_initiatives: PathInitiativeRef[] | null };
   const rows = (data ?? []) as unknown as Row[];
   const refs = new Map<string, PathInitiativeRef>();
   const records = new Map<string, DiplomaRow>();
@@ -143,15 +145,16 @@ export async function fetchPathDiplomas(ids: string[]): Promise<PathDiplomasResu
     initiativesOf.get(diplomaId)?.add(initiativeId);
   };
 
-  for (const { diplomas: diploma, ...ref } of rows) {
-    const known = refs.get(ref.initiative_external_id);
-    refs.set(ref.initiative_external_id, {
-      ...ref,
-      initiative_text_url: known?.initiative_text_url ?? ref.initiative_text_url,
-    });
-    if (!diploma) continue;
+  for (const { diploma_initiatives: links, ...diploma } of rows) {
     records.set(diploma.external_id, diploma);
-    link(diploma.superseded_by_external_id ?? diploma.external_id, ref.initiative_external_id);
+    for (const ref of links ?? []) {
+      const known = refs.get(ref.initiative_external_id);
+      refs.set(ref.initiative_external_id, {
+        ...ref,
+        initiative_text_url: known?.initiative_text_url ?? ref.initiative_text_url,
+      });
+      link(diploma.superseded_by_external_id ?? diploma.external_id, ref.initiative_external_id);
+    }
   }
 
   const missing = [...initiativesOf.keys()].filter((id) => !records.has(id));
@@ -169,9 +172,18 @@ export async function fetchPathDiplomas(ids: string[]): Promise<PathDiplomasResu
   const diplomas: PathDiploma[] = [];
   for (const [diplomaId, initiativeIds] of initiativesOf) {
     const record = records.get(diplomaId);
-    if (record) diplomas.push({ ...record, initiative_external_ids: [...initiativeIds] });
+    if (record) {
+      diplomas.push({
+        ...record,
+        initiative_external_ids: ids.filter((id) => initiativeIds.has(id)),
+      });
+    }
   }
-  return { diplomas, refs: [...refs.values()] };
+  // The order of the answer is not an order of the record: keep the one the page gave.
+  return {
+    diplomas,
+    refs: ids.flatMap((id) => refs.get(id) ?? []),
+  };
 }
 
 export interface UseProposalPathInput {

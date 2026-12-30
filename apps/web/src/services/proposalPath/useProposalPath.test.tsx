@@ -146,7 +146,7 @@ describe('proposal path queries', () => {
       petitions: missing,
       agenda_events: missing,
       decree_processes: missing,
-      diploma_initiatives: missing,
+      diplomas: missing,
     });
     await expect(fetchPathPetitions(['100'])).resolves.toEqual([]);
     await expect(fetchPathAgenda(['100'], '2026-06-10')).resolves.toEqual([]);
@@ -154,25 +154,30 @@ describe('proposal path queries', () => {
     await expect(fetchPathDiplomas(['100'])).resolves.toEqual({ diplomas: [], refs: [] });
   });
 
-  it('groups a diploma under every initiative linked to it', async () => {
+  it('groups a diploma under every initiative linked to it, asking for it once', async () => {
     const calls = mockTables({
-      diploma_initiatives: {
+      diplomas: {
         data: [
           {
-            initiative_external_id: '100',
-            initiative_text_url: 'https://exemplo.pt/texto',
-            diplomas: DIPLOMA,
+            ...DIPLOMA,
+            diploma_initiatives: [
+              { initiative_external_id: '200', initiative_text_url: null },
+              { initiative_external_id: '100', initiative_text_url: 'https://exemplo.pt/texto' },
+            ],
           },
-          { initiative_external_id: '200', initiative_text_url: null, diplomas: DIPLOMA },
         ],
         error: null,
       },
     });
     const result = await fetchPathDiplomas(['100', '200']);
-    expect(find(calls, 'diploma_initiatives', 'in')).toEqual([
-      ['initiative_external_id', ['100', '200']],
+    expect(find(calls, 'diplomas', 'in')).toEqual([
+      ['diploma_initiatives.initiative_external_id', ['100', '200']],
     ]);
+    expect(String(find(calls, 'diplomas', 'select')[0]?.[0])).toContain(
+      'diploma_initiatives!inner(initiative_external_id,'
+    );
     expect(mockFrom).toHaveBeenCalledTimes(1);
+    // In the order the page gave, whatever order the answer came in.
     expect(result.diplomas).toEqual([{ ...DIPLOMA, initiative_external_ids: ['100', '200'] }]);
     expect(result.refs.map((ref) => ref.initiative_text_url)).toEqual([
       'https://exemplo.pt/texto',
@@ -182,21 +187,45 @@ describe('proposal path queries', () => {
 
   it('shows a record that gave way to another as the one that replaced it', async () => {
     const calls = mockTables({
-      diploma_initiatives: {
-        data: [
-          {
-            initiative_external_id: '100',
-            diplomas: { ...DIPLOMA, external_id: '900', superseded_by_external_id: '901' },
-          },
-        ],
-        error: null,
-      },
-      diplomas: { data: [DIPLOMA], error: null },
+      diplomas: [
+        {
+          data: [
+            {
+              ...DIPLOMA,
+              external_id: '900',
+              superseded_by_external_id: '901',
+              diploma_initiatives: [{ initiative_external_id: '100' }],
+            },
+          ],
+          error: null,
+        },
+        { data: [DIPLOMA], error: null },
+      ],
     });
     const result = await fetchPathDiplomas(['100']);
-    expect(find(calls, 'diplomas', 'select')).toEqual([[PATH_DIPLOMA_COLUMNS]]);
-    expect(find(calls, 'diplomas', 'in')).toEqual([['external_id', ['901']]]);
+    expect(find(calls, 'diplomas', 'select')[1]).toEqual([PATH_DIPLOMA_COLUMNS]);
+    expect(find(calls, 'diplomas', 'in')[1]).toEqual(['external_id', ['901']]);
     expect(result.diplomas).toEqual([{ ...DIPLOMA, initiative_external_ids: ['100'] }]);
+  });
+
+  it('fails when the record that replaced another cannot be read', async () => {
+    mockTables({
+      diplomas: [
+        {
+          data: [
+            {
+              ...DIPLOMA,
+              external_id: '900',
+              superseded_by_external_id: '901',
+              diploma_initiatives: [{ initiative_external_id: '100' }],
+            },
+          ],
+          error: null,
+        },
+        { data: null, error: new Error('diplomas unavailable') },
+      ],
+    });
+    await expect(fetchPathDiplomas(['100'])).rejects.toThrow('diplomas unavailable');
   });
 });
 
@@ -217,8 +246,8 @@ describe('useProposalPath', () => {
       initiatives: { data: [INITIATIVE], error: null },
       agenda_events: { data: null, error: { code: '500', message: 'boom' } },
       decree_processes: { data: null, error: { code: '500', message: 'boom' } },
-      diploma_initiatives: {
-        data: [{ initiative_external_id: '100', diplomas: DIPLOMA }],
+      diplomas: {
+        data: [{ ...DIPLOMA, diploma_initiatives: [{ initiative_external_id: '100' }] }],
         error: null,
       },
     });
@@ -246,12 +275,7 @@ describe('useProposalPath', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     const tables = mockFrom.mock.calls.map(([table]) => table).sort();
-    expect(tables).toEqual([
-      'agenda_events',
-      'decree_processes',
-      'diploma_initiatives',
-      'petitions',
-    ]);
+    expect(tables).toEqual(['agenda_events', 'decree_processes', 'diplomas', 'petitions']);
     expect(result.current.failed).toEqual([]);
     expect(result.current.groups[0]?.steps.map((step) => step.kind)).toEqual(['entry', 'vote']);
   });
