@@ -71,6 +71,10 @@ describe('LandingPage', () => {
         'href',
         '/distrito/porto'
       );
+      expect(screen.getAllByRole('link', { name: 'A tua semana' })[0]).toHaveAttribute(
+        'href',
+        '/semana'
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Mudar de círculo' }));
       expect(screen.getByLabelText('O teu código postal')).toBeInTheDocument();
       expect(localStorage.getItem('dolho:distrito')).toBeNull();

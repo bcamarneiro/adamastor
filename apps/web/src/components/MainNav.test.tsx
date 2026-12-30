@@ -44,6 +44,8 @@ describe('MainNav', () => {
     ['/perguntas', 'Deputados'],
     ['/deputado/abc', 'Deputados'],
     ['/distrito/porto', 'O teu círculo'],
+    ['/semana', 'O teu círculo'],
+    ['/semana/porto', 'O teu círculo'],
     ['/temas/habitacao', 'Temas'],
     ['/agenda', 'Agenda'],
   ])('on %s marks «%s» and no other entry', (pathname, name) => {
@@ -67,6 +69,7 @@ describe('MainNav', () => {
     const menu = screen.getAllByRole('navigation', { name: 'Principal' })[1];
     expect(texts(within(menu).getAllByRole('link'))).toEqual([
       'O teu círculo',
+      'A tua semana',
       'Todos os círculos',
       'Propostas',
       'Iniciativas',

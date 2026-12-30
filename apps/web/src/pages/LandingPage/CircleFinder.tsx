@@ -14,6 +14,8 @@ interface CircleFinderProps {
   choose: (district: SavedDistrict) => void;
   skip: () => void;
   forget: () => void;
+  /** False on pages that need a circle (such as `/semana`) and hide "Usar sem escolher". */
+  showSkip?: boolean;
 }
 
 const EMIGRATION_CIRCLES = ['Europa', 'Fora da Europa'];
@@ -100,7 +102,14 @@ function CircleSelect({ onChoose }: { onChoose: (district: SavedDistrict) => voi
  * Um código postal não corresponde a um deputado, por isso a linguagem é sempre "círculo".
  * O que se escolhe fica neste navegador: nunca vai para o endereço da página.
  */
-export function CircleFinder({ choice, isKept, choose, skip, forget }: CircleFinderProps) {
+export function CircleFinder({
+  choice,
+  isKept,
+  choose,
+  skip,
+  forget,
+  showSkip = true,
+}: CircleFinderProps) {
   const [postalCode, setPostalCode] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
@@ -149,6 +158,9 @@ export function CircleFinder({ choice, isKept, choose, skip, forget }: CircleFin
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
             <Link to={`/distrito/${choice.slug}`} className="btn">
               Ver os deputados eleitos
+            </Link>
+            <Link to="/semana" className="link inline-flex min-h-11 items-center font-semibold">
+              A tua semana
             </Link>
             <button
               type="button"
@@ -240,18 +252,20 @@ export function CircleFinder({ choice, isKept, choose, skip, forget }: CircleFin
             escolha fica guardada apenas neste navegador: não vai para estatísticas, para relatórios
             de erros nem para o endereço da página.
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              focusNext.current = 'title';
-              setNotice('');
-              setPostalCode(null);
-              skip();
-            }}
-            className="link mt-1 min-h-11 font-semibold"
-          >
-            Usar sem escolher
-          </button>
+          {showSkip && (
+            <button
+              type="button"
+              onClick={() => {
+                focusNext.current = 'title';
+                setNotice('');
+                setPostalCode(null);
+                skip();
+              }}
+              className="link mt-1 min-h-11 font-semibold"
+            >
+              Usar sem escolher
+            </button>
+          )}
         </>
       )}
 

@@ -62,6 +62,7 @@ const DiplomasPage = lazy(() => import('./pages/DiplomasPage/DiplomasPage'));
 const DiplomaDetailPage = lazy(() => import('./pages/DiplomasPage/DiplomaDetailPage'));
 const ThemesPage = lazy(() => import('./pages/ThemesPage/ThemesPage'));
 const ThemeDetailPage = lazy(() => import('./pages/ThemesPage/ThemeDetailPage'));
+const WeekPage = lazy(() => import('./pages/WeekPage/WeekPage'));
 const MissionPage = lazy(() =>
   import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
 );
@@ -103,6 +104,8 @@ const App = () => {
 
             {/* Report Card Feature */}
             <Route path="report-card" element={<HomePage />} />
+            <Route path="semana" element={<WeekPage />} />
+            <Route path="semana/:districtSlug" element={<WeekPage />} />
             <Route path="distrito/:districtSlug" element={<DistrictPage />} />
             <Route path="deputado/:deputyId" element={<DeputyPage />} />
 

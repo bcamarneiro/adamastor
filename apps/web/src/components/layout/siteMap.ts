@@ -35,6 +35,7 @@ export const SECTIONS: SiteSection[] = [
     description: 'Os deputados eleitos pelo sítio onde votas, e os de qualquer outro círculo.',
     pages: [
       { path: '/report-card', label: 'O teu círculo' },
+      { path: '/semana', label: 'A tua semana' },
       { path: '/distritos', label: 'Todos os círculos', also: ['/distrito'] },
     ],
   },

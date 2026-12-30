@@ -48,6 +48,7 @@ describe('SectionTabs', () => {
     ['/deputado/abc', 'Lista'],
     ['/partidos/pa', 'Partidos'],
     ['/distrito/porto', 'Todos os círculos'],
+    ['/semana/porto', 'A tua semana'],
   ])('on %s keeps «%s» marked as the list the page belongs to', (pathname, name) => {
     renderAt(pathname);
 
