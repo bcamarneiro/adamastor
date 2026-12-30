@@ -166,7 +166,7 @@ const KIND_RANK: Record<PathStepKind, number> = {
 };
 
 export const PATH_ORDER_NOTE =
-  'Passos por ordem de data. No mesmo dia, por esta ordem: petição, entrada, agenda, votação, passos do decreto, publicação. Um passo sem data registada fica no fim.';
+  'Passos por ordem de data. No mesmo dia, por esta ordem: petição, entrada, agenda, votação, passos do decreto, publicação. Uma entrada sem data registada fica no início, a seguir à petição que lhe deu origem; qualquer outro passo sem data fica no fim.';
 
 type RawStep = Omit<PathStep, 'current' | 'daysSincePrevious'> & { seq: number };
 
@@ -304,17 +304,27 @@ function mergeSamePublication(steps: RawStep[]): RawStep[] {
   });
 }
 
-/** An entry without a date still opens the path; anything else undated closes it. */
-function bucket(step: RawStep): number {
-  if (step.date) return 1;
-  return step.kind === 'entry' ? 0 : 2;
+/**
+ * An entry without a date still opens the path; anything else undated closes it.
+ * The petition that gave rise to the initiative comes before such an entry:
+ * that order is what the record states, whatever dates are missing.
+ */
+function bucket(step: RawStep, entryUndated: boolean): number {
+  if (entryUndated && step.kind === 'petition') return 0;
+  if (step.date) return 2;
+  return step.kind === 'entry' ? 1 : 3;
 }
 
-function compareSteps(a: RawStep, b: RawStep): number {
-  const byBucket = bucket(a) - bucket(b);
+function compareSteps(a: RawStep, b: RawStep, entryUndated: boolean): number {
+  const byBucket = bucket(a, entryUndated) - bucket(b, entryUndated);
   if (byBucket !== 0) return byBucket;
-  const byDate = (a.date ?? '').localeCompare(b.date ?? '');
-  if (byDate !== 0) return byDate;
+  // Undated steps of the same kind keep the order they came in, after the dated ones.
+  if (a.date && b.date) {
+    const byDate = a.date.localeCompare(b.date);
+    if (byDate !== 0) return byDate;
+  } else if (a.date || b.date) {
+    return a.date ? -1 : 1;
+  }
   const byKind = KIND_RANK[a.kind] - KIND_RANK[b.kind];
   return byKind !== 0 ? byKind : a.seq - b.seq;
 }
@@ -326,7 +336,8 @@ function finishSteps(raw: RawStep[], options: PathOptions): PathStep[] {
     seen.add(step.key);
     return true;
   });
-  const ordered = mergeSamePublication(unique).sort(compareSteps);
+  const entryUndated = unique.some((step) => step.kind === 'entry' && !step.date);
+  const ordered = mergeSamePublication(unique).sort((a, b) => compareSteps(a, b, entryUndated));
 
   // Two steps can share the page being read (a law's DAR and DR dates): the later one is it.
   let currentIndex = -1;

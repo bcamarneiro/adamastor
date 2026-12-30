@@ -244,14 +244,40 @@ describe('buildProposalPath', () => {
       { today: TODAY }
     );
 
-    // The entry opens the path even undated; everything else undated closes it.
+    // The petition that gave rise to it, then the entry, even undated; anything else undated closes the path.
     expect(group?.steps.map((step) => [step.kind, step.date])).toEqual([
+      ['petition', null],
       ['entry', null],
       ['vote', '2026-02-20'],
-      ['petition', null],
       ['publication', null],
     ]);
     expect(group?.steps.every((step) => step.daysSincePrevious === null)).toBe(true);
+  });
+
+  it('keeps the petition before an entry that has no date', () => {
+    const [group] = buildProposalPath(
+      sources({
+        initiatives: [initiative({ submitted_at: null, votes: [vote()] })],
+        petitions: [petition({ entered_at: '2025-11-03' })],
+      }),
+      { today: TODAY }
+    );
+    expect(group?.steps.map((step) => [step.kind, step.date])).toEqual([
+      ['petition', '2025-11-03'],
+      ['entry', null],
+      ['vote', '2026-02-20'],
+    ]);
+  });
+
+  it('orders a dated petition and a dated entry by their dates, as the record has them', () => {
+    const [group] = buildProposalPath(
+      sources({
+        initiatives: [initiative({ submitted_at: '2026-01-15', votes: [] })],
+        petitions: [petition({ entered_at: '2026-01-20' })],
+      }),
+      { today: TODAY }
+    );
+    expect(group?.steps.map((step) => step.kind)).toEqual(['entry', 'petition']);
   });
 
   it('names a diploma with no publication date instead of leaving it out', () => {
