@@ -9,6 +9,8 @@ import { PartyPage } from './PartyPage';
 
 vi.mock('@/components/MainNav', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
+// Site navigation, like the menu and the footer: its «Perguntas ao Governo» link is not a figure.
+vi.mock('@/components/layout/SectionTabs', () => ({ SectionTabs: () => null }));
 vi.mock('@/components/LegislatureBadge', () => ({ LegislatureBadge: () => null }));
 vi.mock('@/components/ReportCard/PartyDeputyList', () => ({ PartyDeputyList: () => null }));
 vi.mock('@/components/SEO', () => ({ SEO: () => null }));
