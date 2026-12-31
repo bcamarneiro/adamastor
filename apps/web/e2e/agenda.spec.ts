@@ -55,11 +55,12 @@ function currentWeekBounds(todayIso: string): { monday: string; sunday: string }
 
 function buildMockAgenda(): MockAgendaEvent[] {
   const today = todayLisbonIso();
-  const { sunday } = currentWeekBounds(today);
+  const { monday, sunday } = currentWeekBounds(today);
   // Keep day1 inside the current Mon-Sun week (today itself)
   const day1 = today;
   const nextWeekDay = addDays(sunday, 3);
-  const pastDay = addDays(today, -3);
+  // Always in the previous week, so the week .ics never picks it up (today - 3 did, Thu to Sun)
+  const pastDay = addDays(monday, -1);
 
   const longFullSummary =
     'ORDEM DO DIA; 1 - Debate sobre habitação pública, com votação na generalidade.\n2 - Apreciação de medidas de eficiência energética nos edifícios públicos.\n3 - Votações regimentais no encerramento da sessão plenária.';
