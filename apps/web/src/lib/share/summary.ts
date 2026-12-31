@@ -1,4 +1,4 @@
-import { SECTIONS } from '../../components/layout/siteMap.js';
+import { SECTIONS, TAXES_SITE } from '../../components/layout/siteMap.js';
 import { formatPlenaryAttendance } from './attendance.js';
 import { renderEditorialHtml } from './editorial.js';
 import { escapeHtml } from './html.js';
@@ -304,6 +304,9 @@ function summaryOf(loaded: LoadedPage): PageSummary {
           { href: '/initiatives', label: 'Iniciativas' },
           { href: '/diplomas', label: 'Do voto à lei' },
           { href: '/peticoes', label: 'Petições' },
+          ...(loaded.id === 'impostos'
+            ? [{ href: TAXES_SITE.path, label: `${TAXES_SITE.label} (do mesmo autor)` }]
+            : []),
         ],
       };
     }

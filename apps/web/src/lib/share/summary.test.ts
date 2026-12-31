@@ -178,6 +178,15 @@ describe('semantic page summaries', () => {
     expect(html.length).toBeLessThan(5000);
   });
 
+  it('links the theme of taxes to the site about taxes, and no other theme', () => {
+    const summaryOfTheme = (id: string) =>
+      renderSummaryHtml(
+        buildSummary({ kind: 'theme', id, preview: themePreview(id), dataDate: DATA_DATE })
+      );
+    expect(summaryOfTheme('impostos')).toContain('href="https://quantopago.pt/"');
+    expect(summaryOfTheme('habitacao')).not.toContain('quantopago.pt');
+  });
+
   it('states plenary scope for deputy attendance and writes "sem dados" when missing, never 0%', () => {
     const withAttendance = renderSummaryHtml(
       buildSummary({
