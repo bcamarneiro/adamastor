@@ -1,6 +1,6 @@
 const AddCircle = () => (
   <svg width="17" height="16" viewBox="0 0 17 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <title>Add Circle</title>
+    <title>Adicionar</title>
     <g id="add-circle">
       <path
         id="Vector"
