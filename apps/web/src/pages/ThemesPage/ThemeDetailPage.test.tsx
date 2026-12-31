@@ -232,7 +232,7 @@ describe('ThemeDetailPage', () => {
     const { unmount } = renderPage('/temas/impostos');
     expect(screen.getByRole('link', { name: 'Os teus impostos' })).toHaveAttribute(
       'href',
-      'https://camarneiro.com/impostos/'
+      'https://quantopago.pt/'
     );
     unmount();
     renderPage('/temas/habitacao');

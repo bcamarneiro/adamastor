@@ -93,7 +93,7 @@ export interface ProjectPage {
 }
 
 /** The other site by the same author: what each tax is, what it costs and where the law says so. */
-export const TAXES_SITE = { path: 'https://camarneiro.com/impostos/', label: 'Os teus impostos' };
+export const TAXES_SITE = { path: 'https://quantopago.pt/', label: 'Os teus impostos' };
 
 /** The pages about the site itself. They live in the footer. */
 export const PROJECT_PAGES: ProjectPage[] = [
